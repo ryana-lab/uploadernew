@@ -16,7 +16,9 @@
   var html = document.documentElement, now = Date.now(), K = 'ui_boot_v1';
   var touch = false, narrow = false;
   try { touch = matchMedia('(hover: none) and (pointer: coarse)').matches; narrow = matchMedia('(max-width: 900px)').matches; } catch (e) {}
-  if (touch || narrow) html.classList.add('ui-lite');
+  /* DL111: live blur is off on every device. On desktops it tripled the cost of every scrolled frame (Overview
+     scrolled at 22 fps with it, 60 without — Nov 30 audit) and made clicks feel late. Same colours and light. */
+  html.classList.add('ui-lite');
   var st = null; try { st = JSON.parse(localStorage.getItem(K) || 'null'); } catch (e) {}
   if (!st || typeof st !== 'object') st = { n: 0, t: 0, ok: true, safeUntil: 0 };
   if (!st.ok && now - st.t < 180000) st.n = (st.n || 0) + 1; else st.n = 0;
@@ -40,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.11.25-DL110</title>
+<title>Lab Sales Dashboard v2026.11.30-DL111</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2644,7 +2646,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL110 · 2026-11-25';
+const BUILD_ID = 'DL111 · 2026-11-30';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -2806,12 +2808,33 @@ function finishIngest(rawRows, fileName, freshUpload) {
       // Only a genuine upload triggers the automatic push — restoring the cached
       // dataset on page load must not re-sync or re-queue emails.
       if (freshUpload) setTimeout(() => { try { autoSyncAll(); } catch (e) { console.error(e); } }, 400);
+      dlWarmAfterLoad();   // DL111
     }, 60);
   } catch (e) {
     hideProgress();
     console.error(e);
     toast('Could not load dataset: ' + e.message);
   }
+}
+/* DL111 — the heavy shared answers (doctor statuses, yesterday's statuses for the retention change, the
+   key-account index) are worked out while the page sits idle after a load, one at a time, and never while
+   someone is clicking or typing. The first visit to Status, Doctors, Bridge or Reports then opens at once
+   instead of freezing for up to 1.2 s. Each result lives in the same cache the tabs use. */
+let DL_LAST_INPUT = 0;
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(t => addEventListener(t, () => { DL_LAST_INPUT = performance.now(); }, { passive: true, capture: true }));
+function dlWarmAfterLoad() {
+  const idle = window.requestIdleCallback ? (f => requestIdleCallback(f, { timeout: 6000 })) : (f => setTimeout(f, 250));
+  const raw = APP.raw;
+  const steps = [() => computeDoctorStatus(), () => getDoctorStatusMap(), () => { if (typeof retentionDelta === 'function') retentionDelta(); },
+                 () => { if (typeof keyAcctPractices === 'function') keyAcctPractices(); }];
+  let i = 0;
+  const run = () => {
+    if (APP.raw !== raw || !raw || !raw.length) return;                                   // a newer load took over
+    if (performance.now() - DL_LAST_INPUT < 3000) { setTimeout(() => idle(run), 1500); return; }   // someone's working — later
+    try { steps[i](); } catch (e) {}
+    if (++i < steps.length) idle(run);
+  };
+  setTimeout(() => idle(run), 4000);   // after the first look at the Overview, not during the first click
 }
 
 /* ──────────────────────────────────────────
@@ -5007,7 +5030,7 @@ function switchTab(tab) {
   uiReveal(document.getElementById('panel-' + tab)); uiMobileSync();   // DL99
   NAV_CURRENT = { type: 'tab', tab, doctorId: APP.selectedDoctorId, product: APP.selectedProduct };
   updateBackButton();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.scrollTo({ top: 0, behavior: 'auto' });   // DL111: an animated scroll during a heavy redraw stuttered
 }
 
 /* Detail tabs depend on the current selection, so they must re-render on every
@@ -8604,7 +8627,20 @@ function statusFromTimeline(dates, maxDate, winbackWindowMs, winbackGapMs) {
     returnedDate: gapEndDate
   };
 }
+/* DL111: the same answer was rebuilt on every visit to Status, Doctors, Bridge, Reports and Coach (0.5–1.6 s each
+   time, the page frozen meanwhile). Remembered per as-of day, win-back window, filters and data; APP.derived is
+   cleared whenever the data or the filters change, so it can never go stale. */
 function computeDoctorStatus(asOf) {
+  const md = getMaxDate();
+  const k = '_cds:' + (asOf ? isoDate(asOf) : 'latest') + ':' + ((typeof STATUS !== 'undefined' && STATUS && STATUS.winbackWindow) || 30) + ':' +
+            ((APP.filters && APP.filters.group) || '') + '|' + ((APP.filters && APP.filters.state) || '') + ':' + ((APP.raw && APP.raw.length) || 0) + ':' + (md ? +md : 0);
+  const hit = APP.derived && APP.derived[k];
+  if (hit) return hit.slice();
+  const out = computeDoctorStatusUncached(asOf);
+  if (APP.derived) APP.derived[k] = out;
+  return out.slice();
+}
+function computeDoctorStatusUncached(asOf) {
   // Engagement status respects the Group and State filters but uses FULL history
   // (it ignores the date range), because recency — "days since last case" — only
   // makes sense measured against the complete timeline as of the latest data.
@@ -16262,6 +16298,8 @@ function pgReset() { PG = null; }
    opts.confirm  ask before downloading (the manual button does; startup does not)
    opts.silent   fail quietly and leave the upload screen alone (startup does)  */
 const LAB_PAGE = 5000;
+const LAB_PAGE_V3 = 10000;   // DL111: lab_fetch_rows_v3 — 10,000 lines ≈ 3.6 MB, ~150 ms in the database
+let LAB_V3 = true;           // false once the database says it doesn't have the v3 reader
 /* A cheap fingerprint of the database's contents: row count + latest invoice
    date. Comparing this against what the cached copy was built from tells us
    whether the local data is stale WITHOUT downloading anything. */
@@ -16345,11 +16383,25 @@ async function labPullAll(opts) {
     log('Loading ' + total.toLocaleString() + ' invoice rows from the database…');
     try { showProgress('Loading from database', 5, total.toLocaleString() + ' rows', '5%'); } catch (e) {}
 
-    const rows = []; let after = 0;
+    const rows = []; let after = 0, pageSize = LAB_V3 ? LAB_PAGE_V3 : LAB_PAGE;
     for (;;) {
-      const { data, error } = await rpcRetry(db, 'lab_fetch_rows', { p_after: after, p_limit: LAB_PAGE });
+      let data = null, error = null;
+      if (LAB_V3) {
+        ({ data, error } = await rpcRetry(db, 'lab_fetch_rows_v3', { p_after: after, p_limit: LAB_PAGE_V3 }));
+        const v3ok = !error && data && Array.isArray(data.cols) && Array.isArray(data.rows);
+        const authErr = error && /Admins only|JWT|permission|sign in|session/i.test(error.message || '');
+        // the v3 reader is missing (older database), or answered in another shape, or failed on the very first
+        // page for a reason other than sign-in → the original reader for this load
+        if (!v3ok && !authErr && (!error || after === 0 || /lab_fetch_rows_v3|schema cache|Could not find the function|does not exist/i.test(error.message || ''))) {
+          LAB_V3 = false; pageSize = LAB_PAGE; error = null; data = null; }
+      }
+      if (!LAB_V3) ({ data, error } = await rpcRetry(db, 'lab_fetch_rows', { p_after: after, p_limit: LAB_PAGE }));
       if (error) throw new Error(error.message);
-      const got = (data && data.rows) || [];
+      let got = (data && data.rows) || [];
+      if (data && Array.isArray(data.cols) && got.length && Array.isArray(got[0])) {   // v3: [values…] in data.cols order → the same row objects as before
+        const cols = data.cols, nc = cols.length;
+        got = got.map(a => { const o = {}; for (let k = 0; k < nc; k++) o[cols[k]] = a[k] === undefined ? null : a[k]; return o; });
+      }
       if (!got.length) break;
       for (let i = 0; i < got.length; i++) { const g = got[i];   // DL101: shared values, page by page, so the download never holds 7M copies
         if (g && typeof g === 'object') { for (const k in g) { const v = g[k]; if (typeof v === 'string' && k !== 'Case_Number') g[k] = strIntern(v); }
@@ -16360,7 +16412,7 @@ async function labPullAll(opts) {
       if (btn) btn.textContent = '⬇ ' + Math.round(rows.length / total * 100) + '%';
       try { showProgress('Loading from database', pct,
             rows.length.toLocaleString() + ' / ' + total.toLocaleString() + ' rows', pct + '%'); } catch (e) {}
-      if (got.length < LAB_PAGE) break;
+      if (got.length < pageSize) break;
     }
 
     log('✓ ' + rows.length.toLocaleString() + ' rows loaded — rebuilding…', 'ok');
@@ -19580,7 +19632,14 @@ function kaPracKey(name, city) { return sbStrict(name) + '|' + kaCity(city); }
    doctor happened to have it as their main office was invisible, and real
    accounts came back "not found". Every spelling of a practice's address and
    city, and every doctor who invoiced there, is kept. */
+const KA_PRAC_CACHE = { raw: null, n: -1, val: null };   // DL111
 function keyAcctPractices() {
+  if (KA_PRAC_CACHE.raw === APP.raw && KA_PRAC_CACHE.n === ((APP.raw && APP.raw.length) || 0) && KA_PRAC_CACHE.val) return KA_PRAC_CACHE.val;
+  const val = keyAcctPracticesUncached();
+  KA_PRAC_CACHE.raw = APP.raw; KA_PRAC_CACHE.n = (APP.raw && APP.raw.length) || 0; KA_PRAC_CACHE.val = val;
+  return val;
+}
+function keyAcctPracticesUncached() {
   const by = new Map();
   (APP.raw || []).forEach(r => {
     const nm = sbStrict(r.practice); if (!nm) return;
