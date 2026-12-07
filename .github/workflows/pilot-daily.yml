@@ -2,7 +2,8 @@
 #  Pilot LMS → Supabase, every morning
 #
 #  Pulls the invoice report from Pilot for yesterday plus the two days before,
-#  and re-checks production for the last 14 days, loading both into Supabase
+#  re-checks production for the last 14 days, and (Dec 2026) reads the cases of the
+#  last 21 days plus those still in production for the Daily Report, loading all into Supabase
 #  through the dashboard's own loaders. Also runnable by hand: Actions tab → "Pilot daily pull" → Run workflow.
 #
 #  THIS REPO IS PUBLIC: anyone can read these logs. The script prints dates and
@@ -35,6 +36,10 @@ on:
         description: 'Fetch and check only — load nothing'
         type: boolean
         default: false
+      cases_days_back:
+        description: 'Daily Report cases: how many days back to read (default 21; 200 once, to fill the monthly history)'
+        required: false
+        default: '21'
 
 permissions:
   contents: write   # only to record the counts-only status on the automation-status branch
@@ -46,7 +51,7 @@ concurrency:
 jobs:
   pull:
     runs-on: ubuntu-24.04   # pinned: GitHub's newest image changes under us
-    timeout-minutes: 20
+    timeout-minutes: 60   # a first fill of the Daily Report's case history (200 days) takes longer
     steps:
       - uses: actions/checkout@v4
 
@@ -78,6 +83,9 @@ jobs:
           PROD_DAYS_BACK: '14'
           END_DATE: ${{ inputs.end_date || '' }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          CASES_DAYS_BACK: ${{ inputs.cases_days_back || '21' }}
+          # a long fill also looks up more remakes' original cases
+          REMAKE_LOOKUPS_MAX: ${{ inputs.cases_days_back && inputs.cases_days_back != '21' && '1500' || '150' }}
           STATUS_FILE: ${{ runner.temp }}/last-run.json
         run: node automation/pilot-sync.mjs
 
