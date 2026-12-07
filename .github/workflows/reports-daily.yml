@@ -82,6 +82,7 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           DAYS_BACK: '3'
           PROD_DAYS_BACK: '14'
+          CASES_DAYS_BACK: '10'    # the Daily Report's cases: what shipped this morning, before the 11 am send
         run: node automation/pilot-sync.mjs
 
       - name: Install a headless browser
