@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.11.30-DL111</title>
+<title>Lab Sales Dashboard v2026.12.07-DL112</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2646,7 +2646,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL111 · 2026-11-30';
+const BUILD_ID = 'DL112 · 2026-12-07';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -2803,8 +2803,8 @@ function finishIngest(rawRows, fileName, freshUpload) {
     setTimeout(() => {
       initDashboard();
       hideProgress();
-      { const h = (location.hash || '').replace(/^#/, '');   // a "See Dashboard" link from a report
-        if (h && !APP._hashOpened && document.querySelector('#tabsBar .tab-btn[data-tab="' + h.replace(/[^a-z]/gi, '') + '"]')) { APP._hashOpened = true; switchTab(h); } }
+      // a "See Dashboard" / "see them all" link from a report (DL112: rpRouteHash also opens a full report)
+      if (!APP._hashOpened && rpRouteHash()) APP._hashOpened = true;
       // Only a genuine upload triggers the automatic push — restoring the cached
       // dataset on page load must not re-sync or re-queue emails.
       if (freshUpload) setTimeout(() => { try { autoSyncAll(); } catch (e) { console.error(e); } }, 400);
@@ -18752,9 +18752,8 @@ async function sbSync(ev) {
    ═══════════════════════════════════════════════════════════════ */
 
 const RP_SNAP_KEY = 'labreports_status_snap';
-/* cap = how many rows show up front. Everything past it is no longer thrown
-   away — it goes into an expandable "Show all N" block underneath, so the full
-   list is always reachable from the same report. */
+/* cap = how many rows show up front. The rest are one link away: "+ N more … see them all in
+   the dashboard" rebuilds the same report for the same day with nothing cut (DL65, DL112). */
 const RP_PERIODS = [
   { key: 'daily',     label: 'Daily',     n: 1,  cur: [0, 0],   prev: [1, 1],     cap: 25 },
   { key: 'weekly',    label: 'Weekly',    n: 7,  cur: [0, 6],   prev: [7, 13],    cap: 25 },
@@ -18846,6 +18845,11 @@ function rpMoneyF(n) { return (n < 0 ? '-$' : '$') + Math.round(Math.abs(n || 0)
 function rpNumF(n) { return Math.round(n || 0).toLocaleString(); }
 function rpDeltaHTML(cur, prev, fmt, goodDown, unit) {
   if (cur == null && prev == null) return '<span style="color:#8a9ca3">—</span>';
+  /* DL112: a remake rate or an average turnaround with nothing behind it (no units, no timed case)
+     is "no data", not zero. A product with no cases this period showed its turnaround "▼ −2.0d
+     (−100%)" in green, and one new this period showed "▲ +12.5d (new)" in red. */
+  if (cur == null) return '<span style="color:#8a9ca3">— none this period</span>';
+  if (prev == null) return '<span style="color:#5c7179;font-weight:700">new</span>';
   const c = cur || 0, p = prev || 0;
   const d = c - p;
   const up = d > 0.0001, down = d < -0.0001;
@@ -18855,8 +18859,9 @@ function rpDeltaHTML(cur, prev, fmt, goodDown, unit) {
   const arrow = up ? '▲' : down ? '▼' : '＝';
   const amt = fmt(Math.abs(d)) + (unit || '');
   let pct = '';
-  if (Math.abs(p) > 0.0001) pct = ' (' + (d >= 0 ? '+' : '−') + Math.abs(d / p * 100).toFixed(1) + '%)';
-  else if (Math.abs(c) > 0.0001) pct = ' (new)';
+  if (unit === ' pts') pct = '';   // a remake rate already moves in points — a % of a % reads as nonsense
+  else if (Math.abs(p) > 0.0001) pct = ' (' + (d >= 0 ? '+' : '−') + Math.abs(d / p * 100).toFixed(1) + '%)';
+  else if (Math.abs(c) > 0.0001) pct = unit === 'd' ? '' : ' (new)';   // a 0.0-day average before is a real figure, not "new"
   return '<span style="color:' + color + ';font-weight:700;white-space:nowrap">' + arrow + ' ' + (d >= 0 ? '+' : '−') + amt + pct + '</span>';
 }
 function rpCell(curM, prevM, metric) {
@@ -18878,11 +18883,34 @@ function rpDashUrl() { try { return /^https?:$/.test(location.protocol) ? locati
 /* DL65: emails stay small — a long list shows its top rows and then this line,
    which opens the matching tab, instead of carrying every row (hidden "Show the
    remaining…" blocks made the Customer report alone 4 MB). */
-function rpMoreLink(n, noun, tab) {
-  const u = rpDashUrl();
+/* DL112 — "+ N more … see them all in the dashboard" opens EVERY row of that list, for the day
+   the report describes. The link carries the report, the section and the day
+   (…/#rp?r=products&s=daily&d=2026-12-04); the dashboard rebuilds that same report with nothing
+   cut and jumps to the section. Before, the link only opened a tab (Product Grid, Doctors…) on
+   whatever dates that tab had — not the report's day, not its ranking — and inside the Reports
+   tab's preview it did nothing at all: only the part after the # changed, and the page read
+   that only when it first loaded. */
+let RP_FULL = null;      // { day, sec } while a report is rebuilt for a link — the clicked list (sec) in full
+let RP_KEY = '';         // the report being built — its links point back at it
+let RP_DAYISO = '';      // …and the day it describes
+// the clicked list shows every row; the report's other lists keep their top rows and their own links
+const rpCap = (n, sec) => RP_FULL && (!RP_FULL.sec || RP_FULL.sec === sec) ? Infinity : n;
+const rpSecId = sec => 'rp-' + RP_KEY + '-' + String(sec || '').replace(/[^a-z0-9-]/gi, '');
+function rpBegin(key, day) { RP_KEY = key; RP_DAYISO = day ? isoDate(day) : ''; }
+function rpFullHash(sec) {
+  if (!RP_KEY) return '';
+  const q = new URLSearchParams({ r: RP_KEY });
+  if (sec) q.set('s', sec);
+  if (RP_DAYISO) q.set('d', RP_DAYISO);
+  if (APP.filters.group) q.set('g', APP.filters.group);
+  if (APP.filters.state) q.set('st', APP.filters.state);
+  return '#rp?' + q.toString();
+}
+function rpMoreLink(n, noun, tab, sec) {
+  const u = rpDashUrl(), hash = sec ? rpFullHash(sec) : (tab ? '#' + tab : '');
   return '<div style="' + RP_F + 'margin-top:8px;font-size:12.5px;color:#3f565e;padding:8px 12px;background:#f6fafb;border:1px solid #dbe6e9;border-radius:8px">+ ' +
     Number(n).toLocaleString() + ' more ' + esc(noun) +
-    (u ? ' — <a href="' + esc(u + (tab ? '#' + tab : '')) + '" style="color:#0f8b99;font-weight:700;text-decoration:none">see them all in the dashboard →</a>' : ' — see them all in the dashboard') + '</div>';
+    (u ? ' — <a href="' + esc(u + hash) + '" style="color:#0f8b99;font-weight:700;text-decoration:none">see them all in the dashboard →</a>' : ' — see them all in the dashboard') + '</div>';
 }
 function rpDashBtn(tab) {
   const u = rpDashUrl(); if (!u) return '';
@@ -18953,13 +18981,15 @@ function rpQuietSection() {
   list.sort((a, b) => quietRank(b.q) - quietRank(a.q) || b.rev - a.rev);
   const th = l => '<th style="text-align:left;padding:8px 12px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#5c7179;border-bottom:1px solid #dbe6e9">' + l + '</th>';
   const td = v => '<td style="padding:8px 12px;border-bottom:1px solid #eef4f6;font-size:12.5px">' + v + '</td>';
-  let h = '<div style="' + RP_F + 'font-size:15px;font-weight:800;color:#12303a;margin:20px 0 8px">Gone quiet — ' + list.length + ' client' + (list.length === 1 ? '' : 's') +
-    ' <span style="font-weight:500;font-size:11px;color:#5c7179">(sent in the last 90 days, now 10+ business days without a case' + (list.length > 25 ? ' · top 25 shown' : '') + ')</span></div>';
+  const cap = rpCap(25, 'quiet');
+  let h = '<div id="' + rpSecId('quiet') + '" style="' + RP_F + 'font-size:15px;font-weight:800;color:#12303a;margin:20px 0 8px">Gone quiet — ' + list.length + ' client' + (list.length === 1 ? '' : 's') +
+    ' <span style="font-weight:500;font-size:11px;color:#5c7179">(sent in the last 90 days, now 10+ business days without a case' + (list.length > cap ? ' · top ' + cap + ' shown' : '') + ')</span></div>';
   if (!list.length) return h + '<div style="' + RP_F + 'font-size:12px;color:#5c7179;font-style:italic;margin-bottom:6px">Nobody — every recent client has sent in the last 10 business days.</div>';
   return h + '<table cellpadding="0" cellspacing="0" style="' + RP_F + 'width:100%;border-collapse:collapse;background:#fff;border:1px solid #dbe6e9;border-radius:10px">' +
     '<tr>' + ['Client', 'Last case', 'Usual rhythm', '90-day revenue'].map(th).join('') + '</tr>' +
-    list.slice(0, 25).map(x => '<tr>' + td('<b style="color:#12303a">' + goldMarkEmail(x.id) + esc(x.w.name || '') + '</b>' + quietMarkEmail(x.q) + (x.w.practice ? '<div style="font-size:11px;color:#5c7179">' + esc(x.w.practice) + '</div>' : '')) +
-      td(esc(fmtDateShort(x.q.last))) + td(x.q.usual ? 'every ~' + bdWord(x.q.usual) : '—') + td(fmtUSD(x.rev)) + '</tr>').join('') + '</table>';
+    list.slice(0, cap).map(x => '<tr>' + td('<b style="color:#12303a">' + goldMarkEmail(x.id) + esc(x.w.name || '') + '</b>' + quietMarkEmail(x.q) + (x.w.practice ? '<div style="font-size:11px;color:#5c7179">' + esc(x.w.practice) + '</div>' : '')) +
+      td(esc(fmtDateShort(x.q.last))) + td(x.q.usual ? 'every ~' + bdWord(x.q.usual) : '—') + td(fmtUSD(x.rev)) + '</tr>').join('') + '</table>' +
+    (list.length > cap ? rpMoreLink(list.length - cap, 'clients gone quiet', 'docgrid', 'quiet') : '');   // DL112: the rest were unreachable
 }
 function rpIncompleteNote() {
   const x = rpIncompleteCheck(); if (!x) return '';
@@ -18996,8 +19026,9 @@ function rpEntitySection(p, entities, entityNoun) {
     list.push({ ent, key, curM: rpMetrics(cur), prevM: rpMetrics(prev), dRev: rpMetrics(cur).rev - rpMetrics(prev).rev });
   });
   list.sort((a, b) => Math.abs(b.dRev) - Math.abs(a.dRev));
-  const shown = list.slice(0, p.cap);
-  const rest  = list.slice(p.cap);
+  const cap = rpCap(p.cap, p.key);
+  const shown = list.slice(0, cap);
+  const rest  = list.slice(cap);
 
   const headRow = '<tr>' + [entityNoun, 'Revenue', 'Units', 'Remake %', 'Avg TAT'].map(lbl =>
     '<th style="text-align:left;padding:8px 12px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#5c7179;border-bottom:1px solid #dbe6e9">' + lbl + '</th>').join('') + '</tr>';
@@ -19009,21 +19040,23 @@ function rpEntitySection(p, entities, entityNoun) {
     'width:100%;border-collapse:collapse;background:#fff;border:1px solid #dbe6e9;border-radius:10px">' +
     headRow + rows.map(bodyRow).join('') + '</table>';
 
-  let h = '<div style="' + RP_F + 'font-size:15px;font-weight:800;color:#12303a;margin:20px 0 8px">' + p.label + ' — per ' + entityNoun +
+  let h = '<div id="' + rpSecId(p.key) + '" style="' + RP_F + 'font-size:15px;font-weight:800;color:#12303a;margin:20px 0 8px">' + p.label + ' — per ' + entityNoun +
     ' <span style="font-weight:500;font-size:11px;color:#5c7179">(' + rpWindowNote(p) +
-    (rest.length ? ' · top ' + p.cap + ' of ' + list.length + ' by |Δ revenue| — the rest in the dashboard' : '') + ')</span></div>';
+    (rest.length ? ' · top ' + p.cap + ' of ' + list.length + ' by |Δ revenue| — the rest in the dashboard'
+                 : cap === Infinity && list.length > p.cap ? ' · all ' + list.length + ' by |Δ revenue|' : '') + ')</span></div>';
   if (!shown.length) return h + '<div style="' + RP_F + 'font-size:12px;color:#5c7179;font-style:italic;margin-bottom:6px">No activity in this window.</div>';
 
   h += tableOf(shown);
 
   if (rest.length) {
     const noun = entityNoun.toLowerCase() + (rest.length === 1 ? '' : 's');
-    h += rpMoreLink(rest.length, noun, /client/i.test(entityNoun) ? 'docgrid' : /product/i.test(entityNoun) ? 'prodgrid' : '');
+    h += rpMoreLink(rest.length, noun, /client/i.test(entityNoun) ? 'docgrid' : /product/i.test(entityNoun) ? 'prodgrid' : '', p.key);
   }
   return h;
 }
 
 function rpBuildDoctorReport() {
+  rpBegin('doctors', rpReportDay());
   const agg = rpAggregate(r => r.drId ? { key: r.drId, label: r.drName || '(unnamed)', sub: r.practice || '' } : null);
   let h = rpHead('Daily Customer Report', 'Doctor-level trends — revenue, units, remake %, turnaround', agg.maxDate) + rpIncompleteNote() + quietKeyEmail();
   h += rpSummaryTable(agg.overall);
@@ -19034,7 +19067,8 @@ function rpBuildDoctorReport() {
 }
 
 function rpBuildProductReport() {
-  const agg = rpAggregate(r => r.product ? { key: r.product, label: r.product, sub: r.productCat || '' } : null, true);
+  rpBegin('products', rpReportDay());
+  const agg =rpAggregate(r => r.product ? { key: r.product, label: r.product, sub: r.productCat || '' } : null, true);
   let h = rpHead('Daily Product Report', 'Product-level trends — revenue, units, remake %, turnaround', agg.maxDate) + rpIncompleteNote();
   h += rpSummaryTable(agg.overall);
   RP_PERIODS.forEach(p => { h += rpEntitySection(p, agg.entities, 'Product'); });
@@ -19058,7 +19092,9 @@ function rpClearOldSnap() { try { localStorage.removeItem(RP_SNAP_KEY); } catch 
 rpClearOldSnap();
 
 function rpBuildStatusReport() {
-  const docs = computeDoctorStatus();
+  rpBegin('status', rpReportDay());
+  // DL112: rebuilt in full for a link, the statuses are the ones as of the report's own day
+  const docs = RP_FULL && RP_FULL.day ? computeDoctorStatus(rpReportDay()) : computeDoctorStatus();
   const maxDate = rpReportDay();        // the same complete day as the other reports
   // "today" in this report means the latest day in the data — named, not assumed
   const dayLbl = rpDayLabel(maxDate), dayShort = maxDate.toLocaleDateString('en-US', { weekday: 'short' });
@@ -19203,7 +19239,7 @@ function rpBuildStatusReport() {
     '<tr>' + ['Doctor', 'Practice', 'Location', 'Last case', 'Days since', 'Rev (90d)'].map(t =>
       '<th style="text-align:left;padding:7px 12px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#5c7179;border-bottom:1px solid #dbe6e9">' + t + '</th>').join('') + '</tr>' +
     list.map(rpDocRow).join('') + '</table>';
-  const ROSTER_CAP = 25;   // DL65: was 100 — the rest are a link away
+  const ROSTER_CAP0 = 25;   // DL65: was 100 — the rest are a link away (DL112: the link opens all of them)
   const rpRosterRow = d =>
     '<tr><td style="padding:5px 10px;border-bottom:1px solid #eef4f6;font-size:12px"><b style="color:#12303a">' + dia(d) + esc(d.name) + '</b>' + quietMarkEmail(RQ0.get(d.drId)) + '</td>' +
     '<td style="padding:5px 10px;border-bottom:1px solid #eef4f6;font-size:12px">' + esc(d.practice || '—') + '</td>' +
@@ -19279,11 +19315,12 @@ function rpBuildStatusReport() {
       h += '<div style="' + RP_F + 'font-size:12px;font-weight:700;color:#12303a;margin:6px 0 4px">Added ' + dayLbl + '</div>' + rpDocTable(adds);
     }
     // Full roster so the team can cater to every doctor currently in this bucket
+    const ROSTER_CAP = rpCap(ROSTER_CAP0, 'cat-' + cat.key);
     const roster = inCat.slice(0, ROSTER_CAP);
     if (roster.length) {
-      h += '<div style="' + RP_F + 'font-size:12px;font-weight:700;color:#12303a;margin:10px 0 4px">Everyone in this category' +
+      h += '<div id="' + rpSecId('cat-' + cat.key) + '" style="' + RP_F + 'font-size:12px;font-weight:700;color:#12303a;margin:10px 0 4px">Everyone in this category' +
         (inCat.length > ROSTER_CAP ? ' <span style="font-weight:500;color:#5c7179">(top ' + ROSTER_CAP + ' of ' + inCat.length + ' by 90-day revenue)</span>' : '') + '</div>' + rpRosterTable(roster) +
-        (inCat.length > ROSTER_CAP ? rpMoreLink(inCat.length - ROSTER_CAP, 'doctors in this category', 'status') : '');
+        (inCat.length > ROSTER_CAP ? rpMoreLink(inCat.length - ROSTER_CAP, 'doctors in this category', 'status', 'cat-' + cat.key) : '');
     }
   });
 
@@ -19473,10 +19510,11 @@ function rpEmpSection(w, rows) {
     ? fmtDate(w.curTo) + ' vs ' + fmtDate(w.prvTo)
     : 'last ' + w.n + ' days (' + fmtDate(w.curFrom) + ' – ' + fmtDate(w.curTo) + ') vs prior ' + w.n;
 
-  let h = '<div style="' + RP_F + 'margin:22px 0 8px">' +
+  const cap = rpCap(w.cap, w.key);
+  let h = '<div id="' + rpSecId(w.key) + '" style="' + RP_F + 'margin:22px 0 8px">' +
     '<div style="font-size:16px;font-weight:800;color:#12303a">' + w.label + ' — per employee</div>' +
     '<div style="font-size:12px;color:#5c7179">' + esc(window) +
-    (list.length > w.cap ? ' · top ' + w.cap + ' of ' + list.length + ' by units — full list below' : '') +
+    (list.length > cap ? ' · top ' + cap + ' of ' + list.length + ' by units — the rest in the dashboard' : '') +
     '</div></div>';
 
   if (!list.length) {
@@ -19504,8 +19542,8 @@ function rpEmpSection(w, rows) {
      eight people fill a screen; at twenty it would be unreadable.
      NOTE: <details> is ignored by Outlook and some webmail — there every block
      renders already open, which is still a complete and correct report. */
-  const shown = list.slice(0, w.cap);
-  const rest  = list.slice(w.cap);
+  const shown = list.slice(0, cap);
+  const rest  = list.slice(cap);
 
   const th = (c, right) => '<th style="padding:8px 10px;text-align:' + (right ? 'right' : 'left') +
     ';font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:#fff">' + c + '</th>';
@@ -19539,7 +19577,9 @@ function rpEmpSection(w, rows) {
           (top ? ' <span style="color:#5c7179;font-weight:500">— top: ' + esc(top[0]) + ' ' + topPct + '%</span>' : '') +
         '</summary>' +
         '<table role="presentation" style="width:100%;border-collapse:collapse;font-size:12px;margin-top:6px">' +
-        mix.map(([name, v]) => {
+        // DL112: the top 8 products each — a full mix of ~30 per person, for every person in all four
+        // periods, made this email 1.5 MB on its own (Gmail cuts a message off after ~100 KB)
+        mix.slice(0, rpCap(8, w.key)).map(([name, v]) => {
           const pct = e.units ? Math.round(v.units / e.units * 100) : 0;
           return '<tr>' +
             '<td style="padding:2px 0;color:#2c444c;width:52%">' + esc(name) + '</td>' +
@@ -19548,6 +19588,7 @@ function rpEmpSection(w, rows) {
             '<td style="padding:2px 0;text-align:right;color:#12303a;font-weight:600;width:12%">' + v.units.toLocaleString() + '</td>' +
             '<td style="padding:2px 0;text-align:right;color:#5c7179;width:8%">' + pct + '%</td></tr>';
         }).join('') +
+        (mix.length > rpCap(8, w.key) ? '<tr><td colspan="4" style="padding:3px 0 0;color:#5c7179">+ ' + (mix.length - 8) + ' more product' + (mix.length - 8 === 1 ? '' : 's') + ' — in the dashboard</td></tr>' : '') +
         '</table></details></td></tr>';
     }
     return h;
@@ -19559,7 +19600,7 @@ function rpEmpSection(w, rows) {
 
   h += tableOf(shown);
 
-  if (rest.length) h += rpMoreLink(rest.length, rest.length === 1 ? 'person' : 'people', 'empgrid');
+  if (rest.length) h += rpMoreLink(rest.length, rest.length === 1 ? 'person' : 'people', 'empgrid', w.key);
   return h;
 }
 
@@ -19576,6 +19617,8 @@ async function rpBuildEmployeeReport() {
   let maxD = null;
   rows.forEach(r => { const d = prodDate(r.scan_in_date); if (d && (!maxD || d > maxD)) maxD = d; });
   maxD = maxD || new Date();
+  if (RP_FULL && RP_FULL.day) maxD = RP_FULL.day;   // DL112: a "see them all" link rebuilds the report's own day
+  rpBegin('employees', maxD);
 
   let h = rpHead('Daily Employee Production',
                  'Units, cases and product mix per person', maxD);
@@ -19835,6 +19878,8 @@ function rpReportDay() {
    loads the day as it happens — is never reported: reports always cover the
    last COMPLETE business day (yesterday; Friday on a Monday). */
 function rpTodayStart() {
+  // DL112: rebuilding a report for a "see them all" link — its day is the last one counted
+  if (RP_FULL && RP_FULL.day) { const d = RP_FULL.day; return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1); }
   const day = d => { const t = d.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }).split('-').map(Number); return new Date(t[0], t[1] - 1, t[2]); };
   const today = day(new Date());
   // …and never a day that hadn't ended when the data was LOADED: a copy taken on
@@ -19854,6 +19899,7 @@ function rpDayLabel(d) { return d.toLocaleDateString('en-US', { weekday: 'short'
 const GR_STATUS = [['current', 'Current', '#145c33', '#dcf3e4'], ['new', 'New', '#075985', '#e2f3f6'], ['winback', 'Winback', '#6b21a8', '#f3e8ff'],
                    ['falloff', 'Falloff', '#7c4a06', '#fbf0d4'], ['inactive', 'Inactive', '#a92e28', '#fbe3e1']];
 function rpListBody(G, icon, label, rosterCap) {
+  const lk = /silver/i.test(label) ? 'silver' : 'gold';   // DL112: names this list's sections for the links
   const day = rpReportDay(), prevDay = retPrevBizDay(day), F = RP_F;
   const now = new Map(), before = new Map();
   computeDoctorStatus(day).forEach(d => { if (G.has(d.drId)) now.set(d.drId, d); });
@@ -19908,9 +19954,9 @@ function rpListBody(G, icon, label, rosterCap) {
   // 3. needs a call
   const call = docs.filter(d => quietRank(Q.get(d.drId)) > 0)
     .sort((a, b) => quietRank(Q.get(b.drId)) - quietRank(Q.get(a.drId)) || Q.get(a.drId).bd - Q.get(b.drId).bd);
-  h += sec('Needs a call — ' + call.length, 'every ' + label + ' doctor showing a !, red first; within each colour, the most recent to cross the line first');
-  const lTab = /silver/i.test(label) ? 'silver' : 'golden', CALL_CAP = 25;
-  h += call.length ? table(heads, call.slice(0, CALL_CAP).map(fullRow)) + (call.length > CALL_CAP ? rpMoreLink(call.length - CALL_CAP, label + ' doctors needing a call', lTab) : '')
+  h += '<div id="' + rpSecId(lk + '-call') + '"></div>' + sec('Needs a call — ' + call.length, 'every ' + label + ' doctor showing a !, red first; within each colour, the most recent to cross the line first');
+  const lTab = /silver/i.test(label) ? 'silver' : 'golden', CALL_CAP = rpCap(25, lk + '-call');
+  h += call.length ? table(heads, call.slice(0, CALL_CAP).map(fullRow)) + (call.length > CALL_CAP ? rpMoreLink(call.length - CALL_CAP, label + ' doctors needing a call', lTab, lk + '-call') : '')
                    : nil('Every ' + label + ' doctor has sent a case in the last 5 business days.');
 
   // 4. everyone, by status
@@ -19918,16 +19964,18 @@ function rpListBody(G, icon, label, rosterCap) {
   GR_STATUS.forEach(([k]) => {
     const list = docs.filter(d => d.status === k).sort((a, b) => (rev90.get(b.drId) || 0) - (rev90.get(a.drId) || 0));
     if (!list.length) return;
-    const shown = rosterCap ? list.slice(0, rosterCap) : list;
-    h += '<div style="' + F + 'font-size:13px;font-weight:800;color:#12303a;margin:12px 0 6px">' + chip(k) + ' ' + list.length + ' doctor' + (list.length === 1 ? '' : 's') +
+    const rc = rosterCap ? rpCap(rosterCap, lk + '-' + k) : 0;   // DL112: the clicked status shows everyone
+    const shown = rc ? list.slice(0, rc) : list;
+    h += '<div id="' + rpSecId(lk + '-' + k) + '" style="' + F + 'font-size:13px;font-weight:800;color:#12303a;margin:12px 0 6px">' + chip(k) + ' ' + list.length + ' doctor' + (list.length === 1 ? '' : 's') +
       (shown.length < list.length ? ' <span style="font-weight:500;color:#5c7179">(top ' + shown.length + ' shown)</span>' : '') + '</div>' + table(heads, shown.map(fullRow)) +
-      (shown.length < list.length ? rpMoreLink(list.length - shown.length, label + ' doctors', lTab) : '');
+      (shown.length < list.length ? rpMoreLink(list.length - shown.length, label + ' doctors', lTab, lk + '-' + k) : '');
   });
   const missing = G.size - docs.length;
   if (missing > 0) h += nil(missing + ' ' + label + ' doctor' + (missing === 1 ? ' has' : 's have') + ' no cases in the current state/group filters.');
   return h;
 }
 function rpBuildGoldenReport() {
+  rpBegin('golden', rpReportDay());
   return rpHead('Golden &amp; 🥈 Silver List Report', 'Your Golden and Silver doctors — where each one stands, who moved, and who needs a call', rpReportDay(), 'golden') +
     rpIncompleteNote() + quietKeyEmail() + rpListBody(goldenIds(), '⭐', 'Golden List', 25) + rpListBody(silverIds(), '🥈', 'Silver List', 15);
 }
@@ -19939,6 +19987,7 @@ function rpBuildGoldenReport() {
    against the period before; every case remade that day; and, for the last 30
    business days, the products, specific reasons and doctors with the most. */
 function rpBuildRemakesReport() {
+  rpBegin('remakes', rpReportDay());
   const day = rpReportDay(), biz = rpBizContext(), F = RP_F, Q = quietInfo(day);
   const rowsIn = (a, b) => rawByGroupState().filter(r => { if (!r.anchorDate) return false; const o = biz.map[rpBizFoldDay(r.anchorDate)]; return o != null && o >= a && o <= b; });
   const W = { day: [rmkRollup(rowsIn(0, 0)), rmkRollup(rowsIn(1, 1))], week: [rmkRollup(rowsIn(0, 6)), rmkRollup(rowsIn(7, 13))], month: [rmkRollup(rowsIn(0, 29)), rmkRollup(rowsIn(30, 59))] };
@@ -19986,18 +20035,21 @@ function rpBuildRemakesReport() {
 
   // 3. the last 30 business days in brief
   const M = W.month[0], S = rmkSections(M), spec = M.remade - M.vague;
-  h += sec('Last 30 business days — products remade most', 'top 10');
-  h += S.prods.length ? table(['Product', 'Remade units', 'Remake rate', 'Top reason'], S.prods.sort((a, b) => b.rem - a.rem).slice(0, 10).map(x => '<tr>' +
+  // DL112: each top-10 list now says how many there are and links to all of them
+  const C10 = k => rpCap(10, k), topNote = (n, k) => n > C10(k) ? 'top ' + C10(k) + ' of ' + n : n > 10 ? 'all ' + n : '';
+  const more = (n, noun, k) => n > C10(k) ? rpMoreLink(n - C10(k), noun, 'remakes', k) : '';
+  h += '<div id="' + rpSecId('m-prods') + '"></div>' + sec('Last 30 business days — products remade most', topNote(S.prods.length, 'm-prods'));
+  h += S.prods.length ? table(['Product', 'Remade units', 'Remake rate', 'Top reason'], S.prods.sort((a, b) => b.rem - a.rem).slice(0, C10('m-prods')).map(x => '<tr>' +
       td('<b style="color:#12303a">' + esc(x.name) + '</b><div style="font-size:11px;color:#5c7179">' + esc(x.cat) + '</div>') + td(fmtN(x.rem), true) + td(pct(x.rate), true) +
-      td(rmkTop(x.reasons) ? esc(rmkTop(x.reasons)) : '<span style="color:#8a9ca3">—</span>') + '</tr>')) : nil('No remakes in the last 30 business days.');
-  h += sec('Last 30 business days — top reasons', (M.vague ? fmtN(M.vague) + ' remade units (' + pct(M.remade ? M.vague / M.remade : 0) + ') had no specific reason and aren’t listed' : ''));
-  h += S.reasons.length ? table(['Reason', 'Remade units', 'Share', 'Products most remade for it'], S.reasons.sort((a, b) => b.rem - a.rem).slice(0, 10).map(x => '<tr>' +
-      td('<b style="color:#12303a">' + esc(x.name) + '</b>') + td(fmtN(x.rem), true) + td(pct(spec ? x.rem / spec : 0), true) + td('<span style="color:#5c7179">' + esc(x.prods) + '</span>') + '</tr>')) : nil('No specific reasons recorded.');
-  h += sec('Last 30 business days — doctors with the most remakes', 'top 10');
-  h += S.docs.length ? table(['Doctor', 'Remade units', 'Remake rate', 'Last remake', 'Top reason'], S.docs.sort((a, b) => b.rem - a.rem).slice(0, 10).map(x => '<tr>' +
+      td(rmkTop(x.reasons) ? esc(rmkTop(x.reasons)) : '<span style="color:#8a9ca3">—</span>') + '</tr>')) + more(S.prods.length, 'products', 'm-prods') : nil('No remakes in the last 30 business days.');
+  h += '<div id="' + rpSecId('m-reasons') + '"></div>' + sec('Last 30 business days — top reasons', [topNote(S.reasons.length, 'm-reasons'), M.vague ? fmtN(M.vague) + ' remade units (' + pct(M.remade ? M.vague / M.remade : 0) + ') had no specific reason and aren’t listed' : ''].filter(Boolean).join(' · '));
+  h += S.reasons.length ? table(['Reason', 'Remade units', 'Share', 'Products most remade for it'], S.reasons.sort((a, b) => b.rem - a.rem).slice(0, C10('m-reasons')).map(x => '<tr>' +
+      td('<b style="color:#12303a">' + esc(x.name) + '</b>') + td(fmtN(x.rem), true) + td(pct(spec ? x.rem / spec : 0), true) + td('<span style="color:#5c7179">' + esc(x.prods) + '</span>') + '</tr>')) + more(S.reasons.length, 'reasons', 'm-reasons') : nil('No specific reasons recorded.');
+  h += '<div id="' + rpSecId('m-docs') + '"></div>' + sec('Last 30 business days — doctors with the most remakes', topNote(S.docs.length, 'm-docs'));
+  h += S.docs.length ? table(['Doctor', 'Remade units', 'Remake rate', 'Last remake', 'Top reason'], S.docs.sort((a, b) => b.rem - a.rem).slice(0, C10('m-docs')).map(x => '<tr>' +
       td('<b style="color:#12303a">' + goldMarkEmail(x._dr) + esc(x.name || '') + '</b>' + quietMarkEmail(Q.get(x._dr)) + '<div style="font-size:11px;color:#5c7179">' + esc(x.practice || '') + '</div>') +
       td(fmtN(x.rem), true) + td(pct(x.rate) + '<div style="font-size:11px;color:#5c7179">of ' + fmtN(x.units) + ' units</div>', true) + td(x.last ? esc(fmtDateShort(x.last)) : '—') +
-      td(rmkTop(x.reasons) ? esc(rmkTop(x.reasons)) : '<span style="color:#8a9ca3">—</span>') + '</tr>')) : nil('No remakes in the last 30 business days.');
+      td(rmkTop(x.reasons) ? esc(rmkTop(x.reasons)) : '<span style="color:#8a9ca3">—</span>') + '</tr>')) + more(S.docs.length, 'doctors', 'm-docs') : nil('No remakes in the last 30 business days.');
   return h;
 }
 
@@ -20132,8 +20184,66 @@ async function rpPost(action) {
   }
 }
 
+/* DL112 — a link's report, rebuilt for the day it describes with nothing cut, shown in the
+   Reports tab's preview and scrolled to the list that was clicked. */
+const RP_BUILDERS = { doctors: () => rpBuildDoctorReport(), products: () => rpBuildProductReport(), status: () => rpBuildStatusReport(),
+                      golden: () => rpBuildGoldenReport(), remakes: () => rpBuildRemakesReport(), employees: () => rpBuildEmployeeReport() };
+const RP_NAMES = { doctors: 'Daily Customer Report', products: 'Daily Product Report', status: 'Status Changes Report',
+                   golden: 'Golden & Silver List Report', remakes: 'Daily Remakes Report', employees: 'Daily Employee Production' };
+const RP_PREVIEW_KEY = { doctors: 'doctors', products: 'products', status: 'status', golden: 'golden', remakes: 'remakes', employees: 'employees' };
+async function rpOpenFull(q) {
+  const key = q.get('r') || '', sec = q.get('s') || '', m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(q.get('d') || '');
+  if (!RP_BUILDERS[key] || !APP.raw || !APP.raw.length) return false;
+  const day = m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+  const act = document.querySelector('.tab-btn.active');
+  if (!act || act.dataset.tab !== 'reports') switchTab('reports');
+  const box = document.getElementById('rpPreview'); if (!box) return false;
+  box.style.maxHeight = '78vh';
+  box.innerHTML = '<div style="padding:18px;color:#5c7179;font-size:13px">Building the full ' + esc(RP_NAMES[key]) + '…</div>';
+  box.scrollIntoView({ block: 'start', behavior: 'auto' });
+  await new Promise(r => setTimeout(r, 30));   // let the note paint before the work
+  // the report's own Group / State scope, put back afterwards
+  const f = APP.filters, g = q.get('g') || '', st = q.get('st') || '';
+  const swap = (f.group || '') !== g || (f.state || '') !== st;
+  const saved = swap ? { derived: APP.derived, group: f.group, state: f.state } : null;
+  let html = '', err = '';
+  try {
+    if (swap) { APP.derived = {}; f.group = g || (saved.group ? '' : saved.group); f.state = st || (saved.state ? '' : saved.state); }
+    if (key === 'status') await keyAcctLoad();
+    RP_FULL = { day, sec };
+    html = await RP_BUILDERS[key]();
+  } catch (e) { err = e && e.message || String(e); }
+  finally {
+    RP_FULL = null;
+    if (saved) { APP.derived = saved.derived; f.group = saved.group; f.state = saved.state; }
+  }
+  if (err) { box.innerHTML = '<div style="padding:18px;color:#c2362f;font-size:13px">Could not build the full report: ' + esc(err) + '</div>'; return true; }
+  const dayTxt = day ? day.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'the latest day';
+  box.innerHTML = '<div style="' + RP_F + 'position:sticky;top:-14px;z-index:2;margin:-14px -14px 12px;padding:10px 14px;background:#e8f6f7;border-bottom:1px solid #bfe3e7;font-size:13px;color:#12303a;display:flex;gap:10px;align-items:center;flex-wrap:wrap">' +
+    '<span><b>' + esc(RP_NAMES[key]) + '</b> for <b>' + esc(dayTxt) + '</b> — ' + (sec ? 'the list you opened shows every row; the others keep their top rows and links' : 'every row, nothing cut') + (g || st ? ' · ' + esc([g && 'Group: ' + g, st && 'State: ' + st].filter(Boolean).join(' · ')) : '') + '</span>' +
+    '<button class="btn-text" id="rpFullBack" style="margin-left:auto">Back to the email version</button></div>' + html;
+  const back = document.getElementById('rpFullBack');
+  if (back) back.onclick = () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} rpPreview(RP_PREVIEW_KEY[key]); };
+  const t = sec ? document.getElementById('rp-' + key + '-' + sec.replace(/[^a-z0-9-]/gi, '')) : null;
+  box.scrollTop = t ? Math.max(0, t.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 48) : 0;
+  return true;
+}
+/* "#rp?…" → the full report; "#prodgrid", "#golden"… → that tab. Read when the page loads
+   (a link from an email) AND whenever the part after the # changes (a link clicked in the
+   preview — before DL112 that did nothing). */
+function rpRouteHash(h) {
+  h = String(h == null ? location.hash : h).replace(/^#/, '');
+  if (!h || !APP.raw || !APP.raw.length) return false;
+  if (/^rp\?/.test(h)) { rpOpenFull(new URLSearchParams(h.slice(3))); return true; }
+  const tab = h.replace(/[^a-z]/gi, '');
+  if (tab && document.querySelector('#tabsBar .tab-btn[data-tab="' + tab + '"]')) { switchTab(tab); return true; }
+  return false;
+}
+addEventListener('hashchange', () => { try { rpRouteHash(); } catch (e) { console.error(e); } });
+
 async function rpPreview(which) {
   const box = document.getElementById('rpPreview');
+  box.style.maxHeight = '';   // DL112: the full-report view is taller
   // The visit report reads from Supabase rather than the uploaded case file, so
   // it is the one preview that has to wait on a fetch.
   if (which === 'visits') {
@@ -20186,7 +20296,7 @@ function renderReports() {
     <div class="section-header">
       <div>
         <div class="section-title">Daily Email Reports</div>
-        <div class="section-sub">Daily Customer, Product, and Status-Changes reports — emailed automatically every night.</div>
+        <div class="section-sub">Daily Customer, Product, Status-Changes and other reports — emailed automatically at 11 am (Chicago).</div>
       </div>
       <div class="section-actions">
         <button class="btn-text" id="rpDl">⬇ Download reports as HTML</button>
@@ -20199,7 +20309,7 @@ function renderReports() {
       Weekend-dated cases are counted with the preceding Friday, and days with no invoicing (weekends, holidays) are skipped entirely. The <b>Customer</b> and <b>Product</b> reports show those trends for revenue,
       units, remake % and turnaround — total change and % change, overall and per client / per product — and the
       <b>Status Changes report</b> lists doctors added that day to New, Winback, Falloff and Inactive (same rules as the
-      Status tab and the Bridge). <b>Sent automatically at 11 am (Chicago) every day</b>, right after a fresh Pilot pull. Reports always cover the <b>last complete business day</b> — yesterday, or Friday on a Monday; a day still in progress is never reported. <b>Push today's reports</b> and
+      Status tab and the Bridge). <b>Sent automatically at 11 am (Chicago) the morning after each day with invoicing</b> — Friday's reports go out Saturday morning, and nothing goes out on a Monday or after a closed day — right after a fresh Pilot pull. Reports always cover the <b>last complete business day</b>; a day still in progress is never reported. <b>Push today's reports</b> and
       <b>Send now</b> still work any time — Send now emails immediately.</div>
 
     <div class="card">
@@ -20240,7 +20350,7 @@ function renderReports() {
 
     <div class="card">
       <div class="sb-card-title"><span class="sb-stepnum">2</span> Preview</div>
-      <div class="sb-hint">Exactly what lands in the inbox. Per-entity tables are sorted by biggest revenue swing; each list shows its <b>top 25</b>, then a link to see the rest in the dashboard — so emails stay small enough to open quickly on a phone.</div>
+      <div class="sb-hint">Exactly what lands in the inbox. Per-entity tables are sorted by biggest revenue swing; each list shows its <b>top 25</b>, then a link that opens every row of it, for the same day, here in the dashboard — so emails stay small enough to open quickly on a phone.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn-text" id="rpPrevDoc">Customer report</button>
         <button class="btn-text" id="rpPrevProd">Product report</button>
@@ -20268,6 +20378,16 @@ function renderReports() {
   document.getElementById('rpPrevRmk').onclick = () => rpPreview('remakes');
   document.getElementById('rpPrevVisits').onclick = () => rpPreview('visits');
   document.getElementById('rpPrevEmp').onclick = () => rpPreview('employees');
+  /* DL112: a link in the preview that points back at this dashboard opens here, every time —
+     clicking the same "see them all" twice changes nothing after the #, so the page would not hear it */
+  document.getElementById('rpPreview').addEventListener('click', e => {
+    const a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    let u; try { u = new URL(a.getAttribute('href'), location.href); } catch (x) { return; }
+    if (!u.hash || u.origin + u.pathname !== location.origin + location.pathname) return;
+    e.preventDefault();
+    try { history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (x) {}
+    rpRouteHash(u.hash);
+  });
   kaRenderCard();
   document.getElementById('rpPush').onclick = () => rpPost('saveReports');
   document.getElementById('rpSend').onclick = () => rpPost('sendNow');
