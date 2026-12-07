@@ -14,12 +14,20 @@ name: Daily reports
 
 on:
   schedule:
-    # GitHub's clock is UTC and ignores daylight saving, so two times — the
-    # script only acts between 11 am and 3 pm Chicago, and only once a day:
-    #   16:05 UTC = 11:05 am CDT (summer)  ·  10:05 am CST (winter: skipped)
-    #   17:05 UTC = 12:05 pm CDT (summer: already sent, skipped)  ·  11:05 am CST (winter)
+    # GitHub's clock is UTC and ignores daylight saving, and GitHub starts scheduled
+    # runs late (hours, at busy times) or now and then not at all. So several times —
+    # the script only acts between 11 am and 8 pm Chicago, and only once a day, so every
+    # run after the one that sends just stops ("already sent this morning"):
+    #   16:05 UTC = 11:05 am CDT (summer)  ·  10:05 am CST (winter: too early, skipped)
+    #   17:05 UTC = 12:05 pm CDT           ·  11:05 am CST (winter)
+    #   19:05 UTC =  2:05 pm CDT           ·   1:05 pm CST   ← backups, in case GitHub
+    #   21:05 UTC =  4:05 pm CDT           ·   3:05 pm CST     dropped or delayed the
+    #   23:05 UTC =  6:05 pm CDT           ·   5:05 pm CST     earlier ones
     - cron: '5 16 * * *'
     - cron: '5 17 * * *'
+    - cron: '5 19 * * *'
+    - cron: '5 21 * * *'
+    - cron: '5 23 * * *'
   workflow_dispatch:
     inputs:
       force:
