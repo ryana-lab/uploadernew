@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.07-DL112</title>
+<title>Lab Sales Dashboard v2026.12.07-DL113</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2646,7 +2646,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL112 · 2026-12-07';
+const BUILD_ID = 'DL113 · 2026-12-07';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -20053,6 +20053,137 @@ function rpBuildRemakesReport() {
   return h;
 }
 
+/* ══ 📋 DAILY REPORT (Dec 2026) — modelled on the lab-performance (Looker) report ══════════════
+   Built from Pilot's CASES (lab.cases, filled by the morning pull), worked out by the database in one
+   call (lab_daily_report) and laid out here as an email:
+     • units released to production, by the lab's product type — the last 7 business days and by month
+     • on-time shipping against Pilot's ship-by date ("the day it must ship to arrive by its due date"):
+       on or before = on time · one business day after = 1 day late · later = late
+     • what was due to ship on the report day and didn't — goes out overnight today — and last week's late cases
+     • remakes: every one of them, then by reason — combined first, then Lab and Dr. separately.
+       A Dr. remake is one whose reason names "Dr" (or "Doctor"); every other remake is the lab's,
+       including a remake with no reason given.
+   No case numbers and no patient data: Pilot's patient field never leaves the morning pull.
+   Opt-in: only the people in its own recipients box receive it. */
+async function rpBuildDailyReport() {
+  const day = rpReportDay(); rpBegin('daily', day);
+  const F = RP_F;
+  let h = rpHead('Daily Report', 'Units, on-time shipping, late cases and remakes — from Pilot’s cases', day, 'reports');
+  h = h.replace('Invoiced business days only (Mon–Fri)', 'Business days (Mon–Fri) · Pilot cases');
+  const note = (t, warn) => '<div style="' + F + 'padding:14px 16px;background:' + (warn ? '#fbf0d4' : '#f6fafb') + ';border:1px solid ' + (warn ? '#e59a1a' : '#dbe6e9') + ';border-radius:10px;font-size:13px;color:' + (warn ? '#5f3906' : '#3f565e') + ';margin-bottom:12px">' + t + '</div>';
+  const db = pgClient();
+  if (!db) return h + note('Not connected to the database — sign in on the dashboard to build the Daily Report.', true);
+  let R = null;
+  try { const { data, error } = await db.rpc('lab_daily_report', { p_day: isoDate(day) }); if (error) throw new Error(error.message); R = data; }
+  catch (e) { return h + note('Could not build the Daily Report: ' + esc(String(e.message || e)), true); }
+  if (!R || !R.meta || !R.meta.cases) return h + note('No case data from Pilot yet. The morning Pilot pull starts collecting it; the first full report follows the next pull.', true);
+
+  const D = s => { if (!s) return '—'; const t = String(s).slice(0, 10).split('-'); return esc(fmtDateShort(new Date(+t[0], t[1] - 1, +t[2]))); };
+  const MO = s => { const t = String(s).slice(0, 10).split('-'); return esc(new Date(+t[0], t[1] - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })); };
+  const DOW = s => { const t = String(s).slice(0, 10).split('-'); return esc(new Date(+t[0], t[1] - 1, +t[2]).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })); };
+  const pc = (a, b) => b ? (a / b * 100).toFixed(1) + '%' : '—';
+  const th = (l, right) => '<th style="text-align:' + (right ? 'right' : 'left') + ';padding:7px 10px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#5c7179;border-bottom:1px solid #dbe6e9">' + l + '</th>';
+  const td = (v, right, x) => '<td style="padding:6px 10px;border-bottom:1px solid #eef4f6;font-size:12.5px;vertical-align:top' + (right ? ';text-align:right' : '') + (x ? ';' + x : '') + '">' + v + '</td>';
+  const table = (heads, rows) => '<table cellpadding="0" cellspacing="0" style="' + F + 'width:100%;border-collapse:collapse;background:#fff;border:1px solid #dbe6e9;border-radius:10px;margin-bottom:8px"><tr>' +
+    heads.map(x => Array.isArray(x) ? th(x[0], x[1]) : th(x)).join('') + '</tr>' + rows.join('') + '</table>';
+  const sec = (t, note2, id) => '<div' + (id ? ' id="' + rpSecId(id) + '"' : '') + ' style="' + F + 'font-size:15px;font-weight:800;color:#12303a;margin:22px 0 8px">' + t +
+    (note2 ? ' <span style="font-weight:500;font-size:11px;color:#5c7179">' + note2 + '</span>' : '') + '</div>';
+  const sub = t => '<div style="' + F + 'font-size:12.5px;font-weight:800;color:#12303a;margin:12px 0 6px">' + t + '</div>';
+  const nil = t => '<div style="' + F + 'font-size:12px;color:#5c7179;font-style:italic;margin-bottom:6px">' + t + '</div>';
+  const bar = (parts, max) => '<div style="display:flex;height:9px;border-radius:5px;overflow:hidden;background:#eef4f6;width:' + Math.max(4, Math.round(100 * parts.reduce((t, p) => t + p[0], 0) / (max || 1))) + '%">' +
+    parts.filter(p => p[0] > 0).map(p => '<div style="background:' + p[1] + ';width:' + (100 * p[0] / (parts.reduce((t, q) => t + q[0], 0) || 1)) + '%"></div>').join('') + '</div>';
+  const GRN = '#15803d', AMB = '#c27a0e', RED = '#c2362f', GRY = '#8a9ca3';
+  const sideChip = sd => sd === 'dr' ? '<span style="display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#4a5fd0;background:#eef0fb">Dr.</span>'
+                                     : '<span style="display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#a92e28;background:#fbeceb">Lab</span>';
+  const dayLbl = rpDayLabel(day);
+  const types = (R.types || []).slice(0, 5), TC = ['#0f8b99', '#4a5fd0', '#c27a0e', '#7650cf', '#15803d'];
+  const otherOf = by => Object.keys(by || {}).filter(k => !types.includes(k)).reduce((t, k) => t + (+by[k] || 0), 0);
+
+  // history note: months before the first case read are not complete
+  if (R.meta.first_day && String(R.meta.first_day) > isoDate(new Date(day.getFullYear(), day.getMonth() - 6, 1)))
+    h += note('Pilot case history in the dashboard starts on <b>' + D(R.meta.first_day) + '</b>, so earlier days and months are not complete yet. A one-time fill (Actions → “Pilot daily pull” → Run workflow, cases days back 200) brings in the last months.');
+
+  // 1. at a glance — the report day
+  const od = (R.ontime_daily || []).find(x => String(x.day).slice(0, 10) === isoDate(day)) || { n: 0, on_time: 0, one_late: 0, late: 0, due_unshipped: 0 };
+  const ud = (R.units_daily || []).find(x => String(x.day).slice(0, 10) === isoDate(day)) || { total: 0 };
+  const RS = (R.remakes && R.remakes.summary) || {}, rd = RS.day || { n: 0, lab: 0, dr: 0, base: 0 };
+  const tile = (label, v, subl, color) => '<td style="background:#eef4f6;border-radius:10px;padding:10px 12px;width:25%;vertical-align:top">' +
+    '<div style="font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#5c7179;font-weight:700">' + label + '</div>' +
+    '<div style="font-size:20px;font-weight:800;color:' + (color || '#12303a') + '">' + v + '</div><div style="font-size:11px;color:#5c7179">' + subl + '</div></td>';
+  h += sec('At a glance — ' + esc(dayLbl));
+  h += '<table role="presentation" style="' + F + 'width:100%;border-collapse:separate;border-spacing:8px 0;margin:0 -8px 6px"><tr>' +
+    tile('Units released', fmtN(ud.total), 'to production') +
+    tile('Shipped on time', od.n ? pc(od.on_time, od.n) : '—', fmtN(od.on_time) + ' of ' + fmtN(od.n) + ' due to ship', od.n && od.on_time / od.n < 0.95 ? AMB : GRN) +
+    tile('Not shipped yet', fmtN(od.due_unshipped), 'due ' + esc(dayLbl) + ' — send overnight today', od.due_unshipped ? RED : '#12303a') +
+    tile('Remakes', fmtN(rd.n), fmtN(rd.lab) + ' Lab · ' + fmtN(rd.dr) + ' Dr.', rd.lab ? RED : '#12303a') + '</tr></table>';
+
+  // 2. units
+  const typeHeads = types.map(t => [esc(t), 1]).concat(Object.keys((R.units_daily || []).concat(R.units_monthly || []).reduce((o, x) => Object.assign(o, x.by || {}), {})).some(k => !types.includes(k)) ? [['Other', 1]] : []);
+  const hasOther = typeHeads.length > types.length;
+  const maxD = Math.max(1, ...(R.units_daily || []).map(x => +x.total || 0)), maxM = Math.max(1, ...(R.units_monthly || []).map(x => +x.total || 0));
+  const unitRow = (lbl, x, max) => '<tr>' + td('<b style="color:#12303a">' + lbl + '</b>', false, 'white-space:nowrap') + td('<b>' + fmtN(x.total) + '</b>', true) +
+    td(bar(types.map((t, i) => [+(x.by || {})[t] || 0, TC[i]]).concat([[otherOf(x.by), GRY]]), max), false, 'width:26%') +
+    types.map(t => td(fmtN((x.by || {})[t] || 0), true)).join('') + (hasOther ? td(fmtN(otherOf(x.by)), true) : '') + '</tr>';
+  h += sec('Units released to production', 'by the lab’s product type — when a case is released to the lab');
+  h += sub('Last 7 business days') + table(['Day', ['Units', 1], ''].concat(typeHeads), (R.units_daily || []).slice().reverse().map(x => unitRow(DOW(x.day), x, maxD)));
+  h += sub('By month') + table(['Month', ['Units', 1], ''].concat(typeHeads), (R.units_monthly || []).slice().reverse().map((x, i) => unitRow(MO(x.month) + (i === 0 ? ' <span style="font-weight:500;color:#5c7179">(to date)</span>' : ''), x, maxM)));
+
+  // 3. on-time shipping
+  const otRow = (lbl, x) => { const late = (+x.late || 0); return '<tr>' + td('<b style="color:#12303a">' + lbl + '</b>', false, 'white-space:nowrap') + td(fmtN(x.n), true) +
+    td('<b style="color:' + (x.n && x.on_time / x.n < 0.95 ? AMB : GRN) + '">' + (x.n ? pc(x.on_time, x.n) : '—') + '</b>', true) +
+    td(fmtN(x.one_late), true) + td(fmtN(late), true) + td(fmtN(x.due_unshipped || 0), true) +
+    td(x.n ? bar([[+x.on_time || 0, GRN], [+x.one_late || 0, AMB], [late, RED], [+x.due_unshipped || 0, GRY]], x.n) : '', false, 'width:24%') + '</tr>'; };
+  const otHeads = ['', ['Due to ship', 1], ['On time', 1], ['1 day late', 1], ['Late', 1], ['Not shipped yet', 1], ''];
+  h += sec('On-time shipping', 'against Pilot’s ship-by date · on or before it = on time · one business day after = 1 day late · later = late');
+  h += sub('By ship-by day — last 7 business days') + table(['Ship-by day'].concat(otHeads.slice(1)), (R.ontime_daily || []).slice().reverse().map(x => otRow(DOW(x.day), x)));
+  h += sub('By week (ship-by week, Monday start)') + table(['Week of'].concat(otHeads.slice(1)), (R.ontime_weekly || []).slice().reverse().map(x => otRow(D(x.wk), x)));
+
+  // 4. late cases
+  const lateRow = x => '<tr>' + td('<b style="color:#12303a">' + esc(x.doctor || '—') + '</b><div style="font-size:11px;color:#5c7179">' + esc(x.office || '') + '</div>') +
+    td(esc(x.products || '—')) + td(fmtN(x.units), true) + td(D(x.released), false, 'white-space:nowrap') + td(D(x.ship_by), false, 'white-space:nowrap') +
+    td(x.shipped ? D(x.shipped) : '<b style="color:' + RED + '">not shipped</b>', false, 'white-space:nowrap') + td(x.days_late ? '<b style="color:' + (x.days_late > 1 ? RED : AMB) + '">' + x.days_late + '</b>' : '0', true) +
+    td(x.hold ? '<span style="color:' + AMB + '">on hold — ' + esc(x.hold) + '</span>' : esc(x.rep || '')) + '</tr>';
+  const lateHeads = ['Doctor', 'Products', ['Units', 1], 'Released', 'Ship-by', 'Shipped', ['Bus. days late', 1], 'Rep / hold'];
+  const LY = R.late_yesterday || [];
+  h += sec('Due ' + esc(dayLbl) + ' and not shipped on time — ' + LY.length, LY.some(x => !x.shipped) ? 'the ones not shipped yet go out overnight today' : '', 'late-day');
+  h += LY.length ? table(lateHeads, LY.map(lateRow)) : nil('Everything due to ship ' + esc(dayLbl) + ' went out on time.');
+  const LW = R.late_week || [], capW = rpCap(25, 'late-week');
+  h += sec('Last week’s late cases — ' + LW.length, 'ship-by in the 5 business days before ' + esc(dayLbl) + (LW.length > capW ? ' · top ' + capW + ' shown' : ''), 'late-week');
+  h += LW.length ? table(lateHeads, LW.slice(0, capW).map(lateRow)) + (LW.length > capW ? rpMoreLink(LW.length - capW, 'late cases', '', 'late-week') : '') : nil('None — every case due last week shipped on time.');
+
+  // 5. remakes — all of them, then by reason: combined, then Lab and Dr. separately
+  const RM = R.remakes || {};
+  h += sec('Remakes', 'a <b>Dr.</b> remake is one whose reason names “Dr” (or “Doctor”); every other remake — including one with no reason given — is a <b>Lab</b> remake');
+  const W = [['day', esc(dayLbl)], ['week', 'Last 7 business days'], ['mtd', 'Month to date'], ['prev', 'Last month']];
+  const cell = (n, base, u) => '<b style="color:#12303a">' + fmtN(n) + '</b> <span style="color:#5c7179">· ' + pc(n, base) + '</span>' + (u != null ? '<div style="font-size:11px;color:#5c7179">' + fmtN(u) + ' units</div>' : '');
+  h += table(['', ...W.map(w => w[1])], [
+    ['Combined', 'n', 'u'], ['Lab', 'lab', 'lab_u'], ['Dr.', 'dr', 'dr_u']].map(([lbl, k, ku]) => '<tr>' +
+      td('<b style="color:#12303a">' + lbl + '</b>' + (k === 'n' ? '<div style="font-size:11px;color:#5c7179">remake cases · % of new cases</div>' : '')) +
+      W.map(([wk]) => { const x = (RM.summary || {})[wk] || {}; return td(cell(+x[k] || 0, +x.base || 0, +x[ku] || 0)); }).join('') + '</tr>'));
+  const L = RM.list || [], capL = rpCap(25, 'rm-list');
+  h += sub('Every remake — last 7 business days (' + L.length + ')');
+  h += '<div id="' + rpSecId('rm-list') + '"></div>' + (L.length ? table(['Entered', 'Doctor', 'Product remade', 'Reason', 'Lab / Dr.', ['Units', 1], ['Days after shipping', 1]],
+      L.slice(0, capL).map(x => '<tr>' + td(D(x.day), false, 'white-space:nowrap') + td('<b style="color:#12303a">' + esc(x.doctor || '—') + '</b><div style="font-size:11px;color:#5c7179">' + esc(x.office || '') + '</div>') +
+        td(esc(x.products || '—') + (x.round > 1 ? ' <span style="font-size:11px;color:' + RED + ';font-weight:700">remake #' + x.round + '</span>' : '')) +
+        td(x.reasons ? esc(x.reasons) : '<span style="color:' + GRY + '">no reason given</span>') + td(sideChip(x.side)) + td(fmtN(x.units), true) +
+        td(x.days_after != null ? fmtN(x.days_after) : '<span style="color:' + GRY + '">—</span>', true) + '</tr>')) +
+      (L.length > capL ? rpMoreLink(L.length - capL, 'remakes', '', 'rm-list') : '') : nil('No remakes in the last 7 business days.'));
+  const RR = RM.reasons || [];
+  const reasonTable = list => list.length ? table(['Reason', 'Lab / Dr.', [esc(dayLbl), 1], ['Last 7 bus. days', 1], ['Month to date', 1], ['Units (MTD)', 1]],
+      list.map(x => '<tr>' + td('<b style="color:#12303a">' + esc(x.reason) + '</b>') + td(sideChip(x.side)) + td(fmtN(x.day), true) + td(fmtN(x.week), true) + td(fmtN(x.mtd), true) + td(fmtN(x.mtd_u), true) + '</tr>'))
+    : nil('None.');
+  const tot = list => ['day', 'week', 'mtd'].map(k => list.reduce((t, x) => t + (+x[k] || 0), 0));
+  h += sub('By reason — combined') + reasonTable(RR);
+  { const t = tot(RR.filter(x => x.side === 'lab')); h += sub('Lab remakes by reason <span style="font-weight:500;color:#5c7179">· ' + t[0] + ' on ' + esc(dayLbl) + ' · ' + t[1] + ' last 7 bus. days · ' + t[2] + ' month to date</span>') + reasonTable(RR.filter(x => x.side === 'lab')); }
+  { const t = tot(RR.filter(x => x.side === 'dr')); h += sub('Dr. remakes by reason <span style="font-weight:500;color:#5c7179">· ' + t[0] + ' on ' + esc(dayLbl) + ' · ' + t[1] + ' last 7 bus. days · ' + t[2] + ' month to date</span>') + reasonTable(RR.filter(x => x.side === 'dr')); }
+  h += sub('Remake rate by month') + table(['Month', ['New cases', 1], ['All remakes', 1], ['Lab', 1], ['Dr.', 1]], (RM.monthly || []).slice().reverse().map((x, i) => '<tr>' +
+      td('<b style="color:#12303a">' + MO(x.month) + '</b>' + (i === 0 ? ' <span style="color:#5c7179">(to date)</span>' : ''), false, 'white-space:nowrap') + td(fmtN(x.base), true) +
+      td(cell(+x.n || 0, +x.base || 0), true) + td(cell(+x.lab || 0, +x.base || 0), true) + td(cell(+x.dr || 0, +x.base || 0), true) + '</tr>'));
+  h += '<div style="' + F + 'font-size:11px;color:#5c7179;margin-top:10px">Remakes count by the day they were entered; a case with several remade products counts once, and is a Dr. remake only when every remade product’s reason names the doctor. ' +
+       'Rates are remake cases ÷ new (non-remake) cases released in the same period. Ship-by, shipped and released dates are Pilot’s.</div>';
+  return h;
+}
+
 async function rpBuildAll() {
   await keyAcctLoad(true);           // the diamond list, fresh, for the status report
   const asOf = isoDate(rpReportDay());   // the day the reports describe
@@ -20065,7 +20196,8 @@ async function rpBuildAll() {
       { key: 'golden',   subject: 'Golden & 🥈 Silver List Report — ' + rpDayLabel(rpReportDay()), html: rpBuildGoldenReport() },
       { key: 'remakes',  subject: 'Daily Remakes Report — ' + rpDayLabel(rpReportDay()), html: rpBuildRemakesReport() },
       { key: 'visits',   subject: 'Daily Visit Report — ' + rpDayLabel(rpReportDay()),    html: (await rpBuildVisitReport(isoDate(rpReportDay()))).html },
-      { key: 'employees', subject: 'Daily Employee Production', html: await rpBuildEmployeeReport() }
+      { key: 'employees', subject: 'Daily Employee Production', html: await rpBuildEmployeeReport() },
+      { key: 'daily',    subject: 'Daily Report — ' + rpDayLabel(rpReportDay()), html: await rpBuildDailyReport() }   // DL112: opt-in, its own list only
     ]
   };
 }
@@ -20081,7 +20213,7 @@ function rpLog(msg, cls) {
 async function rpPost(action) {
   const recipients = (document.getElementById('rpRcpt').value || '').trim();
   const perReport = {};
-  ['doctors', 'products', 'status', 'golden', 'remakes', 'visits', 'employees'].forEach(k => {
+  ['doctors', 'products', 'status', 'golden', 'remakes', 'visits', 'employees', 'daily'].forEach(k => {
     const el = document.getElementById('rpRcpt_' + k);
     const v = el ? el.value.trim() : '';
     if (v) perReport[k] = v;
@@ -20094,7 +20226,8 @@ async function rpPost(action) {
     rcptGolden: (document.getElementById('rpRcpt_golden') || {}).value || '',
     rcptRemakes: (document.getElementById('rpRcpt_remakes') || {}).value || '',
     rcptVisits: (document.getElementById('rpRcpt_visits') || {}).value || '',
-    rcptEmployees: (document.getElementById('rpRcpt_employees') || {}).value || ''
+    rcptEmployees: (document.getElementById('rpRcpt_employees') || {}).value || '',
+    rcptDaily: (document.getElementById('rpRcpt_daily') || {}).value || ''
   });
   const db = pgClient();
   if (!db) { rpLog('✗ Set your Supabase URL and anon key on the Salesly Bridge tab first', 'err'); return; }
@@ -20106,7 +20239,8 @@ async function rpPost(action) {
   try {
     rpLog(action === 'sendNow' ? 'Building reports and sending now…' : 'Building and storing reports for ' + rpDayLabel(rpReportDay()) + '…');
     const built = await rpBuildAll();
-    built.reports.forEach(r => { r.to = perReport[r.key] || recipients || ''; });
+    // the Daily Report is opt-in: only its own list, never the default one (DL112)
+    built.reports.forEach(r => { r.to = r.key === 'daily' ? (perReport.daily || '') : (perReport[r.key] || recipients || ''); });
 
     // The Apps Script chunked each report's HTML across spreadsheet cells because
     // a cell caps at 50k characters. A text column doesn't, so the reports go in
@@ -20187,10 +20321,11 @@ async function rpPost(action) {
 /* DL112 — a link's report, rebuilt for the day it describes with nothing cut, shown in the
    Reports tab's preview and scrolled to the list that was clicked. */
 const RP_BUILDERS = { doctors: () => rpBuildDoctorReport(), products: () => rpBuildProductReport(), status: () => rpBuildStatusReport(),
-                      golden: () => rpBuildGoldenReport(), remakes: () => rpBuildRemakesReport(), employees: () => rpBuildEmployeeReport() };
+                      golden: () => rpBuildGoldenReport(), remakes: () => rpBuildRemakesReport(), employees: () => rpBuildEmployeeReport(),
+                      daily: () => rpBuildDailyReport() };
 const RP_NAMES = { doctors: 'Daily Customer Report', products: 'Daily Product Report', status: 'Status Changes Report',
-                   golden: 'Golden & Silver List Report', remakes: 'Daily Remakes Report', employees: 'Daily Employee Production' };
-const RP_PREVIEW_KEY = { doctors: 'doctors', products: 'products', status: 'status', golden: 'golden', remakes: 'remakes', employees: 'employees' };
+                   golden: 'Golden & Silver List Report', remakes: 'Daily Remakes Report', employees: 'Daily Employee Production', daily: 'Daily Report' };
+const RP_PREVIEW_KEY = { doctors: 'doctors', products: 'products', status: 'status', golden: 'golden', remakes: 'remakes', employees: 'employees', daily: 'daily' };
 async function rpOpenFull(q) {
   const key = q.get('r') || '', sec = q.get('s') || '', m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(q.get('d') || '');
   if (!RP_BUILDERS[key] || !APP.raw || !APP.raw.length) return false;
@@ -20257,6 +20392,13 @@ async function rpPreview(which) {
   if (which === 'employees') {
     box.innerHTML = '<div style="padding:18px;color:#5c7179;font-size:13px">Loading production…</div>';
     try { box.innerHTML = await rpBuildEmployeeReport(); }
+    catch (e) { box.innerHTML = '<div style="padding:18px;color:#c2362f;font-size:13px">' + esc(e.message) + '</div>'; }
+    box.scrollTop = 0;
+    return;
+  }
+  if (which === 'daily') {   // DL112: reads Pilot's cases from the database
+    box.innerHTML = '<div style="padding:18px;color:#5c7179;font-size:13px">Building the Daily Report…</div>';
+    try { box.innerHTML = await rpBuildDailyReport(); }
     catch (e) { box.innerHTML = '<div style="padding:18px;color:#c2362f;font-size:13px">' + esc(e.message) + '</div>'; }
     box.scrollTop = 0;
     return;
@@ -20337,6 +20479,8 @@ function renderReports() {
       <input class="sync-input" id="rpRcpt_visits" placeholder="e.g. owner@lab.com" value="${esc(cfg.rcptVisits || '')}">
       <label class="sb-label">Employee production → </label>
       <input class="sync-input" id="rpRcpt_employees" placeholder="e.g. production-manager@lab.com" value="${esc(cfg.rcptEmployees || '')}">
+      <label class="sb-label">Daily Report → <span style="font-weight:500;text-transform:none;letter-spacing:0">only the people listed here get it — blank means nobody (it never falls back to the default list)</span></label>
+      <input class="sync-input" id="rpRcpt_daily" placeholder="e.g. owner@lab.com, production@lab.com" value="${esc(cfg.rcptDaily || '')}">
       <div id="rpSaveNote" style="margin-top:10px;font-size:12px;font-weight:600"></div>
     </div>
 
@@ -20359,6 +20503,7 @@ function renderReports() {
         <button class="btn-text" id="rpPrevRmk">Remakes</button>
         <button class="btn-text" id="rpPrevVisits">Daily visits</button>
         <button class="btn-text" id="rpPrevEmp">Employee production</button>
+        <button class="btn-text" id="rpPrevDaily">Daily Report</button>
       </div>
       <div class="rp-preview" id="rpPreview"></div>
     </div>
@@ -20378,6 +20523,7 @@ function renderReports() {
   document.getElementById('rpPrevRmk').onclick = () => rpPreview('remakes');
   document.getElementById('rpPrevVisits').onclick = () => rpPreview('visits');
   document.getElementById('rpPrevEmp').onclick = () => rpPreview('employees');
+  document.getElementById('rpPrevDaily').onclick = () => rpPreview('daily');
   /* DL112: a link in the preview that points back at this dashboard opens here, every time —
      clicking the same "see them all" twice changes nothing after the #, so the page would not hear it */
   document.getElementById('rpPreview').addEventListener('click', e => {
@@ -20401,7 +20547,8 @@ function renderReports() {
   const rpSaveRecipients = () => {
     const patch = {};
     const map = { rpRcpt: 'rcpt', rpRcpt_doctors: 'rcptDoctors', rpRcpt_products: 'rcptProducts',
-                  rpRcpt_status: 'rcptStatus', rpRcpt_golden: 'rcptGolden', rpRcpt_remakes: 'rcptRemakes', rpRcpt_visits: 'rcptVisits', rpRcpt_employees: 'rcptEmployees' };
+                  rpRcpt_status: 'rcptStatus', rpRcpt_golden: 'rcptGolden', rpRcpt_remakes: 'rcptRemakes', rpRcpt_visits: 'rcptVisits', rpRcpt_employees: 'rcptEmployees',
+                  rpRcpt_daily: 'rcptDaily' };
     Object.keys(map).forEach(id => { const v = rpRead(id); if (v !== null) patch[map[id]] = v; });
     if (!Object.keys(patch).length) return;
     const res = sbSaveCfgObj(patch);
