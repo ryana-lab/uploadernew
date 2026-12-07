@@ -26,6 +26,20 @@
 //    DRY_RUN=1            fetch and check only — load nothing
 //    STATUS_FILE          where to write the counts-only run summary
 //    PILOT_API_BASE       default https://api.pilotlms.com/api/v1
+//    CASES=0              skip the case pull (the Daily Report's data)
+//    CASES_DAYS_BACK      cases entered in the last N days (default 21; up to 400 for a first fill)
+//    REMAKE_LOOKUPS_MAX   remakes whose original case is looked up per run (default 150)
+//
+//  THE DAILY REPORT'S CASES (Dec 2026). Besides the two saved reports, the pull reads
+//  Pilot's case list (GET /cases): every case entered in the last CASES_DAYS_BACK days,
+//  plus every case still in production. For each case it keeps ONLY: dates (entered,
+//  released to production, due, ship-by, shipped, invoiced), status, hold, remake flag,
+//  doctor / office / sales rep, and each product line's name, product type, quantity
+//  and remake reason. The patient's name, the doctor's and billing notes, custom fields
+//  and teeth are never copied out of Pilot's answer — the row is built field by field.
+//  For a new remake it also asks for the case it redoes, to know when that one shipped.
+//  The Pilot key needs "Cases read" and "Case Line Items read" for this part. If it is
+//  refused, the invoices and production still load and the log says what to change.
 //  Node 20+, no dependencies.
 // ════════════════════════════════════════════════════════════════════════════
 import { writeFileSync } from 'node:fs';
@@ -38,6 +52,12 @@ const DAYS_BACK = Math.max(1, Math.min(31, parseInt(env.DAYS_BACK || '3', 10) ||
 const PROD_DAYS_BACK = Math.max(1, Math.min(31, parseInt(env.PROD_DAYS_BACK || '14', 10) || 14));
 const DRY_RUN = /^(1|true|yes)$/i.test(env.DRY_RUN || '');
 const CHUNK = 2000;   // rows per staging request — the dashboard's size
+const clampInt = (v, lo, hi, dflt) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : dflt; };
+const CASES_ON = !/^(0|false|no|off)$/i.test(env.CASES || '1');
+const CASES_DAYS_BACK = clampInt(env.CASES_DAYS_BACK, 1, 400, 21);
+const CASES_PAGE = clampInt(env.CASES_PAGE, 10, 500, 100);
+const CASES_MAX_PAGES = clampInt(env.CASES_MAX_PAGES, 1, 2000, 600);
+const REMAKE_LOOKUPS_MAX = clampInt(env.REMAKE_LOOKUPS_MAX, 0, 5000, 150);
 
 // The invoice loader reads exactly these names (salesly_lab_bridge.sql). The
 // reports spell some differently ("Remake_Percent"), so columns are matched
@@ -171,6 +191,108 @@ async function rpc(name, args) {
   }, `database step ${name}`);
 }
 
+// ── Pilot cases → the Daily Report ──────────────────────────────────────────
+const str = v => (v == null ? '' : String(v)).trim();
+const numOr0 = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+const tsOrNull = v => { const t = str(v); return t && !isNaN(Date.parse(t)) ? t : null; };
+// ONE case → the row the database keeps. Built field by field from a whitelist, so nothing
+// else in Pilot's answer (patient, notes, custom fields, teeth…) can come along.
+function caseRow(c) {
+  const items = (Array.isArray(c.caseLineItems) ? c.caseLineItems : [])
+    .filter(li => li && (li.productType == null || li.productType === 'Product'))        // no materials, no shipping
+    .map(li => {
+      const it = { p: str(li.productName || (li.product && li.product.name)), t: str(li.product && li.product.productType), q: numOr0(li.productQuantity) };
+      if (li.isRemake) { it.r = true; it.rr = str(li.remakeReason); }
+      return it;
+    });
+  const cu = c.customer || {};
+  return {
+    case_id: str(c.id), case_number: str(c.caseNumber), status: str(c.status), is_remake: !!c.isRemake,
+    remake_round: Number.isFinite(Number(c.remakeRound)) ? Number(c.remakeRound) : null,
+    created_at: tsOrNull(c.createdAt), released_at: tsOrNull(c.scheduledDate), due_at: tsOrNull(c.dueDate),
+    ship_by_at: tsOrNull(c.autoShipByDate), shipped_at: tsOrNull(c.shippedDate), invoiced_at: tsOrNull(c.invoicedDate),
+    is_on_hold: !!c.isOnHold, hold_reason: str(c.holdReason), case_type: str(c.caseType),
+    customer_name: str(cu.name), doctor_name: str(cu.doctor && cu.doctor.name), office_name: str(cu.office && cu.office.name),
+    office_group: str(cu.office && cu.office.group), sales_rep: str(cu.salesRep && cu.salesRep.fullName),
+    units: items.reduce((t, i) => t + i.q, 0), items
+  };
+}
+const caseHint = e => /HTTP 40[13]/.test(String(e && e.message)) ? ' — the Pilot service account needs "Cases read" and "Case Line Items read" (Pilot → Settings → Service Accounts → its role)' : '';
+// one listing of /cases, page by page. Sorted newest-entered first, so it can stop at the window's start
+// even if Pilot ignores the date filter.
+async function listCases(params, what, sinceIso) {
+  const out = []; let page = 1, total = null, sortedOk = true, prevT = Infinity;
+  for (;;) {
+    const q = new URLSearchParams({ ...params, Page: String(page), Limit: String(CASES_PAGE) });
+    const body = await http(`${PILOT}/cases?${q}`, { headers: pilotHeaders() }, `reading ${what} (page ${page})`);
+    const rows = body && Array.isArray(body.data) ? body.data : [];
+    if (body && body.meta && body.meta.totalCount != null) total = Number(body.meta.totalCount);
+    let older = false;
+    for (const r of rows) {
+      const t = Date.parse(r && r.createdAt);
+      if (Number.isFinite(t)) { if (t > prevT + 1000) sortedOk = false; prevT = t; if (sinceIso && t < Date.parse(sinceIso)) older = true; }
+      out.push(r);
+    }
+    if (!rows.length) break;
+    if (sinceIso && older && sortedOk) break;                        // past the window's start
+    const per = (body.meta && Number(body.meta.limit)) || CASES_PAGE;
+    if (total != null && page * per >= total) break;
+    if (page >= (sortedOk ? CASES_MAX_PAGES : 100)) { log(`  ${what}: stopped after ${page} pages${sortedOk ? '' : ' (Pilot did not sort by entry date, so the page limit is lower)'}.`); break; }
+    page++;
+  }
+  return { rows: out, total, pages: page };
+}
+async function pullCases(today) {
+  const sinceDay = addDays(today, -CASES_DAYS_BACK), sinceIso = sinceDay + 'T05:00:00Z';   // ≈ midnight Chicago
+  const groups = JSON.stringify([{ operator: 'AND', filters: [{ property: 'createdAt', condition: '≥', value: sinceIso }] }]);
+  const base = { SortColumn: 'createdAt', SortDirection: 'desc' };
+  let recent;
+  try { recent = await listCases({ ...base, groups }, 'cases entered since ' + sinceDay, sinceIso); }
+  catch (e) {
+    if (!/HTTP 400/.test(String(e.message))) throw e;              // Pilot didn't take the date filter: sort-and-stop alone
+    recent = await listCases(base, 'cases entered since ' + sinceDay + ' (no filter)', sinceIso);
+  }
+  const live = await listCases({ ...base, filter: 'status:Live' }, 'cases in production', null);
+  const byId = new Map();
+  for (const c of recent.rows) { const t = Date.parse(c && c.createdAt); if (c && c.id && (!Number.isFinite(t) || t >= Date.parse(sinceIso))) byId.set(c.id, c); }
+  let liveOnly = 0;
+  for (const c of live.rows) if (c && c.id && c.status === 'Live' && !byId.has(c.id)) { byId.set(c.id, c); liveOnly++; }
+  const rows = [...byId.values()].map(caseRow).filter(r => r.case_id);
+  return { rows, recentPages: recent.pages, livePages: live.pages, liveOnly, sinceDay };
+}
+// counts only: how often each field came back filled (no values are ever printed)
+function caseFieldReport(rows) {
+  const pct = f => rows.length ? Math.round(100 * rows.filter(f).length / rows.length) + '%' : '—';
+  const lines = rows.flatMap(r => r.items), remade = lines.filter(i => i.r);
+  return `released ${pct(r => r.released_at)}, ship-by ${pct(r => r.ship_by_at)}, shipped ${pct(r => r.shipped_at)}, due ${pct(r => r.due_at)}, ` +
+         `doctor ${pct(r => r.doctor_name)}, office ${pct(r => r.office_name)}, product lines ${pct(r => r.items.length)}; ` +
+         `product type on ${lines.length ? Math.round(100 * lines.filter(i => i.t).length / lines.length) + '%' : '—'} of lines; ` +
+         `${rows.filter(r => r.is_remake || r.items.some(i => i.r)).length} remakes, reason on ${remade.length ? Math.round(100 * remade.filter(i => i.rr).length / remade.length) + '%' : '—'} of remade lines`;
+}
+// a new remake: which case does it redo, and when did that one ship?
+async function findOriginals(rows, todayDay) {
+  const lookback = Date.parse(addDays(todayDay, -Math.max(7, Math.min(CASES_DAYS_BACK, 400))) + 'T05:00:00Z');
+  const want = rows.filter(r => r.is_remake && Date.parse(r.created_at || 0) >= lookback).map(r => r.case_id);
+  if (!want.length || !REMAKE_LOOKUPS_MAX) return { asked: 0, found: 0, failed: 0 };
+  let need = want;
+  try { const res = await rpc('lab_cases_need_original', { p_ids: want }); if (Array.isArray(res)) need = res; } catch (e) { /* ask for all */ }
+  need = need.slice(0, REMAKE_LOOKUPS_MAX);
+  const byId = new Map(rows.map(r => [r.case_id, r]));
+  let found = 0, failed = 0;
+  for (const id of need) {
+    try {
+      const c = await http(`${PILOT}/cases/${encodeURIComponent(id)}`, { headers: pilotHeaders() }, 'reading a remake');
+      const orig = c && str(c.linkedToCaseId);
+      if (!orig) continue;
+      const o = await http(`${PILOT}/cases/${encodeURIComponent(orig)}`, { headers: pilotHeaders() }, "reading a remake's original case");
+      const r = byId.get(id); if (!r) continue;
+      r.linked_to_case_id = orig; r.original_shipped_at = tsOrNull(o && o.shippedDate);
+      if (r.original_shipped_at) found++;
+    } catch (e) { failed++; }
+  }
+  return { asked: need.length, found, failed };
+}
+
 // ── main ────────────────────────────────────────────────────────────────────
 const status = { ran_at: new Date().toISOString(), ok: false, dry_run: DRY_RUN, days: [], invoices: {}, production: {} };
 async function main() {
@@ -204,7 +326,18 @@ async function main() {
   if (prodKey.length) fail(`the production report is missing columns the loader needs: ${prodKey.join(', ')}`);
   if (invMissing.size) log(`Note: invoice report has no ${[...invMissing].join(', ')} (left blank).`);
 
-  if (DRY_RUN) { status.ok = true; status.invoices.fetched = inv.length; status.production.fetched = prod.length; log('Dry run complete — nothing loaded.'); return; }
+  if (DRY_RUN) {
+    status.ok = true; status.invoices.fetched = inv.length; status.production.fetched = prod.length;
+    if (CASES_ON) {
+      try {
+        const pc = await pullCases(days[days.length - 1]);
+        log(`Cases (Daily Report): ${pc.rows.length} — entered since ${pc.sinceDay} (${pc.recentPages} pages) plus ${pc.liveOnly} older still in production (${pc.livePages} pages).`);
+        log(`  Fields filled: ${caseFieldReport(pc.rows)}.`);
+        status.cases = { fetched: pc.rows.length };
+      } catch (e) { log(`::warning::Cases (Daily Report) could not be read: ${String(e.message).slice(0, 160)}${caseHint(e)}`); status.cases = { error: String(e.message).slice(0, 160) }; }
+    }
+    log('Dry run complete — nothing loaded.'); return;
+  }
 
   await signIn();
   log('Signed in to Supabase.');
@@ -249,6 +382,27 @@ async function main() {
   }
   status.production = { fetched: prod.length, loaded: pTouched };
   log(prod.length ? `Production: ${prod.length} rows sent; ${pTouched} task rows added or updated.` : 'Production: no rows for these days.');
+
+  // ── cases, for the Daily Report. A problem here never undoes the invoices or production above.
+  if (CASES_ON) {
+    try {
+      const pc = await pullCases(days[days.length - 1]);
+      log(`Cases (Daily Report): ${pc.rows.length} read — entered since ${pc.sinceDay} (${pc.recentPages} pages) plus ${pc.liveOnly} older still in production.`);
+      log(`  Fields filled: ${caseFieldReport(pc.rows)}.`);
+      const orig = await findOriginals(pc.rows, days[days.length - 1]);
+      if (orig.asked) log(`  Remakes: looked up ${orig.asked} original case${orig.asked === 1 ? '' : 's'} — ${orig.found} with a ship date${orig.failed ? `, ${orig.failed} could not be read` : ''}.`);
+      let ins = 0, upd = 0;
+      for (let i = 0; i < pc.rows.length; i += 500) {
+        const res = await rpc('lab_cases_upsert', { p_rows: pc.rows.slice(i, i + 500) });
+        ins += Number(res && res.inserted || 0); upd += Number(res && res.updated || 0);
+      }
+      status.cases = { fetched: pc.rows.length, inserted: ins, updated: upd, originals: orig.found };
+      log(`  Saved: ${ins} new, ${upd} updated.`);
+    } catch (e) {
+      status.cases = { error: String(e.message).slice(0, 160) };
+      log(`::warning::Cases (Daily Report) were not loaded: ${String(e.message).slice(0, 160)}${caseHint(e)}. Invoices and production above are fine.`);
+    }
+  }
   status.ok = true;
   log('Done.');
 }
