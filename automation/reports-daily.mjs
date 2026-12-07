@@ -44,8 +44,11 @@ function yesterdayOf(now) { const d = new Date(now.getFullYear(), now.getMonth()
 
 const now = env.TEST_NOW ? new Date(env.TEST_NOW) : chicago();   // TEST_NOW: tests only
 const hhmm = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
-// GitHub's clock is UTC and can start a run late: report time is 11:00–14:59 Chicago
-if (!FORCE && (now.getHours() < 11 || now.getHours() >= 15)) { log(`It is ${hhmm} in Chicago — not report time (11 am). Nothing to do.`); process.exit(0); }
+// GitHub's clock is UTC and can start a run hours late: report time is 11:00–19:59 Chicago.
+// (Dec 2026: the window ended at 3 pm. On Dec 4 GitHub started the 11 am run at 2:56 pm; by the
+// time the Pilot pull and the browser install were done it was past 3, so it quietly did nothing.
+// A late report beats none — and the backup start times in the workflow give it more chances.)
+if (!FORCE && (now.getHours() < 11 || now.getHours() >= 20)) { log(`It is ${hhmm} in Chicago — not report time (11 am – 8 pm). Nothing to do.`); process.exit(0); }
 for (const k of ['DASHBOARD_URL', 'AUTOMATION_EMAIL', 'AUTOMATION_PASSWORD']) if (!env[k]) fail(`${k} is not set`);
 
 // Playwright's own Chromium; if it isn't installed, the Google Chrome GitHub's runners come with
@@ -70,6 +73,13 @@ try {
   const signIn = await page.evaluate(async ({ e, p }) => { try { await pgSignIn(e, p); return 'ok'; } catch (x) { return String(x && x.message || x); } },
                                      { e: env.AUTOMATION_EMAIL, p: env.AUTOMATION_PASSWORD });
   if (signIn !== 'ok') fail('signing in: ' + mask(signIn));
+  // the backup runs: stop before loading everything when this morning's reports already went out
+  if (!FORCE) {
+    const early = await page.evaluate(async () => { const { data, error } = await pgClient().from('reports').select('saved_at'); return { at: (data || []).map(r => r.saved_at), error: error && error.message }; });
+    const today0 = ymd(now);
+    const done = !early.error && early.at.some(t => t && ymd(chicago(new Date(t))) === today0 && (chicago(new Date(t)).getHours() * 60 + chicago(new Date(t)).getMinutes()) >= 10 * 60 + 55);
+    if (done) { log('Reports were already built and sent earlier today — nothing to do.'); process.exit(0); }
+  }
   log('Signed in. Loading the data from Supabase…');
 
   const loaded = await page.evaluate(async () => { try { return await labPullAll({ diagnose: true }); } catch (x) { return String(x && x.message || x); } });
