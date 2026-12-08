@@ -29,15 +29,24 @@
 //    CASES=0              skip the case pull (the Daily Report's data)
 //    CASES_DAYS_BACK      cases entered in the last N days (default 21; up to 400 for a first fill)
 //    REMAKE_LOOKUPS_MAX   remakes whose original case is looked up per run (default 150)
+//    REFRESH_MAX          cases that left production since the last pull, re-read one by one (default 400)
+//    HOLD_EVENTS=0        skip reading Pilot's hold events (the Hold tab's history)
+//    HOLD_EVENTS_MAX_PAGES  pages of 200 events read per hold event (default 40)
 //
 //  THE DAILY REPORT'S CASES (Dec 2026). Besides the two saved reports, the pull reads
 //  Pilot's case list (GET /cases): every case entered in the last CASES_DAYS_BACK days,
 //  plus every case still in production. For each case it keeps ONLY: dates (entered,
-//  released to production, due, ship-by, shipped, invoiced), status, hold, remake flag,
+//  released to production, due, ship-by, shipped, invoiced), status, hold (reason, since), remake flag,
 //  doctor / office / sales rep, and each product line's name, product type, quantity
 //  and remake reason. The patient's name, the doctor's and billing notes, custom fields
 //  and teeth are never copied out of Pilot's answer — the row is built field by field.
 //  For a new remake it also asks for the case it redoes, to know when that one shipped.
+//  HOLDS (Dec 2026, the Hold tab): each case's latest hold dates (on / off) and reason are
+//  kept, and the database records every hold it sees, one row per hold. Pilot's own "case put
+//  on hold" events fill in the past, with their reasons — only the case, the time, the reason
+//  and who did it (lab user, automation…) are copied; the log prints counts and field NAMES
+//  only. A case the table still has as in production that wasn't in today's lists (it shipped,
+//  or was cancelled) is re-read on its own, so its status and hold stay current.
 //  The Pilot key needs "Cases read" and "Case Line Items read" for this part. If it is
 //  refused, the invoices and production still load and the log says what to change.
 //  Node 20+, no dependencies.
@@ -58,6 +67,9 @@ const CASES_DAYS_BACK = clampInt(env.CASES_DAYS_BACK, 1, 400, 21);
 const CASES_PAGE = clampInt(env.CASES_PAGE, 10, 500, 100);
 const CASES_MAX_PAGES = clampInt(env.CASES_MAX_PAGES, 1, 2000, 600);
 const REMAKE_LOOKUPS_MAX = clampInt(env.REMAKE_LOOKUPS_MAX, 0, 5000, 150);
+const REFRESH_MAX = clampInt(env.REFRESH_MAX, 0, 5000, 400);
+const HOLD_EVENTS_ON = !/^(0|false|no|off)$/i.test(env.HOLD_EVENTS || '1');
+const HOLD_EVENTS_MAX_PAGES = clampInt(env.HOLD_EVENTS_MAX_PAGES, 1, 500, 40);
 
 // The invoice loader reads exactly these names (salesly_lab_bridge.sql). The
 // reports spell some differently ("Remake_Percent"), so columns are matched
@@ -211,7 +223,7 @@ function caseRow(c) {
     remake_round: Number.isFinite(Number(c.remakeRound)) ? Number(c.remakeRound) : null,
     created_at: tsOrNull(c.createdAt), released_at: tsOrNull(c.scheduledDate), due_at: tsOrNull(c.dueDate),
     ship_by_at: tsOrNull(c.autoShipByDate), shipped_at: tsOrNull(c.shippedDate), invoiced_at: tsOrNull(c.invoicedDate),
-    is_on_hold: !!c.isOnHold, hold_reason: str(c.holdReason), case_type: str(c.caseType),
+    is_on_hold: !!c.isOnHold, hold_reason: str(c.holdReason), put_on_hold_at: tsOrNull(c.putOnHoldDate), put_off_hold_at: tsOrNull(c.putOffHoldDate), case_type: str(c.caseType),
     customer_name: str(cu.name), doctor_name: str(cu.doctor && cu.doctor.name), office_name: str(cu.office && cu.office.name),
     office_group: str(cu.office && cu.office.group), sales_rep: str(cu.salesRep && cu.salesRep.fullName),
     units: items.reduce((t, i) => t + i.q, 0), items
@@ -293,6 +305,71 @@ async function findOriginals(rows, todayDay) {
   return { asked: need.length, found, failed };
 }
 
+// a case the table still has as in production but that wasn't in today's lists: it shipped, was
+// invoiced or cancelled since. Re-read each one (GET /cases/{id}) — status, dates and hold only.
+async function refreshLeftProduction(seen) {
+  if (!REFRESH_MAX) return { asked: 0 };
+  let open = [];
+  try { const res = await rpc('lab_cases_open_ids'); if (Array.isArray(res)) open = res; } catch (e) { return { asked: 0, error: 'could not list open cases' }; }
+  const need = open.filter(id => id && !seen.has(id)), ask = need.slice(0, REFRESH_MAX), rows = [];
+  let gone = 0, failed = 0;
+  for (const id of ask) {
+    try {
+      const c = await http(`${PILOT}/cases/${encodeURIComponent(id)}`, { headers: pilotHeaders() }, 'reading a case that left production');
+      if (!c || !c.id) { failed++; continue; }
+      rows.push({ case_id: str(c.id), status: str(c.status), due_at: tsOrNull(c.dueDate), ship_by_at: tsOrNull(c.autoShipByDate), shipped_at: tsOrNull(c.shippedDate),
+        invoiced_at: tsOrNull(c.invoicedDate), is_on_hold: !!c.isOnHold, hold_reason: str(c.holdReason), put_on_hold_at: tsOrNull(c.putOnHoldDate), put_off_hold_at: tsOrNull(c.putOffHoldDate) });
+    } catch (e) {
+      if (/HTTP 404/.test(String(e.message))) { rows.push({ case_id: id, status: 'Deleted', is_on_hold: false }); gone++; } else failed++;
+    }
+  }
+  let updated = 0;
+  for (let i = 0; i < rows.length; i += 200) { const r = await rpc('lab_cases_refresh', { p_rows: rows.slice(i, i + 200) }); updated += Number(r && r.updated || 0); }
+  return { asked: ask.length, waiting: need.length - ask.length, updated, gone, failed };
+}
+// Pilot's hold events (its analytics events whose name has "hold", e.g. case_put_on_hold), newest first,
+// back to the window's start. Only the case, the time, the hold reason and who did it are kept.
+const parseMaybe = v => { if (v && typeof v === 'object') return v; try { const o = JSON.parse(v); return o && typeof o === 'object' ? o : null; } catch { return null; } };
+const pickReason = p => { if (!p) return null; for (const k of Object.keys(p)) if (/hold.?reason|^reason$/i.test(k) && typeof p[k] === 'string' && p[k].trim()) return p[k].trim().slice(0, 120); return null; };
+async function pullHoldEvents(sinceIso) {
+  const out = { defs: [], on: [], off: [], keys: new Set(), skipped: '' };
+  let defs;
+  try { defs = await http(`${PILOT}/analytics/events/definitions`, { headers: pilotHeaders() }, "reading Pilot's event list"); }
+  catch (e) { out.skipped = String(e.message).replace(/^.*?: /, '').slice(0, 80); return out; }
+  const list = Array.isArray(defs) ? defs : (defs && Array.isArray(defs.data) ? defs.data : []);
+  const holdDefs = list.filter(d => d && d.name && /hold/i.test(d.name + ' ' + (d.displayName || '')) && (!d.subjectType || /^case$/i.test(d.subjectType)) && d.isActive !== false);
+  if (!holdDefs.length) { out.skipped = 'no hold events in Pilot\'s event list'; return out; }
+  const since = Date.parse(sinceIso);
+  for (const d of holdDefs) {
+    const kind = /(off|remov|releas|resum|lift|clear|unhold|taken)/i.test(d.name + ' ' + (d.displayName || '')) ? 'off' : 'on';
+    let n = 0, note = '';
+    for (let page = 1; page <= HOLD_EVENTS_MAX_PAGES; page++) {
+      let body;
+      try { body = await http(`${PILOT}/analytics/events/definitions/${encodeURIComponent(d.name)}/records?page=${page}&limit=200`, { headers: pilotHeaders() }, `reading ${d.name}`); }
+      catch (e) { note = ' — ' + String(e.message).replace(/^.*?: /, '').slice(0, 60); break; }
+      const rows = body && Array.isArray(body.data) ? body.data : [];
+      let older = false;
+      for (const r of rows) {
+        const t = tsOrNull(r && r.timestamp); if (!t) continue;
+        if (Date.parse(t) < since) { older = true; continue; }
+        if (r.subjectType && !/^case$/i.test(String(r.subjectType))) continue;
+        const id = str(r.subjectId); if (!id) continue;
+        const p = parseMaybe(r.properties);
+        if (p) Object.keys(p).forEach(k => out.keys.add(k));
+        if (kind === 'on') out.on.push({ case_id: id, at: t, reason: pickReason(p), actor: str(r.actorType).slice(0, 40) || null });
+        else out.off.push({ case_id: id, at: t });
+        n++;
+      }
+      if (!rows.length || older) break;
+      const total = body && body.meta && Number(body.meta.totalCount);
+      if (total && page * 200 >= total) break;
+      if (page === HOLD_EVENTS_MAX_PAGES) note = ` — stopped at ${page} pages`;
+    }
+    out.defs.push(`${d.name} (${kind === 'on' ? 'put on hold' : 'off hold'}): ${n}${note}`);
+  }
+  return out;
+}
+
 // ── main ────────────────────────────────────────────────────────────────────
 const status = { ran_at: new Date().toISOString(), ok: false, dry_run: DRY_RUN, days: [], invoices: {}, production: {} };
 async function main() {
@@ -334,6 +411,9 @@ async function main() {
         log(`Cases (Daily Report): ${pc.rows.length} — entered since ${pc.sinceDay} (${pc.recentPages} pages) plus ${pc.liveOnly} older still in production (${pc.livePages} pages).`);
         log(`  Fields filled: ${caseFieldReport(pc.rows)}.`);
         status.cases = { fetched: pc.rows.length };
+        log(`  Holds: ${pc.rows.filter(r => r.is_on_hold).length} on hold now; ${pc.rows.filter(r => r.put_on_hold_at).length} with a hold date, ${pc.rows.filter(r => r.put_off_hold_at).length} with an off-hold date.`);
+        if (HOLD_EVENTS_ON) { const he = await pullHoldEvents(pc.sinceDay + 'T05:00:00Z');
+          log(he.skipped ? `  Hold events: not read (${he.skipped}).` : `  Hold events: ${he.defs.join('; ')} — fields: ${[...he.keys].sort().join(', ') || 'none'}.`); }
       } catch (e) { log(`::warning::Cases (Daily Report) could not be read: ${String(e.message).slice(0, 160)}${caseHint(e)}`); status.cases = { error: String(e.message).slice(0, 160) }; }
     }
     log('Dry run complete — nothing loaded.'); return;
@@ -398,6 +478,28 @@ async function main() {
       }
       status.cases = { fetched: pc.rows.length, inserted: ins, updated: upd, originals: orig.found };
       log(`  Saved: ${ins} new, ${upd} updated.`);
+      // cases that left production since the last pull
+      try {
+        const rf = await refreshLeftProduction(new Set(pc.rows.map(r => r.case_id)));
+        if (rf.asked) log(`  Left production since the last pull: ${rf.asked} re-read — ${rf.updated} updated${rf.gone ? `, ${rf.gone} deleted in Pilot` : ''}${rf.failed ? `, ${rf.failed} could not be read` : ''}${rf.waiting ? `; ${rf.waiting} more next run` : ''}.`);
+        status.cases.refreshed = rf.updated || 0;
+      } catch (e) { log(`::warning::Cases that left production were not re-read: ${String(e.message).slice(0, 120)}`); }
+      // the Hold tab's history: Pilot's hold events
+      if (HOLD_EVENTS_ON) {
+        try {
+          const he = await pullHoldEvents(pc.sinceDay + 'T05:00:00Z');
+          if (he.skipped) log(`  Hold events: not read (${he.skipped}) — the Hold tab still records every hold the pulls see.`);
+          else {
+            let added = 0, matched = 0, offs = 0;
+            for (let i = 0; i < Math.max(he.on.length, he.off.length); i += 1000) {
+              const r = await rpc('lab_case_holds_events', { p_on: he.on.slice(i, i + 1000), p_off: he.off.slice(i, i + 1000) });
+              added += Number(r && r.on_added || 0); matched += Number(r && r.on_matched || 0); offs += Number(r && r.off_set || 0);
+            }
+            log(`  Hold events: ${he.defs.join('; ')} — ${added} holds added, ${matched} already known, ${offs} off-hold times set. Fields: ${[...he.keys].sort().join(', ') || 'none'}.`);
+            status.cases.hold_events = he.on.length + he.off.length;
+          }
+        } catch (e) { log(`::warning::Hold events were not loaded: ${String(e.message).slice(0, 120)}`); }
+      }
     } catch (e) {
       status.cases = { error: String(e.message).slice(0, 160) };
       log(`::warning::Cases (Daily Report) were not loaded: ${String(e.message).slice(0, 160)}${caseHint(e)}. Invoices and production above are fine.`);
