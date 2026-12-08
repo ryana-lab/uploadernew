@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.08-DL119</title>
+<title>Lab Sales Dashboard v2026.12.08-DL120</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2757,7 +2757,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL119 · 2026-12-08';
+const BUILD_ID = 'DL120 · 2026-12-08';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -20480,14 +20480,21 @@ const DLR_OT = [
   ['on_hold', 'On Hold', '#8a9ca3', '#ffffff']
 ];
 const DLR_OT_MAP = Object.fromEntries(DLR_OT.map(x => [x[0], x]));
+/* DL120 (Dec 8): a day counts what HAPPENED that day — the orders shipped that day (Early / On Time / Late – Shipped,
+   by their ship-by date) and the orders still owed at its end (Not Yet Shipped = due that day; 2+ Days Late = due
+   before it; On Hold). Late is the total of its three parts. */
 const DLR_OT_DEFS = [   // [term, what it means, part of Late?]
-  ['Early', 'order shipped before its ship-by date'],
-  ['On Time', 'order shipped on its ship-by date'],
-  ['Late', 'order shipped after its ship-by date, or hasn’t shipped and its ship-by date has passed — the total of these three parts:'],
-  ['Late – Shipped', 'order shipped after its ship-by date', 1],
-  ['Not Yet Shipped', 'order did not ship yet and is 1 business day past its ship-by date — it can get back on track with overnight shipping', 1],
-  ['Not Yet Shipped – 2+ Days Late', 'order did not ship yet and is more than 1 business day past its ship-by date', 1],
-  ['On Hold', 'order is on hold in Pilot and hasn’t shipped — listed in its own section below, not in the late orders']];
+  ['Early', 'order shipped that day, before its ship-by date'],
+  ['On Time', 'order shipped that day, on its ship-by date'],
+  ['Late', 'the total of these three parts:'],
+  ['Late – Shipped', 'order shipped that day, after its ship-by date', 1],
+  ['Not Yet Shipped', 'order due that day that did not ship — 1 business day late the next morning; it can get back on track with overnight shipping', 1],
+  ['Not Yet Shipped – 2+ Days Late', 'order due before that day that still had not shipped by the end of it', 1],
+  ['On Hold', 'order on hold in Pilot at the end of the day, past its ship-by date and not shipped — listed in its own section below, not in the late orders']];
+// a day's activity counts, from lab_daily_report's day_act / prev_week.days[].act
+const dlrActRow = x => { x = x || {}; const r = { act: true };
+  ['n', 'shipped', 'no_sb', 'early', 'on_day', 'late_shipped', 'due_unshipped', 'late_unshipped', 'on_hold'].forEach(k => { r[k] = +x[k] || 0; });
+  r.late_all = r.late_shipped + r.due_unshipped + r.late_unshipped; return r; };
 // a day's or a week's counts in those categories (on_time = early + on_day; one_late + late = shipped late)
 const dlrOtRow = x => { const late_shipped = (+x.one_late || 0) + (+x.late || 0);
   return Object.assign({}, x, { early: x.early != null ? +x.early : (+x.on_time || 0), on_day: x.on_day != null ? +x.on_day : 0, late_shipped,
@@ -20513,7 +20520,7 @@ const dlrCut = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0,
 function dlrDayOf(R) {
   const day = String(R.day || '').slice(0, 10), at = list => (list || []).find(x => String(x.day || '').slice(0, 10) === day);
   const u = at(R.units_daily) || { total: 0, by: {} }, RM = R.remakes || {}, s = (RM.summary || {}).day || {};
-  return { day, units: +u.total || 0, by: u.by || {}, ot: dlrOtRow(at(R.ontime_daily) || { n: 0 }),
+  return { day, units: +u.total || 0, by: u.by || {}, ot: 'day_act' in R ? dlrActRow(R.day_act) : dlrOtRow(at(R.ontime_daily) || { n: 0 }),
     rm: { n: +s.n || 0, lab: +s.lab || 0, dr: +s.dr || 0, base: +s.base || 0 },
     reasons: (RM.reasons || []).filter(x => +x.day > 0).map(x => ({ reason: x.reason, side: x.side, n: +x.day }))
       .sort((a, b) => b.n - a.n || String(a.reason).localeCompare(String(b.reason))),
@@ -20521,10 +20528,16 @@ function dlrDayOf(R) {
 }
 function dlrWeekOf(R) {
   const P = R.prev_week; if (!P || !Array.isArray(P.days) || !P.days.length) return null;
-  const days = P.days.map(x => ({ day: String(x.day).slice(0, 10), units: +x.units || 0, by: x.by || {}, ot: dlrOtRow(x.ot || { n: 0 }),
+  const days = P.days.map(x => ({ day: String(x.day).slice(0, 10), units: +x.units || 0, by: x.by || {}, ot: 'act' in x ? dlrActRow(x.act) : dlrOtRow(x.ot || { n: 0 }),
     rm: { n: +((x.rm || {}).n) || 0, lab: +((x.rm || {}).lab) || 0, dr: +((x.rm || {}).dr) || 0, base: +((x.rm || {}).base) || 0 } }));
   const sum = f => days.reduce((t, x) => t + (+f(x) || 0), 0);
-  const ot = dlrOtRow(['n', 'early', 'on_day', 'on_time', 'one_late', 'late', 'due_unshipped', 'late_unshipped', 'on_hold'].reduce((o, k) => (o[k] = sum(x => x.ot[k]), o), {}));
+  let ot;
+  if (days[0].ot.act) {   // DL120: what shipped during the week, and what was still owed at its end
+    const last = days[days.length - 1].ot, t = {};
+    ['shipped', 'no_sb', 'early', 'on_day', 'late_shipped', 'due_unshipped'].forEach(k => { t[k] = sum(x => x.ot[k]); });
+    t.late_unshipped = last.late_unshipped; t.on_hold = last.on_hold;
+    t.n = t.early + t.on_day + t.late_shipped + t.due_unshipped + t.late_unshipped + t.on_hold; ot = dlrActRow(t);
+  } else ot = dlrOtRow(['n', 'early', 'on_day', 'on_time', 'one_late', 'late', 'due_unshipped', 'late_unshipped', 'on_hold'].reduce((o, k) => (o[k] = sum(x => x.ot[k]), o), {}));
   return { start: String(P.start).slice(0, 10), end: String(P.end).slice(0, 10), days,
     total: { units: sum(x => x.units), ot, rm: { n: sum(x => x.rm.n), lab: sum(x => x.rm.lab), dr: sum(x => x.rm.dr), base: sum(x => x.rm.base) } },
     reasons: (P.reasons || []).map(x => ({ reason: x.reason, side: x.side, n: +x.n || 0 })), late: P.late || [] };
@@ -20652,7 +20665,8 @@ function renderDailyTab() {
   const share = a => o.n ? (100 * a / o.n).toFixed(1) + '%' : '—';
   // DL119: each tile is a button — it opens the full list behind it, under the tiles
   const DO = R.day_orders || [], ordCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: 'Ship-by' }, { h: 'Shipped' }, { h: 'Status' }];
-  const dayStatus = x => x.v === 'on_time' ? { label: x.early ? 'Early' : 'On Time', color: DLR_OT_MAP[x.early ? 'early' : 'on_day'][2], sub: '' }
+  const kOf = x => x.k || (x.v === 'on_time' ? (x.early ? 'early' : 'on_day') : x.v === 'one_late' || x.v === 'late' ? 'late_shipped' : x.v);
+  const dayStatus = x => kOf(x) === 'no_sb' ? { label: 'Shipped', color: '#8a9ca3', sub: 'no ship-by date' } : x.v === 'on_time' ? { label: x.early ? 'Early' : 'On Time', color: DLR_OT_MAP[x.early ? 'early' : 'on_day'][2], sub: '' }
     : x.v === 'on_hold' ? { label: 'On Hold', color: DLR_OT_MAP.on_hold[2], sub: x.reason || '' } : dlrStatusOf(x);
   const ordRow = x => { const st = dayStatus(x); return [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
     x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', `<span class="dlr-st"><i style="background:${st.color}"></i>${esc(st.label)}</span>` + (st.sub ? `<span class="dlr-sub">${esc(st.sub)}</span>` : '')]; };
@@ -20662,24 +20676,24 @@ function renderDailyTab() {
       cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: 'Ship-by' }, { h: 'Shipped' }],
       rows: (R.day_released || []).map(x => [caseCell(x) + (x.remake ? ' <span class="dlr-tag lab">refab</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
         x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-mut">—</span>']), empty: 'No cases became available that day.' },
-    due: ordPick('Orders due to ship ' + esc(dayLbl), DO),
-    early: ordPick('Early — shipped before their ship-by date of ' + esc(dayLbl), DO.filter(x => x.v === 'on_time' && x.early)),
-    on_day: ordPick('On Time — shipped on their ship-by date, ' + esc(dayLbl), DO.filter(x => x.v === 'on_time' && !x.early)),
-    late: ordPick('Late — due to ship ' + esc(dayLbl) + ', not shipped on time', DO.filter(x => ['one_late', 'late', 'due_unshipped', 'late_unshipped'].includes(x.v))),
-    on_hold: ordPick('On Hold — due to ship ' + esc(dayLbl) + ', on hold in Pilot', DO.filter(x => x.v === 'on_hold')),
+    shipped: ordPick('Orders shipped ' + esc(dayLbl), DO.filter(x => ['early', 'on_day', 'late_shipped', 'no_sb'].includes(kOf(x)))),
+    early: ordPick('Early — shipped ' + esc(dayLbl) + ', before their ship-by date', DO.filter(x => kOf(x) === 'early')),
+    on_day: ordPick('On Time — shipped ' + esc(dayLbl) + ', on their ship-by date', DO.filter(x => kOf(x) === 'on_day')),
+    late: ordPick('Late — shipped late ' + esc(dayLbl) + ', or not shipped by the end of it', DO.filter(x => ['late_shipped', 'due_unshipped', 'late_unshipped'].includes(kOf(x)))),
+    on_hold: ordPick('On Hold — on hold at the end of ' + esc(dayLbl) + ', past their ship-by date', DO.filter(x => kOf(x) === 'on_hold')),
     refabs: { title: 'Refabs placed ' + esc(dayLbl), n: DY.refabs.length, noun: 'refab', cols: DLR.tables['rm-list'].cols, rows: DLR.tables['rm-list'].rows, empty: 'No refabs placed that day.' }
   };
   if (DLR.pick && !DLR.picks[DLR.pick]) DLR.pick = '';
   const tile = (key, lbl, big, sub, c, cls) => `<button type="button" class="dlr-tile${cls ? ' ' + cls : ''}${DLR.pick === key ? ' on' : ''}" data-dlr-pick="${key}" aria-pressed="${DLR.pick === key}" aria-controls="dlr-pick">` +
     `<span class="dlr-tile-l">${c ? sw(c) : ''}${lbl}</span><span class="dlr-tile-v">${big}</span><span class="dlr-tile-s">${sub}</span><span class="dlr-tile-go">${DLR.pick === key ? 'Hide the list' : 'See the list'}</span></button>`;
-  const notYet = o.due_unshipped + o.late_unshipped;
+  const owed = o.due_unshipped + o.late_unshipped + o.on_hold, dayOrders = `${fmtN(o.n)} orders: ${fmtN(o.shipped - o.no_sb)} shipped that day, ${fmtN(owed)} still owed at its end`;
   const glance = `<div class="dlr-tiles">${[
     tile('units', 'Units', fmtN(DY.units), 'became available to the lab'),
-    tile('due', 'Due to ship', fmtN(o.n), 'orders with this ship-by date'),
-    tile('early', 'Early', share(o.early), fmtN(o.early) + ' orders', DLR_OT_MAP.early[2]),
-    tile('on_day', 'On Time', share(o.on_day), fmtN(o.on_day) + ' orders', DLR_OT_MAP.on_day[2]),
-    tile('late', 'Late', share(o.late_all), fmtN(o.late_all) + ' orders · ' + fmtN(o.late_shipped) + ' shipped late · ' + fmtN(notYet) + ' not yet shipped', BRAND.crit, 'late'),
-    tile('on_hold', 'On Hold', share(o.on_hold), fmtN(o.on_hold) + ' orders due that day', DLR_OT_MAP.on_hold[2]),
+    tile('shipped', 'Shipped', fmtN(o.shipped), 'orders shipped that day' + (o.no_sb ? ' · ' + fmtN(o.no_sb) + ' with no ship-by date' : '')),
+    tile('early', 'Early', fmtN(o.early), share(o.early) + ' of the day’s orders', DLR_OT_MAP.early[2]),
+    tile('on_day', 'On Time', fmtN(o.on_day), share(o.on_day) + ' of the day’s orders', DLR_OT_MAP.on_day[2]),
+    tile('late', 'Late', fmtN(o.late_all), share(o.late_all) + ' · ' + fmtN(o.late_shipped) + ' shipped late · ' + fmtN(o.due_unshipped) + ' not yet shipped · ' + fmtN(o.late_unshipped) + ' 2+ days late', BRAND.crit, 'late'),
+    tile('on_hold', 'On Hold', fmtN(o.on_hold), share(o.on_hold) + ' · on hold, past ship-by', DLR_OT_MAP.on_hold[2]),
     tile('refabs', 'Refabs', fmtN(DY.rm.n), dlrPct(DY.rm.n, DY.rm.base) + ' of new cases · ' + fmtN(DY.rm.lab) + ' Lab · ' + fmtN(DY.rm.dr) + ' Dr.')].join('')}</div>
     <div class="dlr-pick" id="dlr-pick" aria-live="polite">${dlrPickHTML()}</div>`;
 
@@ -20690,8 +20704,8 @@ function renderDailyTab() {
     <div class="dlr-key">${segs.map(([, l, c]) => `<span>${sw(c)}${esc(l)}</span>`).join('')}</div>` : '';
   const otTbl = o.n ? `<div class="dlr-tbl-wrap"><table class="dlr-tbl dlr-narrow dlr-ot"><thead><tr><th></th><th class="num">Orders</th><th class="num">Share</th></tr></thead><tbody>${DLR_OT_ROWS.map(([k, sub]) => {
       const [l, c] = dlrOtLabel(k); return `<tr class="${sub ? 'dlr-subrow' : ''}${k === 'late_all' ? ' dlr-lateall' : ''}"><td>${sub ? '<span class="dlr-mut">↳</span> ' : ''}${sw(c)}${k === 'late_all' ? '<b>Late</b>' : esc(l)}</td><td class="num">${k === 'late_all' ? '<b>' + fmtN(o[k]) + '</b>' : fmtN(o[k])}</td><td class="num">${k === 'late_all' ? '<b>' + share(o[k]) + '</b>' : share(o[k])}</td></tr>`; }).join('')}
-      <tr class="dlr-totrow"><td><b>Due to ship</b></td><td class="num"><b>${fmtN(o.n)}</b></td><td class="num">100%</td></tr></tbody></table></div>`
-    : `<div class="dlr-empty">No orders had a ship-by date of ${esc(dayLbl)}.</div>`;
+      <tr class="dlr-totrow"><td><b>The day’s orders</b></td><td class="num"><b>${fmtN(o.n)}</b></td><td class="num">100%</td></tr></tbody></table></div>`
+    : `<div class="dlr-empty">Nothing shipped or owed on ${esc(dayLbl)}.</div>`;
 
   // the previous week: one row a day, then the week
   let week = '';
@@ -20702,14 +20716,15 @@ function renderDailyTab() {
     const rmCell = r => `<b>${fmtN(r.n)}</b> <span class="dlr-mut">· ${dlrPct(r.n, r.base)}</span><span class="dlr-sub">${fmtN(r.lab)} Lab · ${fmtN(r.dr)} Dr.</span>`;
     const row = (lbl, x, tot) => `<tr${tot ? ' class="dlr-totrow"' : ''}><td><b>${lbl}</b></td><td class="num"><b>${fmtN(x.units)}</b></td><td class="num"><b>${fmtN(x.ot.n)}</b></td>${cols.map(([k, , sub]) =>
       `<td class="num${k === 'late_all' ? ' dlr-lateall' : ''}${sub ? ' dlr-part' : ''}">${pcx(+x.ot[k] || 0, x.ot.n)}</td>`).join('')}<td class="num">${rmCell(x.rm)}</td></tr>`;
-    const wkTbl = `<div class="dlr-tbl-wrap"><table class="dlr-tbl dlr-wk"><thead><tr><th></th><th class="num">Units</th><th class="num">Due to ship</th>${cols.map(([k, l, sub]) =>
+    const wkTbl = `<div class="dlr-tbl-wrap"><table class="dlr-tbl dlr-wk"><thead><tr><th></th><th class="num">Units</th><th class="num">Orders</th>${cols.map(([k, l, sub]) =>
         `<th class="num${k === 'late_all' ? ' dlr-lateall' : ''}${sub ? ' dlr-part' : ''}">${sub ? '↳ ' : ''}${k !== 'late_all' ? sw(DLR_OT_MAP[k][2]) : ''}${esc(l)}</th>`).join('')}<th class="num">Refabs</th></tr></thead><tbody>
       ${WK.days.map(x => row(esc(dlrDay(dlrD(x.day))), x)).join('')}${row('Week', WK.total, 1)}</tbody></table></div>`;
     week = `<h2 class="dlr-sec" id="dlr-s-week">Previous Week — ${esc(wkLbl)}</h2>
-      ${card('wk-sum', 'Week at a Glance', 'units by the day they became available · On Time Shipping by ship-by day (share of the orders due) · refabs by the day they were placed, and their % of new cases', wkTbl, 'dlr-tcard')}
+      ${card('wk-sum', 'Week at a Glance', 'units by the day they became available · each day’s orders: shipped that day, or still owed at its end (and their share) · refabs by the day they were placed, and their % of new cases' +
+        (WK.total.ot.act ? ' · the Week row’s 2+ Days Late and On Hold are as of the end of the week' : ''), wkTbl, 'dlr-tcard')}
       <div class="dlr-grid dlr-gap">
         ${card('wk-units', 'Unit Volume by Day', 'by product type', chart('dlrWkUnits'))}
-        ${card('wk-ot', 'On Time Shipping by Day', 'by ship-by day', chart('dlrWkOt'))}
+        ${card('wk-ot', 'On Time Shipping by Day', 'what happened each day', chart('dlrWkOt'))}
       </div>
       ${card('wk-reasons', 'Refab Reasons — the Week', `${fmtN(WK.total.rm.n)} refab${WK.total.rm.n === 1 ? '' : 's'} · ${fmtN(WK.total.rm.lab)} Lab · ${fmtN(WK.total.rm.dr)} Dr.`, tbl('wk-reasons'), 'dlr-tcard')}
       ${card('late-week', 'Previous Week’s Late Orders', `ship-by ${esc(wkLbl)} · ${fmtN(LW.length)} order${LW.length === 1 ? '' : 's'}${notYetW ? ` · <b>${fmtN(notYetW)} not shipped yet</b> (listed first)` : ''}`, tbl('late-week'), 'dlr-tcard')}`;
@@ -20718,12 +20733,12 @@ function renderDailyTab() {
 
   el.innerHTML = shell(`
     <p class="dlr-note">Everything below is for <b>${esc(dayLbl)}</b>${isLatest ? ', the last invoiced business day' : ''} — the previous week’s summary is at the end.</p>
-    ${card('glance', 'The Day at a Glance', esc(dayLbl) + ' · click a tile to see the list behind it', glance, 'dlr-tcard dlr-first')}
+    ${card('glance', 'The Day at a Glance', esc(dayLbl) + ' · ' + dayOrders + ' · click a tile to see the list behind it', glance, 'dlr-tcard dlr-first')}
     ${card('units', 'Unit Volume — ' + esc(dayLbl), 'units that became available to the lab that day, by product type', tbl('units'), 'dlr-tcard')}
     <h2 class="dlr-sec">OTS Metrics — ${esc(dayLbl)}</h2>
     <div class="dlr-defs"><h4>Data Definitions:</h4>
       ${DLR_OT_DEFS.map(([t, d, sub]) => `<p${sub ? ' class="dlr-defsub"' : ''}><b>“${esc(t)}”</b> – ${esc(d)}</p>`).join('')}</div>
-    ${card('ot', 'On Time Shipping — ' + esc(dayLbl), `the ${fmtN(o.n)} order${o.n === 1 ? '' : 's'} with a ship-by date of ${esc(dayLbl)}`, otBar + otTbl, 'dlr-tcard')}
+    ${card('ot', 'On Time Shipping — ' + esc(dayLbl), `what happened that day — ${dayOrders}${o.no_sb ? ` · ${fmtN(o.no_sb)} shipped with no ship-by date aren’t counted` : ''}`, otBar + otTbl, 'dlr-tcard')}
     ${card('late-day', isLatest ? 'Yesterday’s Late Orders – need to be sent overnight today' : 'Late Orders Due ' + esc(dayLbl),
       `ship-by ${esc(dayLbl)} · ${fmtN(LY.length)} order${LY.length === 1 ? '' : 's'}${notYetY ? ` · <b>${fmtN(notYetY)} not shipped yet</b> (listed first)` : ''}`, tbl('late-day'), 'dlr-tcard')}
     ${card('hold', 'On Hold – Due to Ship or Past Ship-By', 'not shipped, on hold in Pilot, with a ship-by date of today or earlier · newest ship-by first',
@@ -20841,7 +20856,7 @@ function dlrChartConfigs(R) {
   o.scales.y = Object.assign({}, o.scales.y, { max: 100, ticks: Object.assign({}, o.scales.y.ticks, { callback: v => v + '%', stepSize: 25 }) });
   o.plugins.tooltip = Object.assign({}, o.plugins.tooltip, { mode: 'index', filter: i => +i.raw > 0, callbacks: { label: c => ' ' + c.dataset.label + ': ' + (+c.raw).toFixed(1) + '% (' + fmtN(c.dataset.counts[c.dataIndex]) + ')',
     footer: items => { if (!items.length) return ''; const d = items[0].dataset, j = items[0].dataIndex;
-      return fmtN(d.totals[j]) + ' orders due to ship · Late in all: ' + (d.totals[j] ? (100 * d.lateAll[j] / d.totals[j]).toFixed(1) : '0') + '%'; } } });
+      return fmtN(d.totals[j]) + ' orders · Late in all: ' + (d.totals[j] ? (100 * d.lateAll[j] / d.totals[j]).toFixed(1) : '0') + '%'; } } });
   const L = WK.days.map(x => x.ot);
   out.dlrWkOt = ({ type: 'bar', data: { labels: lbl, datasets: DLR_OT.filter(([k]) => L.some(x => +x[k] > 0)).map(([k, l, c, ink]) => ({ label: l, counts: L.map(x => +x[k] || 0), totals: L.map(x => +x.n || 0),
     lateAll: L.map(x => x.late_all), data: L.map(x => x.n ? +(100 * (+x[k] || 0) / x.n).toFixed(2) : 0), backgroundColor: c, labelInk: ink,
@@ -20946,12 +20961,13 @@ async function rpBuildDailyReport() {
       (u ? '<div style="font-size:11px;font-weight:700;color:#0f8b99;margin-top:5px">See the list →</div>' : '');
     return '<td width="25%" valign="top" style="padding:4px"><div style="border:1px solid #e1e7e9;border-radius:6px;padding:10px 10px 8px;background:' + (late ? '#fdf3f2' : '#ffffff') + '">' +
       (u ? '<a href="' + esc(u + '#daily?d=' + dayIso + '&s=g-' + key) + '" style="display:block;text-decoration:none;color:inherit">' + inner + '</a>' : inner) + '</div></td>'; };
-  const notYet = o.due_unshipped + o.late_unshipped;
-  h += card('The Day at a Glance', esc(dLbl), '<table width="100%" cellpadding="0" cellspacing="0" style="' + F + 'table-layout:fixed"><tr>' +
-    tile('units', 'Units', fmtN(DY.units), 'became available to the lab') + tile('due', 'Due to ship', fmtN(o.n), 'orders with this ship-by date') +
-    tile('early', 'Early', share(o.early), fmtN(o.early) + ' orders', DLR_OT_MAP.early[2]) + tile('on-day', 'On Time', share(o.on_day), fmtN(o.on_day) + ' orders', DLR_OT_MAP.on_day[2]) + '</tr><tr>' +
-    tile('late', 'Late', share(o.late_all), fmtN(o.late_all) + ' orders · ' + fmtN(o.late_shipped) + ' shipped late · ' + fmtN(notYet) + ' not yet shipped', BRAND.crit, 1) +
-    tile('on-hold', 'On Hold', share(o.on_hold), fmtN(o.on_hold) + ' orders due that day', DLR_OT_MAP.on_hold[2]) +
+  const owed = o.due_unshipped + o.late_unshipped + o.on_hold, dayOrders = fmtN(o.n) + ' orders: ' + fmtN(o.shipped - o.no_sb) + ' shipped that day, ' + fmtN(owed) + ' still owed at its end';
+  h += card('The Day at a Glance', esc(dLbl) + ' · ' + dayOrders, '<table width="100%" cellpadding="0" cellspacing="0" style="' + F + 'table-layout:fixed"><tr>' +
+    tile('units', 'Units', fmtN(DY.units), 'became available to the lab') +
+    tile('shipped', 'Shipped', fmtN(o.shipped), 'orders shipped that day' + (o.no_sb ? ' · ' + fmtN(o.no_sb) + ' with no ship-by date' : '')) +
+    tile('early', 'Early', fmtN(o.early), share(o.early) + ' of the day’s orders', DLR_OT_MAP.early[2]) + tile('on-day', 'On Time', fmtN(o.on_day), share(o.on_day) + ' of the day’s orders', DLR_OT_MAP.on_day[2]) + '</tr><tr>' +
+    tile('late', 'Late', fmtN(o.late_all), share(o.late_all) + ' · ' + fmtN(o.late_shipped) + ' shipped late · ' + fmtN(o.due_unshipped) + ' not yet shipped · ' + fmtN(o.late_unshipped) + ' 2+ days late', BRAND.crit, 1) +
+    tile('on-hold', 'On Hold', fmtN(o.on_hold), share(o.on_hold) + ' · on hold, past ship-by', DLR_OT_MAP.on_hold[2]) +
     tile('refabs', 'Refabs', fmtN(DY.rm.n), pc(DY.rm.n, DY.rm.base) + ' of new cases · ' + fmtN(DY.rm.lab) + ' Lab · ' + fmtN(DY.rm.dr) + ' Dr.') + '<td width="25%"></td></tr></table>', 'glance');
 
   // the day's unit volume, by product type
@@ -20970,9 +20986,9 @@ async function rpBuildDailyReport() {
   const otRows = DLR_OT_ROWS.map(([k, part]) => { const [l, c] = dlrOtLabel(k), b = k === 'late_all', x = b ? 'background:#fdf3f2' : '';
     return '<tr>' + td((part ? '<span style="color:#98a7ad">↳</span> ' : '') + dot(c) + (b ? '<b>Late</b>' : esc(l)), false, (part ? 'padding-left:22px' : '') + (x ? (part ? ';' : '') + x : '')) +
       td(b ? '<b>' + fmtN(o[k]) + '</b>' : fmtN(o[k]), true, x) + td(b ? '<b>' + share(o[k]) + '</b>' : share(o[k]), true, x) + '</tr>'; })
-    .concat(['<tr>' + td('<b>Due to ship</b>', false, 'border-top:1px solid #d5dee1') + td('<b>' + fmtN(o.n) + '</b>', true, 'border-top:1px solid #d5dee1') + td('100%', true, 'border-top:1px solid #d5dee1') + '</tr>']);
-  h += card('On Time Shipping — ' + esc(dLbl), 'the ' + fmtN(o.n) + ' order' + (o.n === 1 ? '' : 's') + ' with a ship-by date of ' + esc(dLbl),
-    o.n ? seg + table(['', ['Orders', 1], ['Share', 1]], otRows) : nil('No orders had a ship-by date of ' + esc(dLbl) + '.'), 'ot');
+    .concat(['<tr>' + td('<b>The day’s orders</b>', false, 'border-top:1px solid #d5dee1') + td('<b>' + fmtN(o.n) + '</b>', true, 'border-top:1px solid #d5dee1') + td('100%', true, 'border-top:1px solid #d5dee1') + '</tr>']);
+  h += card('On Time Shipping — ' + esc(dLbl), 'what happened that day — ' + dayOrders + (o.no_sb ? ' · ' + fmtN(o.no_sb) + ' shipped with no ship-by date aren’t counted' : ''),
+    o.n ? seg + table(['', ['Orders', 1], ['Share', 1]], otRows) : nil('Nothing shipped or owed on ' + esc(dLbl) + '.'), 'ot');
   const status = x => { const st = dlrStatusOf(x); return dot(st.color) + esc(st.label) + (st.sub ? sub(esc(st.sub)) : ''); };
   const docCell = x => '<b>' + esc(x.doctor || '—') + '</b>' + sub(esc(x.office || ''));
   const lateHeads = ['Doctor', 'Unit types', ['Units', 1], 'Placed', 'Ship-by', 'Shipped', 'Status'];   // the tab's columns; case numbers stay in the tab
@@ -21016,12 +21032,13 @@ async function rpBuildDailyReport() {
       return '<tr>' + td('<b>' + lbl + '</b>', false, top || '') + td('<b>' + fmtN(x.units) + '</b>', true, top) + td('<b>' + fmtN(x.ot.n) + '</b>', true, top) +
         cols.map(([k]) => td(cellP(+x.ot[k] || 0, x.ot.n), true, top + (k === 'late_all' ? 'background:#fdf3f2' : ''))).join('') +
         td('<b>' + fmtN(x.rm.n) + '</b>&nbsp;<span style="color:#6b7c83">·&nbsp;' + pc(x.rm.n, x.rm.base) + '</span>' + sub(fmtN(x.rm.lab) + '&nbsp;Lab&nbsp;·&nbsp;' + fmtN(x.rm.dr) + '&nbsp;Dr.'), true, top + 'white-space:nowrap') + '</tr>'; };
-    h += card('Week at a Glance', 'units by the day they became available · On Time Shipping by ship-by day (share of the orders due) · refabs by the day they were placed, and their % of new cases',
-      table(['', ['Units', 1], ['Due to ship', 1]].concat(cols.map(([k, l, part]) => [(part ? '↳ ' : '') + (k !== 'late_all' ? dot(DLR_OT_MAP[k][2]) : '') + esc(l), 1, k === 'late_all' ? 'background:#fbe9e7' : ''])).concat([['Refabs', 1]]),
+    h += card('Week at a Glance', 'units by the day they became available · each day’s orders: shipped that day, or still owed at its end (and their share) · refabs by the day they were placed, and their % of new cases' +
+      (WK.total.ot.act ? ' · the Week row’s 2+ Days Late and On Hold are as of the end of the week' : ''),
+      table(['', ['Units', 1], ['Orders', 1]].concat(cols.map(([k, l, part]) => [(part ? '↳ ' : '') + (k !== 'late_all' ? dot(DLR_OT_MAP[k][2]) : '') + esc(l), 1, k === 'late_all' ? 'background:#fbe9e7' : ''])).concat([['Refabs', 1]]),
         WK.days.map(x => row(DOW(x.day), x)).concat([row('Week', WK.total, 1)])), 'wk-sum');
     const p1 = pic('dlrWkUnits', 'Unit Volume by day, previous week, by product type'), p2 = pic('dlrWkOt', 'On Time Shipping by day, previous week');
     if (p1) h += card('Unit Volume by Day', 'by product type', p1, 'wk-units');
-    if (p2) h += card('On Time Shipping by Day', 'by ship-by day', p2, 'wk-ot');
+    if (p2) h += card('On Time Shipping by Day', 'what happened each day', p2, 'wk-ot');
     const WR = WK.reasons, capWR = rpCap(EC, 'wk-reasons');
     h += card('Refab Reasons — the Week', fmtN(WK.total.rm.n) + ' refab' + (WK.total.rm.n === 1 ? '' : 's') + ' · ' + fmtN(WK.total.rm.lab) + ' Lab · ' + fmtN(WK.total.rm.dr) + ' Dr.',
       WR.length ? table(['Refab reason', 'Lab / Dr.', ['Refabs', 1], ['Share of the week’s refabs', 1]], WR.slice(0, capWR).map(x => '<tr>' + td('<b>' + esc(x.reason) + '</b>') + td(sideChip(x.side)) + td(fmtN(x.n), true) + td(pc(x.n, WK.total.rm.n), true) + '</tr>')) +
