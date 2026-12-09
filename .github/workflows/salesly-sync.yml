@@ -1,0 +1,78 @@
+# ════════════════════════════════════════════════════════════════════════════
+#  Salesly sync — every weekday morning, right after the Pilot pull
+#
+#  Opens the dashboard in a headless browser, signs in as the automation account
+#  and runs the same Sync as the button on the Salesly Bridge tab, so reps see
+#  this morning's statuses and last case (from Pilot's live cases) in Salesly.
+#  Once a day, weekdays, 5 am – 8 pm Chicago. Also runnable by hand:
+#  Actions → "Salesly sync" → Run workflow.
+#
+#  THIS REPO IS PUBLIC: the logs show counts only — never office or doctor names.
+#  Only the Pilot pull finishing, the schedule and a manual run can start this —
+#  never a pull request.
+# ════════════════════════════════════════════════════════════════════════════
+name: Salesly sync
+
+on:
+  # as soon as the Pilot pull finishes (the 11 pm one finishes outside 5 am – 8 pm,
+  # so only the morning one syncs)
+  workflow_run:
+    workflows: ['Pilot daily pull']
+    types: [completed]
+  schedule:
+    # backups, in case GitHub drops or delays the morning pull — each stops at
+    # "already synced today". GitHub's clock is UTC:
+    #   14:23 UTC = 8:23 am CST (winter) · 9:23 am CDT (summer)
+    #   17:23 UTC = 11:23 am CST         · 12:23 pm CDT
+    - cron: '23 14 * * 1-5'
+    - cron: '23 17 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Sync now, whatever the day or time — even if already synced today'
+        type: boolean
+        default: false
+      dry_run:
+        description: 'Work it out only — write nothing to Salesly'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: salesly-sync         # its own group, so an hourly Pilot pull can never cancel it while it waits
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # Pinned: GitHub's newest image isn't supported by Playwright's browser installer yet.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the script is in place
+        run: |
+          if [ ! -f automation/salesly-sync.mjs ]; then
+            echo "::error::automation/salesly-sync.mjs is missing. It must sit in the 'automation' folder at the top of the repo, next to pilot-sync.mjs."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install a headless browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.56.0
+          npx playwright install --with-deps chromium || echo "::warning::Playwright's browser could not be installed, so the runner's Google Chrome will be used"
+
+      - name: Sync to Salesly
+        env:
+          DASHBOARD_URL: ${{ secrets.DASHBOARD_URL }}
+          AUTOMATION_EMAIL: ${{ secrets.AUTOMATION_EMAIL }}
+          AUTOMATION_PASSWORD: ${{ secrets.AUTOMATION_PASSWORD }}
+          FORCE: ${{ inputs.force && '1' || '' }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: node automation/salesly-sync.mjs
