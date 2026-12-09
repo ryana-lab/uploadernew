@@ -1,0 +1,54 @@
+# ════════════════════════════════════════════════════════════════════════════
+#  Pilot LMS → Supabase, every hour through the workday — CASES ONLY (Dec 2026)
+#
+#  Reads Pilot's cases entered in the last 3 days plus every case still in
+#  production, re-reads cases that left production, and records hold events —
+#  so new cases, holds and shipments reach the dashboard (Doctor Detail's
+#  "Cases in the lab now", last case, statuses, churn, Holds) within the hour.
+#  No invoice or production report: the overnight and early-morning full pulls
+#  (pilot-daily.yml) still do those.
+#
+#  THIS REPO IS PUBLIC: anyone can read these logs. The script prints dates and
+#  counts only. Secrets are encrypted, never shown, and blanked out of logs.
+#  Only the schedule and a manual run can start this — never a pull request.
+# ════════════════════════════════════════════════════════════════════════════
+name: Pilot hourly cases
+
+on:
+  schedule:
+    # GitHub's clock is UTC: 13:41–23:41 UTC = 7:41 am – 5:41 pm Chicago in winter
+    # (CST), 8:41 am – 6:41 pm in summer (CDT). Monday to Friday. Odd minutes avoid
+    # GitHub's busiest moments (the top of the hour).
+    - cron: '41 13-23 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pilot-daily        # never at the same time as the full pull; waits for it instead
+  cancel-in-progress: false
+
+jobs:
+  cases:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Pull Pilot's cases and load them into Supabase
+        env:
+          PILOT_API_KEY: ${{ secrets.PILOT_API_KEY }}
+          AUTOMATION_EMAIL: ${{ secrets.AUTOMATION_EMAIL }}
+          AUTOMATION_PASSWORD: ${{ secrets.AUTOMATION_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          CASES_ONLY: '1'
+          CASES_DAYS_BACK: '3'
+          REMAKE_LOOKUPS_MAX: '50'
+          HOLD_EVENTS_MAX_PAGES: '5'
+        run: node automation/pilot-sync.mjs
