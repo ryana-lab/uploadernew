@@ -70,6 +70,9 @@ const REMAKE_LOOKUPS_MAX = clampInt(env.REMAKE_LOOKUPS_MAX, 0, 5000, 150);
 const REFRESH_MAX = clampInt(env.REFRESH_MAX, 0, 5000, 400);
 const HOLD_EVENTS_ON = !/^(0|false|no|off)$/i.test(env.HOLD_EVENTS || '1');
 const HOLD_EVENTS_MAX_PAGES = clampInt(env.HOLD_EVENTS_MAX_PAGES, 1, 500, 40);
+// DL121 (Dec 2026): the hourly run during the workday — CASES ONLY (no invoice or production report), so new cases,
+// holds and shipments reach the dashboard within the hour. The full pull (overnight and early morning) is unchanged.
+const CASES_ONLY = /^(1|true|yes)$/i.test(env.CASES_ONLY || '');
 
 // The invoice loader reads exactly these names (salesly_lab_bridge.sql). The
 // reports spell some differently ("Remake_Percent"), so columns are matched
@@ -375,6 +378,14 @@ const status = { ran_at: new Date().toISOString(), ok: false, dry_run: DRY_RUN, 
 async function main() {
   const need = ['PILOT_API_KEY', 'AUTOMATION_EMAIL', 'AUTOMATION_PASSWORD', 'SUPABASE_URL', 'SUPABASE_KEY'].filter(k => !env[k]);
   if (need.length) fail('missing secrets: ' + need.join(', '));
+  if (CASES_ONLY) {   // DL121: the hourly run — cases only
+    const lastDay = daysToPull(1)[0]; status.mode = 'cases-only'; status.days = [lastDay];
+    log(`Pilot cases-only pull — entered in the last ${CASES_DAYS_BACK} days plus everything still in production${DRY_RUN ? ' — DRY RUN, nothing will be loaded' : ''}`);
+    if (DRY_RUN) { const pc = await pullCases(lastDay); status.cases = { fetched: pc.rows.length }; log(`Cases: ${pc.rows.length} read. Dry run complete — nothing loaded.`); status.ok = true; return; }
+    await signIn(); log('Signed in to Supabase.');
+    await loadCases(lastDay);
+    status.ok = true; log('Done.'); return;
+  }
   const days = daysToPull(DAYS_BACK), prodDays = daysToPull(PROD_DAYS_BACK); status.days = days; status.production_days = [prodDays[0], prodDays[prodDays.length - 1]];
   log(`Pilot pull — invoices ${days[0]} → ${days[days.length - 1]} (${days.length} days), production ${prodDays[0]} → ${prodDays[prodDays.length - 1]} (${prodDays.length} days)${DRY_RUN ? ' — DRY RUN, nothing will be loaded' : ''}`);
 
@@ -463,13 +474,18 @@ async function main() {
   status.production = { fetched: prod.length, loaded: pTouched };
   log(prod.length ? `Production: ${prod.length} rows sent; ${pTouched} task rows added or updated.` : 'Production: no rows for these days.');
 
-  // ── cases, for the Daily Report. A problem here never undoes the invoices or production above.
-  if (CASES_ON) {
+  if (CASES_ON) await loadCases(days[days.length - 1]);
+  status.ok = true;
+  log('Done.');
+}
+
+// ── cases, for the Daily Report and the dashboard's live views. A problem here never undoes the invoices or production.
+async function loadCases(lastDay) {
     try {
-      const pc = await pullCases(days[days.length - 1]);
+      const pc = await pullCases(lastDay);
       log(`Cases (Daily Report): ${pc.rows.length} read — entered since ${pc.sinceDay} (${pc.recentPages} pages) plus ${pc.liveOnly} older still in production.`);
       log(`  Fields filled: ${caseFieldReport(pc.rows)}.`);
-      const orig = await findOriginals(pc.rows, days[days.length - 1]);
+      const orig = await findOriginals(pc.rows, lastDay);
       if (orig.asked) log(`  Remakes: looked up ${orig.asked} original case${orig.asked === 1 ? '' : 's'} — ${orig.found} with a ship date${orig.failed ? `, ${orig.failed} could not be read` : ''}.`);
       let ins = 0, upd = 0;
       for (let i = 0; i < pc.rows.length; i += 500) {
@@ -504,9 +520,6 @@ async function main() {
       status.cases = { error: String(e.message).slice(0, 160) };
       log(`::warning::Cases (Daily Report) were not loaded: ${String(e.message).slice(0, 160)}${caseHint(e)}. Invoices and production above are fine.`);
     }
-  }
-  status.ok = true;
-  log('Done.');
 }
 
 main().catch(e => {
