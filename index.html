@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.08-DL122</title>
+<title>Lab Sales Dashboard v2026.12.09-DL124</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -1932,6 +1932,27 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 .dlr-msg.err { color: #b3302a; }
 /* DL118: the day at a glance, the day's bars, the On Time breakdown and the week's table */
 .dlr-first { margin-top: 0; }
+.dlr-cb { margin-top: 4px; }
+.cb-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.cb-head h3 { margin: 0; font-size: 18px; color: #1d2b31; }
+.cb-day { font-size: 12.5px; font-weight: 600; border: 1px solid #dbe4e7; border-radius: 999px; padding: 3px 12px; color: #22313a; }
+.cb-asof { font-size: 12px; color: #6b7c83; flex: 1 1 auto; }
+.cb-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.cb-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+  border: 1px solid #e1e7e9; border-radius: 8px; padding: 10px 12px; background: #fff; }
+.cb-tile:hover { border-color: #8ccfd7; } .cb-tile.on { border-color: #0f8b99; box-shadow: inset 0 0 0 1px #0f8b99; }
+.cb-tile:focus-visible, .cb-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cb-l { font-size: 12.5px; color: #4a5a61; } .cb-v { font-size: 24px; font-weight: 600; color: #1d2b31; font-variant-numeric: tabular-nums; } .cb-s { font-size: 11px; color: #6b7c83; }
+.cb-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.cb-chip { display: inline-flex; align-items: center; gap: 10px; font: inherit; font-size: 13px; color: #22313a; cursor: pointer; border: 1px solid #e1e7e9; border-radius: 8px; padding: 6px 12px 6px 8px; background: #fff; }
+.cb-chip:hover { border-color: #8ccfd7; } .cb-chip.on { border-color: #0f8b99; box-shadow: inset 0 0 0 1px #0f8b99; }
+.cb-n { font-weight: 700; font-size: 12.5px; padding: 2px 8px; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.cb-n.warn { background: #fbf0d4; color: #6b4a00; } .cb-n.crit { background: #fbe4e2; color: #8c2621; } .cb-n.zero { background: #eef2f3; color: #6b7c83; }
+.cb-note { font-size: 11px; color: #6b7c83; margin-top: 10px; }
+@media (max-width: 1100px) { .cb-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .cb-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dlr-basis { display: flex; align-items: center; gap: 6px; justify-content: flex-end; margin-top: 8px; font-size: 12px; color: #4a5a61; }
+.dlr-basis .dlr-btn.on { background: #0f8b99; border-color: #0f8b99; color: #fff; }
 .dlr-tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
 @media (max-width: 1100px) { .dlr-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .dlr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -2766,7 +2787,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL122 · 2026-12-08';
+const BUILD_ID = 'DL124 · 2026-12-09';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -4634,7 +4655,8 @@ function openDoctorModal(title, sub, docs, exportName) {
     units:    d.units != null ? d.units : (d.totalUnits != null ? d.totalUnits : (d.u != null ? d.u : 0)),
     firstDate: d.firstDate || d.fs || null,
     lastDate:  d.lastDate  || d.ls || null,
-    dsl:      d.daysSinceLast != null ? d.daysSinceLast : (d.dsl != null ? d.dsl : null),
+    // DL123: business days since the last case, measured the same way everywhere
+    dsl:      (d.lastDate || d.ls) ? bdBetween(d.lastDate || d.ls, liveMaxDate() || new Date()) : (d.daysSinceLast != null ? d.daysSinceLast : null),
     extra:    d.extra || ''   // section-specific note (e.g. "+45% MoM", "gone 62d")
   })).sort((a,b) => b.revenue - a.revenue);
 
@@ -4655,8 +4677,8 @@ function openDoctorModal(title, sub, docs, exportName) {
     body.innerHTML = view.map(d => {
       let pill = '';
       if (d.dsl != null) {
-        const cls = d.dsl >= 60 ? 'danger' : d.dsl >= 31 ? 'warn' : 'ok';
-        pill = `<span class="dm-pill ${cls}">${d.dsl}d ago</span>`;
+        const cls = d.dsl > BD_RULE.FALLOFF ? 'danger' : d.dsl > BD_RULE.ACTIVE ? 'warn' : 'ok';   // DL123: the status rule, in business days
+        pill = `<span class="dm-pill ${cls}">${d.dsl} bus. day${d.dsl === 1 ? '' : 's'} ago</span>`;
       }
       const meta = [
         d.cases ? fmtN(d.cases) + ' cases' : null,
@@ -4785,7 +4807,7 @@ function ensureModalWired() {
       cases: d.cases, units: d.units,
       first_case: d.firstDate ? isoDate(d.firstDate) : '',
       last_case:  d.lastDate  ? isoDate(d.lastDate)  : '',
-      days_since_last: d.dsl == null ? '' : d.dsl,
+      business_days_since_last: d.dsl == null ? '' : d.dsl,
       note: d.extra || ''
     })));
   });
@@ -5388,7 +5410,7 @@ function statusBadgeHTML(drId, size = 'sm') {
       <span class="status-label">${meta.label}</span>
     </span>`;
   }
-  return `<span class="status-badge sm" style="color:${meta.color};background:${meta.soft}" title="${meta.label} — last case ${sd.daysSinceLast} day${sd.daysSinceLast===1?'':'s'} ago">
+  return `<span class="status-badge sm" style="color:${meta.color};background:${meta.soft}" title="${meta.label} — last case ${sd.daysSinceLast} business day${sd.daysSinceLast===1?'':'s'} ago">
     <span class="status-emoji">${meta.emoji}</span>
     <span class="status-label">${meta.label}</span>
   </span>`;
@@ -6622,12 +6644,13 @@ function renderSalesHub() {
   for (const d of docs) {
     d.dsf = d.firstDate ? Math.floor((maxDate - d.firstDate) / 864e5) : null;
     d.dsl = d.lastDate ? Math.floor((maxDate - d.lastDate) / 864e5) : null;
+    d.bdsl = d.lastDate ? bdBetween(d.lastDate, maxDate) : null;   // DL123: business days since the last case — what "silent" and "churned" go by
     d.tenure = (d.firstDate && d.lastDate) ? Math.floor((d.lastDate - d.firstDate) / 864e5) : 0;
     d.pCount = d.products.size;
     d.dates.sort((a,b) => a - b);
     let maxGap = 0;
     for (let i = 1; i < d.dates.length; i++) {
-      const g = (d.dates[i] - d.dates[i-1]) / 864e5;
+      const g = bdBetween(d.dates[i-1], d.dates[i]);   // DL123: business days
       if (g > maxGap) maxGap = g;
     }
     d.maxGap = maxGap;
@@ -6691,9 +6714,10 @@ function renderSalesHub() {
   //                 (i.e. we won them back, then lost them again)
   //   ESTABLISHED — tenure ≥ 180 days AND no major prior gap — loyal doctors who drifted away
   const SILENT_DAYS = (SH_STATE && SH_STATE.churnDays) || 30;
+  const SILENT_BD = bdOfDays(SILENT_DAYS);   // DL123: counted in business days (30 days = 21), as the Churn tab does
   const NEW_TENURE  = 180;   // active for less than 6 months total
   const ESTABLISHED_TENURE = 180; // at least 6 months
-  const WINBACK_GAP = 45;
+  const WINBACK_GAP = BD_RULE.SEG_GAP;   // DL123: a 32+ business-day gap (was 45 days)
 
   // Churn status is computed on full history. The date range is a VIEW filter:
   // when a range narrower than the whole dataset is selected, only show churned
@@ -6701,7 +6725,7 @@ function renderSalesHub() {
   // but the list reflects the period you're looking at). "All" shows everyone.
   const churnView = d => !rangeActive || d.inRange;
 
-  const allChurned = docs.filter(d => d.dsl != null && d.dsl >= SILENT_DAYS && churnView(d));
+  const allChurned = docs.filter(d => d.bdsl != null && d.bdsl >= SILENT_BD && churnView(d));
   const churnedRev = allChurned.reduce((s,d) => s + d.rv, 0);
 
   const newLost = [], winbackLost = [], establishedLost = [];
@@ -6777,7 +6801,7 @@ function renderSalesHub() {
   const churnByMonth = {}; // total churn per month — preserved so the legacy lookups still work
   for (const d of docs) {
     if (d.firstDate) { const k = monthKey(d.firstDate); acqByMonth[k] = (acqByMonth[k] || 0) + 1; }
-    if (d.lastDate && d.dsl != null && d.dsl >= SILENT_DAYS) {
+    if (d.lastDate && d.bdsl != null && d.bdsl >= SILENT_BD) {
       const k = monthKey(d.lastDate);
       churnByMonth[k] = (churnByMonth[k] || 0) + 1;
       const t = churnTypeOf(d);
@@ -6802,7 +6826,7 @@ function renderSalesHub() {
       if (!d.firstDate || d.firstDate >= monthStart) continue;
       // Not yet churned at this month's start
       const monthStartMs = monthStart.getTime();
-      if (d.lastDate && monthStartMs - d.lastDate.getTime() > SILENT_DAYS * 864e5) continue;
+      if (d.lastDate && monthStartMs > d.lastDate.getTime() && bdBetween(d.lastDate, monthStart) > SILENT_BD) continue;
       activeAtStart++;
     }
     const churnPct = activeAtStart > 0 ? (churn / activeAtStart * 100) : 0;
@@ -6833,8 +6857,8 @@ function renderSalesHub() {
   docs.forEach(d => {
     if (d.dsf == null || d.dsl == null) return;
     if (d.dsf <= SH_NEW_DAYS) lcNew.push(d);
-    else if (d.dsl <= 30) lcActive.push(d);
-    else if (d.dsl <= SH_RISK_HI) lcAtRisk.push(d);
+    else if (d.bdsl <= bdOfDays(30)) lcActive.push(d);            // DL123: business days (21)
+    else if (d.bdsl <= bdOfDays(SH_RISK_HI)) lcAtRisk.push(d);    // (42)
     else lcChurned.push(d);
   });
   const atRiskAll = lcAtRisk.slice().sort((a,b) => b.rv - a.rv);
@@ -6863,7 +6887,7 @@ function renderSalesHub() {
   growers.sort((a,b) => b.delta - a.delta);
   decliners.sort((a,b) => a.delta - b.delta);
 
-  const crossSell = docs.filter(d => d.pCount > 0 && d.pCount <= 2 && isHV(d) && d.dsl != null && d.dsl <= 30)
+  const crossSell = docs.filter(d => d.pCount > 0 && d.pCount <= 2 && isHV(d) && d.bdsl != null && d.bdsl <= bdOfDays(30))
     .sort((a,b) => b.rv - a.rv);
 
   const stateMap = {};
@@ -6886,10 +6910,10 @@ function renderSalesHub() {
         <div class="sh-churn-controls">
           <label class="sh-churn-ctl">Churn after
             <select id="shChurnDays">
-              <option value="30"${SILENT_DAYS===30?' selected':''}>30 days</option>
-              <option value="45"${SILENT_DAYS===45?' selected':''}>45 days</option>
-              <option value="60"${SILENT_DAYS===60?' selected':''}>60 days</option>
-              <option value="90"${SILENT_DAYS===90?' selected':''}>90 days</option>
+              <option value="30"${SILENT_DAYS===30?' selected':''}>30 days (21 business days)</option>
+              <option value="45"${SILENT_DAYS===45?' selected':''}>45 days (32 business days)</option>
+              <option value="60"${SILENT_DAYS===60?' selected':''}>60 days (43 business days)</option>
+              <option value="90"${SILENT_DAYS===90?' selected':''}>90 days (64 business days)</option>
             </select>
             of inactivity
           </label>
@@ -6901,7 +6925,7 @@ function renderSalesHub() {
                     'Acquired and lost within 6 months — onboarding likely failed',
                     '<b>Diagnosis:</b> Quick-burn churn. Investigate first-impression issues — onboarding, first product quality, communication.')}
         ${storyCard('winback',     'Winback &amp; Lost Again', winbackLost.length,     churnPctOf(winbackLost.length),     winbackLostRev,
-                    'Had a 45+ day gap, returned, then churned again — we couldn\'t hold them',
+                    'Had a 32+ business-day gap, returned, then churned again — we couldn\'t hold them',
                     '<b>Diagnosis:</b> Repeat losses. There\'s a pattern — same friction surfaced again. Likely product fit or pricing.')}
         ${storyCard('established', 'Established &amp; Lost',  establishedLost.length, churnPctOf(establishedLost.length), establishedLostRev,
                     'Tenured doctors (180+ days) who slipped away without a recovery gap',
@@ -6936,7 +6960,7 @@ function renderSalesHub() {
       <div class="sh-narrative-head">
         <div>
           <div class="sh-narrative-title">Doctor Flow: Acquisitions vs Churn by Month</div>
-          <div class="sh-narrative-sub">Acquired = first-time doctors that month. Churn below the line is split by relationship at time of loss: 🌱 New & Lost (lost within 6 months), 🔄 Winback & Lost Again (had a 45+ day gap, returned, then churned), ❤️ Established & Lost (tenured doctors who slipped away). <b>Months marked * are provisional</b> — churn is attributed to a doctor's last case, so the most recent ${CHURN_SETTLE_DAYS} days are always overstated: those doctors simply haven't ordered again <i>yet</i>. Their bars are faded and will settle as more data arrives.</div>
+          <div class="sh-narrative-sub">Acquired = first-time doctors that month. Churn below the line is split by relationship at time of loss: 🌱 New & Lost (lost within 6 months), 🔄 Winback & Lost Again (had a 32+ business-day gap, returned, then churned), ❤️ Established & Lost (tenured doctors who slipped away). <b>Months marked * are provisional</b> — churn is attributed to a doctor's last case, so the most recent ${CHURN_SETTLE_DAYS} days are always overstated: those doctors simply haven't ordered again <i>yet</i>. Their bars are faded and will settle as more data arrives.</div>
         </div>
         <span class="sh-narrative-tag info">CLICK ANY BAR — OR A CHIP BELOW</span>
       </div>
@@ -7253,20 +7277,20 @@ function renderSalesHub() {
   shList('shRiskList', atRiskHV.slice(0, 15).map(d => ({
     id: d.drId, name: d.name, practice: d.practice || '',
     meta: `${d.city || '—'}, ${d.state || ''} · ${d.cases} cases`,
-    pill: `${d.dsl}d silent`, pillClass: 'warn', val: fmtUSD(d.rv)
+    pill: `${d.bdsl} bus. days silent`, pillClass: 'warn', val: fmtUSD(d.rv)
   })), { empty: 'No high-value at-risk accounts — good sign.' });
 
   shList('shWinList', winbackTargets.map(d => ({
     id: d.drId, name: d.name, practice: d.practice || '',
     meta: `${d.city || '—'}, ${d.state || ''} · last case ${fmtDateShort(d.lastDate)}`,
-    pill: `${d.dsl}d gone`, pillClass: 'danger', val: fmtUSD(d.rv)
+    pill: `${d.bdsl} bus. days gone`, pillClass: 'danger', val: fmtUSD(d.rv)
   })), { empty: 'No recent high-value churn to win back.' });
 
   shList('shTopList', top10.map((d, i) => ({
     id: d.drId, name: `${i+1}. ${d.name}`, practice: d.practice || '',
     meta: `${d.city || '—'}, ${d.state || ''} · ${d.cases} cases · ${d.pCount} products`,
-    pill: d.dsl != null ? (d.dsl <= 30 ? 'Active' : d.dsl <= SH_RISK_HI ? 'At-risk' : 'Churned') : '',
-    pillClass: d.dsl != null ? (d.dsl <= 30 ? 'ok' : d.dsl <= SH_RISK_HI ? 'warn' : 'danger') : 'info',
+    pill: d.bdsl != null ? (d.bdsl <= bdOfDays(30) ? 'Active' : d.bdsl <= bdOfDays(SH_RISK_HI) ? 'At-risk' : 'Churned') : '',
+    pillClass: d.bdsl != null ? (d.bdsl <= bdOfDays(30) ? 'ok' : d.bdsl <= bdOfDays(SH_RISK_HI) ? 'warn' : 'danger') : 'info',
     val: fmtUSD(d.rv)
   })), { empty: 'No doctors.' });
 
@@ -7290,7 +7314,7 @@ function renderSalesHub() {
   // ── Exports
   const expDocs = (filename, list) => downloadCSV(filename, list.map(d => ({
     doctor: d.name, email: d.email, city: d.city, state: d.state, cases: d.cases,
-    lifetime_revenue: d.rv, products: d.pCount, days_since_last: d.dsl, days_since_first: d.dsf,
+    lifetime_revenue: d.rv, products: d.pCount, business_days_since_last: d.bdsl, days_since_last: d.dsl, days_since_first: d.dsf,
     last_case: d.lastDate ? isoDate(d.lastDate) : '', first_case: d.firstDate ? isoDate(d.firstDate) : ''
   })));
   document.getElementById('shExpRisk').addEventListener('click', () => expDocs('at_risk_doctors.csv', atRiskAll));
@@ -7304,7 +7328,7 @@ function renderSalesHub() {
                    sub: 'Acquired and lost within 6 months — onboarding likely failed',
                    file: 'churn_new_and_lost.csv' },
     winback:     { docs: winbackLost,     title: 'Churned: Winback & Lost Again',
-                   sub: 'Doctors who had a 45+ day gap, returned, then churned again',
+                   sub: 'Doctors who had a 32+ business-day gap, returned, then churned again',
                    file: 'churn_winback_and_lost.csv' },
     established: { docs: establishedLost, title: 'Churned: Established & Lost',
                    sub: 'Long-tenured doctors (180+ days) who slipped away without a recovery gap',
@@ -7339,7 +7363,7 @@ function renderSalesHub() {
       const k = monthKey(d.firstDate);
       (docsByAcqMonth[k] = docsByAcqMonth[k] || []).push(d);
     }
-    if (d.lastDate && d.dsl != null && d.dsl >= SILENT_DAYS) {
+    if (d.lastDate && d.bdsl != null && d.bdsl >= SILENT_BD) {
       const k = monthKey(d.lastDate);
       (docsByChurnMonth[k] = docsByChurnMonth[k] || []).push(d);
     }
@@ -7409,7 +7433,7 @@ function renderSalesHub() {
       };
       const subs = {
         newLost:     'Acquired and lost within ' + NEW_TENURE + ' days — onboarding failed',
-        winback:     'Returned from a 45+ day gap, then churned again',
+        winback:     'Returned from a 32+ business-day gap, then churned again',
         established: 'Long-tenured doctors who slipped away'
       };
       if (filteredCh.length) {
@@ -7424,7 +7448,7 @@ function renderSalesHub() {
   // when individual bar segments are too thin to click on accurately.
   // We also populate each chip's count badge with the total in that category.
   const chipAcquired = docs.filter(d => d.firstDate);
-  const chipChurned  = docs.filter(d => d.dsl != null && d.dsl >= SILENT_DAYS);
+  const chipChurned  = docs.filter(d => d.bdsl != null && d.bdsl >= SILENT_BD);
   const chipBuckets = {
     acquired:    chipAcquired,
     newLost:     chipChurned.filter(d => churnTypeOf(d) === 'newLost'),
@@ -7439,7 +7463,7 @@ function renderSalesHub() {
   const chipMeta = {
     acquired:    { title: 'All Doctors Acquired',          sub: 'Every first-time doctor across the current filter range',                   file: 'acquired_all.csv' },
     newLost:     { title: 'New & Lost — All Months',       sub: 'Doctors acquired and lost within their first ' + NEW_TENURE + ' days',     file: 'churn_newLost_all.csv' },
-    winback:     { title: 'Winback & Lost Again — All Months', sub: 'Returned from a 45+ day gap, then churned again',                       file: 'churn_winback_all.csv' },
+    winback:     { title: 'Winback & Lost Again — All Months', sub: 'Returned from a 32+ business-day gap, then churned again',                       file: 'churn_winback_all.csv' },
     established: { title: 'Established & Lost — All Months', sub: 'Long-tenured doctors (' + ESTABLISHED_TENURE + '+ days) who slipped away', file: 'churn_established_all.csv' }
   };
   document.querySelectorAll('#flowChips .flow-chip').forEach(chip => {
@@ -8886,21 +8910,39 @@ const SH_STATE = { churnDays: 30 };
 // returns {status, isWinbackSegment, daysSinceLast, ...}. This is what makes a
 // doctor's status location-specific: Dr. Varma can be "current" at Practice A and
 // "inactive" at Practice B, because each practice's timeline is judged on its own.
+/* DL123 (Dec 9): statuses count BUSINESS DAYS (Mon–Fri) — about the same length as the old calendar rules, but a
+   weekend never pushes a doctor into the next status:
+     New      = first case within 11 business days        (was 15 days)
+     Active   = last case within 14 business days          (was 20)
+     Falloff  = last case 15–20 business days ago          (was 21–29)
+     Inactive = no case in 21+ business days               (was 30+)
+     Winback  = back within 14, after a gap of 44+ business days (was 60+)
+   The Winbacks list's looser rule: a 32+ business-day gap (was 45 days), back within the window set on the
+   Retention tab (in days; counted as the matching business days: 30 days = 21). */
+const BD_RULE = { NEW: 11, ACTIVE: 14, FALLOFF: 20, WINBACK_GAP: 43, SEG_GAP: 32 };
+const bdOfDays = n => Math.round(n * 5 / 7);   // a calendar length as business days (30 → 21), as the Churn tab does
+// business days (Mon–Fri) after a, up to and including b — 0 if b isn't after a. Same as the database's lab.biz_between.
+function bdBetween(a, b) {
+  if (!a || !b) return 0;
+  const A = Math.floor(Date.UTC(a.getFullYear(), a.getMonth(), a.getDate()) / 864e5), B = Math.floor(Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) / 864e5);
+  if (B <= A) return 0;
+  const W = n => { const m = n + 3, w = Math.floor(m / 7), r = m - w * 7; return w * 5 + Math.min(r + 1, 5); };   // weekdays from a Monday through day n
+  return W(B) - W(A);
+}
 function statusFromTimeline(dates, maxDate, winbackWindowMs, winbackGapMs) {
-  const D15=15*864e5, D20=20*864e5, D29=29*864e5, D60=60*864e5;
   const ds = (dates||[]).filter(Boolean).slice().sort((a,b)=>a-b);
   const firstDate = ds.length ? ds[0] : null;
   const lastDate  = ds.length ? ds[ds.length-1] : null;
-  const sinceLast  = lastDate  ? (maxDate - lastDate)  : Infinity;
-  const sinceFirst = firstDate ? (maxDate - firstDate) : 0;
+  const sinceLast  = lastDate  ? bdBetween(lastDate, maxDate)  : Infinity;   // DL123: business days
+  const sinceFirst = firstDate ? bdBetween(firstDate, maxDate) : 0;
   let maxGap=0, gapEndDate=null, gapStartDate=null;
-  for (let i=1;i<ds.length;i++){ const g=ds[i]-ds[i-1]; if(g>maxGap){ maxGap=g; gapStartDate=ds[i-1]; gapEndDate=ds[i]; } }
+  for (let i=1;i<ds.length;i++){ const g=bdBetween(ds[i-1], ds[i]); if(g>maxGap){ maxGap=g; gapStartDate=ds[i-1]; gapEndDate=ds[i]; } }
   let status;
-  if (sinceLast > D29)            status='inactive';
-  else if (sinceLast > D20)       status='falloff';
-  else if (sinceFirst <= D15)     status='new';
-  else if (maxGap > D60 && sinceLast <= D20) status='winback';
-  else                            status='current';
+  if (sinceLast > BD_RULE.FALLOFF)          status='inactive';
+  else if (sinceLast > BD_RULE.ACTIVE)      status='falloff';
+  else if (sinceFirst <= BD_RULE.NEW)       status='new';
+  else if (maxGap > BD_RULE.WINBACK_GAP && sinceLast <= BD_RULE.ACTIVE) status='winback';
+  else                                      status='current';
   /* A winback means we HAD the relationship, lost it, and got it back. That
      requires an established pattern before the gap — with only one case before
      it, there was never a relationship to lose.
@@ -8910,13 +8952,13 @@ function statusFromTimeline(dates, maxDate, winbackWindowMs, winbackGapMs) {
      45+ day "gap" that "just ended". Per-practice timelines are sparse by
      nature (a doctor's second practice often has a handful of cases), so that
      false positive dominated the count. */
-  const isWinbackSegment = (maxGap >= winbackGapMs && gapEndDate != null && (maxDate - gapEndDate) <= winbackWindowMs);
+  const isWinbackSegment = (maxGap >= bdOfDays(winbackGapMs / 864e5) && gapEndDate != null && bdBetween(gapEndDate, maxDate) <= bdOfDays(winbackWindowMs / 864e5));
   return {
     status, isWinbackSegment,
     firstDate, lastDate,
-    daysSinceLast: Math.floor(sinceLast/864e5),
-    maxGapDays: Math.round(maxGap/864e5),
-    gapBeforeReturn: Math.round(maxGap/864e5),
+    daysSinceLast: sinceLast,      // business days
+    maxGapDays: maxGap,            // business days
+    gapBeforeReturn: maxGap,
     returnedDate: gapEndDate
   };
 }
@@ -8940,19 +8982,15 @@ function computeDoctorStatusUncached(asOf) {
   // asOf (optional): work it out as of that day instead — lines after it ignored.
   const maxDate = asOf || liveMaxDate() || new Date();   // DL121: up to Pilot's last pull
   const asOfEnd = asOf ? new Date(asOf.getFullYear(), asOf.getMonth(), asOf.getDate(), 23, 59, 59) : null;
-  // New thresholds (locked):
-  //   new      → first case within last 15 days
-  //   current  → last case 1–20 days ago (and not "new")
-  //   falloff  → last case 21–29 days ago
-  //   inactive → last case 30+ days ago
-  //   winback  → active in last 20 days, but had a 60+ day prior silence
+  // Thresholds (DL123: in BUSINESS days — see BD_RULE):
+  //   new      → first case within the last 11 business days
+  //   current  → last case within 14 business days (and not "new")
+  //   falloff  → last case 15–20 business days ago
+  //   inactive → no case in 21+ business days
+  //   winback  → active within 14, after a 44+ business-day silence
   // STATUS.winbackWindow lets the UI loosen the "returned within X days" window
   // for the Winbacks segment specifically (default 30, since that segment focuses
   // on freshly-recovered relationships even if engagement-tracker is stricter).
-  const D15  = 15  * 864e5;
-  const D20  = 20  * 864e5;
-  const D29  = 29  * 864e5;
-  const D60  = 60  * 864e5;
   const winbackWindowMs = ((STATUS && STATUS.winbackWindow) || 30) * 864e5;
   const winbackGapMs = 45 * 864e5; // looser gap for "winback" segment lookup
 
@@ -9016,8 +9054,8 @@ function computeDoctorStatusUncached(asOf) {
     d.livePlaced = l;
   });
   docs.forEach(d => {
-    const sinceLast = d.lastDate ? (maxDate - d.lastDate) : Infinity;
-    const sinceFirst = d.firstDate ? (maxDate - d.firstDate) : 0;
+    const sinceLast = d.lastDate ? bdBetween(d.lastDate, maxDate) : Infinity;   // DL123: business days
+    const sinceFirst = d.firstDate ? bdBetween(d.firstDate, maxDate) : 0;
     d.dates.sort((a,b) => a - b);
 
     // Track the maximum gap and remember the dates that bracketed it,
@@ -9026,14 +9064,14 @@ function computeDoctorStatusUncached(asOf) {
     let gapEndDate = null;     // the date the doctor "returned" after the gap
     let gapStartDate = null;   // the last date before the gap
     for (let i = 1; i < d.dates.length; i++) {
-      const g = d.dates[i] - d.dates[i-1];
+      const g = bdBetween(d.dates[i-1], d.dates[i]);   // DL123: business days
       if (g > maxGap) {
         maxGap = g;
         gapStartDate = d.dates[i-1];
         gapEndDate = d.dates[i];
       }
     }
-    d.maxGapDays = Math.round(maxGap / 864e5);
+    d.maxGapDays = maxGap;
     d.gapBeforeReturn = d.maxGapDays;
     d.returnedDate = gapEndDate;
 
@@ -9042,26 +9080,26 @@ function computeDoctorStatusUncached(asOf) {
     applyContact(d, d.contacts, d.practiceInfo.primary);
     d.practice = d.practiceInfo.primary || d.practice || '';
 
-    d.daysSinceLast = Math.floor(sinceLast / 864e5);
+    d.daysSinceLast = sinceLast;   // business days
     d.remakeRate = d.uAll ? (d.remakeUnits || 0) / d.uAll : 0;   // by unit
     d.avgTAT = d.tatN ? d.tatSum / d.tatN : null;
     d.medTAT = medianOf(d.tatList);
 
     // Engagement-tracker status (drives the segment counts)
-    if (sinceLast > D29)            d.status = 'inactive';
-    else if (sinceLast > D20)       d.status = 'falloff';
-    else if (sinceFirst <= D15)     d.status = 'new';
-    else if (maxGap > D60 && sinceLast <= D20) d.status = 'winback';
-    else                            d.status = 'current';
+    if (sinceLast > BD_RULE.FALLOFF)          d.status = 'inactive';   // DL123: business days — see BD_RULE
+    else if (sinceLast > BD_RULE.ACTIVE)      d.status = 'falloff';
+    else if (sinceFirst <= BD_RULE.NEW)       d.status = 'new';
+    else if (maxGap > BD_RULE.WINBACK_GAP && sinceLast <= BD_RULE.ACTIVE) d.status = 'winback';
+    else                                      d.status = 'current';
 
     // For the Winbacks SEGMENT specifically: doctors with a 45+ day gap who
     // returned within the user-controlled winback window (default 30 days).
     // This is broader than the engagement-status 'winback' so the segment
     // shows the meaningful list of recovered relationships.
     d.isWinbackSegment = (
-      maxGap >= winbackGapMs &&
+      maxGap >= bdOfDays(winbackGapMs / 864e5) &&
       gapEndDate != null &&
-      (maxDate - gapEndDate) <= winbackWindowMs
+      bdBetween(gapEndDate, maxDate) <= bdOfDays(winbackWindowMs / 864e5)
     );
 
     // Per-practice status for this doctor. Same classifier, per-location timeline.
@@ -9469,15 +9507,15 @@ function renderStatus() {
 
   const segs = [
     { key: 'current',  label: 'Current Clients', cls: 'ag', info: 'ig',
-      desc: 'Doctors with a case in the last 20 days. These are your healthy active relationships.' },
+      desc: 'Doctors with a case in the last 14 business days (Mon–Fri). These are your healthy active relationships.' },
     { key: 'new',      label: 'New Doctors',     cls: 'ab', info: 'ib',
-      desc: 'Doctors whose first-ever case landed within the last 15 days. Onboarding window — make sure these stick.' },
+      desc: 'Doctors whose first-ever case landed within the last 11 business days. Onboarding window — make sure these stick.' },
     { key: 'winback',  label: 'Winbacks',        cls: 'ap', info: 'ip',
-      desc: `Doctors who had a gap of 45+ days in their history but have returned to sending within the last ${STATUS.winbackWindow} days. These are recovered relationships worth nurturing.` },
+      desc: `Doctors who had a gap of 32+ business days in their history but have returned to sending within the last ${bdOfDays(STATUS.winbackWindow)} business days. These are recovered relationships worth nurturing.` },
     { key: 'falloff',  label: 'Falloff',         cls: 'aa', info: 'ia',
-      desc: 'Doctors silent for 21–29 days. At-risk — call them before they become inactive.' },
+      desc: 'Doctors silent for 15–20 business days. At-risk — call them before they become inactive.' },
     { key: 'inactive', label: 'Inactive',        cls: 'ar', info: 'ir',
-      desc: 'No case in 30+ days. Churn list — needs a win-back play.' }
+      desc: 'No case in 21+ business days. Churn list — needs a win-back play.' }
   ];
 
   const maxDate = getMaxDate();
@@ -9563,8 +9601,8 @@ function renderStatus() {
       <div class="winback-ctl">
         <span class="lbl">Winback Window:</span>
         <input type="number" id="stWbWindow" min="7" max="180" value="${STATUS.winbackWindow}">
-        <span>days</span>
-        <span class="hint">Doctors who returned from a 45+ day gap within this window</span>
+        <span>days (= ${bdOfDays(STATUS.winbackWindow)} business days)</span>
+        <span class="hint">Doctors who returned from a 32+ business-day gap within this window</span>
       </div>
     ` : ''}
 
@@ -9621,9 +9659,9 @@ function renderStatus() {
         ? d.practiceInfo.list.map(p => p.name + ' (' + p.count + ')').join(' | ') : '',
       revenue: d.totalRev, units: d.totalUnits, cases: d.totalCases,
       remake_rate: d.remakeRate, median_tat_days: d.medTAT, avg_tat_days: d.avgTAT,
-      last_case: isoDate(d.lastDate), days_since_last: d.daysSinceLast,
+      last_case: isoDate(d.lastDate), business_days_since_last: d.daysSinceLast,
       first_seen: isoDate(d.firstDate),
-      gap_before_return_days: STATUS.seg === 'winback' ? d.gapBeforeReturn : '',
+      gap_before_return_business_days: STATUS.seg === 'winback' ? d.gapBeforeReturn : '',
       returned: STATUS.seg === 'winback' && d.returnedDate ? isoDate(d.returnedDate) : ''
     })));
   });
@@ -9736,12 +9774,12 @@ function drawStatusBody(docs, segs) {
     { key: 'remake',       label: 'Remake %',          cls: 'num',  get: d => d.remakeRate || 0 },
     { key: 'firstCase',    label: 'First Case',        cls: '',     get: d => d.firstDate ? d.firstDate.getTime() : -Infinity },
     { key: 'lastCase',     label: 'Last Case',         cls: '',     get: d => d.lastDate ? d.lastDate.getTime() : -Infinity },
-    { key: 'daysSince',    label: 'Days Since Last',   cls: 'num',  get: d => d.daysSinceLast == null ? Infinity : d.daysSinceLast },
+    { key: 'daysSince',    label: 'Bus. Days Since Last', cls: 'num',  get: d => d.daysSinceLast == null ? Infinity : d.daysSinceLast },
     { key: 'quiet',        label: 'Quiet (bus. days)', cls: 'num',  get: d => { const q = stQuiet(d); return q ? quietRank(q) * 1e4 + q.bd : -1; } },
     { key: 'avgTat',       label: 'Avg TAT',           cls: 'num',  get: d => d.avgTAT == null ? -Infinity : d.avgTAT }
   ];
   if (isWb) {
-    cols.push({ key: 'gap',      label: 'Gap Before Return', cls: 'num',  get: d => d.gapBeforeReturn || 0 });
+    cols.push({ key: 'gap',      label: 'Gap Before Return (bus. days)', cls: 'num',  get: d => d.gapBeforeReturn || 0 });
     cols.push({ key: 'returned', label: 'Returned',          cls: '',     get: d => d.returnedDate ? d.returnedDate.getTime() : -Infinity });
   }
 
@@ -9847,10 +9885,10 @@ function drawStatusBody(docs, segs) {
         <td class="num ${remakeCls}">${(d.remakeRate*100).toFixed(1)}%</td>
         <td>${fmtDateShort(d.firstDate)}</td>
         <td>${fmtDateShort(d.lastDate)}</td>
-        <td class="num"><span class="st-pill">${d.daysSinceLast} days</span></td>
+        <td class="num"><span class="st-pill">${d.daysSinceLast} bus. days</span></td>
         <td class="num">${(() => { const q = stQuiet(d); return q ? `${quietMark(q)} ${q.bd}` : '—'; })()}</td>
         <td class="num">${d.avgTAT != null ? d.avgTAT.toFixed(1) + ' days' : '—'}</td>
-        ${isWb ? `<td class="num"><span class="st-pill">${d.gapBeforeReturn} days</span></td>` : ''}
+        ${isWb ? `<td class="num"><span class="st-pill">${d.gapBeforeReturn} bus. days</span></td>` : ''}
         ${isWb ? `<td>${d.returnedDate ? fmtDateShort(d.returnedDate) : '—'}</td>` : ''}
       </tr>
     `;
@@ -10774,8 +10812,8 @@ function svOfficeCard(o, dayVisits, all) {
 
    Statuses are the RETENTION TAB's, counted per doctor at each practice:
      Current = current, plus older winbacks now simply active
-     New     = first case within 15 days      Winback = returned inside the window
-     Falloff = silent 21–29 days              Inactive = no case in 30+ days
+     New     = first case within 11 business days   Winback = returned inside the window
+     Falloff = silent 15–20 business days           Inactive = no case in 21+ business days   (DL123: business days)
    Product questions use the curated catalog below, not keyword guessing:
    "Extra Implant Screw" is an implant part, not a screw-retained crown;
    "Patient Name on Denture/Flipper" is an add-on, not a denture. */
@@ -10926,11 +10964,11 @@ const COACH_STATUS = [
   { key: 'inactive', label: 'inactive', test: e => e.status === 'inactive' }
 ];
 const COACH_STATUS_RULE = {
-  current: 'Current = a case in the last 20 days (the Retention tab\'s Current Clients)',
-  new: 'New = first-ever case at that practice within the last 15 days (Retention: New Doctors)',
+  current: 'Current = a case in the last 14 business days (the Retention tab\'s Current Clients)',
+  new: 'New = first-ever case at that practice within the last 11 business days (Retention: New Doctors)',
   newrange: 'Newly started = their first-ever case at that practice falls inside the chosen dates',
-  winback: 'Winback = returned after a 45+ day gap, inside the winback window (Retention: Winbacks)',
-  falloff: 'Falloff = silent 21–29 days (Retention: Falloff)', inactive: 'Inactive = no case in 30+ days (Retention: Inactive)'
+  winback: 'Winback = returned after a 32+ business-day gap, inside the winback window (Retention: Winbacks)',
+  falloff: 'Falloff = silent 15–20 business days (Retention: Falloff)', inactive: 'Inactive = no case in 21+ business days (Retention: Inactive)'
 };
 const COACH_RANGES = [['all', 'all time'], ['30', 'the last 30 days'], ['90', 'the last 90 days'], ['180', 'the last 6 months'], ['365', 'the last 12 months'],
                       ['mtd', 'this month'], ['lastm', 'last month'], ['ytd', 'this year'], ['custom', 'custom dates…']];
@@ -15277,7 +15315,7 @@ function hldPaintView() {
 const CH = { month: null, day: null, doc: null, min: '1000', show: 'all', type: 'all', rk: null, reason: null, rlim: 50 };
 /* WHAT KIND OF CHURN, from the doctor's history at the moment they stopped:
      🆕 New & lost            first case within the 6 months before stopping — never became established
-     ↩ Winback & lost again   came back after 60+ days away (the dashboard's Winback rule), then stopped
+     ↩ Winback & lost again   came back after 44+ business days away (the dashboard's Winback rule), then stopped
                               again within 6 months of returning
      🏛 Established & lost    a long-standing customer
    A doctor whose first case is in the data's first 90 days may have been a customer
@@ -15417,12 +15455,12 @@ function chEpisodes(T, minRev) {
     const first = new Date(L[0]), firstTrusted = +first >= +idx.start + 90 * CH_DAY;
     stops.forEach((s, k) => {
       // what kind of churn — worked out from ALL their stops, before any are filtered out.
-      // "Won back" uses the dashboard's own Winback rule: they came back after MORE than 60 days
+      // "Won back" uses the dashboard's own Winback rule: they came back after MORE than 43 business days (DL123; was 60 days)
       // away, with an established pattern (3+ days with a case) before the gap — a doctor who
       // pauses for a month and carries on was never lost.
       let ctype = 'established', cinfo, prev = null;
       for (let j = k - 1; j >= 0; j--) { const q = stops[j]; if (!q.back || (s.last - q.back) > 183 * CH_DAY) break;
-        if ((q.back - q.last) > 60 * CH_DAY && L.filter(t => t <= +q.last).length >= 3) { prev = q; break; } }
+        if (chBizBetween(q.last, q.back) > BD_RULE.WINBACK_GAP && L.filter(t => t <= +q.last).length >= 3) { prev = q; break; } }   // DL123: 44+ business days
       if (prev) {
         ctype = 'winback'; cinfo = { prevLast: prev.last, back: prev.back, gap: Math.round((prev.back - prev.last) / CH_DAY), after: Math.round((s.last - prev.back) / CH_DAY) };
       } else if (firstTrusted && (s.last - first) <= 183 * CH_DAY) {
@@ -15572,7 +15610,7 @@ function chDoctorHTML(e) {
   return `<div class="ch-doc">
     <div class="ch-dh"><div><div class="ch-dn">${goldMark(e.id)}${esc(e.name)} ${isGolden(e.id) ? '<span class="gm-tag">Golden List</span>' : isSilver(e.id) ? '<span class="gm-tag sv">Silver List</span>' : ''}</div>
       <div class="rmk-sub">${esc(e.practice)}${e.city ? ' · ' + esc(e.city) : ''}${e.state ? ', ' + esc(e.state) : ''}</div>
-      <div class="ch-facts">Last case <b>${fmtD(e.last)}</b> · churned <b>${fmtD(e.churn)}</b> (${e.TB} business days on)${e.usual ? ' · usually sent ' + (e.usual <= 1 ? 'every day' : 'every ~' + e.usual + ' days') : ''} · <b>${fmtUSD(e.rev)}</b> and ${e.cases} cases in their last 12 months ·
+      <div class="ch-facts">Last case <b>${fmtD(e.last)}</b> · churned <b>${fmtD(e.churn)}</b> (${e.TB} business days on)${e.usual ? ' · usually sent ' + (e.usual <= 1 ? 'every day' : 'every ~' + Math.max(1, bdOfDays(e.usual)) + ' business days') : ''} · <b>${fmtUSD(e.rev)}</b> and ${e.cases} cases in their last 12 months ·
         ${e.back ? `<span class="ch-back">↩ came back ${fmtD(e.back)}</span>` : '<span class="ch-gone">still gone</span>'}</div></div>
       <div class="ch-acts"><button class="btn-text" data-open="${esc(e.id)}" data-tab="docdetail">Doctor Detail ↗</button><button class="btn-text" data-open="${esc(e.id)}" data-tab="timeline">Client Timeline ↗</button></div></div>
     ${chTypeHTML(e)}
@@ -19668,34 +19706,33 @@ function rpBuildStatusReport() {
      A doctor's case history already says WHEN they entered each category, so
      that is what we read:
        new      → their first case
-       current  → a case following 21+ days of silence (or day 16 after their
-                  first case, when they stop counting as new)
-       winback  → the case that ended a 60+ day gap
-       falloff  → 21 days after their last case
-       inactive → 30 days after their last case
+       current  → a case following 15+ business days of silence (or the 12th
+                  business day after their first case, when they stop counting as new)
+       winback  → the case that ended a 44+ business-day gap
+       falloff  → 15 business days after their last case
+       inactive → 21 business days after their last case        (DL123: business days)
      Falloff and inactive are the interesting ones: nothing happens on those
      days, no file is uploaded, and yet the doctor genuinely changed category.
      Only a derived date can catch that. */
-  const D15 = 15, D20 = 20, D29 = 29;
-  const dayKey = d => isoDate(d);
+  const dayKey = d => isoDate(d);   // DL123: the status rules count business days (BD_RULE)
   const entryDates = {};              // drId -> { n:Date, c:Date, w:Date, f:Date, i:Date }
   docs.forEach(d => {
     const e = {};
     if (d.firstDate) {
       e.n = d.firstDate;
-      const after = new Date(d.firstDate.getTime() + (D15 + 1) * 864e5);
+      const after = chBizAdd(d.firstDate, BD_RULE.NEW + 1);
       if (after <= maxDate) e.c = after;
     }
     // a return after real silence re-enters "current" on the day of that case
     if (d.dates && d.dates.length > 1) {
       for (let i = 1; i < d.dates.length; i++) {
-        if ((d.dates[i] - d.dates[i-1]) / 864e5 > D20) e.c = d.dates[i];
+        if (bdBetween(d.dates[i-1], d.dates[i]) > BD_RULE.ACTIVE) e.c = d.dates[i];
       }
     }
     if (d.returnedDate) e.w = d.returnedDate;
     if (d.lastDate) {
-      const f = new Date(d.lastDate.getTime() + (D20 + 1) * 864e5);
-      const i2 = new Date(d.lastDate.getTime() + (D29 + 1) * 864e5);
+      const f = chBizAdd(d.lastDate, BD_RULE.ACTIVE + 1);
+      const i2 = chBizAdd(d.lastDate, BD_RULE.FALLOFF + 1);
       if (f  <= maxDate) e.f  = f;
       if (i2 <= maxDate) e.i  = i2;
     }
@@ -19769,11 +19806,11 @@ function rpBuildStatusReport() {
     '<td style="padding:7px 12px;border-bottom:1px solid #eef4f6;font-size:12.5px">' + esc(d.practice || '—') + '</td>' +
     '<td style="padding:7px 12px;border-bottom:1px solid #eef4f6;font-size:12.5px">' + esc([d.city, d.stateAbbr || d.state].filter(Boolean).join(', ') || '—') + '</td>' +
     '<td style="padding:7px 12px;border-bottom:1px solid #eef4f6;font-size:12.5px">' + esc(fmtDate(d.lastDate)) + '</td>' +
-    '<td style="padding:7px 12px;border-bottom:1px solid #eef4f6;font-size:12.5px">' + (d.daysSinceLast != null && isFinite(d.daysSinceLast) ? d.daysSinceLast + 'd' : '—') + '</td>' +
+    '<td style="padding:7px 12px;border-bottom:1px solid #eef4f6;font-size:12.5px">' + (d.daysSinceLast != null && isFinite(d.daysSinceLast) ? d.daysSinceLast : '—') + '</td>' +   // DL123: business days
     '<td style="padding:7px 12px;border-bottom:1px solid #eef4f6;font-size:12.5px;font-weight:700;color:#0d7480">' + rpMoneyF(rev90[d.drId] || 0) + '</td></tr>';
   const rpDocTable = list =>
     '<table cellpadding="0" cellspacing="0" style="' + RP_F + 'width:100%;border-collapse:collapse;background:#fff;border:1px solid #dbe6e9;border-radius:10px">' +
-    '<tr>' + ['Doctor', 'Practice', 'Location', 'Last case', 'Days since', 'Rev (90d)'].map(t =>
+    '<tr>' + ['Doctor', 'Practice', 'Location', 'Last case', 'Bus. days since', 'Rev (90d)'].map(t =>
       '<th style="text-align:left;padding:7px 12px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#5c7179;border-bottom:1px solid #dbe6e9">' + t + '</th>').join('') + '</tr>' +
     list.map(rpDocRow).join('') + '</table>';
   const ROSTER_CAP0 = 25;   // DL65: was 100 — the rest are a link away (DL112: the link opens all of them)
@@ -20601,7 +20638,20 @@ function rpBuildRemakesReport() {
    One database call per day (lab_daily_report_full). Pilot case numbers show here — in the dashboard
    only (Dec 7: "dashboard only"); the emailed Daily Report is built from lab_daily_report, which
    never returns them. There is no patient data anywhere in it: the morning pull never copies it. */
-const DLR = { day: null, key: '', data: null, err: '', loading: false, rmSide: 'all', tSide: 'all', open: {}, tables: {}, scrollTo: '', pick: '', picks: {} };
+const DLR = { day: null, key: '', data: null, err: '', loading: false, rmSide: 'all', tSide: 'all', open: {}, tables: {}, scrollTo: '', pick: '', picks: {},
+  basis: (() => { try { return localStorage.getItem('vda_dlr_basis') === 'due' ? 'due' : 'ship_by'; } catch (e) { return 'ship_by'; } })() };
+/* DL124: measure lateness by the ship-by date (default — when it has to leave the lab) or by the DUE date (when the
+   doctor expects it). The words follow the switch; the emailed report stays on ship-by. */
+const dlrTerms = due => due
+  ? { due: true, col: 'Due', past: 'Past due', date: 'due date', the: 'its due date', their: 'their due date', short: 'due',
+      hold: 'On Hold – Due Today or Past Due', late: 'Yesterday’s Late Orders – past their due date', lateDay: 'Late Orders Due ' }
+  : { due: false, col: 'Ship-by', past: 'Past ship-by', date: 'ship-by date', the: 'its ship-by date', their: 'their ship-by date', short: 'ship-by',
+      hold: 'On Hold – Due to Ship or Past Ship-By', late: 'Yesterday’s Late Orders – need to be sent overnight today', lateDay: 'Late Orders Due ' };
+function dlrOtDefs(due) {
+  if (!due) return DLR_OT_DEFS;
+  return DLR_OT_DEFS.map(([t, d, sub]) => [t, t === 'Not Yet Shipped' ? 'order due that day that did not ship — the doctor’s due date has passed'
+    : d.replace(/ship-by date/g, 'due date'), sub]);
+}
 /* DL117 (Dec 8): Early / On Time / Late, the same three — and the same words and colours — as every other
    page (against Pilot's ship-by date). Late is shown in its three parts, side by side: shipped late, Not Yet
    Shipped – 1 Day Late, Not Yet Shipped. On Hold stays on its own.
@@ -20637,11 +20687,12 @@ const dlrOtRow = x => { const late_shipped = (+x.one_late || 0) + (+x.late || 0)
   return Object.assign({}, x, { early: x.early != null ? +x.early : (+x.on_time || 0), on_day: x.on_day != null ? +x.on_day : 0, late_shipped,
     late_all: late_shipped + (+x.due_unshipped || 0) + (+x.late_unshipped || 0) }); };
 // a late order's status, in those words
-function dlrStatusOf(x) {
+function dlrStatusOf(x, T) {
+  const sbw = T && T.due ? 'due date' : 'ship-by';
   const k = x.v === 'one_late' || x.v === 'late' ? 'late_shipped' : (DLR_OT_MAP[x.v] ? x.v : 'late_shipped'), c = DLR_OT_MAP[k];
   const n = +x.days_late || 0, sub = x.v === 'one_late' ? 'shipped 1 business day late' : x.v === 'late' ? `shipped ${n} business day${n === 1 ? '' : 's'} late`
     // DL119: not shipped — how late as of the morning after the report day (days_late counts to the report day itself)
-    : x.v === 'late_unshipped' ? `${n + 1} business day${n + 1 === 1 ? '' : 's'} past ship-by` : x.v === 'due_unshipped' ? '1 business day past ship-by · can go overnight' : '';
+    : x.v === 'late_unshipped' ? `${n + 1} business day${n + 1 === 1 ? '' : 's'} past ${sbw}` : x.v === 'due_unshipped' ? (T && T.due ? '1 business day past due date' : '1 business day past ship-by · can go overnight') : '';
   return { label: c[1], color: c[2], sub };
 }
 const DLR_NOTYPE = '(no product type)', DLR_NOREASON = '(no reason given)';
@@ -20706,19 +20757,19 @@ function dlrLatestDay() {
 function dlrStep(d, n) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); do { x.setDate(x.getDate() + n); } while (x.getDay() === 0 || x.getDay() === 6); return x; }
 
 async function dlrLoad() {
-  const iso = isoDate(DLR.day), db = pgClient();
+  const iso = isoDate(DLR.day), db = pgClient(), basis = DLR.basis;
   DLR.loading = true; DLR.err = '';
   let data = null, err = '';
   try {
     if (!db) throw new Error('Not connected to the database — sign in on the Salesly Bridge tab first.');
-    const r = await db.rpc('lab_daily_report_full', { p_day: iso, p_ids: true });
+    const r = await db.rpc('lab_daily_report_v2', { p_day: iso, p_ids: true, p_basis: DLR.basis });   // DL124: ship-by or due date
     if (r.error) throw new Error(r.error.message);
     data = r.data;
     secLog('daily_report_view', { day: iso });   // case numbers were shown: the access log records it
   } catch (e) { err = String(e && e.message || e); }
   DLR.loading = false;
-  if (isoDate(DLR.day) !== iso) return;            // a different day was picked meanwhile
-  DLR.data = data; DLR.err = err; DLR.key = iso;
+  if (isoDate(DLR.day) !== iso || basis !== DLR.basis) return;   // a different day or measure was picked meanwhile
+  DLR.data = data; DLR.err = err; DLR.key = iso + ':' + basis;
   const act = document.querySelector('#tabsBar .tab-btn.active');
   if (act && act.dataset.tab === 'daily') renderDailyTab();
 }
@@ -20742,16 +20793,19 @@ function renderDailyTab() {
       <input type="date" class="gf-input" id="dlrDayIn" value="${iso}" max="${isoDate(latest)}" aria-label="Report day">
       <button type="button" class="dlr-btn" data-dlr-step="1" aria-label="Next business day"${isLatest || DLR.day > latest ? ' disabled' : ''}>›</button>
       ${isLatest ? '' : '<button type="button" class="dlr-btn" data-dlr-latest>Latest</button>'}
-      <button type="button" class="dlr-btn" data-dlr-refresh title="Load again — after a Pilot pull">↻ Refresh</button></div>`;
+      <button type="button" class="dlr-btn" data-dlr-refresh title="Load again — after a Pilot pull">↻ Refresh</button></div>
+    <div class="dlr-basis" role="group" aria-label="Measure lateness by"><span>Late is measured by</span>
+      <button type="button" class="dlr-btn${DLR.basis === 'ship_by' ? ' on' : ''}" data-dlr-basis="ship_by" aria-pressed="${DLR.basis === 'ship_by'}">Ship-by date</button>
+      <button type="button" class="dlr-btn${DLR.basis === 'due' ? ' on' : ''}" data-dlr-basis="due" aria-pressed="${DLR.basis === 'due'}">Due date</button></div>`;
   const head = `<div class="dlr-top"><div><div class="dlr-title">Lab Performance — Daily Report</div>
-      <div class="dlr-filters"><span>Report day is <b>${esc(dayLbl)}</b></span><span>Previous week: ${esc(wkLbl)}</span><span>Days are business days (Mon–Fri)</span><span>Cases from Pilot</span><span>All doctors — the range and group filters don’t apply here</span></div></div>${ctl}</div>`;
+      <div class="dlr-filters"><span>Report day is <b>${esc(dayLbl)}</b></span><span>Previous week: ${esc(wkLbl)}</span><span>Late is measured by the <b>${DLR.basis === 'due' ? 'due date' : 'ship-by date'}</b></span><span>Days are business days (Mon–Fri)</span><span>Cases from Pilot</span><span>All doctors — the range and group filters don’t apply here</span></div></div>${ctl}</div>`;
   const shell = body => `<div class="dlr-sheet">${head}${body}</div>`;
-  if (DLR.key !== iso) {
+  if (DLR.key !== iso + ':' + DLR.basis) {
     el.innerHTML = shell(`<div class="dlr-wait">Loading the Daily Report for ${esc(dayLbl)}…</div>`);
     dlrBindTop(el); if (!DLR.loading) dlrLoad(); return;
   }
   if (DLR.err) { el.innerHTML = shell(`<div class="dlr-msg err">Could not load the Daily Report: ${esc(DLR.err)} <button type="button" class="dlr-btn" data-dlr-refresh>Try again</button></div>`); dlrBindTop(el); return; }
-  const R = DLR.data;
+  const R = DLR.data, T = dlrTerms(DLR.basis === 'due');   // DL124: ship-by or due date words
   if (!R || !R.meta || !R.meta.cases) { el.innerHTML = shell('<div class="dlr-msg">No case data from Pilot yet. The morning Pilot pull collects it.</div>'); dlrBindTop(el); return; }
   DLR.tables = {};
   const DY = dlrDayOf(R), WK = dlrWeekOf(R), o = DY.ot;
@@ -20760,10 +20814,10 @@ function renderDailyTab() {
   const caseCell = x => x.case ? `<span class="dlr-case">${esc(x.case)}</span>` : '<span class="dlr-mut">—</span>';
   const docCell = x => `<b>${esc(x.doctor || '—')}</b><span class="dlr-sub">${esc(x.office || '')}</span>`;
   const typeCell = x => `<span title="${esc(x.products || '')}">${esc(x.types || '—')}</span>`;
-  const status = x => { const s = dlrStatusOf(x); return `<span class="dlr-st"><i style="background:${s.color}"></i>${esc(s.label)}</span>` + (s.sub ? `<span class="dlr-sub">${esc(s.sub)}</span>` : ''); };
+  const status = x => { const s = dlrStatusOf(x, T); return `<span class="dlr-st"><i style="background:${s.color}"></i>${esc(s.label)}</span>` + (s.sub ? `<span class="dlr-sub">${esc(s.sub)}</span>` : ''); };
   const sideTag = s => s === 'dr' ? '<span class="dlr-tag dr">Dr.</span>' : '<span class="dlr-tag lab">Lab</span>';
   const pcx = (a, b) => b ? `<b>${(100 * a / b).toFixed(1)}%</b><span class="dlr-sub">${fmtN(a)}</span>` : '<span class="dlr-mut">—</span>';
-  const lateCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: 'Ship-by' }, { h: 'Shipped' }, { h: 'Status' }];
+  const lateCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }, { h: 'Status' }];
   const lateRow = x => [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
     x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', status(x)];
 
@@ -20774,12 +20828,12 @@ function renderDailyTab() {
       `<div class="dlr-hbar" aria-hidden="true"><i style="width:${(100 * u / umax).toFixed(1)}%"></i></div>`, dlrPct(u, DY.units)]),
     empty: 'No units became available to the lab on ' + esc(dayLbl) + '.' };
   DLR.tables['late-day'] = { cols: lateCols, rows: LY.map(lateRow), empty: 'Everything due to ship ' + esc(dayLbl) + ' went out on time.' };
-  DLR.tables.hold = { cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: 'Ship-by' }, { h: 'Past ship-by', num: 1 }]
+  DLR.tables.hold = { cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: T.past, num: 1 }]
       .concat((OH.list || []).some(x => x.since) ? [{ h: 'On hold since' }] : []).concat([{ h: 'Hold reason' }]),
     rows: (OH.list || []).map(x => [caseCell(x) + (x.entry ? ' <span class="dlr-tag">in entry</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
       x.days_past ? `<b class="${x.days_past > 5 ? 'dlr-late' : 'dlr-warn'}">${fmtN(x.days_past)}</b><span class="dlr-sub">business day${x.days_past === 1 ? '' : 's'}</span>` : '<b>due today</b>']
       .concat((OH.list || []).some(y => y.since) ? [dlrFmt(x.since)] : []).concat([esc(x.reason || '')])),
-    empty: 'No orders on hold that are due to ship or past their ship-by date.' };
+    empty: 'No orders on hold that are due or past ' + T.their + '.' };
   DLR.tables['rm-reasons'] = { cls: 'dlr-narrow', cols: [{ h: 'Refab reason' }, { h: 'Lab / Dr.' }, { h: 'Refabs', num: 1 }],
     rows: DY.reasons.map(x => [`<b>${esc(x.reason)}</b>`, sideTag(x.side), fmtN(x.n)]), empty: 'No refabs placed ' + esc(dayLbl) + '.' };
   DLR.tables['rm-list'] = { cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Placed' }, { h: 'Lab / Dr.' }, { h: 'Refab reason' }, { h: 'Original shipped' }, { h: 'Days after', num: 1 }],
@@ -20801,23 +20855,23 @@ function renderDailyTab() {
   // the day at a glance
   const share = a => o.n ? (100 * a / o.n).toFixed(1) + '%' : '—';
   // DL119: each tile is a button — it opens the full list behind it, under the tiles
-  const DO = R.day_orders || [], ordCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: 'Ship-by' }, { h: 'Shipped' }, { h: 'Status' }];
+  const DO = R.day_orders || [], ordCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }, { h: 'Status' }];
   const kOf = x => x.k || (x.v === 'on_time' ? (x.early ? 'early' : 'on_day') : x.v === 'one_late' || x.v === 'late' ? 'late_shipped' : x.v);
-  const dayStatus = x => kOf(x) === 'no_sb' ? { label: 'Shipped', color: '#8a9ca3', sub: 'no ship-by date' } : x.v === 'on_time' ? { label: x.early ? 'Early' : 'On Time', color: DLR_OT_MAP[x.early ? 'early' : 'on_day'][2], sub: '' }
-    : x.v === 'on_hold' ? { label: 'On Hold', color: DLR_OT_MAP.on_hold[2], sub: x.reason || '' } : dlrStatusOf(x);
+  const dayStatus = x => kOf(x) === 'no_sb' ? { label: 'Shipped', color: '#8a9ca3', sub: 'no ' + T.date } : x.v === 'on_time' ? { label: x.early ? 'Early' : 'On Time', color: DLR_OT_MAP[x.early ? 'early' : 'on_day'][2], sub: '' }
+    : x.v === 'on_hold' ? { label: 'On Hold', color: DLR_OT_MAP.on_hold[2], sub: x.reason || '' } : dlrStatusOf(x, T);
   const ordRow = x => { const st = dayStatus(x); return [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
     x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', `<span class="dlr-st"><i style="background:${st.color}"></i>${esc(st.label)}</span>` + (st.sub ? `<span class="dlr-sub">${esc(st.sub)}</span>` : '')]; };
   const ordPick = (title, list, noun) => ({ title, n: list.length, noun: noun || 'order', cols: ordCols, rows: list.map(ordRow), empty: 'None.' });
   DLR.picks = {
     units: { title: 'Cases that became available to the lab on ' + esc(dayLbl), n: (R.day_released || []).length, noun: 'case',
-      cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: 'Ship-by' }, { h: 'Shipped' }],
+      cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }],
       rows: (R.day_released || []).map(x => [caseCell(x) + (x.remake ? ' <span class="dlr-tag lab">refab</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
         x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-mut">—</span>']), empty: 'No cases became available that day.' },
     shipped: ordPick('Orders shipped ' + esc(dayLbl), DO.filter(x => ['early', 'on_day', 'late_shipped', 'no_sb'].includes(kOf(x)))),
-    early: ordPick('Early — shipped ' + esc(dayLbl) + ', before their ship-by date', DO.filter(x => kOf(x) === 'early')),
-    on_day: ordPick('On Time — shipped ' + esc(dayLbl) + ', on their ship-by date', DO.filter(x => kOf(x) === 'on_day')),
+    early: ordPick('Early — shipped ' + esc(dayLbl) + ', before ' + T.their, DO.filter(x => kOf(x) === 'early')),
+    on_day: ordPick('On Time — shipped ' + esc(dayLbl) + ', on ' + T.their, DO.filter(x => kOf(x) === 'on_day')),
     late: ordPick('Late — shipped late ' + esc(dayLbl) + ', or not shipped by the end of it', DO.filter(x => ['late_shipped', 'due_unshipped', 'late_unshipped'].includes(kOf(x)))),
-    on_hold: ordPick('On Hold — on hold at the end of ' + esc(dayLbl) + ', past their ship-by date', DO.filter(x => kOf(x) === 'on_hold')),
+    on_hold: ordPick('On Hold — on hold at the end of ' + esc(dayLbl) + ', past ' + T.their, DO.filter(x => kOf(x) === 'on_hold')),
     refabs: { title: 'Refabs placed ' + esc(dayLbl), n: DY.refabs.length, noun: 'refab', cols: DLR.tables['rm-list'].cols, rows: DLR.tables['rm-list'].rows, empty: 'No refabs placed that day.' }
   };
   if (DLR.pick && !DLR.picks[DLR.pick]) DLR.pick = '';
@@ -20826,11 +20880,11 @@ function renderDailyTab() {
   const owed = o.due_unshipped + o.late_unshipped + o.on_hold, dayOrders = `${fmtN(o.n)} orders: ${fmtN(o.shipped - o.no_sb)} shipped that day, ${fmtN(owed)} still owed at its end`;
   const glance = `<div class="dlr-tiles">${[
     tile('units', 'Units', fmtN(DY.units), 'became available to the lab'),
-    tile('shipped', 'Shipped', fmtN(o.shipped), 'orders shipped that day' + (o.no_sb ? ' · ' + fmtN(o.no_sb) + ' with no ship-by date' : '')),
+    tile('shipped', 'Shipped', fmtN(o.shipped), 'orders shipped that day' + (o.no_sb ? ' · ' + fmtN(o.no_sb) + ' with no ' + T.date : '')),
     tile('early', 'Early', fmtN(o.early), share(o.early) + ' of the day’s orders', DLR_OT_MAP.early[2]),
     tile('on_day', 'On Time', fmtN(o.on_day), share(o.on_day) + ' of the day’s orders', DLR_OT_MAP.on_day[2]),
     tile('late', 'Late', fmtN(o.late_all), share(o.late_all) + ' · ' + fmtN(o.late_shipped) + ' shipped late · ' + fmtN(o.due_unshipped) + ' not yet shipped · ' + fmtN(o.late_unshipped) + ' 2+ days late', BRAND.crit, 'late'),
-    tile('on_hold', 'On Hold', fmtN(o.on_hold), share(o.on_hold) + ' · on hold, past ship-by', DLR_OT_MAP.on_hold[2]),
+    tile('on_hold', 'On Hold', fmtN(o.on_hold), share(o.on_hold) + ' · on hold, past ' + T.short, DLR_OT_MAP.on_hold[2]),
     tile('refabs', 'Refabs', fmtN(DY.rm.n), dlrPct(DY.rm.n, DY.rm.base) + ' of new cases · ' + fmtN(DY.rm.lab) + ' Lab · ' + fmtN(DY.rm.dr) + ' Dr.')].join('')}</div>
     <div class="dlr-pick" id="dlr-pick" aria-live="polite">${dlrPickHTML()}</div>`;
 
@@ -20864,21 +20918,22 @@ function renderDailyTab() {
         ${card('wk-ot', 'On Time Shipping by Day', 'what happened each day', chart('dlrWkOt'))}
       </div>
       ${card('wk-reasons', 'Refab Reasons — the Week', `${fmtN(WK.total.rm.n)} refab${WK.total.rm.n === 1 ? '' : 's'} · ${fmtN(WK.total.rm.lab)} Lab · ${fmtN(WK.total.rm.dr)} Dr.`, tbl('wk-reasons'), 'dlr-tcard')}
-      ${card('late-week', 'Previous Week’s Late Orders', `ship-by ${esc(wkLbl)} · ${fmtN(LW.length)} order${LW.length === 1 ? '' : 's'}${notYetW ? ` · <b>${fmtN(notYetW)} not shipped yet</b> (listed first)` : ''}`, tbl('late-week'), 'dlr-tcard')}`;
+      ${card('late-week', 'Previous Week’s Late Orders', `${T.short} ${esc(wkLbl)} · ${fmtN(LW.length)} order${LW.length === 1 ? '' : 's'}${notYetW ? ` · <b>${fmtN(notYetW)} not shipped yet</b> (listed first)` : ''}`, tbl('late-week'), 'dlr-tcard')}`;
   }
   const pulled = R.meta.pulled_at ? new Date(R.meta.pulled_at) : null;
 
   el.innerHTML = shell(`
+    <div class="dlr-card dlr-tcard dlr-cb" id="dlrCB">${cbHTML()}</div>
     <p class="dlr-note">Everything below is for <b>${esc(dayLbl)}</b>${isLatest ? ', the last invoiced business day' : ''} — the previous week’s summary is at the end.</p>
     ${card('glance', 'The Day at a Glance', esc(dayLbl) + ' · ' + dayOrders + ' · click a tile to see the list behind it', glance, 'dlr-tcard dlr-first')}
     ${card('units', 'Unit Volume — ' + esc(dayLbl), 'units that became available to the lab that day, by product type', tbl('units'), 'dlr-tcard')}
     <h2 class="dlr-sec">OTS Metrics — ${esc(dayLbl)}</h2>
     <div class="dlr-defs"><h4>Data Definitions:</h4>
-      ${DLR_OT_DEFS.map(([t, d, sub]) => `<p${sub ? ' class="dlr-defsub"' : ''}><b>“${esc(t)}”</b> – ${esc(d)}</p>`).join('')}</div>
-    ${card('ot', 'On Time Shipping — ' + esc(dayLbl), `what happened that day — ${dayOrders}${o.no_sb ? ` · ${fmtN(o.no_sb)} shipped with no ship-by date aren’t counted` : ''}`, otBar + otTbl, 'dlr-tcard')}
-    ${card('late-day', isLatest ? 'Yesterday’s Late Orders – need to be sent overnight today' : 'Late Orders Due ' + esc(dayLbl),
-      `ship-by ${esc(dayLbl)} · ${fmtN(LY.length)} order${LY.length === 1 ? '' : 's'}${notYetY ? ` · <b>${fmtN(notYetY)} not shipped yet</b> (listed first)` : ''}`, tbl('late-day'), 'dlr-tcard')}
-    ${card('hold', 'On Hold – Due to Ship or Past Ship-By', 'not shipped, on hold in Pilot, with a ship-by date of today or earlier · newest ship-by first',
+      ${dlrOtDefs(T.due).map(([t, d, sub]) => `<p${sub ? ' class="dlr-defsub"' : ''}><b>“${esc(t)}”</b> – ${esc(d)}</p>`).join('')}</div>
+    ${card('ot', 'On Time Shipping — ' + esc(dayLbl), `what happened that day — ${dayOrders}${o.no_sb ? ` · ${fmtN(o.no_sb)} shipped with no ${T.date} aren’t counted` : ''}`, otBar + otTbl, 'dlr-tcard')}
+    ${card('late-day', isLatest ? T.late : T.lateDay + esc(dayLbl),
+      `${T.short} ${esc(dayLbl)} · ${fmtN(LY.length)} order${LY.length === 1 ? '' : 's'}${notYetY ? ` · <b>${fmtN(notYetY)} not shipped yet</b> (listed first)` : ''}`, tbl('late-day'), 'dlr-tcard')}
+    ${card('hold', T.hold, `not shipped, on hold in Pilot, with ${T.due ? 'a due' : 'a ship-by'} date of today or earlier · newest first`,
       `<div class="dlr-chips"><span class="dlr-chip"><b>${fmtN(HS.n)}</b> on hold</span><span class="dlr-chip"><b>${fmtN(HS.today)}</b> due today</span><span class="dlr-chip"><b>${fmtN(HS.wk)}</b> up to a week past</span><span class="dlr-chip"><b>${fmtN(HS.mo)}</b> 1–4 weeks past</span><span class="dlr-chip"><b>${fmtN(HS.older)}</b> over 4 weeks past</span></div>` + tbl('hold'), 'dlr-tcard')}
     <h2 class="dlr-sec">Refab Metrics — ${esc(dayLbl)}</h2>
     <div class="dlr-defs"><h4>Data Definitions:</h4>
@@ -20889,9 +20944,76 @@ function renderDailyTab() {
     ${card('rm-list', 'Refabs Submitted — ' + esc(dayLbl), `${fmtN(DY.refabs.length)} refab${DY.refabs.length === 1 ? '' : 's'} · ${fmtN(DY.rm.lab)} Lab · ${fmtN(DY.rm.dr)} Dr.`, tbl('rm-list'), 'dlr-tcard')}
     ${week}
     <div class="dlr-foot">Built from Pilot’s cases${pulled && !isNaN(pulled) ? ', last pulled ' + esc(pulled.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) : ''} · ${fmtN(R.meta.cases)} cases since ${dlrFmt(R.meta.first_day)}.
-      Pilot case numbers show here only; the emailed Daily Report leaves them out. Ship-by, shipped, placed and release dates are Pilot’s. The month-by-month views are on the Remakes and other tabs.</div>`);
+      Pilot case numbers show here only; the emailed Daily Report leaves them out (and measures by the ship-by date). Ship-by, due, shipped, placed and release dates are Pilot’s. The month-by-month views are on the Remakes and other tabs.</div>`);
   dlrBindTop(el); dlrBind(el); dlrCharts(R);
+  { const h = document.getElementById('dlrCB'); if (h) cbBind(h); } cbLoad();   // DL124: Pilot right now
   if (DLR.scrollTo) { const t = document.getElementById('dlr-s-' + DLR.scrollTo) || document.getElementById('dlr-t-' + DLR.scrollTo); DLR.scrollTo = ''; if (t) setTimeout(() => t.scrollIntoView({ block: 'start', behavior: 'auto' }), 60); }
+}
+/* ══ DL124: Case Breakdown — Pilot right now (as of its last pull, hourly through the workday): what's in entry, live
+   and on hold; what was scheduled, shipped and invoiced today; and what's past its ship date or due date (on-hold cases
+   counted on their own, as Pilot does). Each box opens its cases — with Pilot case numbers, as the rest of this tab.
+   Live, so it isn't part of the emailed report. ══ */
+const CB = { data: null, at: 0, err: '', loading: false, pick: '', rows: null, rowsErr: '', rowsLoading: false };
+const CB_TILES = [['entry', 'Entry Status', 'in entry, not started'], ['live', 'Live Cases', 'in production (on hold too)'], ['on_hold', 'On Hold', 'live or in entry'],
+  ['scheduled', 'Scheduled', 'released to the lab today'], ['shipped', 'Shipped', 'shipped today'], ['invoiced', 'Invoiced', 'invoiced today']];
+const CB_CHIPS = [['past_ship', 'Cases past', 'ship date', 'warn'], ['past_due', 'Cases past', 'due date', 'crit'],
+  ['hold_past_ship', 'On hold past', 'ship date', 'warn'], ['hold_past_due', 'On hold past', 'due date', 'warn']];
+const cbName = k => { const t = CB_TILES.find(x => x[0] === k); if (t) return t[1] + (['scheduled', 'shipped', 'invoiced'].includes(k) ? ' today' : '');
+  const c = CB_CHIPS.find(x => x[0] === k); return c ? c[1] + ' ' + c[2] : k; };
+function cbLoad(force) {
+  if (CB.loading || typeof pgClient !== 'function' || !pgClient()) return;
+  if (!force && CB.data && Date.now() - CB.at < 5 * 60e3) return;
+  CB.loading = true; cbPaint();
+  pgClient().rpc('lab_case_breakdown', {}).then(({ data, error }) => { if (error) throw new Error(error.message); CB.data = data; CB.err = '';
+    if (CB.pick) cbRows(CB.pick, true); })
+    .catch(e => { CB.err = String(e && e.message || e); })
+    .finally(() => { CB.loading = false; CB.at = Date.now(); cbPaint(); });
+}
+function cbRows(kind, keep) {
+  if (!keep && CB.pick === kind) { CB.pick = ''; CB.rows = null; cbPaint(); return; }
+  CB.pick = kind; CB.rows = null; CB.rowsErr = ''; CB.rowsLoading = true; cbPaint();
+  pgClient().rpc('lab_case_breakdown', { p_kind: kind, p_ids: true }).then(({ data, error }) => { if (error) throw new Error(error.message);
+    if (CB.pick !== kind) return; CB.rows = (data && data.rows) || []; secLog('case_breakdown_view', { kind, rows: CB.rows.length }); })   // case numbers were shown
+    .catch(e => { if (CB.pick === kind) CB.rowsErr = String(e && e.message || e); })
+    .finally(() => { if (CB.pick === kind) { CB.rowsLoading = false; cbPaint(); } });
+}
+function cbHTML() {
+  const D = CB.data, n = k => D && D.counts && D.counts[k] != null ? +D.counts[k] : 0, pulled = D && D.pulled_at ? new Date(D.pulled_at) : null;
+  const asOf = pulled && !isNaN(pulled) ? pulled.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  const today = D && D.today ? dlrDay(dlrD(D.today)) : dlrDay(new Date());
+  const head = `<div class="cb-head"><h3>Case Breakdown</h3><span class="cb-day">${esc(today)}</span><span class="cb-asof">${asOf ? 'right now in Pilot — as of ' + esc(asOf) : ''}</span>
+    <button type="button" class="dlr-btn" data-cb-refresh${CB.loading ? ' disabled' : ''}>${CB.loading ? 'Loading…' : '↻ Refresh'}</button></div>`;
+  if (!D) return head + `<div class="dlr-msg">${CB.err ? 'Couldn’t read Pilot’s cases: ' + esc(CB.err) : 'Loading Pilot’s cases…'}</div>`;
+  const tile = ([k, l, sub]) => `<button type="button" class="cb-tile${CB.pick === k ? ' on' : ''}" data-cb-kind="${k}" aria-pressed="${CB.pick === k}" title="${esc(sub)} — click for the cases">
+      <span class="cb-l">${esc(l)}</span><span class="cb-v">${fmtN(n(k))}</span><span class="cb-s">${esc(sub)}</span></button>`;
+  const chip = ([k, a, b, tone]) => `<button type="button" class="cb-chip${CB.pick === k ? ' on' : ''}" data-cb-kind="${k}" aria-pressed="${CB.pick === k}">
+      <span class="cb-n ${n(k) ? tone : 'zero'}">${fmtN(n(k))}</span><span>${esc(a)} <b>${esc(b)}</b></span></button>`;
+  let list = '';
+  if (CB.pick) {
+    const R = CB.rows || [], t0 = dlrD(D.today) || new Date(), past = s => { const d = dlrD(s); if (!d || d >= t0) return ''; const k = bdBetween(d, t0); return `<span class="dlr-sub dlr-late">${k} business day${k === 1 ? '' : 's'} past</span>`; };
+    const showPast = /past/.test(CB.pick), sbFirst = !/due/.test(CB.pick);
+    const st = x => x.hold ? `<span class="ddl-st hold">On hold</span>${x.reason ? `<span class="dlr-sub">${esc(x.reason)}</span>` : ''}`
+      : x.status === 'Entry' ? '<span class="ddl-st entry">In entry</span>' : x.status === 'Live' ? '<span class="ddl-st prod">In production</span>' : `<span class="ddl-st entry">${esc(x.status || '—')}</span>`;
+    const rows = R.map(x => `<tr><td class="rn"></td><td>${x.case ? `<span class="dlr-case">${esc(x.case)}</span>` : '<span class="dlr-mut">—</span>'}${x.remake ? ' <span class="dlr-tag lab">remake</span>' : ''}</td>
+      <td><b>${esc(x.doctor || '—')}</b><span class="dlr-sub">${esc(x.office || '')}</span></td><td><span title="${esc(x.products || '')}">${esc(x.types || '—')}</span></td><td class="num">${fmtN(+x.units || 0)}</td>
+      <td>${st(x)}</td><td>${dlrFmt(x.placed)}</td><td>${dlrFmt(x.ship_by)}${showPast && sbFirst ? past(x.ship_by) : ''}</td><td>${dlrFmt(x.due)}${showPast && !sbFirst ? past(x.due) : ''}</td>
+      ${CB.pick === 'shipped' || CB.pick === 'invoiced' ? `<td>${dlrFmt(x.shipped)}</td><td>${dlrFmt(x.invoiced)}</td>` : ''}</tr>`).join('');
+    const extra = CB.pick === 'shipped' || CB.pick === 'invoiced' ? '<th>Shipped</th><th>Invoiced</th>' : '';
+    list = `<div class="dlr-pick cb-list"><div class="dlr-pick-head"><div><b>${esc(cbName(CB.pick))}</b> <span class="dlr-mut">· ${CB.rowsLoading ? 'loading…' : fmtN(R.length) + ' case' + (R.length === 1 ? '' : 's')}${asOf ? ' · Pilot, as of ' + esc(asOf) : ''}</span></div>
+        <button type="button" class="btn-text" data-cb-close>Close ✕</button></div>` +
+      (CB.rowsErr ? `<div class="dlr-msg err">Couldn’t load the cases: ${esc(CB.rowsErr)}</div>` : CB.rowsLoading ? '<div class="dlr-wait">Loading the cases…</div>'
+        : R.length ? `<div class="dlr-tbl-wrap"><table class="dlr-tbl"><thead><tr><th class="rn"></th><th>Pilot case #</th><th>Doctor</th><th>Unit types</th><th class="num">Units</th><th>Where it is</th><th>Placed</th><th>Ship-by</th><th>Due</th>${extra}</tr></thead><tbody>${rows}</tbody></table></div>`
+        : '<div class="dlr-empty">None right now.</div>') + '</div>';
+  }
+  return head + `<div class="cb-tiles">${CB_TILES.map(tile).join('')}</div><div class="cb-chips">${CB_CHIPS.map(chip).join('')}</div>` + list +
+    '<div class="cb-note">Past ship date and past due date leave out cases on hold — those are counted on their own, as Pilot does. Outsourced, archived and pending-in-IOS counts aren’t in what the dashboard reads from Pilot yet.</div>';
+}
+function cbPaint() { const h = document.getElementById('dlrCB'); if (h) { h.innerHTML = cbHTML(); cbBind(h); } }
+function cbBind(h) {
+  h.querySelectorAll('[data-cb-kind]').forEach(b => b.addEventListener('click', () => cbRows(b.dataset.cbKind)));
+  h.querySelectorAll('[data-cb-close]').forEach(b => b.addEventListener('click', () => { const k = CB.pick; CB.pick = ''; CB.rows = null; cbPaint();
+    const t = document.querySelector(`#dlrCB [data-cb-kind="${k}"]`); if (t) t.focus(); }));
+  h.querySelectorAll('[data-cb-refresh]').forEach(b => b.addEventListener('click', () => cbLoad(true)));
 }
 // DL119: the list behind the picked tile, in full
 function dlrPickHTML() {
@@ -20921,7 +21043,9 @@ function dlrBindTop(el) {
   if (inp) inp.addEventListener('change', () => go(dlrD(inp.value)));
   el.querySelectorAll('[data-dlr-step]').forEach(b => b.addEventListener('click', () => go(dlrStep(DLR.day, +b.dataset.dlrStep))));
   el.querySelectorAll('[data-dlr-latest]').forEach(b => b.addEventListener('click', () => go(dlrLatestDay())));
-  el.querySelectorAll('[data-dlr-refresh]').forEach(b => b.addEventListener('click', () => { DLR.key = ''; DLR.data = null; renderDailyTab(); }));
+  el.querySelectorAll('[data-dlr-refresh]').forEach(b => b.addEventListener('click', () => { DLR.key = ''; DLR.data = null; CB.at = 0; renderDailyTab(); }));
+  el.querySelectorAll('[data-dlr-basis]').forEach(b => b.addEventListener('click', () => { if (DLR.basis === b.dataset.dlrBasis) return;   // DL124
+    DLR.basis = b.dataset.dlrBasis; try { localStorage.setItem('vda_dlr_basis', DLR.basis); } catch (e) {} DLR.pick = ''; renderDailyTab(); }));
 }
 function dlrBind(el) {
   el.querySelectorAll('[data-dlr-pick]').forEach(b => b.addEventListener('click', () => { DLR.pick = DLR.pick === b.dataset.dlrPick ? '' : b.dataset.dlrPick; dlrPickPaint();
