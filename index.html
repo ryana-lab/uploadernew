@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.08-DL120</title>
+<title>Lab Sales Dashboard v2026.12.08-DL122</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -422,6 +422,15 @@ html, body {
 .c30-l { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--mut); }
 .c30-v { font-size: 22px; font-weight: 800; color: var(--ink); margin: 2px 0; font-variant-numeric: tabular-nums; }
 .c30-b { font-size: 12.5px; color: var(--dim); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .c30-s { font-size: 11px; color: var(--mut); margin-top: 3px; }
+.ddl-tbl td { vertical-align: top; }
+.ddl-wrap { max-height: 420px; overflow: auto; }
+.ddl-st { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.ddl-st.prod { color: var(--accent); background: var(--accent-soft); }
+.ddl-st.entry { color: var(--dim); background: var(--line, #eef2f3); }
+.ddl-st.hold { color: var(--amb); background: var(--amb-soft); }
+.ddl-sub { font-size: 11px; color: var(--mut); margin-top: 2px; }
+.ddl-late { color: var(--red) !important; }
+.ddl-rm { font-size: 10.5px; font-weight: 700; color: var(--red); background: var(--red-soft); padding: 0 6px; border-radius: 999px; }
 .dd-chg { font-size: 13px; color: var(--dim); margin: -4px 0 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .dd-chg small { flex-basis: 100%; font-size: 11px; color: var(--mut); }
 /* CRM: the log form and the Visits & calls card */
@@ -2757,7 +2766,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL120 · 2026-12-08';
+const BUILD_ID = 'DL122 · 2026-12-08';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -2917,6 +2926,7 @@ function finishIngest(rawRows, fileName, freshUpload) {
       // a "See Dashboard" / "see them all" link from a report (DL112: rpRouteHash also opens a full report)
       if (!APP._hashOpened && rpRouteHash()) APP._hashOpened = true;
       setTimeout(() => { otPilotLoad(); }, 1500);   // DL113: Pilot's ship-by verdicts for Early / On-Time / Late
+      setTimeout(() => { liveLoad(); }, 2500);      // DL121: Pilot's live cases — last case, statuses, churn, Doctor Detail
       // Only a genuine upload triggers the automatic push — restoring the cached
       // dataset on page load must not re-sync or re-queue emails.
       if (freshUpload) setTimeout(() => { try { autoSyncAll(); } catch (e) { console.error(e); } }, 400);
@@ -3953,6 +3963,61 @@ function applyProductBaselines(rows) {
    stands, and the captions say which rule the figures use. */
 const OT_PILOT_CODE = { e: 'early', o: 'ontime', l1: 'late', l: 'late', n: 'late' };
 const PILOT_OT = { map: null, loading: false, count: 0, tried: 0, p: null };
+/* ══ DL121: PILOT'S LIVE CASES — "last case", the statuses, churn and quiet days count the day a case was PLACED in
+   Pilot (not the day it was invoiced, a week or so later), and Doctor Detail shows the cases in the lab now.
+   Each Pilot doctor + office is found in the invoice data through its own invoiced cases (exact); a doctor + office
+   with nothing invoiced yet is matched by name for Doctor Detail's list only. For a doctor found this way, the dates
+   of their Pilot invoice lines give way to Pilot's placed days; Magic Touch history stays as it was. */
+const LIVE = { at: 0, p: null, tried: 0, err: '', pulled: null, asOf: null, byDr: new Map(), forRaw: null, sig: '' };
+const isPilotCaseNo = s => /^\d{10}$/.test(String(s || '').trim());
+const liveSkips = r => LIVE.byDr.size > 0 && isPilotCaseNo(r.caseNo) && LIVE.byDr.has(r.drId) && LIVE.byDr.get(r.drId).exact;
+const livePracKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ').trim();
+const liveHasPrac = (drId, pk) => { const L = LIVE.byDr.get(drId); return !!(L && L.exact && L.pracDays.has(pk)); };
+// the day statuses are measured to: the newest of the invoice data and Pilot's last pull
+const liveMaxDate = () => { const md = getMaxDate(); return LIVE.asOf && (!md || LIVE.asOf > md) ? LIVE.asOf : md; };
+function liveLoad(force) {
+  if (LIVE.p) return LIVE.p;
+  if (typeof pgClient !== 'function' || !pgClient() || !APP.raw || !APP.raw.length) return Promise.resolve();
+  if (!force && LIVE.at && Date.now() - LIVE.at < 10 * 60e3 && LIVE.forRaw === APP.raw) return Promise.resolve();
+  LIVE.tried = Date.now();
+  LIVE.p = (async () => {
+    try {
+      const { data, error } = await pgClient().rpc('lab_live_doctors'); if (error) throw new Error(error.message);
+      const sig = (data && data.pulled_at || '') + ':' + ((data && data.rows) || []).length + ':' + APP.raw.length;
+      if (sig !== LIVE.sig || LIVE.forRaw !== APP.raw) { liveBuild(data); LIVE.sig = sig;
+        APP.derived = {}; APP.rendered = {};   // every status, churn and quiet-day figure is worked out again
+        if (typeof BRIDGE !== 'undefined' && BRIDGE) BRIDGE.data = null;   // DL122: the Salesly Bridge's rows too
+        const a = document.querySelector('.tab-btn.active'), t = a && a.dataset.tab; if (t) renderTab(t, true); }
+      LIVE.err = '';
+    } catch (e) { LIVE.err = String(e && e.message || e); }
+    finally { LIVE.at = Date.now(); LIVE.p = null; }
+  })();
+  return LIVE.p;
+}
+function liveBuild(data) {
+  const C = (data && data.cols) || [], ix = Object.fromEntries(C.map((c, i) => [c, i])), base = dlrD(data && data.base) || new Date(2026, 0, 1);
+  const byCase = new Map(); for (const r of APP.raw) if (r.caseNo && r.drId && isPilotCaseNo(r.caseNo) && !byCase.has(r.caseNo)) byCase.set(String(r.caseNo).trim(), r);
+  const names = hldDrMap(), byDr = new Map();
+  ((data && data.rows) || []).forEach(a => {
+    const found = (a[ix.cases] || []).map(cn => byCase.get(String(cn))).filter(Boolean), row = found[0] || null;
+    const drId = row ? row.drId : names.get(a[ix.doctor]); if (!drId) return;
+    let L = byDr.get(drId); if (!L) { L = { exact: false, days: new Set(), pracDays: new Map(), keys: [], open: 0, hold: 0, last: null }; byDr.set(drId, L); }
+    const key = { d: a[ix.doctor], o: a[ix.office], g: a[ix.group], open: +a[ix.open] || 0, hold: +a[ix.hold] || 0, last: a[ix.last], exact: !!row, practice: row ? row.practice || '' : '' };
+    L.keys.push(key); L.open += key.open; L.hold += key.hold;
+    if (!row) return;   // matched by name only: its cases are listed on Doctor Detail, but don't move the statuses
+    L.exact = true;
+    // the practice(s) its invoiced cases were billed under — the same office, however the invoices spelled it
+    const pks = [...new Set(found.filter(r => r.drId === drId).map(r => livePracKey(r.practice)).filter(Boolean))];
+    (a[ix.days] || []).forEach(n => { const t = +new Date(base.getFullYear(), base.getMonth(), base.getDate() + (+n || 0)); L.days.add(t);
+      pks.forEach(pk => (L.pracDays.get(pk) || L.pracDays.set(pk, new Set()).get(pk)).add(t)); });
+  });
+  byDr.forEach(L => { L.dayList = [...L.days].sort((a, b) => a - b); L.last = L.dayList.length ? new Date(L.dayList[L.dayList.length - 1]) : null; });
+  const p = data && data.pulled_at ? new Date(data.pulled_at) : null;
+  LIVE.pulled = p && !isNaN(p) ? p : null; LIVE.asOf = LIVE.pulled ? new Date(p.getFullYear(), p.getMonth(), p.getDate()) : null;
+  LIVE.byDr = byDr; LIVE.forRaw = APP.raw;
+}
+// a doctor's placed days up to a moment (ms, local midnights)
+const liveDays = (drId, end) => { const L = LIVE.byDr.get(drId); if (!L || !L.exact) return []; return end ? L.dayList.filter(t => t <= +end) : L.dayList; };
 function otBasis(long) {
   return PILOT_OT.map ? (long ? 'vs. Pilot’s ship-by date · early = shipped before it, on time = on it, late = after it' : 'vs. Pilot’s ship-by date')
                       : (long ? 'vs. each product’s average turnaround, ±1 day' : 'vs. each product’s average (±1 day)');
@@ -5189,6 +5254,7 @@ function navForward() {
 
 function switchTab(tab) {
   if (!PILOT_OT.map && !PILOT_OT.p && Date.now() - PILOT_OT.tried > 60e3 && APP.raw && APP.raw.length) otPilotLoad();   // DL116
+  if (!LIVE.p && Date.now() - LIVE.tried > 10 * 60e3 && APP.raw && APP.raw.length) liveLoad();   // DL121: refreshed every 10 minutes at most
   // Leaving the current view (tab or modal) — record it so Back can return.
   navPush({ ...NAV_CURRENT });
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -6497,7 +6563,7 @@ function renderSalesHub() {
   // activity falls within the selected range. Headline revenue/cases/AOV/MoM use
   // the date-filtered slice so those figures still track the range.
   const fullMaxDate = getMaxDate() || new Date();
-  const maxDate = fullMaxDate; // churn recency is measured against the full timeline
+  const maxDate = liveMaxDate() || fullMaxDate; // churn recency is measured against the full timeline (DL121: up to Pilot's last pull)
   const shRaw = rawByGroupState();           // full history, group+state scoped
   const rangeFrom = (APP.filters && APP.filters.fromDate) || null;
   const rangeTo   = (APP.filters && APP.filters.toDate)   || null;
@@ -6532,9 +6598,11 @@ function renderSalesHub() {
     // made a doctor look like they returned the month a credit was posted, which
     // then read as a 45+ day gap followed by a return: a false "Winback & Lost".
     if (r.anchorDate && r.caseKey) {
-      d.dates.push(r.anchorDate);
-      if (!d.firstDate || r.anchorDate < d.firstDate) d.firstDate = r.anchorDate;
-      if (!d.lastDate || r.anchorDate > d.lastDate) d.lastDate = r.anchorDate;
+      if (!liveSkips(r)) {   // DL121: for a doctor found in Pilot, the days they placed cases stand in (added below)
+        d.dates.push(r.anchorDate);
+        if (!d.firstDate || r.anchorDate < d.firstDate) d.firstDate = r.anchorDate;
+        if (!d.lastDate || r.anchorDate > d.lastDate) d.lastDate = r.anchorDate;
+      }
       // Track activity that falls inside the selected date range (the view filter)
       if (inRangeDate(r.anchorDate)) {
         d.inRange = true;
@@ -6546,6 +6614,9 @@ function renderSalesHub() {
     }
   }
   const docs = Array.from(docMap.values());
+  if (LIVE.byDr.size) docs.forEach(d => { const ds = liveDays(d.drId); if (!ds.length) return;   // DL121: Pilot's placed days
+    ds.forEach(t => d.dates.push(new Date(t))); const f = new Date(ds[0]), l = new Date(ds[ds.length - 1]);
+    if (!d.firstDate || f < d.firstDate) d.firstDate = f; if (!d.lastDate || l > d.lastDate) d.lastDate = l; });
 
   // Compute per-doctor: tenure, days since last, max prior gap, monthly trend
   for (const d of docs) {
@@ -7594,6 +7665,53 @@ const trend2HTML = x => `<div class="dr-trend2"><span>Remake <b>${pct1(x.remL)}<
 /* RECENT REMAKES on Doctor Detail — what was remade, when, and why over the last
    90 days (whatever the date range), so a problem shows up early. One row per
    case + product; units are the remade units. */
+/* ══ DL121: Doctor Detail → Cases in the lab now — Pilot's live cases for this doctor (in entry or in production, not
+   shipped), soonest ship-by first. From Pilot's last pull (overnight, early morning and hourly through the workday). ══ */
+const DD_LIVE_IDS = false;   // Pilot case numbers on this card — off until approved (only the Daily Report and Holds tabs show them)
+const DDL = { id: null, rows: null, err: '', loading: false, at: 0, pulled: null };
+function ddLiveStart(drId) {
+  if (!drId) return;
+  if (LIVE.p) { LIVE.p.then(() => { if (APP.selectedDoctorId === drId) ddLiveStart(drId); }); ddLivePaint(); return; }
+  if (!LIVE.at && typeof pgClient === 'function' && pgClient()) { liveLoad().then(() => { if (APP.selectedDoctorId === drId) ddLiveStart(drId); }); ddLivePaint(); return; }
+  if (DDL.id === drId && (DDL.loading || (DDL.rows && Date.now() - DDL.at < 3 * 60e3))) { ddLivePaint(); return; }
+  const L = LIVE.byDr.get(drId), keys = L ? L.keys.filter(k => k.open > 0) : [];
+  DDL.id = drId; DDL.err = ''; DDL.at = Date.now();
+  if (!keys.length || typeof pgClient !== 'function' || !pgClient()) { DDL.rows = []; DDL.loading = false; ddLivePaint(); return; }
+  DDL.rows = null; DDL.loading = true; ddLivePaint();
+  pgClient().rpc('lab_doctor_cases', { p_keys: keys.map(k => ({ d: k.d, o: k.o })), p_ids: DD_LIVE_IDS }).then(({ data, error }) => {
+    if (DDL.id !== drId) return;
+    if (error) throw new Error(error.message);
+    DDL.rows = (data && data.rows) || []; DDL.pulled = data && data.pulled_at ? new Date(data.pulled_at) : null;
+    if (DD_LIVE_IDS && DDL.rows.length) secLog('doctor_cases_view', { rows: DDL.rows.length });   // case numbers were shown
+  }).catch(e => { if (DDL.id === drId) { DDL.err = String(e && e.message || e); DDL.rows = null; } })
+    .finally(() => { if (DDL.id === drId) { DDL.loading = false; DDL.at = Date.now(); ddLivePaint(); } });
+}
+function ddLivePaint() { const el = document.getElementById('ddLive'); if (el) el.innerHTML = ddLiveHTML(APP.selectedDoctorId); }
+function ddLiveHTML(drId) {
+  const L = LIVE.byDr.get(drId), lastKey = L ? L.keys.reduce((m, k) => k.last && (!m || k.last > m) ? k.last : m, null) : null;
+  const pulled = DDL.pulled || LIVE.pulled, asOf = pulled ? pulled.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  const head = sub => `<div class="c30-h"><div class="chart-title" style="margin:0">Cases in the lab now</div><small>${sub}</small></div>`;
+  const lastTxt = lastKey ? `last case placed <b>${esc(fmtDateShort(dlrD(lastKey)))}</b>` : '';
+  if (typeof pgClient !== 'function' || !pgClient()) return head('') + '<div class="text-mut" style="font-size:13px">Sign in (Salesly Bridge tab) to see this doctor’s cases in Pilot.</div>';
+  if (LIVE.err && !LIVE.at) return head('') + `<div class="text-mut" style="font-size:13px">Couldn’t read Pilot’s live cases: ${esc(LIVE.err)}</div>`;
+  if (LIVE.p || !LIVE.at || (DDL.id === drId && DDL.loading)) return head('') + '<div class="text-mut" style="font-size:13px">Loading this doctor’s cases from Pilot…</div>';
+  if (DDL.id === drId && DDL.err) return head('') + `<div class="text-mut" style="font-size:13px">Couldn’t load the cases: ${esc(DDL.err)} <button type="button" class="btn-text" data-ddl-retry>Try again</button></div>`;
+  const R = DDL.id === drId && DDL.rows ? DDL.rows : [];
+  if (!L) return head(asOf ? 'Pilot, as of ' + esc(asOf) : '') + '<div class="text-mut" style="font-size:13px">This doctor isn’t matched to Pilot yet — once one of their Pilot cases is invoiced, their live cases show here.</div>';
+  if (!R.length) return head(['Pilot, as of ' + esc(asOf), lastTxt].filter(Boolean).join(' · ')) + '<div class="text-mut" style="font-size:13px">No cases in the lab right now.</div>';
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const past = R.filter(x => x.ship_by && dlrD(x.ship_by) < today).length, held = R.filter(x => x.hold).length;
+  const offices = new Set(R.map(x => x.office || '')), many = offices.size > 1;
+  const sub = [`<b>${fmtN(R.length)}</b> case${R.length === 1 ? '' : 's'}`, held ? `<b>${fmtN(held)}</b> on hold` : '', past ? `<b class="ddl-late">${fmtN(past)}</b> past ship-by` : '', lastTxt, 'Pilot, as of ' + esc(asOf)].filter(Boolean).join(' · ');
+  const stage = x => x.hold ? `<span class="ddl-st hold">On hold</span>${x.reason ? `<div class="ddl-sub">${esc(x.reason)}${x.since ? ' · since ' + esc(fmtDateShort(dlrD(x.since))) : ''}</div>` : (x.since ? `<div class="ddl-sub">since ${esc(fmtDateShort(dlrD(x.since)))}</div>` : '')}`
+    : x.status === 'Entry' ? '<span class="ddl-st entry">In entry</span>' : '<span class="ddl-st prod">In production</span>';
+  const sb = x => { if (!x.ship_by) return '<span class="text-mut">—</span>'; const d = dlrD(x.ship_by), n = d < today ? bizDaysAfter(d, today) : 0;
+    return esc(fmtDateShort(d)) + (d < today ? `<div class="ddl-sub ddl-late">${n ? n + ' business day' + (n === 1 ? '' : 's') + ' past' : 'past'}</div>` : +d === +today ? '<div class="ddl-sub">today</div>' : ''); };
+  const rows = R.map(x => `<tr>${DD_LIVE_IDS ? `<td><b>${esc(x.case || '')}</b></td>` : ''}<td>${esc(fmtDateShort(dlrD(x.placed)))}</td>${many ? `<td>${esc(x.office || '—')}</td>` : ''}
+    <td><span title="${esc(x.products || '')}">${esc(x.types || '—')}</span>${x.remake ? ` <span class="ddl-rm">remake${x.round > 1 ? ' #' + x.round : ''}</span>` : ''}</td><td class="num">${fmtN(+x.units || 0)}</td>
+    <td>${stage(x)}</td><td>${sb(x)}</td><td>${x.due ? esc(fmtDateShort(dlrD(x.due))) : '<span class="text-mut">—</span>'}</td></tr>`).join('');
+  return head(sub) + `<div class="rm-wrap ddl-wrap"><table class="rm-tbl ddl-tbl"><thead><tr>${DD_LIVE_IDS ? '<th>Pilot case #</th>' : ''}<th>Placed</th>${many ? '<th>Office</th>' : ''}<th>Unit types</th><th class="num">Units</th><th>Where it is</th><th>Ship-by</th><th>Due</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
 function ddRemakesHTML(drId) {
   const md = getMaxDate(); if (!md || !drId) return '';
   const end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), from = new Date(+end - 90 * 864e5), fresh = new Date(+end - 14 * 864e5);
@@ -7662,14 +7780,17 @@ function quietInfo(ref) {
   // the everyday call (no ref) returns straight from the cache — finding the
   // latest date scans every line, too slow to repeat for each doctor on screen
   if (!ref && APP.derived && APP.derived.quietNow) return APP.derived.quietNow;
-  const md = ref || getMaxDate(), out = new Map(); if (!md) return out;
-  const ck = 'quiet:' + isoDate(md); if (APP.derived && APP.derived[ck]) { if (!ref) APP.derived.quietNow = APP.derived[ck]; return APP.derived[ck]; }
+  const md = ref || liveMaxDate(), out = new Map(); if (!md) return out;   // DL121: up to Pilot's last pull
+  const ck = 'quiet:' + isoDate(md) + ':' + LIVE.at; if (APP.derived && APP.derived[ck]) { if (!ref) APP.derived.quietNow = APP.derived[ck]; return APP.derived[ck]; }
   const end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), from = +end - 180 * 864e5, days = new Map();
   for (const r of rawByGroupState()) {
     if (!r || !r.drId || !r.caseKey || !r.anchorDate || r.anchorDate > end) continue;
+    if (liveSkips(r)) { if (!days.has(r.drId)) days.set(r.drId, new Set()); continue; }   // DL121: Pilot's placed days stand in (below)
     const k = new Date(r.anchorDate.getFullYear(), r.anchorDate.getMonth(), r.anchorDate.getDate()).getTime();
     (days.get(r.drId) || days.set(r.drId, new Set()).get(r.drId)).add(k);
   }
+  if (LIVE.byDr.size) days.forEach((set, id) => liveDays(id, end).forEach(t => set.add(t)));
+  days.forEach((set, id) => { if (!set.size) days.delete(id); });
   days.forEach((set, id) => {
     const ds = [...set].sort((a, b) => a - b), last = new Date(ds[ds.length - 1]), recent = ds.filter(t => t >= from), g = [];
     for (let i = 1; i < recent.length; i++) { const x = bizDaysAfter(new Date(recent[i - 1]), new Date(recent[i])); if (x > 0) g.push(x); }
@@ -8557,6 +8678,7 @@ function renderDoctorDetail() {
       <div class="kpi"><div class="kpi-label">First → Last</div><div class="kpi-value" style="font-size:15px">${fmtDateShort(first)} – ${fmtDateShort(last)}</div></div>
     </div>
 
+    <div class="card mb20 ddl-card" id="ddLive">${ddLiveHTML(APP.selectedDoctorId)}</div>
     ${cmp30HTML(trendOf(APP.selectedDoctorId))}
     ${ddRemakesHTML(APP.selectedDoctorId)}
     ${ddCreditsHTML(cases)}
@@ -8638,6 +8760,8 @@ function renderDoctorDetail() {
     else toast(`${nm} brought back from Dead accounts — ${settingsSaidHow(await deadRevive(id))}`);
     renderDoctorDetail(); }));
   document.getElementById('ddBack').addEventListener('click', () => switchTab('docgrid'));
+  ddLiveStart(APP.selectedDoctorId);   // DL121: Pilot's live cases for this doctor
+  { const box = document.getElementById('ddLive'); if (box) box.addEventListener('click', e => { if (e.target.closest('[data-ddl-retry]')) { DDL.id = null; ddLiveStart(APP.selectedDoctorId); } }); }
   ddBindCaseSort(cases);   // DL85: All Cases — newest first; click a heading to sort
 
   /* Practice tabs: selecting one re-renders the whole detail view scoped to that
@@ -8801,7 +8925,7 @@ function statusFromTimeline(dates, maxDate, winbackWindowMs, winbackGapMs) {
    cleared whenever the data or the filters change, so it can never go stale. */
 function computeDoctorStatus(asOf) {
   const md = getMaxDate();
-  const k = '_cds:' + (asOf ? isoDate(asOf) : 'latest') + ':' + ((typeof STATUS !== 'undefined' && STATUS && STATUS.winbackWindow) || 30) + ':' +
+  const k = '_cds:' + (asOf ? isoDate(asOf) : 'latest') + ':' + LIVE.at + ':' + ((typeof STATUS !== 'undefined' && STATUS && STATUS.winbackWindow) || 30) + ':' +
             ((APP.filters && APP.filters.group) || '') + '|' + ((APP.filters && APP.filters.state) || '') + ':' + ((APP.raw && APP.raw.length) || 0) + ':' + (md ? +md : 0);
   const hit = APP.derived && APP.derived[k];
   if (hit) return hit.slice();
@@ -8814,7 +8938,7 @@ function computeDoctorStatusUncached(asOf) {
   // (it ignores the date range), because recency — "days since last case" — only
   // makes sense measured against the complete timeline as of the latest data.
   // asOf (optional): work it out as of that day instead — lines after it ignored.
-  const maxDate = asOf || getMaxDate() || new Date();
+  const maxDate = asOf || liveMaxDate() || new Date();   // DL121: up to Pilot's last pull
   const asOfEnd = asOf ? new Date(asOf.getFullYear(), asOf.getMonth(), asOf.getDate(), 23, 59, 59) : null;
   // New thresholds (locked):
   //   new      → first case within last 15 days
@@ -8868,18 +8992,29 @@ function computeDoctorStatusUncached(asOf) {
         addCase(pd.caseSet, r.caseKey); pd.cases = pd.caseSet.size; pd.rev += r.netCost; pd.units += r.qty;
         pd.uAll = (pd.uAll || 0) + (r.rmQty || 0); if (r.remake) { addCase(pd.remakeSet, r.caseKey); pd.remakes = pd.remakeSet.size; pd.remakeUnits = (pd.remakeUnits || 0) + (r.rmRem || 0); }
         addTat(pd, r);
-        if (r.anchorDate && r.caseKey) pd.dates.push(r.anchorDate);
+        // DL121: Pilot's placed days stand in — only at a practice they were attached to, so no location is ever left without dates
+        if (r.anchorDate && r.caseKey && !(liveSkips(r) && liveHasPrac(r.drId, pk))) pd.dates.push(r.anchorDate);
       }
     }
     addTat(d, r);
     // Credits/rebates (no case number) are not activity — see renderSalesHub
-    if (r.anchorDate && r.caseKey) {
+    if (r.anchorDate && r.caseKey && !liveSkips(r)) {   // DL121: for a doctor found in Pilot, the day they placed it (added below)
       d.dates.push(r.anchorDate);
       if (!d.firstDate || r.anchorDate < d.firstDate) d.firstDate = r.anchorDate;
       if (!d.lastDate || r.anchorDate > d.lastDate) d.lastDate = r.anchorDate;
     }
   }
   const docs = Array.from(map.values());
+  // DL121: Pilot's live cases — the days each doctor placed a case, at each practice
+  if (LIVE.byDr.size) docs.forEach(d => {
+    const L = LIVE.byDr.get(d.drId); if (!L || !L.exact) return;
+    const ds = liveDays(d.drId, asOfEnd); if (!ds.length) return;
+    ds.forEach(t => d.dates.push(new Date(t)));
+    const f = new Date(ds[0]), l = new Date(ds[ds.length - 1]);
+    if (!d.firstDate || f < d.firstDate) d.firstDate = f; if (!d.lastDate || l > d.lastDate) d.lastDate = l;
+    L.pracDays.forEach((set, pk) => { const pd = d.practiceDates.get(pk); if (!pd) return; set.forEach(t => { if (!asOfEnd || t <= +asOfEnd) pd.dates.push(new Date(t)); }); });
+    d.livePlaced = l;
+  });
   docs.forEach(d => {
     const sinceLast = d.lastDate ? (maxDate - d.lastDate) : Infinity;
     const sinceFirst = d.firstDate ? (maxDate - d.firstDate) : 0;
@@ -15175,10 +15310,11 @@ function chIndex() {
     if (!r || !r.drId || !r.anchorDate || !r.caseKey) continue;
     if (!start || r.anchorDate < start) start = r.anchorDate;
     let d = docs.get(r.drId); if (!d) { d = { id: r.drId, name: r.drName, rows: [], days: new Set(), pracLast: new Map() }; docs.set(r.drId, d); }
-    d.rows.push(r); d.days.add(+chDay0(r.anchorDate));
+    d.rows.push(r); if (!liveSkips(r)) d.days.add(+chDay0(r.anchorDate));   // DL121: Pilot's placed days stand in (below)
     const pl = d.pracLast.get(r.practice || ''); if (!pl || r.anchorDate > pl) d.pracLast.set(r.practice || '', r.anchorDate);
   }
-  docs.forEach(d => { d.dayList = [...d.days].sort((a, b) => a - b); });
+  if (LIVE.byDr.size) docs.forEach(d => liveDays(d.id).forEach(t => d.days.add(+chDay0(new Date(t)))));
+  docs.forEach(d => { d.dayList = [...d.days].sort((a, b) => a - b); if (!d.dayList.length) docs.delete(d.id); });
   const out = { docs, start };
   if (APP.derived) APP.derived.chIndex = out;
   return out;
@@ -15262,8 +15398,8 @@ function chReasons(ep, idx) {
 }
 // every churn: gaps of T+ days between cases, and anyone gone T+ days now
 function chEpisodes(T, minRev) {
-  const ck = 'ch:' + T + ':' + minRev; if (APP.derived && APP.derived[ck]) return APP.derived[ck];
-  const idx = chIndex(), md = getMaxDate(); idx.end = chDay0(md);
+  const ck = 'ch:' + T + ':' + minRev + ':' + LIVE.at; if (APP.derived && APP.derived[ck]) return APP.derived[ck];
+  const idx = chIndex(), md = liveMaxDate(); idx.end = chDay0(md);   // DL121: up to Pilot's last pull
   if (!idx.byPrac) { idx.byPrac = new Map(); idx.docs.forEach(d => d.pracLast.forEach((t, p) => (idx.byPrac.get(p) || idx.byPrac.set(p, []).get(p)).push(d))); }
   const eps = [], floor = +idx.start + 120 * CH_DAY;
   idx.docs.forEach(d => {
@@ -18846,6 +18982,7 @@ async function sbFindExisting(list) {
   return out;
 }
 async function sbSync(ev) {
+  try { await liveLoad(); } catch (e) {}   // DL122: statuses and last case from Pilot's live cases before anything is pushed
   // An automatic sync usually runs while another tab is on screen, so the Bridge
   // tab may never have rendered and BRIDGE.data would still be null. Build it on
   // demand rather than silently bailing out.
@@ -21053,6 +21190,7 @@ async function rpBuildDailyReport() {
 }
 async function rpBuildAll() {
   if (!PILOT_OT.map) { try { await otPilotLoad(); } catch (e) {} }   // DL116: Early / On-Time / Late by Pilot's ship-by date in every report
+  try { await liveLoad(); } catch (e) {}   // DL121: statuses and last case from Pilot's placed days
   await keyAcctLoad(true);           // the diamond list, fresh, for the status report
   const asOf = isoDate(rpReportDay());   // the day the reports describe
   return {
