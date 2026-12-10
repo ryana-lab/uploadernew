@@ -1913,6 +1913,9 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 .dlr-tbl .rn { width: 1%; text-align: right; color: #98a7ad; font-size: 11px; padding-right: 6px; font-variant-numeric: tabular-nums; }
 .dlr-sum td { padding: 9px 10px; }
 .dlr-sub { display: block; font-size: 11px; color: #6b7c83; font-weight: 400; }
+/* DL125: a case's products, one per line */
+.case-prods > span { display: block; }
+.case-prods > span + span { margin-top: 2px; }
 .dlr-mut { color: #8a9ca3; }
 .dlr-case { font-variant-numeric: tabular-nums; font-weight: 600; color: #1d2b31; white-space: nowrap; -webkit-user-select: all; user-select: all; }
 .dlr-st { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -2787,7 +2790,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL124 · 2026-12-09';
+const BUILD_ID = 'DL125 · 2026-12-10';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -3991,6 +3994,10 @@ const PILOT_OT = { map: null, loading: false, count: 0, tried: 0, p: null };
    of their Pilot invoice lines give way to Pilot's placed days; Magic Touch history stays as it was. */
 const LIVE = { at: 0, p: null, tried: 0, err: '', pulled: null, asOf: null, byDr: new Map(), forRaw: null, sig: '' };
 const isPilotCaseNo = s => /^\d{10}$/.test(String(s || '').trim());
+// DL125: a case's products by their Pilot names, one per line (no product name has a comma); the product type is the tooltip
+const caseProds = x => String((x && x.products) || '').split(', ').map(s => s.trim()).filter(s => s && s !== '?');
+const caseProdHTML = x => { const ps = caseProds(x); return ps.length ? `<span class="case-prods" title="${esc(x.types || '')}">${ps.map(p => `<span>${esc(p)}</span>`).join('')}</span>` : esc(x.types || '—'); };
+const caseProdMail = x => { const ps = caseProds(x); return ps.length ? ps.map(esc).join('<br>') : esc(x.types || '—'); };
 const liveSkips = r => LIVE.byDr.size > 0 && isPilotCaseNo(r.caseNo) && LIVE.byDr.has(r.drId) && LIVE.byDr.get(r.drId).exact;
 const livePracKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ').trim();
 const liveHasPrac = (drId, pk) => { const L = LIVE.byDr.get(drId); return !!(L && L.exact && L.pracDays.has(pk)); };
@@ -7732,9 +7739,9 @@ function ddLiveHTML(drId) {
   const sb = x => { if (!x.ship_by) return '<span class="text-mut">—</span>'; const d = dlrD(x.ship_by), n = d < today ? bizDaysAfter(d, today) : 0;
     return esc(fmtDateShort(d)) + (d < today ? `<div class="ddl-sub ddl-late">${n ? n + ' business day' + (n === 1 ? '' : 's') + ' past' : 'past'}</div>` : +d === +today ? '<div class="ddl-sub">today</div>' : ''); };
   const rows = R.map(x => `<tr>${DD_LIVE_IDS ? `<td><b>${esc(x.case || '')}</b></td>` : ''}<td>${esc(fmtDateShort(dlrD(x.placed)))}</td>${many ? `<td>${esc(x.office || '—')}</td>` : ''}
-    <td><span title="${esc(x.products || '')}">${esc(x.types || '—')}</span>${x.remake ? ` <span class="ddl-rm">remake${x.round > 1 ? ' #' + x.round : ''}</span>` : ''}</td><td class="num">${fmtN(+x.units || 0)}</td>
+    <td>${caseProdHTML(x)}${x.remake ? ` <span class="ddl-rm">remake${x.round > 1 ? ' #' + x.round : ''}</span>` : ''}</td><td class="num">${fmtN(+x.units || 0)}</td>
     <td>${stage(x)}</td><td>${sb(x)}</td><td>${x.due ? esc(fmtDateShort(dlrD(x.due))) : '<span class="text-mut">—</span>'}</td></tr>`).join('');
-  return head(sub) + `<div class="rm-wrap ddl-wrap"><table class="rm-tbl ddl-tbl"><thead><tr>${DD_LIVE_IDS ? '<th>Pilot case #</th>' : ''}<th>Placed</th>${many ? '<th>Office</th>' : ''}<th>Unit types</th><th class="num">Units</th><th>Where it is</th><th>Ship-by</th><th>Due</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return head(sub) + `<div class="rm-wrap ddl-wrap"><table class="rm-tbl ddl-tbl"><thead><tr>${DD_LIVE_IDS ? '<th>Pilot case #</th>' : ''}<th>Placed</th>${many ? '<th>Office</th>' : ''}<th>Product</th><th class="num">Units</th><th>Where it is</th><th>Ship-by</th><th>Due</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function ddRemakesHTML(drId) {
   const md = getMaxDate(); if (!md || !drId) return '';
@@ -15224,8 +15231,8 @@ function hldPaintCal() {
   if (!list.length) { box.innerHTML = '<div class="text-mut rmk-day-empty">No holds this month.</div>'; return; }
   const dt = new Date(HLD.day + 'T12:00:00');
   box.innerHTML = `<div class="rmk-day-head">${dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} — ${list.length} put on hold${list.filter(r => r.onNow).length ? `, ${list.filter(r => r.onNow).length} still on hold` : ''}</div>
-    <div class="rmk-wrap"><table class="rmk-tbl rmk-daytbl hld-tbl"><thead><tr><th>Pilot case #</th><th>Doctor</th><th>Unit types</th><th>Reason</th><th>Put on hold</th><th>Came off hold</th><th class="num">Time on hold</th><th>Ship-by</th><th>Shipped</th></tr></thead><tbody>
-    ${list.map(r => `<tr><td>${hldCaseCell(r)}</td><td>${hldDocCell(r)}</td><td title="${esc(r.products)}">${esc(r.types || '—')}</td><td>${hldReasonCell(r)}</td><td>${hldOnCell(r)}</td>
+    <div class="rmk-wrap"><table class="rmk-tbl rmk-daytbl hld-tbl"><thead><tr><th>Pilot case #</th><th>Doctor</th><th>Product</th><th>Reason</th><th>Put on hold</th><th>Came off hold</th><th class="num">Time on hold</th><th>Ship-by</th><th>Shipped</th></tr></thead><tbody>
+    ${list.map(r => `<tr><td>${hldCaseCell(r)}</td><td>${hldDocCell(r)}</td><td>${caseProdHTML(r)}</td><td>${hldReasonCell(r)}</td><td>${hldOnCell(r)}</td>
       <td>${hldOffCell(r)}</td><td class="num">${hldDur(r)}</td><td>${hldSbCell(r)}</td><td>${r.sh ? esc(hldDate(r.sh)) : '<span class="text-mut">—</span>'}</td></tr>`).join('')}
     </tbody></table></div>`;
   hldBindDr(box);
@@ -15240,13 +15247,13 @@ function hldPaintView() {
     host.querySelectorAll('.rmk-more').forEach(b => b.addEventListener('click', () => { const T = RMK_T[b.dataset.t]; T.all = !T.all; b.textContent = T.all ? 'Show fewer' : 'Show all ' + T.rows.length.toLocaleString(); rmkDraw(b.dataset.t); hldBindDr(host); })); };
   if (HLD.view === 'cases' || HLD.view === 'now') {
     const isNow = HLD.view === 'now', q = HLD.q.toLowerCase();
-    const base = isNow ? now : R, list = base.filter(r => !q || (r.case + ' ' + r.doctor + ' ' + r.office + ' ' + r.reason + ' ' + r.types).toLowerCase().includes(q));
+    const base = isNow ? now : R, list = base.filter(r => !q || (r.case + ' ' + r.doctor + ' ' + r.office + ' ' + r.reason + ' ' + r.types + ' ' + (r.products || '')).toLowerCase().includes(q));
     const cols = [{ k: 'on', l: isNow ? 'On hold since' : 'Put on hold', x: r => r.on || 0, f: hldOnCell }, { k: 'case', l: 'Pilot case #', f: hldCaseCell },
-      { k: 'doctor', l: 'Doctor', f: hldDocCell }, { k: 'types', l: 'Unit types', f: r => `<span title="${esc(r.products)}">${esc(r.types || '—')}</span>` }, { k: 'reason', l: 'Reason', f: hldReasonCell }]
+      { k: 'doctor', l: 'Doctor', f: hldDocCell }, { k: 'products', l: 'Product', f: caseProdHTML }, { k: 'reason', l: 'Reason', f: hldReasonCell }]
       .concat(isNow ? [] : [{ k: 'off', l: 'Came off hold', x: r => r.onNow ? 9e15 : r.off || 0, f: hldOffCell }])
       .concat([{ k: 'dur', l: isNow ? 'On hold for' : 'Time on hold', num: 1, x: r => r.durMs, f: hldDur }, { k: 'sb', l: 'Ship-by', x: r => r.sb || '', f: hldSbCell }])
       .concat(isNow ? [{ k: 'status', l: 'Status', f: r => esc(r.status === 'Entry' ? 'In entry' : r.status || '—') }] : [{ k: 'sh', l: 'Shipped', x: r => r.sh || '', f: r => r.sh ? esc(hldDate(r.sh)) : '<span class="text-mut">—</span>' }]);
-    host.innerHTML = `<div class="rmk-dbar"><div class="search-wrap"><input type="text" class="search-input" id="hldQ" placeholder="Search case #, doctor, office or reason…" value="${esc(HLD.q)}"></div>
+    host.innerHTML = `<div class="rmk-dbar"><div class="search-wrap"><input type="text" class="search-input" id="hldQ" placeholder="Search case #, doctor, office, product or reason…" value="${esc(HLD.q)}"></div>
         <span class="text-mut" style="font-size:12px;margin-left:auto">${fmtN(list.length)} ${isNow ? 'case' + (list.length === 1 ? '' : 's') + ' on hold now' : 'hold' + (list.length === 1 ? '' : 's')}${isNow ? ' · longest first' : ''}</span></div>` +
       (list.length ? rmkTable('hldT', cols, list, isNow ? 'dur' : 'on', 25) : `<div class="text-mut rmk-day-empty">${q ? 'Nothing matches.' : isNow ? 'No cases are on hold.' : 'No holds in these dates.'}</div>`);
     if (list.length) sortBind('hldT');
@@ -20813,11 +20820,11 @@ function renderDailyTab() {
   const notYetY = LY.filter(x => !x.shipped).length, notYetW = LW.filter(x => !x.shipped).length;
   const caseCell = x => x.case ? `<span class="dlr-case">${esc(x.case)}</span>` : '<span class="dlr-mut">—</span>';
   const docCell = x => `<b>${esc(x.doctor || '—')}</b><span class="dlr-sub">${esc(x.office || '')}</span>`;
-  const typeCell = x => `<span title="${esc(x.products || '')}">${esc(x.types || '—')}</span>`;
+  const typeCell = caseProdHTML;
   const status = x => { const s = dlrStatusOf(x, T); return `<span class="dlr-st"><i style="background:${s.color}"></i>${esc(s.label)}</span>` + (s.sub ? `<span class="dlr-sub">${esc(s.sub)}</span>` : ''); };
   const sideTag = s => s === 'dr' ? '<span class="dlr-tag dr">Dr.</span>' : '<span class="dlr-tag lab">Lab</span>';
   const pcx = (a, b) => b ? `<b>${(100 * a / b).toFixed(1)}%</b><span class="dlr-sub">${fmtN(a)}</span>` : '<span class="dlr-mut">—</span>';
-  const lateCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }, { h: 'Status' }];
+  const lateCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }, { h: 'Status' }];
   const lateRow = x => [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
     x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', status(x)];
 
@@ -20828,7 +20835,7 @@ function renderDailyTab() {
       `<div class="dlr-hbar" aria-hidden="true"><i style="width:${(100 * u / umax).toFixed(1)}%"></i></div>`, dlrPct(u, DY.units)]),
     empty: 'No units became available to the lab on ' + esc(dayLbl) + '.' };
   DLR.tables['late-day'] = { cols: lateCols, rows: LY.map(lateRow), empty: 'Everything due to ship ' + esc(dayLbl) + ' went out on time.' };
-  DLR.tables.hold = { cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: T.past, num: 1 }]
+  DLR.tables.hold = { cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: T.past, num: 1 }]
       .concat((OH.list || []).some(x => x.since) ? [{ h: 'On hold since' }] : []).concat([{ h: 'Hold reason' }]),
     rows: (OH.list || []).map(x => [caseCell(x) + (x.entry ? ' <span class="dlr-tag">in entry</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
       x.days_past ? `<b class="${x.days_past > 5 ? 'dlr-late' : 'dlr-warn'}">${fmtN(x.days_past)}</b><span class="dlr-sub">business day${x.days_past === 1 ? '' : 's'}</span>` : '<b>due today</b>']
@@ -20836,7 +20843,7 @@ function renderDailyTab() {
     empty: 'No orders on hold that are due or past ' + T.their + '.' };
   DLR.tables['rm-reasons'] = { cls: 'dlr-narrow', cols: [{ h: 'Refab reason' }, { h: 'Lab / Dr.' }, { h: 'Refabs', num: 1 }],
     rows: DY.reasons.map(x => [`<b>${esc(x.reason)}</b>`, sideTag(x.side), fmtN(x.n)]), empty: 'No refabs placed ' + esc(dayLbl) + '.' };
-  DLR.tables['rm-list'] = { cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Placed' }, { h: 'Lab / Dr.' }, { h: 'Refab reason' }, { h: 'Original shipped' }, { h: 'Days after', num: 1 }],
+  DLR.tables['rm-list'] = { cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Placed' }, { h: 'Lab / Dr.' }, { h: 'Refab reason' }, { h: 'Original shipped' }, { h: 'Days after', num: 1 }],
     rows: DY.refabs.map(x => [caseCell(x) + (x.round > 1 ? ` <span class="dlr-tag lab">remake #${x.round}</span>` : ''), docCell(x), typeCell(x), dlrFmt(x.placed), sideTag(x.side),
       x.reasons ? esc(x.reasons) : '<span class="dlr-mut">no reason given</span>', dlrFmt(x.orig_shipped), x.days_after != null ? fmtN(x.days_after) : '<span class="dlr-mut">—</span>']),
     empty: 'No refabs placed ' + esc(dayLbl) + '.' };
@@ -20855,7 +20862,7 @@ function renderDailyTab() {
   // the day at a glance
   const share = a => o.n ? (100 * a / o.n).toFixed(1) + '%' : '—';
   // DL119: each tile is a button — it opens the full list behind it, under the tiles
-  const DO = R.day_orders || [], ordCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }, { h: 'Status' }];
+  const DO = R.day_orders || [], ordCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }, { h: 'Status' }];
   const kOf = x => x.k || (x.v === 'on_time' ? (x.early ? 'early' : 'on_day') : x.v === 'one_late' || x.v === 'late' ? 'late_shipped' : x.v);
   const dayStatus = x => kOf(x) === 'no_sb' ? { label: 'Shipped', color: '#8a9ca3', sub: 'no ' + T.date } : x.v === 'on_time' ? { label: x.early ? 'Early' : 'On Time', color: DLR_OT_MAP[x.early ? 'early' : 'on_day'][2], sub: '' }
     : x.v === 'on_hold' ? { label: 'On Hold', color: DLR_OT_MAP.on_hold[2], sub: x.reason || '' } : dlrStatusOf(x, T);
@@ -20864,7 +20871,7 @@ function renderDailyTab() {
   const ordPick = (title, list, noun) => ({ title, n: list.length, noun: noun || 'order', cols: ordCols, rows: list.map(ordRow), empty: 'None.' });
   DLR.picks = {
     units: { title: 'Cases that became available to the lab on ' + esc(dayLbl), n: (R.day_released || []).length, noun: 'case',
-      cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Unit types' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }],
+      cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }],
       rows: (R.day_released || []).map(x => [caseCell(x) + (x.remake ? ' <span class="dlr-tag lab">refab</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
         x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-mut">—</span>']), empty: 'No cases became available that day.' },
     shipped: ordPick('Orders shipped ' + esc(dayLbl), DO.filter(x => ['early', 'on_day', 'late_shipped', 'no_sb'].includes(kOf(x)))),
@@ -20995,14 +21002,14 @@ function cbHTML() {
     const st = x => x.hold ? `<span class="ddl-st hold">On hold</span>${x.reason ? `<span class="dlr-sub">${esc(x.reason)}</span>` : ''}`
       : x.status === 'Entry' ? '<span class="ddl-st entry">In entry</span>' : x.status === 'Live' ? '<span class="ddl-st prod">In production</span>' : `<span class="ddl-st entry">${esc(x.status || '—')}</span>`;
     const rows = R.map(x => `<tr><td class="rn"></td><td>${x.case ? `<span class="dlr-case">${esc(x.case)}</span>` : '<span class="dlr-mut">—</span>'}${x.remake ? ' <span class="dlr-tag lab">remake</span>' : ''}</td>
-      <td><b>${esc(x.doctor || '—')}</b><span class="dlr-sub">${esc(x.office || '')}</span></td><td><span title="${esc(x.products || '')}">${esc(x.types || '—')}</span></td><td class="num">${fmtN(+x.units || 0)}</td>
+      <td><b>${esc(x.doctor || '—')}</b><span class="dlr-sub">${esc(x.office || '')}</span></td><td>${caseProdHTML(x)}</td><td class="num">${fmtN(+x.units || 0)}</td>
       <td>${st(x)}</td><td>${dlrFmt(x.placed)}</td><td>${dlrFmt(x.ship_by)}${showPast && sbFirst ? past(x.ship_by) : ''}</td><td>${dlrFmt(x.due)}${showPast && !sbFirst ? past(x.due) : ''}</td>
       ${CB.pick === 'shipped' || CB.pick === 'invoiced' ? `<td>${dlrFmt(x.shipped)}</td><td>${dlrFmt(x.invoiced)}</td>` : ''}</tr>`).join('');
     const extra = CB.pick === 'shipped' || CB.pick === 'invoiced' ? '<th>Shipped</th><th>Invoiced</th>' : '';
     list = `<div class="dlr-pick cb-list"><div class="dlr-pick-head"><div><b>${esc(cbName(CB.pick))}</b> <span class="dlr-mut">· ${CB.rowsLoading ? 'loading…' : fmtN(R.length) + ' case' + (R.length === 1 ? '' : 's')}${asOf ? ' · Pilot, as of ' + esc(asOf) : ''}</span></div>
         <button type="button" class="btn-text" data-cb-close>Close ✕</button></div>` +
       (CB.rowsErr ? `<div class="dlr-msg err">Couldn’t load the cases: ${esc(CB.rowsErr)}</div>` : CB.rowsLoading ? '<div class="dlr-wait">Loading the cases…</div>'
-        : R.length ? `<div class="dlr-tbl-wrap"><table class="dlr-tbl"><thead><tr><th class="rn"></th><th>Pilot case #</th><th>Doctor</th><th>Unit types</th><th class="num">Units</th><th>Where it is</th><th>Placed</th><th>Ship-by</th><th>Due</th>${extra}</tr></thead><tbody>${rows}</tbody></table></div>`
+        : R.length ? `<div class="dlr-tbl-wrap"><table class="dlr-tbl"><thead><tr><th class="rn"></th><th>Pilot case #</th><th>Doctor</th><th>Product</th><th class="num">Units</th><th>Where it is</th><th>Placed</th><th>Ship-by</th><th>Due</th>${extra}</tr></thead><tbody>${rows}</tbody></table></div>`
         : '<div class="dlr-empty">None right now.</div>') + '</div>';
   }
   return head + `<div class="cb-tiles">${CB_TILES.map(tile).join('')}</div><div class="cb-chips">${CB_CHIPS.map(chip).join('')}</div>` + list +
@@ -21252,8 +21259,8 @@ async function rpBuildDailyReport() {
     o.n ? seg + table(['', ['Orders', 1], ['Share', 1]], otRows) : nil('Nothing shipped or owed on ' + esc(dLbl) + '.'), 'ot');
   const status = x => { const st = dlrStatusOf(x); return dot(st.color) + esc(st.label) + (st.sub ? sub(esc(st.sub)) : ''); };
   const docCell = x => '<b>' + esc(x.doctor || '—') + '</b>' + sub(esc(x.office || ''));
-  const lateHeads = ['Doctor', 'Unit types', ['Units', 1], 'Placed', 'Ship-by', 'Shipped', 'Status'];   // the tab's columns; case numbers stay in the tab
-  const lateRow = x => '<tr>' + td(docCell(x)) + td(esc(x.types || '—')) + td(fmtN(x.units), true) + td(D(x.placed)) + td(D(x.ship_by)) +
+  const lateHeads = ['Doctor', 'Product', ['Units', 1], 'Placed', 'Ship-by', 'Shipped', 'Status'];   // the tab's columns; case numbers stay in the tab
+  const lateRow = x => '<tr>' + td(docCell(x)) + td(caseProdMail(x)) + td(fmtN(x.units), true) + td(D(x.placed)) + td(D(x.ship_by)) +
     td(x.shipped ? D(x.shipped) : '<b style="color:' + RED + '">Not shipped</b>') + td(status(x)) + '</tr>';
   const LY = R.late_yesterday || [], capY = rpCap(EC, 'late-day'), nyY = LY.filter(x => !x.shipped).length;
   h += card('Yesterday’s Late Orders – need to be sent overnight today', 'ship-by ' + esc(dLbl) + ' · ' + fmtN(LY.length) + ' order' + (LY.length === 1 ? '' : 's') + (nyY ? ' · <b style="color:' + RED + '">' + fmtN(nyY) + ' not shipped yet</b> (listed first)' : ''),
@@ -21261,7 +21268,7 @@ async function rpBuildDailyReport() {
   const OH = R.on_hold || {}, HS = OH.summary || {}, HL = OH.list || [], capH = rpCap(EC, 'hold');
   h += card('On Hold – Due to Ship or Past Ship-By', 'not shipped, on hold in Pilot, with a ship-by date of today or earlier · newest ship-by first',
     chips([[fmtN(HS.n), 'on hold'], [fmtN(HS.today), 'due today'], [fmtN(HS.wk), 'up to a week past'], [fmtN(HS.mo), '1–4 weeks past'], [fmtN(HS.older), 'over 4 weeks past']]) +
-    (HL.length ? table(['Doctor', 'Unit types', ['Units', 1], 'Placed', 'Ship-by', ['Past ship-by', 1]].concat(HL.some(x => x.since) ? ['On hold since'] : []).concat(['Hold reason']), HL.slice(0, capH).map(x => '<tr>' + td(docCell(x)) + td(esc(x.types || '—')) +
+    (HL.length ? table(['Doctor', 'Product', ['Units', 1], 'Placed', 'Ship-by', ['Past ship-by', 1]].concat(HL.some(x => x.since) ? ['On hold since'] : []).concat(['Hold reason']), HL.slice(0, capH).map(x => '<tr>' + td(docCell(x)) + td(caseProdMail(x)) +
       td(fmtN(x.units), true) + td(D(x.placed)) + td(D(x.ship_by)) +
       td(x.days_past ? '<b style="color:' + (x.days_past > 5 ? RED : AMB) + '">' + fmtN(x.days_past) + '</b>' + sub('business day' + (x.days_past === 1 ? '' : 's')) : '<b>due today</b>', true) +
       (HL.some(y => y.since) ? td(D(x.since)) : '') + td(esc(x.reason || '')) + '</tr>')) + (HL.length > capH ? more(HL.length - capH, 'orders on hold', 'hold') : '') + rpLessLink('hold', HL.length, EC)
@@ -21276,8 +21283,8 @@ async function rpBuildDailyReport() {
       (RR.length > capR ? more(RR.length - capR, 'reasons', 'rm-reasons') : '') + rpLessLink('rm-reasons', RR.length, EC) : nil('No refabs placed ' + esc(dLbl) + '.')), 'rm-sum');
   const L = DY.refabs, capL = rpCap(EC, 'rm-list');
   h += card('Refabs Submitted — ' + esc(dLbl), fmtN(L.length) + ' refab' + (L.length === 1 ? '' : 's') + ' · ' + fmtN(DY.rm.lab) + ' Lab · ' + fmtN(DY.rm.dr) + ' Dr.',
-    L.length ? table(['Doctor', 'Unit types', 'Placed', 'Lab / Dr.', 'Refab reason', 'Original shipped', ['Days after', 1]], L.slice(0, capL).map(x => '<tr>' + td(docCell(x)) +
-      td(esc(x.types || '—') + (x.round > 1 ? ' <span style="font-size:11px;color:' + RED + ';font-weight:700">remake #' + x.round + '</span>' : '')) + td(D(x.placed || x.day)) +
+    L.length ? table(['Doctor', 'Product', 'Placed', 'Lab / Dr.', 'Refab reason', 'Original shipped', ['Days after', 1]], L.slice(0, capL).map(x => '<tr>' + td(docCell(x)) +
+      td(caseProdMail(x) + (x.round > 1 ? ' <span style="font-size:11px;color:' + RED + ';font-weight:700">remake #' + x.round + '</span>' : '')) + td(D(x.placed || x.day)) +
       td(sideChip(x.side)) + td(x.reasons ? esc(x.reasons) : '<span style="color:' + GRY + '">no reason given</span>') + td(D(x.orig_shipped)) +
       td(x.days_after != null ? fmtN(x.days_after) : '<span style="color:' + GRY + '">—</span>', true) + '</tr>')) +
       (L.length > capL ? more(L.length - capL, 'refabs', 'rm-list') : '') + rpLessLink('rm-list', L.length, EC) : nil('No refabs placed ' + esc(dLbl) + '.'), 'rm-list');
