@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.09-DL124</title>
+<title>Lab Sales Dashboard v2026.12.11-DL131</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2016,7 +2016,7 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 @media (prefers-reduced-motion: reduce) { .sidebar .nav-items, .sidebar .nav-chev { transition: none; } .sidebar .nav-sec.closed .nav-items-in { transition: none; } }
 @media (max-width: 900px) { html:not(.m) .sidebar .tabs .nav-sec, html:not(.m) .sidebar .nav-items, html:not(.m) .sidebar .nav-items-in { display: contents; }
   html:not(.m) .sidebar .tabs .nav-group { display: none; } html:not(.m) .sidebar .nav-items .tab-btn { margin-left: 0; } }
-html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"] { display: none; }
+html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabsBar .tab-btn[data-tab="inbox"] { display: none; }
 
 /* ── DL129: reasons a doctor sent less (issue tags) ─────────────────────────── */
 .iss-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.6;
@@ -2079,6 +2079,61 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"] { display: none; }
 .iss-tbl td { vertical-align: top; }
 .iss-tbl tr.iss-row { cursor: pointer; }
 
+/* DL131: remade cases' Pilot numbers */
+.pcase-ctl { float: right; font-weight: 400; } .pcase-ctl .dlr-btn { font-size: 12px; }
+/* ── DL131: the outreach Inbox and the ✉ Email composer ── */
+.mail-box { width: min(680px, 100%); }
+.mail-f { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
+.mail-f > label { font-size: 12.5px; font-weight: 700; color: var(--dim); }
+.mail-f textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid rgba(18,72,84,.16); border-radius: 10px; font: inherit; font-size: 14px; line-height: 1.5; background: #fff; color: var(--ink); resize: vertical; }
+.mail-f input[readonly] { background: rgba(18,72,84,.04); }
+.mail-dr { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 8px 11px; border-radius: 10px; background: rgba(36,191,205,.08); border: 1px solid rgba(36,191,205,.25); }
+.mail-dr span { font-size: 12.5px; color: var(--mut); }
+.mail-dr .d10-sm { margin-left: auto; }
+.mail-hits { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.mail-hit { text-align: left; border: 0; background: rgba(255,255,255,.8); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; color: var(--ink); }
+.mail-hit:hover, .mail-hit:focus-visible { background: rgba(36,191,205,.12); outline: none; }
+.mail-hit span { color: var(--mut); font-size: 12px; }
+.mail-sig { font-size: 12px; color: var(--mut); margin-top: 6px; }
+.mb-acct { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; }
+.mb-acct-a { margin-left: auto; display: flex; gap: 6px; }
+.mb-acct #mbSigBox { flex-basis: 100%; }
+.mb-ok { color: #1f9a55; font-weight: 700; } .mb-bad { color: var(--red); font-weight: 700; }
+.mb-how { flex-basis: 100%; font-size: 12.5px; color: var(--mut); }
+.mb-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.mb-bar .d10-seg { margin: 0; }
+.mb-cols { display: grid; grid-template-columns: minmax(260px, 360px) minmax(0, 1fr); gap: 14px; min-height: 420px; }
+.mb-list { display: flex; flex-direction: column; gap: 4px; max-height: 640px; overflow: auto; padding-right: 2px; }
+.mb-row { display: flex; flex-direction: column; gap: 2px; text-align: left; border: 1px solid rgba(18,72,84,.08); background: rgba(255,255,255,.7); border-radius: 12px; padding: 9px 11px; font: inherit; cursor: pointer; color: var(--ink); }
+.mb-row:hover { border-color: rgba(36,191,205,.5); }
+.mb-row.on { border-color: var(--accent); background: rgba(36,191,205,.1); }
+.mb-row.unread .mb-r1 b, .mb-row.unread .mb-r2 { font-weight: 800; }
+.mb-r1 { display: flex; gap: 8px; font-size: 13.5px; } .mb-r1 b { font-weight: 650; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mb-r1 small { color: var(--mut); white-space: nowrap; }
+.mb-r2 { font-size: 13px; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+.mb-r3 { font-size: 11.5px; color: var(--mut); }
+.mb-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ink); flex: none; }
+.mb-tag { font-size: 10.5px; font-weight: 700; padding: 0 7px; border-radius: 999px; background: rgba(18,72,84,.07); color: var(--dim); }
+.mb-tag.in { background: rgba(31,154,85,.14); color: #15703f; }
+.mb-view { border: 1px solid rgba(18,72,84,.08); border-radius: 14px; background: rgba(255,255,255,.65); padding: 14px 16px; min-width: 0; }
+.mb-th { display: flex; gap: 12px; align-items: flex-start; border-bottom: 1px solid rgba(18,72,84,.08); padding-bottom: 10px; }
+.mb-th > div { flex: 1; min-width: 0; }
+.mb-subj { font-size: 17px; font-weight: 800; }
+.mb-who { font-size: 12.5px; color: var(--mut); margin-top: 2px; }
+.mb-who a { color: var(--accent-ink); font-weight: 700; text-decoration: none; } .mb-who a:hover { text-decoration: underline; }
+.mb-msgs { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; max-height: 520px; overflow: auto; }
+.mb-msg { border-radius: 12px; padding: 10px 12px; background: #fff; border: 1px solid rgba(18,72,84,.08); }
+.mb-msg.out { background: rgba(36,191,205,.07); border-color: rgba(36,191,205,.2); }
+.mb-mh { display: flex; gap: 8px; align-items: baseline; font-size: 13px; margin-bottom: 4px; } .mb-mh small { color: var(--mut); } .mb-mt { margin-left: auto; white-space: nowrap; }
+.mb-body { white-space: pre-wrap; font-size: 13.5px; line-height: 1.55; color: var(--ink); overflow-wrap: anywhere; }
+.mb-body a { color: var(--accent-ink); }
+.mb-quote summary { font-size: 12px; color: var(--mut); cursor: pointer; margin-top: 6px; }
+.mb-quote .mb-body { color: var(--mut); border-left: 2px solid rgba(18,72,84,.15); padding-left: 10px; margin-top: 6px; }
+.mb-reply { margin-top: 12px; } .mb-reply textarea { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid rgba(18,72,84,.16); border-radius: 10px; font: inherit; font-size: 14px; background: #fff; color: var(--ink); }
+.mb-ra { display: flex; gap: 8px; align-items: center; margin-top: 6px; } .mb-ra .iss-msg { flex: 1; }
+.mb-note, .mb-empty { font-size: 13px; color: var(--mut); padding: 14px 4px; }
+.mb-ddlink { color: var(--accent-ink); text-decoration: none; font-weight: 600; } .mb-ddlink:hover { text-decoration: underline; }
+@media (max-width: 900px) { .mb-cols { grid-template-columns: 1fr; } .mb-list { max-height: 320px; } }
 /* ── DL130: case numbers open in Pilot ── */
 a.pilot-lnk { color: inherit; text-decoration: none; border-bottom: 1px dotted rgba(13,116,128,.6); }
 a.pilot-lnk:hover { color: var(--accent-ink); border-bottom-style: solid; }
@@ -2161,6 +2216,35 @@ a.pilot-lnk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
 .d10-prev-h { font-size: 12.5px; color: var(--mut); margin-bottom: 6px; }
 .d10-prev ol { margin: 0; padding-left: 22px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
 .d10-prev li small { color: var(--mut); margin-left: 6px; }
+/* DL131: ✕ and ＋ Add someone */
+.d10-prev li { position: relative; padding-right: 30px; }
+.d10-px { position: absolute; right: 0; top: -1px; width: 24px; height: 24px; border: 0; border-radius: 6px; background: transparent; color: var(--mut); font-size: 13px; cursor: pointer; line-height: 24px; }
+.d10-px:hover, .d10-px:focus-visible { background: var(--red-soft); color: var(--red); }
+.d10-add { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+#d10AddWrap .d10-add { margin: 0 0 12px; }
+.d10-addq { font: inherit; font-size: 13px; padding: 8px 12px; border: 1px solid rgba(18,72,84,.18); border-radius: 8px; background: #fff; max-width: 460px; }
+.d10-addq:focus { outline: 2px solid var(--teal, #2b8a9a); outline-offset: 1px; }
+.d10-addres { display: flex; flex-direction: column; max-width: 560px; border: 1px solid rgba(18,72,84,.12); border-radius: 8px; background: #fff; overflow: hidden; }
+.d10-hit { display: flex; align-items: baseline; gap: 8px; padding: 7px 12px; border: 0; border-bottom: 1px solid rgba(18,72,84,.06); background: #fff; text-align: left; font: inherit; font-size: 13px; cursor: pointer; }
+.d10-hit:last-child { border-bottom: 0; } .d10-hit:hover, .d10-hit:focus-visible { background: rgba(43,138,154,.08); }
+.d10-hit small { color: var(--mut); } .d10-nohit { padding: 8px 12px; font-size: 12.5px; }
+.d10-sugg-h { font-size: 12.5px; font-weight: 700; color: var(--dim); } .d10-sugg-h .text-mut { font-weight: 400; }
+.d10-sf { display: flex; flex-wrap: wrap; gap: 5px; }
+.d10-sf button { font: inherit; font-size: 11.5px; padding: 2px 9px; border: 1px solid rgba(18,72,84,.14); border-radius: 999px; background: #fff; color: var(--dim); cursor: pointer; }
+.d10-sf button[aria-pressed="true"] { background: #1d6672; border-color: #1d6672; color: #fff; }
+.d10-slist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border: 1px solid rgba(18,72,84,.1); border-radius: 10px; overflow: hidden; background: #fff; max-width: 920px; }
+.d10-slist li { border-bottom: 1px solid rgba(18,72,84,.06); } .d10-slist li:last-child { border-bottom: 0; }
+.d10-prev .d10-slist li { padding-right: 0; }
+.d10-sg { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border: 0; background: transparent; text-align: left; font: inherit; font-size: 13px; cursor: pointer; }
+.d10-sg:hover, .d10-sg:focus-visible { background: rgba(43,138,154,.07); }
+.d10-sg-ic { flex: none; width: 52px; display: flex; flex-wrap: wrap; gap: 1px; font-size: 15px; line-height: 1.2; }
+.d10-sg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.d10-sg-n small { color: var(--mut); margin-left: 6px; }
+.d10-sg-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.d10-sg-why { font-size: 12px; color: var(--mut); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d10-sg-add { flex: none; font-size: 12.5px; font-weight: 700; color: #1d6672; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(29,102,114,.3); }
+.d10-sg:hover .d10-sg-add { background: #1d6672; color: #fff; }
+.d10-tg.t-manual { background: rgba(43,138,154,.13); color: #1d6672; }
 .d10-go { display: flex; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
 .d10-go .btn-primary { padding: 9px 18px; }
 .d10-hist { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
@@ -2240,11 +2324,12 @@ a.pilot-lnk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
     </div>
     <nav class="tabs" id="tabsBar">
       <div class="nav-sec" data-sec="sales">
-        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-sales"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Sales</span><span class="nav-gn">3</span></button>
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-sales"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Sales</span><span class="nav-gn">4</span></button>
         <div class="nav-items" id="nav-sales" role="group" aria-label="Sales"><div class="nav-items-in">
           <button class="tab-btn active" data-tab="overview">Sales Overview</button>
           <button class="tab-btn" data-tab="sales">Sales Hub</button>
           <button class="tab-btn" data-tab="daily10">Daily 10</button>
+          <button class="tab-btn" data-tab="inbox">Inbox</button>
         </div></div>
       </div>
       <div class="nav-sec" data-sec="doctors">
@@ -2374,6 +2459,7 @@ a.pilot-lnk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
     <div class="tab-panel" id="panel-daily"></div>
     <div class="tab-panel" id="panel-holds"></div>
     <div class="tab-panel" id="panel-daily10"></div>
+    <div class="tab-panel" id="panel-inbox"></div>
     <div class="tab-panel" id="panel-issues"></div>
   </div>
 </div>
@@ -3002,7 +3088,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL130 · 2026-12-11';
+const BUILD_ID = 'DL131 · 2026-12-11';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -5667,7 +5753,7 @@ function switchTab(tab) {
 /* Detail tabs depend on the current selection, so they must re-render on every
    visit — never serve them from the rendered-cache. */
 const ALWAYS_RENDER = { docdetail: 1, proddetail: 1, bridge: 1, reports: 1, prospects: 1, queue: 1,
-                        empgrid: 1, empdetail: 1, svgrid: 1, svdetail: 1, repprog: 1, coach: 1, crosssell: 1, funnel: 1, daily: 1, holds: 1, daily10: 1, issues: 1 };
+                        empgrid: 1, empdetail: 1, svgrid: 1, svdetail: 1, repprog: 1, coach: 1, crosssell: 1, funnel: 1, daily: 1, holds: 1, daily10: 1, issues: 1, inbox: 1 };
 
 function renderTab(tab, force) {
   if (!force && !ALWAYS_RENDER[tab] && APP.rendered[tab]) return;
@@ -5701,6 +5787,7 @@ function renderTab(tab, force) {
     case 'daily':     renderDailyTab(); break;   // DL114
     case 'holds':     renderHolds(); break;      // DL115
     case 'daily10':   renderDaily10(); break;    // DL129
+    case 'inbox':     renderInbox(); break;      // DL131
     case 'issues':    renderIssues(); break;     // DL129
   }
   if (!UI.switching) {   // DL99: first appearance gets the entrance; later re-draws a soft fade
@@ -6399,6 +6486,7 @@ function issDDHTML(id) {
   if (!ISS.loaded) { if (!ISS.loading && !ISS.err) issLoad().then(() => { const el = document.getElementById('ddIssues'); if (el && APP.selectedDoctorId === id) el.innerHTML = issDDInner(id); }); return `<div class="iss-dd" id="ddIssues">${issDDInner(id)}</div>`; }
   return `<div class="iss-dd" id="ddIssues">${issDDInner(id)}</div>`;
 }
+function mailDDKick(id) { setTimeout(() => mailPaintDD(id), 0); return ''; }   // DL131
 function issDDInner(id) {
   const has = issList(id).length;
   return `<span>Why they sent less:</span>${has ? issChipsHTML(id) : '<span>no reasons tagged</span>'}${issBtnHTML(id, has ? (secViewOnly() ? 'View' : '✎ Change') : (secViewOnly() ? '' : '＋ Tag reasons'))}`;
@@ -6708,14 +6796,70 @@ function dltPick(P, opts) {
     const l = lists[i % lists.length]; i++;
     while (l.length) { const c = l.shift(); if (have.has(c.id)) continue; have.add(c.id); out.push(dltItem(c, sel)); break; }
   }
-  return { picks: out, counts, total: C.size };
+  return { picks: out, counts, total: C.size, C };
 }
 function dltItem(c, sel, carried) {
   const ks = sel.filter(t => c.hit[t.k]).map(t => t.k), keys = ks.length ? ks : Object.keys(c.hit);
   return { dr_id: c.id, dr_name: c.d.name, practice: c.d.practice || null, state: c.d.state || null, dental_group: c.d.group || null,
            targets: (carried ? ['carry'] : []).concat(keys), why: keys.map(k => c.hit[k][1]).join('\n') };
 }
-const dltTargetTxt = k => k === 'carry' ? 'Carried over' : (DLT_T[k] ? DLT_T[k].label : k);
+const dltTargetTxt = k => k === 'carry' ? 'Carried over' : k === 'manual' ? 'Added by you' : (DLT_T[k] ? DLT_T[k].label : k);
+/* DL131 (Dec 11): more control over the list — ✕ takes someone off (before or after locking in), and ＋ Add someone puts
+   anyone in: the next accounts the targets would pick, or any doctor by name or practice. A hand-added account keeps
+   whatever reasons it has today and is tagged “Added by you”. */
+function dltManualItem(id, C) {
+  const c = C && C.get(id), d = docDir().get(id) || {};
+  const keys = c ? Object.keys(c.hit) : [];
+  return { dr_id: id, dr_name: d.name || (c && c.d.name) || '', practice: d.practice || null, state: d.state || null, dental_group: d.group || null,
+           targets: ['manual'].concat(keys), why: keys.map(k => c.hit[k][1]).join('\n') };
+}
+// the ＋ Add someone box: the potential adds today's targets would pick next — each with the icons of the lists it comes
+// from (🔁 recent remakes, ⏰ late cases, 🐢 slow turnaround…), narrowed to one list if you like — and a search of every doctor
+const DLT_ICON = k => k === 'carry' ? '↩' : k === 'manual' ? '✋' : (DLT_T[k] ? DLT_T[k].icon : '•');
+function dltSuggest(P, exclude, n) {
+  const k = DLT.suggK && P.targets.has(DLT.suggK) ? DLT.suggK : null;
+  const r = dltPick(k ? Object.assign({}, P, { targets: new Set([k]) }) : P, { n: n || 8, exclude });
+  return { list: r.picks, C: r.C, k };
+}
+function dltAddBoxHTML(S, P) {
+  const sel = DLT_TARGETS.filter(t => P.targets.has(t.k));
+  const tagsOf = p => { const c = S.C && S.C.get(p.dr_id), ks = c ? sel.filter(t => c.hit[t.k]).map(t => t.k) : (p.targets || []).filter(x => x !== 'carry' && x !== 'manual');
+    return ((p.targets || []).includes('carry') ? ['carry'] : []).concat(ks); };
+  const whyOf = (p, ks) => { const c = S.C && S.C.get(p.dr_id), k0 = (S.k && ks.includes(S.k)) ? S.k : ks.find(x => x !== 'carry');
+    return c && k0 && c.hit[k0] ? c.hit[k0][1] : String(p.why || '').split('\n')[0]; };
+  const row = p => { const ks = tagsOf(p), d = docDir().get(p.dr_id) || {};
+    return `<li><button type="button" class="d10-sg" data-add="${esc(p.dr_id)}" title="Add ${esc(p.dr_name)} to today’s list">
+      <span class="d10-sg-ic" aria-hidden="true">${ks.map(k => `<span title="${esc(dltTargetTxt(k))}">${DLT_ICON(k)}</span>`).join('')}</span>
+      <span class="d10-sg-main"><span class="d10-sg-n">${goldMark(p.dr_id)}<b>${esc(p.dr_name)}</b><small>${esc([p.practice, p.state].filter(Boolean).join(' · '))}${d.rev12 ? ' · ' + fmtUSD(d.rev12) + ' a year' : ''}</small></span>
+        <span class="d10-sg-tags">${ks.map(k => `<span class="d10-tg t-${esc(k)}">${DLT_ICON(k)} ${esc(dltTargetTxt(k))}</span>`).join('')}</span>
+        <span class="d10-sg-why">${esc(whyOf(p, ks))}</span></span>
+      <span class="d10-sg-add" aria-hidden="true">＋ Add</span></button></li>`; };
+  return `<div class="d10-add" role="group" aria-label="Add someone to today’s list">
+    <div class="d10-sugg-h">Potential adds <span class="text-mut">— who today’s targets would pick next</span></div>
+    ${sel.length > 1 ? `<div class="d10-sf" role="group" aria-label="Potential adds from one list">${[['', 'All targets', '']].concat(sel.map(t => [t.k, t.label, t.icon])).map(([k, l, ic]) =>
+        `<button type="button" data-sk="${esc(k)}" aria-pressed="${(S.k || '') === k}">${ic ? ic + ' ' : ''}${esc(l)}</button>`).join('')}</div>` : ''}
+    ${S.list.length ? `<ul class="d10-slist">${S.list.map(row).join('')}</ul>` : '<div class="text-mut d10-nohit">Nobody else matches today’s targets — search below for anyone.</div>'}
+    <input type="search" class="d10-addq" placeholder="Or search any doctor or practice" aria-label="Search a doctor or practice to add" autocomplete="off">
+    <div class="d10-addres" hidden></div>
+  </div>`;
+}
+function dltBindAddBox(host, have, onAdd, repaint) {
+  const box = host.querySelector('.d10-add'); if (!box) return;
+  const q = box.querySelector('.d10-addq'), res = box.querySelector('.d10-addres');
+  box.querySelectorAll('[data-add]').forEach(b => b.onclick = () => onAdd(b.dataset.add));
+  box.querySelectorAll('[data-sk]').forEach(b => b.onclick = () => { DLT.suggK = b.dataset.sk || null; if (repaint) repaint(); });
+  const paint = () => {
+    const t = q.value.trim().toLowerCase(); if (t.length < 2) { res.hidden = true; res.innerHTML = ''; return; }
+    const hits = [...docDir().values()].filter(d => !have.has(d.id) && !isDead(d.id) && (String(d.name || '') + ' ' + String(d.practice || '') + ' ' + String(d.city || '')).toLowerCase().includes(t))
+      .sort((a, b) => (b.rev12 || 0) - (a.rev12 || 0)).slice(0, 8);
+    res.hidden = false;
+    res.innerHTML = hits.length ? hits.map(d => `<button type="button" class="d10-hit" data-add="${esc(d.id)}">${goldMark(d.id)}<b>${esc(d.name)}</b><small>${esc([d.practice, [d.city, d.state].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}${d.rev12 ? ' · ' + fmtUSD(d.rev12) + ' a year' : ''}</small></button>`).join('')
+      : '<div class="text-mut d10-nohit">No doctor matches — or they’re already on the list.</div>';
+    res.querySelectorAll('[data-add]').forEach(b => b.onclick = () => onAdd(b.dataset.add));
+  };
+  q.oninput = paint;
+  q.onkeydown = e => { if (e.key === 'Enter') { const f = res.querySelector('[data-add]'); if (f) { e.preventDefault(); f.click(); } } if (e.key === 'Escape') { q.value = ''; paint(); } };
+}
 const dltListWord = l => l === 'silver' ? 'Silver' : l === 'both' ? 'Golden & Silver' : l === 'all' ? '' : 'Golden';
 
 function renderDaily10() {
@@ -6745,12 +6889,14 @@ function renderDaily10() {
   el.innerHTML = head(sub) + hero + (showPicker ? '<div class="card" id="d10Pick"></div>' : '') +
     (n ? `<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="chart-title" style="margin:0">Today’s list</div>
         <span class="text-mut" style="font-size:12px">Biggest stake first · reasons from the last 30 business days and 90 days</span>
-        <span style="margin-left:auto;display:flex;gap:6px">${!showPicker ? '<button class="btn-text" id="d10Add">＋ Add one</button>' : ''}${!showPicker && open ? `<button class="btn-text" id="d10Redo" title="Pick again — only the ones not marked yet are replaced">↺ Pick again</button>` : ''}</span></div>
+        <span style="margin-left:auto;display:flex;gap:6px">${!showPicker ? `<button class="btn-text" id="d10Add" aria-expanded="${!!DLT.adding}">${DLT.adding ? 'Close' : '＋ Add someone'}</button>` : ''}${!showPicker && open ? `<button class="btn-text" id="d10Redo" title="Pick again — only the ones not marked yet are replaced">↺ Pick again</button>` : ''}</span></div>
+      ${!showPicker && DLT.adding ? `<div id="d10AddWrap">${dltAddBoxHTML(dltSuggest(dltParams(), items.map(x => x.dr_id)), dltParams())}</div>` : ''}
       <ol class="d10-list">${items.map((r, i) => dltRowHTML(r, i)).join('')}</ol></div>` : '') +
     `<div class="card"><div class="chart-title">The last two weeks</div><div class="d10-hist">${dltHistHTML()}</div></div>`;
   bind();
   if (showPicker) dltPaintPicker();
-  const add = document.getElementById('d10Add'); if (add) add.onclick = () => dltAddOne();
+  const add = document.getElementById('d10Add'); if (add) add.onclick = () => { DLT.adding = !DLT.adding; DLT.suggK = null; renderDaily10(); if (DLT.adding) { const q = document.querySelector('#d10AddWrap .d10-sg'); if (q) q.focus(); } };
+  const aw = document.getElementById('d10AddWrap'); if (aw) dltBindAddBox(aw, new Set(items.map(r => r.dr_id)), id => dltAddOne(id), () => { renderDaily10(); const q = document.querySelector('#d10AddWrap .d10-sf [aria-pressed="true"]'); if (q) q.focus(); });
   const redo = document.getElementById('d10Redo'); if (redo) redo.onclick = () => { DLT.editing = true; renderDaily10(); };
   el.querySelectorAll('.d10-item').forEach(li => dltBindRow(li));
 }
@@ -6758,13 +6904,15 @@ function dltRowHTML(r, i) {
   const st = DLT_STATUS[r.status], cls = st ? st[2] : '', d = docDir().get(r.dr_id) || {};
   const q = quietInfo().get(r.dr_id), phone = String(d.phone || '').replace(/^['"\s]+/, '').trim(), email = String(d.email || '').replace(/^['"\s]+/, '').trim();
   const why = String(r.why || '').split('\n').filter(Boolean), tg = (r.targets || []);
-  const whyHTML = why.map((w, k) => `<div><span class="d10-tg t-${esc(tg.filter(x => x !== 'carry')[k] || 'carry')}">${esc(dltTargetTxt(tg.filter(x => x !== 'carry')[k] || 'carry'))}</span><span>${esc(w)}</span></div>`).join('')
+  const tk = tg.filter(x => x !== 'carry' && x !== 'manual');   // DL131: hand-added picks carry 'manual' too
+  const whyHTML = (tg.includes('manual') ? '<div><span class="d10-tg t-manual">Added by you</span><span>Put on today’s list by hand</span></div>' : '')
+    + why.map((w, k) => `<div><span class="d10-tg t-${esc(tk[k] || 'carry')}">${esc(dltTargetTxt(tk[k] || 'carry'))}</span><span>${esc(w)}</span></div>`).join('')
     + (tg.includes('carry') ? '<div><span class="d10-tg t-carry">Carried over</span><span>Not reached on the last list</span></div>' : '');
   const subj = encodeURIComponent('Checking in from Vitality Dental Arts');
   const act = r.status === 'todo'
     ? `<div class="d10-outs">${Object.entries(DLT_STATUS).map(([k, s]) => `<button type="button" class="d10-out${s[2] === 'done' ? ' reach' : ''}" data-st="${k}" title="Mark: ${esc(s[0])}">${s[1]} ${esc(s[0] === 'Left voicemail' ? 'Voicemail' : s[0])}</button>`).join('')}</div>
        <input class="d10-noteln" maxlength="2000" placeholder="Note — what they said (optional)" aria-label="Note for ${esc(r.dr_name || 'this doctor')}">
-       <div class="d10-row2"><button type="button" class="d10-sm" data-swap="1" title="Take this one off and pick the next account">⇄ Swap for another</button></div>`
+       <div class="d10-row2"><button type="button" class="d10-sm" data-swap="1" title="Take this one off and pick the next account">⇄ Swap for another</button><button type="button" class="d10-sm" data-rmv="1" title="Take this one off today’s list">✕ Remove</button></div>`
     : `<div class="d10-st">${st[1]} ${esc(st[0])} <small>${r.done_at ? esc(new Date(r.done_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) : ''}${r.done_by_name ? ' · ' + esc(r.done_by_name) : ''}</small></div>
        ${r.note ? `<div class="d10-stnote">${esc(r.note)}</div>` : ''}
        <div class="d10-row2"><button type="button" class="d10-sm" data-undo="1">Undo</button></div>`;
@@ -6777,7 +6925,7 @@ function dltRowHTML(r, i) {
         <a href="#" class="d10-ddl" data-dd2="${esc(r.dr_id)}">Doctor Detail ↗</a>
         ${q ? `<span>Last case ${esc(fmtDateShort(q.last))}</span>` : ''}${d.rev12 ? `<span>${fmtUSD(d.rev12)} in 12 months</span>` : ''}
         ${phone ? `<a href="tel:${esc(String(phone).replace(/[^\d+]/g, ''))}">📞 ${esc(phone)}</a>` : ''}
-        ${email ? `<a href="mailto:${esc(email)}?subject=${subj}">✉ Email</a>` : ''}
+        ${email ? `<a href="mailto:${esc(email)}?subject=${subj}" class="d10-mail">✉ Email</a>` : `<a href="#" class="d10-mail">✉ Email</a>`}
         ${issChipsHTML(r.dr_id)}${issBtnHTML(r.dr_id, issList(r.dr_id).length ? '✎ Reasons' : '＋ Why they sent less')}
       </div>
     </div>
@@ -6788,7 +6936,21 @@ function dltBindRow(li) {
   li.querySelectorAll('[data-dd], [data-dd2]').forEach(a => a.onclick = ev => { ev.preventDefault(); APP.selectedDoctorId = r.dr_id; switchTab('docdetail'); });
   li.querySelectorAll('[data-st]').forEach(b => b.onclick = () => dltMark(r, b.dataset.st, (li.querySelector('.d10-noteln') || {}).value || ''));
   const u = li.querySelector('[data-undo]'); if (u) u.onclick = () => dltMark(r, 'todo', null);
+  const ml = li.querySelector('.d10-mail'); if (ml) ml.onclick = ev => { ev.preventDefault();   // DL131: the dashboard's composer; sent → marked Emailed
+    mailCompose({ drId: r.dr_id, onSent: (d, x) => { if (r.status === 'todo') dltMark(r, 'emailed', 'Email: ' + ((x && x.subject) || '')); } }); };
   const s = li.querySelector('[data-swap]'); if (s) s.onclick = () => dltSwap(r);
+  const x = li.querySelector('[data-rmv]'); if (x) x.onclick = () => dltRemove(r);   // DL131
+}
+// DL131: take one off (not marked yet) — nobody takes its place
+async function dltRemove(r) {
+  if (DLT.busy) return; DLT.busy = true;
+  try {
+    const del = await pgClient().from('daily_touches').delete().eq('id', r.id).eq('status', 'todo');
+    if (del.error) { toast(dltErrText(del.error).replace('could not be loaded', 'could not be changed'), 'err'); return; }
+    DLT.items = DLT.items.filter(x => x.id !== r.id); DLT.hist = DLT.hist.filter(x => x.id !== r.id);
+    toast((r.dr_name || 'That account') + ' is off today’s list');
+  } finally { DLT.busy = false; }
+  renderDaily10();
 }
 async function dltMark(r, status, note) {
   if (DLT.busy) return; DLT.busy = true;
@@ -6817,12 +6979,13 @@ async function dltSwap(r) {
   } finally { DLT.busy = false; }
   renderDaily10();
 }
-async function dltAddOne() {
+async function dltAddOne(id) {   // DL131: a chosen doctor (a “Next up” or a search), or the next pick
   if (DLT.busy) return; DLT.busy = true;
   try {
-    const { picks } = dltPick(dltParams(), { n: 1, exclude: DLT.items.map(x => x.dr_id) });
-    if (!picks.length) { toast('No more accounts match today’s targets'); return; }
-    await dltInsert(picks, DLT.items.reduce((m, x) => Math.max(m, x.rank), 0) + 1);
+    const P = dltParams(), have = DLT.items.map(x => x.dr_id);
+    const picks = id ? (have.includes(id) ? [] : [dltManualItem(id, dltCandidates(P))]) : dltPick(P, { n: 1, exclude: have }).picks;
+    if (!picks.length) { toast(id ? 'Already on today’s list' : 'No more accounts match today’s targets'); return; }
+    if (await dltInsert(picks, DLT.items.reduce((m, x) => Math.max(m, x.rank), 0) + 1)) { toast((picks[0].dr_name || 'They') + ' added to today’s list'); DLT.adding = false; }
   } finally { DLT.busy = false; }
   renderDaily10();
 }
@@ -6854,7 +7017,7 @@ async function dltLock(picks, P) {
     if (pd.error) { toast(dltErrText(pd.error).replace('could not be loaded', 'could not be saved'), 'err'); return; }
     DLT.params = params;
     const ok = await dltInsert(picks.filter(p => !kept.has(p.dr_id)), rank0);
-    if (ok) { DLT.editing = false; toast('Today’s list is locked in'); }
+    if (ok) { DLT.editing = false; P.removed = new Set(); P.added = []; toast('Today’s list is locked in'); }
   } finally { DLT.busy = false; }
   renderDaily10();
 }
@@ -6863,8 +7026,13 @@ function dltPaintPicker() {
   const P = DLT.pick, carry = dltCarry(), kept = DLT.items.filter(r => r.status !== 'todo');
   const C = dltCandidates(Object.assign({}, P, { state: '', group: '' }));
   const states = [...new Set([...C.values()].map(c => c.d.state).filter(Boolean))].sort(), groups = [...new Set([...C.values()].map(c => c.d.group).filter(Boolean))].sort();
-  const useCarry = P.carry && carry.rows.length && !DLT.items.length ? carry.rows : [];
-  const { picks, counts } = dltPick(P, { n: Math.max(0, P.n - kept.length), carry: useCarry, exclude: kept.map(r => r.dr_id) });
+  const rm = P.removed || (P.removed = new Set()), ad = (P.added || (P.added = [])).filter(id => !kept.some(r => r.dr_id === id));   // DL131
+  const useCarry = P.carry && carry.rows.length && !DLT.items.length ? carry.rows.filter(r => !rm.has(r.dr_id)) : [];
+  const need = Math.max(0, P.n - kept.length - ad.length);
+  const { picks: auto, counts, C: CP } = dltPick(P, { n: need + 8, carry: useCarry, exclude: kept.map(r => r.dr_id).concat([...rm], ad) });
+  const picks = ad.map(id => dltManualItem(id, C)).concat(auto.slice(0, need));
+  const sugg = DLT.suggK && P.targets.has(DLT.suggK) ? dltSuggest(P, kept.map(r => r.dr_id).concat([...rm], picks.map(p => p.dr_id)))
+    : { list: auto.slice(need), C: CP, k: null };
   const lw = dltListWord(P.list), sel = (id, opts, cur) => `<select class="gf-select" id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   host.innerHTML = `<div class="d10-q">What would you like to target today?</div>
     <div class="d10-seg" role="group" aria-label="Which list">${[['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Both lists'], ['all', 'All accounts ($2K+ a year)']].map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${P.list === k}">${l}</button>`).join('')}</div>
@@ -6878,10 +7046,14 @@ function dltPaintPicker() {
       ${carry.rows.length && !DLT.items.length ? `<label><input type="checkbox" id="d10Carry" ${P.carry ? 'checked' : ''}> Start with the ${carry.rows.length} not reached on ${esc(dltDayTxt(carry.day, { weekday: 'short', month: 'short', day: 'numeric' }))}</label>` : ''}
     </div>
     <div class="d10-prev"><div class="d10-prev-h">${picks.length ? `Today’s ${kept.length ? 'other ' : ''}${picks.length}${kept.length ? ` (the ${kept.length} already marked stay)` : ''}:` : P.targets.size ? 'No accounts match — try another target, state or group, or untick “leave out”.' : 'Pick at least one target.'}</div>
-      ${picks.length ? `<ol>${picks.map(p => `<li>${goldMark(p.dr_id)}<button type="button" class="d10-plink" data-dd="${esc(p.dr_id)}" title="Open Doctor Detail">${esc(p.dr_name)}</button><small>${esc([p.practice, p.state].filter(Boolean).join(' · '))} — ${esc(p.targets.map(dltTargetTxt).join(', '))}</small></li>`).join('')}</ol>` : ''}</div>
+      ${picks.length ? `<ol>${picks.map(p => `<li>${goldMark(p.dr_id)}<button type="button" class="d10-plink" data-dd="${esc(p.dr_id)}" title="Open Doctor Detail">${esc(p.dr_name)}</button><small>${esc([p.practice, p.state].filter(Boolean).join(' · '))} — ${esc(p.targets.map(dltTargetTxt).join(', '))}</small><button type="button" class="d10-px" data-rm="${esc(p.dr_id)}" title="Take ${esc(p.dr_name)} off today’s list" aria-label="Remove ${esc(p.dr_name)}">✕</button></li>`).join('')}</ol>` : ''}${picks.length || sugg.list.length ? dltAddBoxHTML(sugg, P) : ''}</div>
     <div class="d10-go">${DLT.editing ? '<button type="button" class="btn-text" id="d10Cancel">Keep today’s list</button>' : ''}<button type="button" class="btn-primary" id="d10Lock" ${picks.length ? '' : 'disabled'}>Lock in today’s ${picks.length + kept.length}</button></div>`;
   host.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { P.list = b.dataset.l; dltPaintPicker(); });
   host.querySelectorAll('.d10-plink').forEach(b => b.onclick = () => { APP.selectedDoctorId = b.dataset.dd; switchTab('docdetail'); });   // DL130
+  host.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const id = b.dataset.rm;   // DL131: ✕ — the next account takes the place
+    if (P.added.includes(id)) P.added = P.added.filter(x => x !== id); else P.removed.add(id); dltPaintPicker(); });
+  dltBindAddBox(host, new Set(picks.map(p => p.dr_id).concat(kept.map(r => r.dr_id))), id => {
+    P.removed.delete(id); if (!P.added.includes(id)) P.added.push(id); dltPaintPicker(); }, dltPaintPicker);
   host.querySelector('#d10All').onclick = () => { DLT_TARGETS.forEach(t => P.targets.add(t.k)); dltPaintPicker(); };
   host.querySelector('#d10None').onclick = () => { P.targets.clear(); dltPaintPicker(); };
   host.querySelectorAll('.d10-t').forEach(b => b.onclick = () => { const k = b.dataset.t; if (P.targets.has(k)) P.targets.delete(k); else P.targets.add(k); dltPaintPicker(); });
@@ -6908,6 +7080,300 @@ function dltExport() {
     marked_at: r.done_at ? new Date(r.done_at).toLocaleString('en-US') : '', marked_by: r.done_by_name || '',
     reasons_tagged: issList(r.dr_id).join('; ') }));
   downloadCSV('daily10_touches_' + DLT.day + '.csv', rows);
+}
+
+/* ══ DL131: THE OUTREACH INBOX — email doctors from the dashboard, from your own Gmail ═══════════════════════
+   Each rep connects their own Google Workspace Gmail once (Inbox → Connect Gmail). Emails are sent through Gmail —
+   they sit in the rep's Sent folder and replies arrive in their inbox as usual — and every reply in those threads
+   also shows here, synced every 5 minutes (only threads started from the dashboard, labelled "Lab Dashboard").
+   ✉ Email sits wherever a visit can be logged: Doctor Detail, Client Timeline, Rep Progress, the ARPP pilot, Daily 10.
+   A sent email is also logged in Salesly as an email to the office (so “Last contact” moves), and on the Daily 10
+   it marks the account “Emailed”. Server side: gmail-connect / gmail-callback / gmail-send / gmail-sync. */
+const MAIL = { loaded: false, loading: null, err: '', me: null, accts: [], threads: [], msgs: new Map(), sel: null, filter: 'all', who: 'me', q: '', templates: [] };
+const MAIL_FILTERS = [['all', 'Open'], ['needs', 'Needs a reply'], ['waiting', 'Waiting on them'], ['done', 'Done']];
+function mailErrText(e) {
+  const m = String((e && e.message) || e || '');
+  if (/does not exist|could not find the table|schema cache|PGRST205|42P01/i.test(m + ' ' + ((e && e.code) || ''))) return 'The Inbox isn’t switched on in the database yet.';
+  return (typeof pgIsAuthError === 'function' && pgIsAuthError(e)) ? PG_SESSION_MSG : 'The Inbox could not be loaded: ' + m;
+}
+async function mailLoad(force) {
+  if (MAIL.loading) return MAIL.loading;
+  if (MAIL.loaded && !force) return;
+  MAIL.loading = (async () => {
+    try {
+      const db = pgClient();
+      if (!db || !(await pgSessionValid())) { MAIL.err = 'Sign in (🔗 Salesly Bridge) to use the Inbox.'; return; }
+      const since = new Date(Date.now() - 365 * 864e5).toISOString();
+      const [a, t, tp] = await Promise.all([
+        db.from('gmail_accounts').select('owner_id,email,status,error,signature,connected_at,last_sync_at'),
+        db.from('outreach_threads').select('id,owner_id,gmail_thread_id,dr_id,dr_name,practice,to_email,subject,last_at,last_from,unread,msg_count,status,created_at').gte('last_at', since).order('last_at', { ascending: false }).limit(2000),
+        db.from('outreach_templates').select('id,name,subject,body,created_by_name,updated_at').eq('active', true).order('name')]);
+      const e = a.error || t.error || tp.error; if (e) { MAIL.err = mailErrText(e); return; }
+      MAIL.accts = a.data || []; MAIL.threads = t.data || []; MAIL.templates = tp.data || [];
+      const uid = pgUser && pgUser.id; MAIL.me = MAIL.accts.find(x => x.owner_id === uid) || null;
+      if (uid && !MAIL.myName) { try { const r = await db.from('reps').select('name').eq('id', uid).maybeSingle(); MAIL.myName = (r && r.data && r.data.name) || ''; } catch (e) {} }
+      if (!MAIL.me && MAIL.who === 'me' && !MAIL.loaded) MAIL.who = MAIL.threads.length ? 'all' : 'me';
+      MAIL.loaded = true; MAIL.err = '';
+    } catch (e) { MAIL.err = mailErrText(e); }
+  })();
+  try { await MAIL.loading; } finally { MAIL.loading = null; }
+}
+const mailConnected = () => !!(MAIL.me && MAIL.me.status === 'ok');
+async function mailInvoke(fn, body) {
+  const db = pgClient(); if (!db) return { error: 'Sign in first.' };
+  try {
+    const { data, error } = await db.functions.invoke(fn, { body: body || {} });
+    if (error) { let msg = error.message || String(error); try { const j = await error.context.json(); msg = j.error || msg; } catch (e) {} return { error: msg }; }
+    if (data && data.ok === false) return { error: data.error || 'failed', data };
+    return { data };
+  } catch (e) { return { error: String(e && e.message || e) }; }
+}
+async function mailConnect() {
+  const r = await mailInvoke('gmail-connect', { action: 'start', return_to: location.origin + location.pathname });
+  if (r.error === 'not_setup') { toast('Gmail isn’t set up yet — the lab’s Google project still needs its two keys in Supabase', 'err'); return; }
+  if (r.error) { toast('Couldn’t start the Gmail sign-in: ' + r.error, 'err'); return; }
+  try { sessionStorage.setItem('dash_mail_return', '1'); } catch (e) {}
+  location.href = r.data.url;
+}
+async function mailDisconnect() {
+  if (!window.confirm('Disconnect your Gmail from the dashboard? Your emails stay in Gmail; the dashboard stops sending and syncing for you.')) return;
+  const r = await mailInvoke('gmail-connect', { action: 'disconnect' });
+  if (r.error) { toast('Couldn’t disconnect: ' + r.error, 'err'); return; }
+  toast('Gmail disconnected'); await mailLoad(true); mailRerender();
+}
+async function mailCheckNow(btn) {
+  if (btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
+  const r = await mailInvoke('gmail-sync', {});
+  if (r.error) toast('Couldn’t check Gmail: ' + r.error, 'err');
+  else { const n = ((r.data && r.data.results) || []).reduce((t, x) => t + (x.new || 0), 0); toast(n ? n + ' new message' + (n === 1 ? '' : 's') : 'No new messages'); }
+  await mailLoad(true); mailRerender();
+}
+function mailRerender() {
+  const a = document.querySelector('#tabsBar .tab-btn.active'), t = a && a.dataset.tab;
+  if (t === 'inbox') renderInbox(); else if (t === 'docdetail') mailPaintDD(APP.selectedDoctorId);
+}
+// back from Google: "#inbox?gmail=connected"
+function mailAfterReturn(p) {
+  try { sessionStorage.removeItem('dash_mail_return'); } catch (e) {}
+  const g = p.get('gmail');
+  const say = { connected: ['Gmail connected — you can send from the dashboard now', ''], denied: ['Gmail wasn’t connected — access wasn’t allowed', 'err'],
+                scope: ['Gmail wasn’t connected — tick “Read, compose and send” on Google’s page and try again', 'err'], error: ['Gmail couldn’t be connected — try again', 'err'] }[g];
+  if (say) toast(say[0], say[1]);
+  try { history.replaceState(null, '', location.pathname + location.search + '#inbox'); } catch (e) {}
+  mailLoad(true).then(mailRerender);
+}
+
+const mailLast = n => { const p = String(n || '').trim().split(/\s+/); return p.length ? p[p.length - 1] : ''; };
+const mailFill = (s, d) => String(s || '').replace(/\{(first_name|last_name|doctor|practice|my_name)\}/g, (m, k) => ({
+  first_name: String(d.name || '').trim().split(/\s+/)[0] || '', last_name: mailLast(d.name), doctor: d.name || '', practice: d.practice || 'your practice',
+  my_name: MAIL.myName || '' }[k] || ''));
+const mailWhen = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const today = new Date();
+  return d.toDateString() === today.toDateString() ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+// the message, with the quoted history ("On … wrote:", "> …") folded away
+function mailBodyHTML(t) {
+  const s = String(t || ''), lines = s.split(/\r?\n/);
+  let cut = lines.findIndex((l, i) => /^On .{6,200}wrote:\s*$/.test(l.trim()) || (/^>/.test(l) && lines.slice(i).every(x => !x.trim() || /^>/.test(x))) || /^-{2,}\s*Original Message\s*-{2,}/i.test(l.trim()));
+  const main = (cut > 0 ? lines.slice(0, cut) : lines).join('\n').trim(), rest = cut > 0 ? lines.slice(cut).join('\n') : '';
+  const link = x => esc(x).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+  return `<div class="mb-body">${link(main)}</div>` + (rest ? `<details class="mb-quote"><summary>Show earlier messages</summary><div class="mb-body">${link(rest)}</div></details>` : '');
+}
+
+// ── ✉ Email: the composer, from anywhere a visit can be logged ──
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest && e.target.closest('[data-mail-dr], [data-mail-any]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  mailCompose(b.hasAttribute('data-mail-dr') ? { drId: b.getAttribute('data-mail-dr') } : { query: b.getAttribute('data-mail-any') || '' });
+});
+const mailBtnHTML = (drId, label, cls) => secViewOnly() ? '' : `<button type="button" class="${cls || 'btn-text'} mail-btn" data-mail-dr="${esc(drId)}" title="Email this doctor from your Gmail">${esc(label || '✉ Email')}</button>`;
+async function mailCompose(o) {
+  o = o || {};
+  if (!MAIL.loaded) await mailLoad();
+  document.getElementById('mailModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'mailModal'; ov.className = 'iss-ov';
+  const prevFocus = document.activeElement;
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (e) {} };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
+  ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
+  document.body.appendChild(ov);
+  const dir = docDir();
+  let D = o.drId ? (dir.get(o.drId) || { id: o.drId, name: o.name || '', practice: o.practice || '', email: o.email || '' }) : null;
+  const reply = o.threadId ? MAIL.threads.find(t => t.id === o.threadId) : null;
+  if (reply && !D && reply.dr_id) D = dir.get(reply.dr_id) || { id: reply.dr_id, name: reply.dr_name, practice: reply.practice, email: '' };
+  let q = o.query || '', busy = false;
+  const st = { to: reply ? reply.to_email : (o.email || (D && D.email) || ''), subject: reply ? reply.subject : (o.subject || ''), body: o.body || '' };
+  const paint = msg => {
+    const can = mailConnected();
+    const hits = !D && q.trim().length >= 2 ? [...dir.values()].filter(d => (d.name + ' ' + d.practice + ' ' + d.city).toLowerCase().includes(q.trim().toLowerCase())).sort((a, b) => b.rev12 - a.rev12).slice(0, 8) : [];
+    ov.innerHTML = `<div class="iss-box mail-box" role="dialog" aria-modal="true" aria-labelledby="mailT">
+      <div class="iss-head"><div><div class="iss-name" id="mailT">${reply ? 'Reply' : 'New email'}</div>
+        <div class="iss-sub">${can ? 'From your Gmail · ' + esc(MAIL.me.email) + ' — it’s in your Sent folder, and replies come to your inbox and here.' : 'Connect your Gmail to send from the dashboard.'}</div></div>
+        <button type="button" class="iss-x" id="mailX" aria-label="Close">✕</button></div>
+      ${!can ? `<div class="iss-warn">${MAIL.err ? esc(MAIL.err) : MAIL.me && MAIL.me.status === 'error' ? 'Your Gmail needs connecting again.' : 'Your Gmail isn’t connected yet.'}
+          ${MAIL.err ? '' : '<button type="button" class="btn-primary" id="mailConn" style="margin-left:8px">Connect Gmail</button>'}</div>` : ''}
+      <div class="mail-f"><label>To doctor</label>${D ? `<div class="mail-dr">${goldMark(D.id)}<b>${esc(D.name)}</b><span>${esc([D.practice, [D.city, D.state].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>${reply ? '' : '<button type="button" class="d10-sm" id="mailDrX">Change</button>'}</div>`
+        : `<input id="mailQ" class="iss-psearch" placeholder="Search a doctor, practice or city…" value="${esc(q)}" autocomplete="off">
+           <div class="mail-hits">${hits.map(d => `<button type="button" class="mail-hit" data-id="${esc(d.id)}">${goldMark(d.id)}<b>${esc(d.name)}</b> <span>${esc([d.practice, d.state].filter(Boolean).join(' · '))}${d.email ? '' : ' · no email on file'}</span></button>`).join('')}</div>`}</div>
+      <div class="mail-f"><label for="mailTo">Email address</label><input id="mailTo" class="iss-psearch" value="${esc(st.to)}" placeholder="name@practice.com" ${reply ? 'readonly' : ''}></div>
+      ${reply ? '' : `<div class="mail-f"><label for="mailTpl">Template</label><select id="mailTpl" class="gf-select"><option value="">— none —</option>${MAIL.templates.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div>`}
+      <div class="mail-f"><label for="mailSubj">Subject</label><input id="mailSubj" class="iss-psearch" maxlength="300" value="${esc(st.subject)}" ${reply ? 'readonly' : ''}></div>
+      <div class="mail-f"><label for="mailBody">Message</label><textarea id="mailBody" rows="9" maxlength="20000" placeholder="Write your message…">${esc(st.body)}</textarea></div>
+      <div class="mail-sig">${can && MAIL.me.signature ? 'Your signature is added at the end.' : can ? 'No signature yet — add one on the Inbox tab.' : ''} Outreach only: no patient names or health details.</div>
+      <div class="iss-foot"><span class="iss-msg${msg && msg.err ? ' err' : ''}" id="mailMsg">${msg ? esc(msg.text) : ''}</span>
+        ${!reply ? '<button type="button" class="btn-text" id="mailSaveTpl" title="Save this subject and message as a template everyone can use">Save as template</button>' : ''}
+        ${!can && st.to ? `<a class="btn-text" href="mailto:${esc(st.to)}?subject=${encodeURIComponent(st.subject || '')}">Open in my email app</a>` : ''}
+        <button type="button" class="btn-text" id="mailCancel">Cancel</button><button type="button" class="btn-primary" id="mailSend" ${can ? '' : 'disabled'}>Send</button></div></div>`;
+    const keep = () => { const g = id => ov.querySelector('#' + id); if (g('mailTo')) st.to = g('mailTo').value; if (g('mailSubj')) st.subject = g('mailSubj').value; if (g('mailBody')) st.body = g('mailBody').value; };
+    ov.querySelector('#mailX').onclick = close; ov.querySelector('#mailCancel').onclick = close;
+    const cn = ov.querySelector('#mailConn'); if (cn) cn.onclick = () => { keep(); mailConnect(); };
+    const qi = ov.querySelector('#mailQ'); if (qi) { qi.oninput = () => { keep(); q = qi.value; const pos = qi.selectionStart; paint(); const n = ov.querySelector('#mailQ'); n.focus(); n.setSelectionRange(pos, pos); }; }
+    ov.querySelectorAll('.mail-hit').forEach(b => b.onclick = () => { keep(); D = dir.get(b.dataset.id); st.to = st.to || (D && D.email) || ''; if (D && D.email) st.to = D.email; paint(); });
+    const dx = ov.querySelector('#mailDrX'); if (dx) dx.onclick = () => { keep(); D = null; paint(); };
+    const tp = ov.querySelector('#mailTpl'); if (tp) tp.onchange = () => { keep(); const t = MAIL.templates.find(x => String(x.id) === tp.value); if (!t) return;
+      const d = D || { name: '', practice: '' }; st.subject = mailFill(t.subject, d); st.body = mailFill(t.body, d); paint(); const sel = ov.querySelector('#mailTpl'); if (sel) sel.value = String(t.id); };
+    const sv = ov.querySelector('#mailSaveTpl'); if (sv) sv.onclick = async () => { keep(); const name = window.prompt('Name this template (everyone will see it):', st.subject.slice(0, 60)); if (!name) return;
+      const generic = s => D ? String(s).split(D.name).join('{doctor}').split(D.practice || '\u0000').join('{practice}') : s;
+      const { data, error } = await pgClient().from('outreach_templates').insert({ name: name.trim().slice(0, 80), subject: generic(st.subject), body: generic(st.body) }).select('id,name,subject,body,created_by_name,updated_at').single();
+      if (error) return paint({ err: 1, text: 'Couldn’t save the template: ' + error.message });
+      MAIL.templates.push(data); MAIL.templates.sort((a, b) => a.name.localeCompare(b.name)); paint({ text: 'Template “' + data.name + '” saved.' }); };
+    const sd = ov.querySelector('#mailSend'); if (sd) sd.onclick = send;
+    const f = ov.querySelector(D ? (reply ? '#mailBody' : (st.subject ? '#mailBody' : '#mailTpl')) : '#mailQ'); if (f && !msg) f.focus();
+  };
+  async function send() {
+    if (busy) return;
+    const g = id => (ov.querySelector('#' + id) || {}).value || '';
+    st.to = g('mailTo').trim(); st.subject = g('mailSubj').trim(); st.body = g('mailBody');
+    const say = (t, err) => { const m = ov.querySelector('#mailMsg'); if (m) { m.textContent = t; m.classList.toggle('err', !!err); } };
+    if (!st.to) return say('Add an email address.', 1);
+    if (!st.subject) return say('Add a subject.', 1);
+    if (!st.body.trim()) return say('Write a message.', 1);
+    busy = true; say('Sending…'); const btn = ov.querySelector('#mailSend'); if (btn) btn.disabled = true;
+    const r = await mailInvoke('gmail-send', { to: st.to, subject: st.subject, text: st.body, dr_id: D ? D.id : null, dr_name: D ? D.name : null, practice: D ? D.practice : null, thread_id: reply ? reply.id : null });
+    busy = false;
+    if (r.error) { if (btn) btn.disabled = false; return say(r.error === 'not_connected' ? 'Your Gmail isn’t connected — connect it first.' : 'Not sent: ' + r.error, 1); }
+    close(); toast('Sent from your Gmail');
+    if (D) mailLogSalesly(D, st.subject);
+    await mailLoad(true);
+    if (o.onSent) { try { o.onSent(r.data, { subject: st.subject }); } catch (e) {} }
+    mailRerender();
+  }
+  paint();
+}
+// a sent email also goes on the doctor's Salesly office as an email (so "Last contact" moves) — when one office is clearly theirs
+async function mailLogSalesly(D, subject) {
+  try {
+    const r = await crmFindOffices(D.name, D.practice); const offs = (r && r.offs) || []; if (!offs.length) return;
+    const pk = String(D.practice || '').trim().toLowerCase(), o = offs.length === 1 ? offs[0] : offs.find(x => String(x.name || '').trim().toLowerCase() === pk); if (!o) return;
+    await pgClient().rpc('log_office_contact', { p_office: String(o.id), p_kind: 'email', p_color: '', p_note: 'Email: ' + String(subject || '').slice(0, 200), p_date: null });
+    if (typeof LC !== 'undefined') { LC.loaded = false; LC.map = null; }
+  } catch (e) {}
+}
+
+// ── the Inbox tab ──
+function renderInbox() {
+  const el = document.getElementById('panel-inbox'); if (!el) return;
+  const head = sub => `<div class="section-header"><div><div class="section-title">Inbox</div><div class="section-sub">${sub}</div></div>
+      <div class="section-actions">${secViewOnly() ? '' : '<button class="btn-primary" id="mbNew">✉ New email</button>'}<button class="btn-text" id="mbCheck" title="Check Gmail for new replies now">↻ Check now</button></div></div>`;
+  const bindHead = () => { const n = document.getElementById('mbNew'); if (n) n.onclick = () => mailCompose({}); const c = document.getElementById('mbCheck'); if (c) c.onclick = () => mailCheckNow(c); };
+  if (secViewOnly()) { el.innerHTML = head('Outreach email') + '<div class="empty-state">The Inbox is for admins.</div>'; return; }
+  if (!MAIL.loaded) {
+    el.innerHTML = head('Outreach email from the dashboard') + `<div class="empty-state">${MAIL.err ? esc(MAIL.err) : 'Loading the Inbox…'}</div>`; bindHead();
+    if (!MAIL.err && !MAIL.loading) mailLoad().then(() => { if (document.getElementById('panel-inbox').classList.contains('active')) renderInbox(); });
+    return;
+  }
+  const uid = pgUser && pgUser.id, me = MAIL.me, can = mailConnected();
+  const pool = MAIL.threads.filter(t => MAIL.who === 'all' || t.owner_id === uid);
+  const qq = MAIL.q.trim().toLowerCase();
+  const pass = t => (MAIL.filter === 'all' ? t.status !== 'done' : MAIL.filter === 'done' ? t.status === 'done' : MAIL.filter === 'needs' ? t.status !== 'done' && t.last_from === 'them' : t.status !== 'done' && t.last_from === 'me')
+    && (!qq || [t.dr_name, t.practice, t.subject, t.to_email].join(' ').toLowerCase().includes(qq));
+  const list = pool.filter(pass), cnt = f => pool.filter(t => f === 'all' ? t.status !== 'done' : f === 'done' ? t.status === 'done' : f === 'needs' ? t.status !== 'done' && t.last_from === 'them' : t.status !== 'done' && t.last_from === 'me').length;
+  const unread = pool.reduce((n, t) => n + (t.unread || 0), 0);
+  if (MAIL.sel && !MAIL.threads.some(t => t.id === MAIL.sel)) MAIL.sel = null;
+  const acct = me ? (me.status === 'ok' ? `<span class="mb-ok">● Connected</span> ${esc(me.email)}${me.last_sync_at ? ' · checked ' + esc(mailWhen(me.last_sync_at)) : ''}` : `<span class="mb-bad">● Needs connecting again</span> ${esc(me.error || '')}`) : 'Your Gmail isn’t connected.';
+  const owners = new Map(MAIL.accts.map(a => [a.owner_id, a.email]));
+  el.innerHTML = head(`Your outreach email: what you send from the dashboard and every reply · ${fmtN(unread)} unread`) + `
+    <div class="card mb-acct"><div>${acct}</div><div class="mb-acct-a">
+      ${can ? '<button class="btn-text" id="mbSig">✎ Signature</button><button class="btn-text" id="mbOff">Disconnect</button>' : '<button class="btn-primary" id="mbConn">Connect Gmail</button>'}</div>
+      ${!me ? '<div class="mb-how">Connect once: you sign in with your work Google account and allow the dashboard to send and read the emails it starts. Only those threads are ever read.</div>' : ''}
+      <div id="mbSigBox"></div></div>
+    <div class="card mb-wrap">
+      <div class="mb-bar">
+        ${MAIL.accts.length > 1 || (MAIL.threads.some(t => t.owner_id !== uid)) ? `<div class="d10-seg" role="group" aria-label="Whose email">${[['me', 'Mine'], ['all', 'Everyone’s']].map(([k, l]) => `<button type="button" data-who="${k}" aria-pressed="${MAIL.who === k}">${l}</button>`).join('')}</div>` : ''}
+        <div class="pill-group">${MAIL_FILTERS.map(([k, l]) => `<button class="pill${MAIL.filter === k ? ' active' : ''}" data-f="${k}">${l} <small>${fmtN(cnt(k))}</small></button>`).join('')}</div>
+        <input id="mbQ" class="search-input" placeholder="Search doctor, practice or subject…" value="${esc(MAIL.q)}" style="max-width:260px;margin-left:auto">
+      </div>
+      <div class="mb-cols">
+        <div class="mb-list" role="list">${list.length ? list.map(t => `<button type="button" class="mb-row${t.id === MAIL.sel ? ' on' : ''}${t.unread ? ' unread' : ''}" data-id="${t.id}" role="listitem">
+            <span class="mb-r1"><b>${goldMark(t.dr_id)}${esc(t.dr_name || t.to_email || '')}</b><small>${esc(mailWhen(t.last_at))}</small></span>
+            <span class="mb-r2">${t.unread ? '<i class="mb-dot" aria-label="unread"></i>' : ''}${esc(t.subject || '(no subject)')}</span>
+            <span class="mb-r3">${t.last_from === 'them' ? '<span class="mb-tag in">Replied</span>' : '<span class="mb-tag">Sent</span>'}${t.msg_count > 1 ? ' · ' + t.msg_count + ' messages' : ''}${MAIL.who === 'all' && owners.get(t.owner_id) ? ' · ' + esc(owners.get(t.owner_id)) : ''}</span></button>`).join('')
+          : `<div class="mb-empty">${pool.length ? 'Nothing here.' : can ? 'No emails yet. Click ✉ New email, or ✉ Email on a doctor.' : 'Connect your Gmail to start.'}</div>`}</div>
+        <div class="mb-view" id="mbView">${MAIL.sel ? '<div class="mb-empty">Loading…</div>' : '<div class="mb-empty">Pick a conversation.</div>'}</div>
+      </div></div>`;
+  bindHead();
+  const c0 = document.getElementById('mbConn'); if (c0) c0.onclick = mailConnect;
+  const off = document.getElementById('mbOff'); if (off) off.onclick = mailDisconnect;
+  const sg = document.getElementById('mbSig'); if (sg) sg.onclick = mailSigEdit;
+  el.querySelectorAll('[data-who]').forEach(b => b.onclick = () => { MAIL.who = b.dataset.who; renderInbox(); });
+  el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { MAIL.filter = b.dataset.f; renderInbox(); });
+  const qi = document.getElementById('mbQ'); qi.oninput = () => { MAIL.q = qi.value; const pos = qi.selectionStart; renderInbox(); const n = document.getElementById('mbQ'); n.focus(); n.setSelectionRange(pos, pos); };
+  el.querySelectorAll('.mb-row').forEach(b => b.onclick = () => { MAIL.sel = +b.dataset.id; el.querySelectorAll('.mb-row').forEach(x => x.classList.toggle('on', x === b)); mailPaintThread(); });
+  if (MAIL.sel) mailPaintThread();
+}
+function mailSigEdit() {
+  const box = document.getElementById('mbSigBox'); if (!box) return;
+  box.innerHTML = `<div class="mail-f" style="margin-top:10px"><label for="mbSigT">Your signature (added to every email you send from here)</label>
+    <textarea id="mbSigT" rows="4" maxlength="2000">${esc((MAIL.me && MAIL.me.signature) || '')}</textarea>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:6px"><button class="btn-text" id="mbSigC">Cancel</button><button class="btn-primary" id="mbSigS">Save signature</button></div></div>`;
+  box.querySelector('#mbSigC').onclick = () => { box.innerHTML = ''; };
+  box.querySelector('#mbSigS').onclick = async () => {
+    const v = box.querySelector('#mbSigT').value.slice(0, 2000);
+    const { error } = await pgClient().from('gmail_accounts').update({ signature: v }).eq('owner_id', MAIL.me.owner_id);
+    if (error) { toast('Couldn’t save the signature: ' + error.message, 'err'); return; }
+    MAIL.me.signature = v; box.innerHTML = ''; toast('Signature saved');
+  };
+  box.querySelector('#mbSigT').focus();
+}
+async function mailPaintThread() {
+  const host = document.getElementById('mbView'); if (!host) return;
+  const t = MAIL.threads.find(x => x.id === MAIL.sel); if (!t) { host.innerHTML = '<div class="mb-empty">Pick a conversation.</div>'; return; }
+  let ms = MAIL.msgs.get(t.id);
+  if (!ms) {
+    host.innerHTML = '<div class="mb-empty">Loading…</div>';
+    const { data, error } = await pgClient().from('outreach_messages').select('id,direction,from_email,from_name,to_email,cc,sent_at,subject,body_text').eq('thread_id', t.id).order('sent_at');
+    if (error) { host.innerHTML = `<div class="mb-empty">Couldn’t load the messages: ${esc(error.message)}</div>`; return; }
+    ms = data || []; MAIL.msgs.set(t.id, ms);
+    if (MAIL.sel !== t.id) return;
+  }
+  if (t.unread) { t.unread = 0; pgClient().from('outreach_threads').update({ unread: 0 }).eq('id', t.id).then(() => {}, () => {});
+    const row = document.querySelector(`.mb-row[data-id="${t.id}"]`); if (row) { row.classList.remove('unread'); const d = row.querySelector('.mb-dot'); if (d) d.remove(); } }
+  const mine = t.owner_id === (pgUser && pgUser.id) && mailConnected();
+  host.innerHTML = `<div class="mb-th"><div><div class="mb-subj">${esc(t.subject || '(no subject)')}</div>
+      <div class="mb-who">${t.dr_id ? `<a href="#" class="mb-dd" data-dd="${esc(t.dr_id)}">${goldMark(t.dr_id)}${esc(t.dr_name || '')} ↗</a>` : esc(t.dr_name || '')}${t.practice ? ' · ' + esc(t.practice) : ''} · ${esc(t.to_email || '')}</div></div>
+      <button class="btn-text" id="mbDone">${t.status === 'done' ? '↺ Reopen' : '✓ Mark done'}</button></div>
+    <div class="mb-msgs">${ms.map(m => `<div class="mb-msg ${m.direction}"><div class="mb-mh"><b>${esc(m.direction === 'out' ? 'You' : (m.from_name || m.from_email || ''))}</b>${m.direction === 'in' && m.from_name ? ' <small>' + esc(m.from_email) + '</small>' : ''}<small class="mb-mt">${esc(new Date(m.sent_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</small></div>${mailBodyHTML(m.body_text)}</div>`).join('') || '<div class="mb-empty">No messages yet.</div>'}</div>
+    ${mine ? `<div class="mb-reply"><textarea id="mbReplyT" rows="4" maxlength="20000" placeholder="Write a reply…"></textarea><div class="mb-ra"><span class="iss-msg" id="mbReplyMsg"></span><button class="btn-primary" id="mbReplyS">Send reply</button></div></div>`
+          : `<div class="mb-note">${t.owner_id === (pgUser && pgUser.id) ? 'Connect your Gmail to reply from here.' : 'This conversation is in ' + esc((MAIL.accts.find(a => a.owner_id === t.owner_id) || {}).email || 'another rep’s') + ' Gmail — only they can reply.'}</div>`}`;
+  const dd = host.querySelector('.mb-dd'); if (dd) dd.onclick = e => { e.preventDefault(); APP.selectedDoctorId = dd.dataset.dd; switchTab('docdetail'); };
+  host.querySelector('#mbDone').onclick = async () => { const next = t.status === 'done' ? 'open' : 'done';
+    const { error } = await pgClient().from('outreach_threads').update({ status: next }).eq('id', t.id);
+    if (error) { toast('Couldn’t change it: ' + error.message, 'err'); return; } t.status = next; renderInbox(); };
+  const rs = host.querySelector('#mbReplyS'); if (rs) rs.onclick = async () => {
+    const txt = host.querySelector('#mbReplyT').value, say = (m, e) => { const x = host.querySelector('#mbReplyMsg'); x.textContent = m; x.classList.toggle('err', !!e); };
+    if (!txt.trim()) return say('Write a reply first.', 1);
+    rs.disabled = true; say('Sending…');
+    const r = await mailInvoke('gmail-send', { to: t.to_email, subject: t.subject, text: txt, dr_id: t.dr_id, dr_name: t.dr_name, practice: t.practice, thread_id: t.id });
+    rs.disabled = false;
+    if (r.error) return say('Not sent: ' + r.error, 1);
+    toast('Reply sent'); MAIL.msgs.delete(t.id); await mailLoad(true); renderInbox();
+  };
+}
+// Doctor Detail: their emails from the dashboard
+function mailPaintDD(id) {
+  const host = document.getElementById('ddMail'); if (!host || !id) return;
+  if (!MAIL.loaded) { if (!MAIL.loading && !MAIL.err) mailLoad().then(() => mailPaintDD(id)); host.innerHTML = ''; return; }
+  const ts = MAIL.threads.filter(t => t.dr_id === id).slice(0, 5);
+  host.innerHTML = ts.length ? `<span>Emails:</span>${ts.map(t => `<a href="#" class="mb-ddlink" data-t="${t.id}" title="Open in the Inbox">${t.last_from === 'them' ? '↩ ' : '✉ '}${esc(t.subject || '(no subject)')} · ${esc(mailWhen(t.last_at))}</a>`).join('')}` : '';
+  host.querySelectorAll('.mb-ddlink').forEach(a => a.onclick = e => { e.preventDefault(); MAIL.sel = +a.dataset.t; MAIL.who = 'all'; MAIL.filter = 'all'; switchTab('inbox'); });
 }
 
 const FUN_BUCKETS = [
@@ -8811,8 +9277,10 @@ const trend2HTML = x => `<div class="dr-trend2"><span>Remake <b>${pct1(x.remL)}<
    case + product; units are the remade units. */
 /* ══ DL121: Doctor Detail → Cases in the lab now — Pilot's live cases for this doctor (in entry or in production, not
    shipped), soonest ship-by first. From Pilot's last pull (overnight, early morning and hourly through the workday). ══ */
-const DD_LIVE_IDS = false;   // Pilot case numbers on this card — off until approved (only the Daily Report and Holds tabs show them)
-const DDL = { id: null, rows: null, err: '', loading: false, at: 0, pulled: null };
+/* DL131 (Dec 11, approved): Pilot case numbers on this card too — each opens the case in Pilot. Admins only (a view-only
+   production login doesn't ask for them). */
+const ddLiveIds = () => !secViewOnly();
+const DDL = { id: null, rows: null, err: '', loading: false, at: 0, pulled: null, ids: false };
 function ddLiveStart(drId) {
   if (!drId) return;
   if (LIVE.p) { LIVE.p.then(() => { if (APP.selectedDoctorId === drId) ddLiveStart(drId); }); ddLivePaint(); return; }
@@ -8822,11 +9290,11 @@ function ddLiveStart(drId) {
   DDL.id = drId; DDL.err = ''; DDL.at = Date.now();
   if (!keys.length || typeof pgClient !== 'function' || !pgClient()) { DDL.rows = []; DDL.loading = false; ddLivePaint(); return; }
   DDL.rows = null; DDL.loading = true; ddLivePaint();
-  pgClient().rpc('lab_doctor_cases', { p_keys: keys.map(k => ({ d: k.d, o: k.o })), p_ids: DD_LIVE_IDS }).then(({ data, error }) => {
+  pgClient().rpc('lab_doctor_cases', { p_keys: keys.map(k => ({ d: k.d, o: k.o })), p_ids: ddLiveIds() }).then(({ data, error }) => {
     if (DDL.id !== drId) return;
     if (error) throw new Error(error.message);
-    DDL.rows = (data && data.rows) || []; DDL.pulled = data && data.pulled_at ? new Date(data.pulled_at) : null;
-    if (DD_LIVE_IDS && DDL.rows.length) secLog('doctor_cases_view', { rows: DDL.rows.length });   // case numbers were shown
+    DDL.rows = (data && data.rows) || []; DDL.pulled = data && data.pulled_at ? new Date(data.pulled_at) : null; DDL.ids = !!(data && data.ids);
+    if (DDL.ids && DDL.rows.length) secLog('doctor_cases_view', { rows: DDL.rows.length });   // case numbers were shown
   }).catch(e => { if (DDL.id === drId) { DDL.err = String(e && e.message || e); DDL.rows = null; } })
     .finally(() => { if (DDL.id === drId) { DDL.loading = false; DDL.at = Date.now(); ddLivePaint(); } });
 }
@@ -8834,7 +9302,7 @@ function ddLivePaint() { const el = document.getElementById('ddLive'); if (el) e
 function ddLiveHTML(drId) {
   const L = LIVE.byDr.get(drId), lastKey = L ? L.keys.reduce((m, k) => k.last && (!m || k.last > m) ? k.last : m, null) : null;
   const pulled = DDL.pulled || LIVE.pulled, asOf = pulled ? pulled.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
-  const head = sub => `<div class="c30-h"><div class="chart-title" style="margin:0">Cases in the lab now</div><small>${sub}</small></div>`;
+  const head = sub => `<div class="c30-h"><div class="chart-title" style="margin:0">Cases in the lab now</div><small>${sub}</small>${ddLiveIds() ? `<span style="margin-left:auto">${pilotLinkCtl()}</span>` : ''}</div>`;
   const lastTxt = lastKey ? `last case placed <b>${esc(fmtDateShort(dlrD(lastKey)))}</b>` : '';
   if (typeof pgClient !== 'function' || !pgClient()) return head('') + '<div class="text-mut" style="font-size:13px">Sign in (Salesly Bridge tab) to see this doctor’s cases in Pilot.</div>';
   if (LIVE.err && !LIVE.at) return head('') + `<div class="text-mut" style="font-size:13px">Couldn’t read Pilot’s live cases: ${esc(LIVE.err)}</div>`;
@@ -8855,10 +9323,11 @@ function ddLiveHTML(drId) {
     const moved = +x.hold_bd > 0 && x.sb_pilot && x.sb_pilot !== x.ship_by
       ? `<div class="ddl-sub" title="${esc('Pilot’s date: ' + fmtDateShort(dlrD(x.sb_pilot)) + ' — moved back ' + x.hold_bd + ' business day' + (+x.hold_bd === 1 ? '' : 's') + ' for the days it was on hold')}">+${x.hold_bd} hold day${+x.hold_bd === 1 ? '' : 's'}</div>` : '';
     return esc(fmtDateShort(d)) + moved + (x.hold ? '' : d < today ? `<div class="ddl-sub ddl-late">${n ? n + ' business day' + (n === 1 ? '' : 's') + ' past' : 'past'}</div>` : +d === +today ? '<div class="ddl-sub">today</div>' : ''); };
-  const rows = R.map(x => `<tr>${DD_LIVE_IDS ? `<td><b>${esc(x.case || '')}</b></td>` : ''}<td>${esc(fmtDateShort(dlrD(x.placed)))}</td>${many ? `<td>${esc(x.office || '—')}</td>` : ''}
+  const ids = DDL.ids && R.some(x => x.case);
+  const rows = R.map(x => `<tr>${ids ? `<td>${x.case ? pilotLink(x, `<b class="dlr-case">${esc(x.case)}</b>`) : ''}</td>` : ''}<td>${esc(fmtDateShort(dlrD(x.placed)))}</td>${many ? `<td>${esc(x.office || '—')}</td>` : ''}
     <td>${caseProdHTML(x)}${x.remake ? ` <span class="ddl-rm">remake${x.round > 1 ? ' #' + x.round : ''}</span>` : ''}</td><td class="num">${fmtN(+x.units || 0)}</td>
     <td>${stage(x)}</td><td>${sb(x)}</td><td>${x.due ? esc(fmtDateShort(dlrD(x.due))) : '<span class="text-mut">—</span>'}</td></tr>`).join('');
-  return head(sub) + `<div class="rm-wrap ddl-wrap"><table class="rm-tbl ddl-tbl"><thead><tr>${DD_LIVE_IDS ? '<th>Pilot case #</th>' : ''}<th>Placed</th>${many ? '<th>Office</th>' : ''}<th>Product</th><th class="num">Units</th><th>Where it is</th><th>Ship-by</th><th>Due</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  return head(sub) + `<div class="rm-wrap ddl-wrap"><table class="rm-tbl ddl-tbl"><thead><tr>${ids ? '<th>Pilot case #</th>' : ''}<th>Placed</th>${many ? '<th>Office</th>' : ''}<th>Product</th><th class="num">Units</th><th>Where it is</th><th>Ship-by</th><th>Due</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function ddRemakesHTML(drId) {
   const md = getMaxDate(); if (!md || !drId) return '';
@@ -8873,7 +9342,7 @@ function ddRemakesHTML(drId) {
     rUnits += r.rmRem || 0;
     const k = (r.caseNo || r.caseKey || '') + '|' + (r.product || '');
     let x = items.get(k);
-    if (!x) { x = { date: r.anchorDate, caseNo: r.caseNo || '', product: r.product || '—', reason: '', qty: 0 }; items.set(k, x); }
+    if (!x) { x = { date: r.anchorDate, caseNo: r.caseNo || r.caseKey || '', product: r.product || '—', reason: '', qty: 0 }; items.set(k, x); }
     x.qty += r.rmRem || 0; if (r.anchorDate > x.date) x.date = r.anchorDate; if (!x.reason && r.remakeReason) x.reason = r.remakeReason;
   };
   for (const r of rawByGroupState()) visit(r);
@@ -8881,8 +9350,9 @@ function ddRemakesHTML(drId) {
   const list = [...items.values()].sort((a, b) => b.date - a.date), nFresh = list.filter(x => x.date >= fresh).length;
   const reasons = {}; list.forEach(x => { const k = x.reason || 'No reason given'; reasons[k] = (reasons[k] || 0) + x.qty; });
   const top = Object.entries(reasons).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const row = x => `<tr${x.date >= fresh ? ' class="rm-fresh"' : ''}><td>${esc(fmtDateShort(x.date))}</td><td><b>${esc(x.product)}</b></td><td>${x.reason ? esc(x.reason) : '<span class="text-mut">No reason given</span>'}</td><td class="num">${fmtN(x.qty)}</td></tr>`;
-  const tbl = rows => `<div class="rm-wrap"><table class="rm-tbl"><thead><tr><th>Date</th><th>Product remade</th><th>Reason</th><th class="num">Units</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`;
+  const ids = pcaseOn();   // DL131: the case number, opening the case in Pilot (admins)
+  const row = x => `<tr${x.date >= fresh ? ' class="rm-fresh"' : ''}>${ids ? `<td>${pcaseCell(x.caseNo)}</td>` : ''}<td>${esc(fmtDateShort(x.date))}</td><td><b>${esc(x.product)}</b></td><td>${x.reason ? esc(x.reason) : '<span class="text-mut">No reason given</span>'}</td><td class="num">${fmtN(x.qty)}</td></tr>`;
+  const tbl = rows => `<div class="rm-wrap"><table class="rm-tbl"><thead><tr>${ids ? '<th>Pilot case #</th>' : ''}<th>Date</th><th>Product remade</th><th>Reason</th><th class="num">Units</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`;
   return `<div class="card mb20 rm-card">
     <div class="c30-h"><div class="chart-title" style="margin:0">Recent remakes — last 90 days</div>
       <small>${list.length ? `${fmtN(rUnits)} remade unit${rUnits === 1 ? '' : 's'} of ${fmtN(units)} (${units ? (rUnits / units * 100).toFixed(1) : '0.0'}%)` : ''}${nFresh ? ` <span class="rm-new">${nFresh} in the last 2 weeks</span>` : ''}</small></div>
@@ -9814,6 +10284,7 @@ function renderDoctorDetail() {
             : ''}
         ${ddPeersHTML(APP.selectedDoctorId, ddPracticeTabs)}
         ${issDDHTML(APP.selectedDoctorId)}
+        <div class="iss-dd" id="ddMail">${mailDDKick(APP.selectedDoctorId)}</div>
         <div class="detail-meta">
           ${(ddContact.email || s.email) ? `<span>${esc(ddContact.email || s.email)}</span>` : ''}
           ${(ddContact.phone || s.phone) ? `<span>${esc(ddContact.phone || s.phone)}</span>` : ''}
@@ -9821,7 +10292,7 @@ function renderDoctorDetail() {
           ${(ddContact.address || s.address) ? `<span>${esc(ddContact.address || s.address)}</span>` : ''}
         </div>
       </div>
-      <button class="btn-text" id="ddExport">⬇ Export Cases</button>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${mailBtnHTML(APP.selectedDoctorId, '✉ Email', 'btn-primary')}<button class="btn-text" id="ddExport">⬇ Export Cases</button></div>
     </div>
 
     ${APP.ddPractice ? `<div class="dd-scope-note">Showing <b>${esc((ddPracticeTabs.find(t => t.key === APP.ddPractice) || {}).name || '')}</b> only — every figure, chart and table below covers this office. Click <b>All</b> to go back to the combined view.</div>` : ''}
@@ -9920,6 +10391,7 @@ function renderDoctorDetail() {
     renderDoctorDetail(); }));
   document.getElementById('ddBack').addEventListener('click', () => switchTab('docgrid'));
   ddLiveStart(APP.selectedDoctorId);   // DL121: Pilot's live cases for this doctor
+  pcaseFill(document.querySelector('#panel-docdetail .rm-card'));   // DL131: remade cases' Pilot numbers (admins)
   { const box = document.getElementById('ddLive'); if (box) box.addEventListener('click', e => { if (e.target.closest('[data-ddl-retry]')) { DDL.id = null; ddLiveStart(APP.selectedDoctorId); } }); }
   ddBindCaseSort(cases);   // DL85: All Cases — newest first; click a heading to sort
 
@@ -16002,7 +16474,7 @@ function rmkRollup(rows) {
   o.byDay = new Map();
   o.lines.forEach(L => { if (!L.date) return; const k = isoDate(L.date);
     const day = get(o.byDay, k, () => ({ cases: new Map(), units: 0 })); day.units += L.qty;
-    const cs = get(day.cases, L.caseKey || L.caseNo || (L.drId + '|' + L.product), () => ({ caseNo: L.caseNo, drId: L.drId, name: L.name, practice: L.practice, items: [] }));
+    const cs = get(day.cases, L.caseKey || L.caseNo || (L.drId + '|' + L.product), () => ({ caseNo: L.caseNo || L.caseKey || '', drId: L.drId, name: L.name, practice: L.practice, items: [] }));
     cs.items.push({ product: L.product, reason: L.reason, qty: L.qty }); });
   return o;
 }
@@ -16157,14 +16629,15 @@ function rmkPaintCal() {
   const box = document.getElementById('rmkDay'), d = RMK.day && RMK.day.startsWith(mKey) ? R.byDay.get(RMK.day) : null;
   if (!d) { box.innerHTML = '<div class="text-mut rmk-day-empty">No remakes this month.</div>'; return; }
   const cases = [...d.cases.values()].sort((a, b) => b.items.reduce((t, x) => t + x.qty, 0) - a.items.reduce((t, x) => t + x.qty, 0));
-  const dt = new Date(RMK.day + 'T12:00:00');
-  box.innerHTML = `<div class="rmk-day-head">${dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} — ${cases.length} remade case${cases.length === 1 ? '' : 's'}, ${fmtN(d.units)} units</div>
-    <div class="rmk-wrap"><table class="rmk-tbl rmk-daytbl"><thead><tr><th>Doctor</th><th>Practice</th><th>Product remade</th><th>Reason</th><th class="num">Units</th></tr></thead><tbody>
-    ${cases.map(c => c.items.map((it, i) => `<tr>${i === 0 ? `<td rowspan="${c.items.length}"><a href="#" class="rmk-dr" data-dr="${esc(c.drId || '')}">${goldMark(c.drId)}${esc(c.name || '—')}</a> ${quietMark(quietInfo().get(c.drId))}</td>
+  const dt = new Date(RMK.day + 'T12:00:00'), ids = pcaseOn();   // DL131: case numbers, each opening the case in Pilot (admins)
+  box.innerHTML = `<div class="rmk-day-head">${dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} — ${cases.length} remade case${cases.length === 1 ? '' : 's'}, ${fmtN(d.units)} units${ids ? `<span class="pcase-ctl">${pilotLinkCtl()}</span>` : ''}</div>
+    <div class="rmk-wrap"><table class="rmk-tbl rmk-daytbl"><thead><tr>${ids ? '<th>Pilot case #</th>' : ''}<th>Doctor</th><th>Practice</th><th>Product remade</th><th>Reason</th><th class="num">Units</th></tr></thead><tbody>
+    ${cases.map(c => c.items.map((it, i) => `<tr>${i === 0 ? `${ids ? `<td rowspan="${c.items.length}">${pcaseCell(c.caseNo)}</td>` : ''}<td rowspan="${c.items.length}"><a href="#" class="rmk-dr" data-dr="${esc(c.drId || '')}">${goldMark(c.drId)}${esc(c.name || '—')}</a> ${quietMark(quietInfo().get(c.drId))}</td>
       <td rowspan="${c.items.length}" class="rmk-sub">${esc(c.practice || '—')}</td>` : ''}<td><b>${esc(it.product)}</b></td><td>${it.reason ? esc(it.reason) : '<span class="text-mut">—</span>'}</td>
       <td class="num">${fmtN(it.qty)}</td></tr>`).join('')).join('')}
     </tbody></table></div>`;
   box.querySelectorAll('.rmk-dr').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if (!a.dataset.dr) return; APP.selectedDoctorId = a.dataset.dr; switchTab('docdetail'); }));
+  if (ids) pcaseFill(box);
 }
 // the pill panel: Doctors (cards) · Products · Product types · Reasons · Trend
 function rmkPaintView() {
@@ -16353,10 +16826,43 @@ function pilotUrlFrom(addr) {
 function pilotCaseUrl(x) {
   const t = SETTINGS.pilot_case_url; if (!t || typeof t !== 'string' || !/^https:\/\//i.test(t)) return '';
   if (t.includes('{id}')) return x && x.cid && PILOT_UUID_RE.test(x.cid) ? t.replace('{id}', encodeURIComponent(x.cid)) : '';
-  if (t.includes('{number}')) return x && x.case && /^\d{6,12}$/.test(String(x.case)) ? t.replace('{number}', encodeURIComponent(x.case)) : '';
+  if (t.includes('{number}')) return x && x.case && /^[^\s<>]{3,40}$/.test(String(x.case)) ? t.replace('{number}', encodeURIComponent(x.case)) : '';   // DL131: numbers with letters too (…AB-R)
   return '';
 }
 const pilotLink = (x, inner) => { const u = pilotCaseUrl(x); return u ? `<a class="pilot-lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="Open this case in Pilot">${inner}<span class="pilot-lnk-ic" aria-hidden="true">↗</span></a>` : inner; };
+/* DL131 (Dec 11): case numbers on the Remakes tab and Doctor Detail → Recent remakes, each opening the case in Pilot
+   ("so we can go straight to the LMS and see if there are any other issues"). The dashboard holds only each case's
+   scrambled code there (•…); for an admin, lab_case_links turns the codes on screen into Pilot's case number and ID
+   (500 a call, remembered; logged on the server). Production logins see no case numbers. */
+const PCASE = { map: new Map() };
+const pcaseOn = () => !secViewOnly() && typeof pgClient === 'function' && !!pgClient();
+const PCASE_RE = /^•[0-9a-f]{10}$/;
+function pcaseInner(x) {
+  return x && x.case ? pilotLink(x, `<b class="dlr-case">${esc(x.case)}</b>`)
+    : '<span class="text-mut" title="Not in what the dashboard reads from Pilot (cases from Pilot’s feed only)">—</span>';
+}
+function pcaseCell(key) {
+  key = String(key || '');
+  if (!key) return '<span class="text-mut">—</span>';
+  if (!PCASE_RE.test(key)) return pcaseInner({ case: key });   // a line from a file still carries its real number
+  return `<span class="pcase" data-pkey="${esc(key)}">${PCASE.map.has(key) ? pcaseInner(PCASE.map.get(key)) : '<span class="text-mut">…</span>'}</span>`;
+}
+async function pcaseFill(root) {
+  if (!root || !pcaseOn()) return;
+  const els = [...root.querySelectorAll('.pcase[data-pkey]')]; if (!els.length) return;
+  const want = [...new Set(els.map(e => e.dataset.pkey).filter(k => PCASE_RE.test(k) && !PCASE.map.has(k)))];
+  for (let i = 0; i < want.length; i += 500) {
+    const part = want.slice(i, i + 500);
+    try {
+      const { data, error } = await pgClient().rpc('lab_case_links', { p_keys: part }); if (error) throw new Error(error.message);
+      part.forEach(k => PCASE.map.set(k, (data && data[k]) || null));
+    } catch (e) {
+      els.forEach(el => { if (el.isConnected && !PCASE.map.has(el.dataset.pkey)) el.innerHTML = `<span class="text-mut" title="${esc('Couldn’t look up the case numbers: ' + String(e && e.message || e))}">—</span>`; });
+      return;
+    }
+  }
+  els.forEach(el => { if (el.isConnected && PCASE.map.has(el.dataset.pkey)) el.innerHTML = pcaseInner(PCASE.map.get(el.dataset.pkey)); });
+}
 // the small control that sets it up (admins)
 function pilotLinkCtl() {
   if (secViewOnly()) return '';
@@ -16384,7 +16890,8 @@ function pilotSetup() {
       <button type="button" class="btn-text" id="pilotCancel">Cancel</button><button type="button" class="btn-primary" id="pilotSave">Save</button></div></div>`;
   document.body.appendChild(ov);
   const msg = (t, err) => { const m = ov.querySelector('#pilotMsg'); m.textContent = t; m.classList.toggle('err', !!err); };
-  const after = () => { const a = document.querySelector('#tabsBar .tab-btn.active'), t = a && a.dataset.tab; if (t === 'daily' || t === 'holds') renderTab(t, true); };
+  const after = () => { const a = document.querySelector('#tabsBar .tab-btn.active'), t = a && a.dataset.tab; if (t === 'daily' || t === 'holds') renderTab(t, true); ddLivePaint();
+    document.querySelectorAll('.pcase[data-pkey]').forEach(el => { if (PCASE.map.has(el.dataset.pkey)) el.innerHTML = pcaseInner(PCASE.map.get(el.dataset.pkey)); }); };
   ov.querySelector('#pilotX').onclick = close; ov.querySelector('#pilotCancel').onclick = close;
   const off = ov.querySelector('#pilotOff'); if (off) off.onclick = async () => { const how = await settingsSave('pilot_case_url', ''); toast('Pilot links off — ' + settingsSaidHow(how)); close(); after(); };
   ov.querySelector('#pilotSave').onclick = async () => {
@@ -17472,7 +17979,7 @@ function tlRenderCards() {
         <div class="tl-card-footer">
           <span class="tl-cases-count">${c.totalCases} case${c.totalCases !== 1 ? 's' : ''}</span>
           ${c.allProducts.length > 0 ? `<button class="tl-products-toggle" data-toggle="${globalIdx}">All Products ▾</button>` : ''}
-          <button type="button" class="tl-log-btn" data-tllog="${globalIdx}">Log a visit</button>
+          <button type="button" class="tl-log-btn" data-tllog="${globalIdx}">Log a visit</button>${mailBtnHTML(c.drId, '✉ Email', 'tl-log-btn')}
         </div>
         <div class="tl-all-products" id="tl-products-${globalIdx}">
           ${c.allProducts.map(p => `<span class="tl-product-tag">${esc(p)}</span>`).join('')}
@@ -22767,6 +23274,7 @@ function rpRouteHash(h) {
   if (!h || !APP.raw || !APP.raw.length) return false;
   if (/^rp\?/.test(h)) { rpOpenFull(new URLSearchParams(h.slice(3))); return true; }
   if (/^daily\?/.test(h)) { dlrOpenLink(new URLSearchParams(h.slice(6))); return true; }   // DL114
+  if (/^inbox\?/.test(h)) { switchTab('inbox'); mailAfterReturn(new URLSearchParams(h.slice(6))); return true; }   // DL131: back from Google
   const tab = h.replace(/[^a-z]/gi, '');
   if (tab && document.querySelector('#tabsBar .tab-btn[data-tab="' + tab + '"]')) { switchTab(tab); return true; }
   return false;
@@ -24235,7 +24743,7 @@ function arppSwitchHTML() {
 }
 function arppMountSwitch(el) {
   if (!el || el.querySelector('#arppSwitch')) return;
-  el.insertAdjacentHTML('afterbegin', `<div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap">${arppSwitchHTML()}${secViewOnly() ? '' : '<button type="button" class="crm-save" id="rpgLogAny" style="margin-left:auto">＋ Log a visit</button>'}</div>`);
+  el.insertAdjacentHTML('afterbegin', `<div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap">${arppSwitchHTML()}${secViewOnly() ? '' : '<button type="button" class="crm-save" id="rpgLogAny" style="margin-left:auto">＋ Log a visit</button><button type="button" class="crm-save" data-mail-any="" title="Email any doctor from your Gmail">✉ Email</button>'}</div>`);
   el.querySelectorAll('#arppSwitch [data-v]').forEach(b => b.onclick = () => { ARPP.view = b.dataset.v; ARPP.limit = 60; renderRepProgress(); });
   const lg = el.querySelector('#rpgLogAny');   // DL109: log a visit / call / email to any office, from Rep Progress
   if (lg) lg.onclick = () => crmLogAny(() => { RPG.data = {}; LC.loaded = false; LC.map = null; svLoad(true).catch(() => {}).then(() => renderRepProgress()); });
@@ -24282,7 +24790,7 @@ function arppRenderPilot(el) {
       <td>${f.sends.slice(0, 3).map(s => `<span class="arpp-cat" title="${esc(s.c)} · ${s.cases} case${s.cases === 1 ? '' : 's'} · ${arppMoney(s.rev)} in 12 months">${esc(ARPP_SAY[s.c] || s.c)}</span>`).join('') || '<span class="text-mut">—</span>'}</td>
       <td>${f.never.slice(0, 3).map(c => `<span class="arpp-cat no">${esc(ARPP_SAY[c] || c)}</span>`).join('') || '<span class="text-mut">sends it all</span>'}</td>
       <td>${lc ? `<span title="${esc(lcTip(lc))}">${esc(svDay(lc.date))}<div class="arpp-sub">${LC_KIND[lc.kind] || 'in person'} · ${lcAgo(lcDays(lc.date))}</div></span>` : LC.loaded ? '<span class="text-mut">none logged</span>' : '<span class="text-mut">…</span>'}</td>
-      <td style="white-space:nowrap"><button type="button" class="btn-text arpp-prepbtn" data-k="${esc(a.key)}">Call prep</button>${secViewOnly() ? '' : ` <button type="button" class="btn-text arpp-logbtn" data-k="${esc(a.key)}" title="Log a visit, call or email">Log</button>`}</td></tr>`;
+      <td style="white-space:nowrap"><button type="button" class="btn-text arpp-prepbtn" data-k="${esc(a.key)}">Call prep</button>${secViewOnly() ? '' : ` <button type="button" class="btn-text arpp-logbtn" data-k="${esc(a.key)}" title="Log a visit, call or email">Log</button>`}${(() => { const d0 = (a.doctors || [])[0]; return d0 && d0.id && docDir().has(d0.id) ? ' ' + mailBtnHTML(d0.id, 'Email') : ''; })()}</td></tr>`;
   };
 
   el.innerHTML = `
@@ -25079,7 +25587,7 @@ async function ddCrmLoad(drName, practice, drId) {
 function ddCrmHead(n, canLog) {
   return `<div class="crm-ch"><div><div class="chart-title" style="margin:0">Visits &amp; calls</div>
     <div class="crm-sub">From Salesly — every rep’s visits, calls and emails${n ? ` · ${n} logged` : ''}</div></div>
-    <div class="crm-btns"><button type="button" class="btn-text" id="ddSlLog">Log a visit in Salesly</button>
+    <div class="crm-btns">${mailBtnHTML(APP.selectedDoctorId)}<button type="button" class="btn-text" id="ddSlLog">Log a visit in Salesly</button>
     ${canLog ? '<button type="button" class="crm-save" id="ddCrmLog">Log call / email / visit</button>' : ''}</div></div>`;
 }
 function ddCrmPaint(host, drName) {
