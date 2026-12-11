@@ -1988,6 +1988,173 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 .dlr-gap { margin-top: 14px; }
 @media (max-width: 760px) { .dlr-tbl.dlr-narrow { min-width: 0; } .dlr-tbl.dlr-wk { min-width: 860px; } .dlr-hbar { min-width: 60px; } }
 .dlr-foot { margin-top: 22px; font-size: 11.5px; color: #6b7c83; line-height: 1.55; }
+/* the main action of a form (it had no style of its own until DL129: Sales Funnel “Add note”, “Sign in again”) */
+.btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 16px; border-radius: 10px; border: 1px solid var(--accent);
+  background: var(--accent); color: var(--on-accent); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn-primary:disabled { opacity: .45; cursor: default; }
+.btn-primary:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+/* ── DL129: the sidebar's groups open and close ─────────────────────────────── */
+.sidebar .tabs .nav-sec { display: flex; flex-direction: column; }
+.sidebar .tabs .nav-group { display: flex; align-items: center; gap: 7px; width: 100%; margin: 0; padding: 9px 16px 9px 18px; border: 0; background: none;
+  font: inherit; font-size: 12.5px; font-weight: 650; color: var(--dim); text-align: left; cursor: pointer; border-radius: 0 9px 9px 0; }
+.sidebar .tabs .nav-sec:first-child .nav-group { padding-top: 9px; }
+.sidebar .tabs .nav-group:hover { color: var(--ink); background: rgba(255,255,255,.55); }
+.sidebar .tabs .nav-group:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.sidebar .nav-chev { width: 11px; height: 11px; flex: none; color: var(--mut); transition: transform .2s var(--ease-out, ease); transform: rotate(90deg); }
+.sidebar .nav-sec.closed .nav-chev { transform: none; }
+.sidebar .nav-gl { flex: 1; }
+.sidebar .nav-gn { font-size: 11px; font-weight: 600; color: var(--mut); font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .15s; }
+.sidebar .nav-sec.closed .nav-gn { opacity: .8; }
+.sidebar .nav-sec.has-active .nav-group { color: var(--accent-ink); }
+.sidebar .nav-sec.has-active.closed .nav-group { background: rgba(36,191,205,.1); }
+.sidebar .nav-items { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .22s var(--ease-out, ease); }
+.sidebar .nav-sec.closed .nav-items { grid-template-rows: 0fr; }
+.sidebar .nav-items-in { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 1px; padding-bottom: 4px; }
+.sidebar .nav-sec.closed .nav-items-in { visibility: hidden; transition: visibility 0s .22s; padding-bottom: 0; }
+.sidebar .nav-items .tab-btn { margin-left: 18px; }
+@media (prefers-reduced-motion: reduce) { .sidebar .nav-items, .sidebar .nav-chev { transition: none; } .sidebar .nav-sec.closed .nav-items-in { transition: none; } }
+@media (max-width: 900px) { html:not(.m) .sidebar .tabs .nav-sec, html:not(.m) .sidebar .nav-items, html:not(.m) .sidebar .nav-items-in { display: contents; }
+  html:not(.m) .sidebar .tabs .nav-group { display: none; } html:not(.m) .sidebar .nav-items .tab-btn { margin-left: 0; } }
+html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"] { display: none; }
+
+/* ── DL129: reasons a doctor sent less (issue tags) ─────────────────────────── */
+.iss-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.6;
+  background: rgba(92,113,121,.1); color: #3f565e; border: 1px solid rgba(92,113,121,.22); white-space: nowrap; }
+.iss-chip.ic-svc { background: var(--pink-soft); color: var(--pink); border-color: rgba(177,58,114,.25); }
+.iss-chip.ic-ship { background: var(--amb-soft); color: var(--amb); border-color: rgba(154,91,0,.25); }
+.iss-chip.ic-rmk { background: var(--red-soft); color: var(--red); border-color: rgba(194,54,47,.25); }
+.iss-chip.ic-tat { background: var(--purple-soft); color: var(--purple); border-color: rgba(106,70,201,.25); }
+.iss-chip.ic-prod { background: var(--accent-soft); color: var(--accent-ink); border-color: rgba(13,116,128,.25); }
+.iss-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.iss-btn { border: 1px dashed rgba(18,72,84,.28); background: none; border-radius: 999px; padding: 1px 9px; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--accent-ink); cursor: pointer; white-space: nowrap; }
+.iss-btn:hover { background: rgba(36,191,205,.1); border-style: solid; }
+.iss-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.iss-dd { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; font-size: 12px; color: var(--mut); }
+.iss-ov { position: fixed; inset: 0; z-index: 95; background: rgba(16,44,52,.32); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  display: flex; align-items: flex-start; justify-content: center; padding: 5vh 12px; overflow: auto; }
+.iss-box { width: min(640px, 100%); background: rgba(255,255,255,.94); color: var(--ink); border-radius: 20px; padding: 20px 22px 18px; box-shadow: var(--shadow-pop); border: 1px solid var(--glass-edge, #fff); }
+.iss-head { display: flex; gap: 12px; align-items: flex-start; }
+.iss-name { font-size: 18px; font-weight: 800; }
+.iss-sub { font-size: 12.5px; color: var(--mut); margin-top: 2px; }
+.iss-x { margin-left: auto; border: 0; background: none; font-size: 20px; line-height: 1; color: var(--mut); cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.iss-x:focus-visible { outline: 2px solid var(--accent); }
+.iss-q { margin: 16px 0 8px; font-size: 14px; font-weight: 750; }
+.iss-q span { font-weight: 500; font-size: 12.5px; color: var(--mut); margin-left: 4px; }
+.iss-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; }
+.iss-opt { display: flex; align-items: center; gap: 9px; padding: 9px 11px; border: 1px solid rgba(18,72,84,.14); border-radius: 11px; cursor: pointer; font-size: 13.5px; font-weight: 600; background: rgba(255,255,255,.7); }
+.iss-opt:hover { border-color: rgba(36,191,205,.55); }
+.iss-opt input { width: 17px; height: 17px; accent-color: var(--accent-ink); margin: 0; flex: none; }
+.iss-opt.on { border-color: var(--accent); background: rgba(36,191,205,.1); }
+.iss-opt.dis { cursor: default; opacity: .75; }
+.iss-add { display: flex; gap: 6px; margin-top: 8px; }
+.iss-add input, .iss-psearch, .iss-note textarea { flex: 1; padding: 7px 10px; border: 1px solid rgba(18,72,84,.16); border-radius: 9px; font: inherit; font-size: 13px; background: #fff; color: var(--ink); box-sizing: border-box; }
+.iss-prod { margin-top: 14px; padding: 12px; border-radius: 14px; background: rgba(36,191,205,.06); border: 1px solid rgba(36,191,205,.22); }
+.iss-prod[hidden] { display: none; }
+.iss-pq { font-size: 13px; font-weight: 750; margin-bottom: 6px; }
+.iss-psel { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; min-height: 4px; }
+.iss-psel .iss-chip button { border: 0; background: none; color: inherit; cursor: pointer; padding: 0 0 0 2px; font-size: 12px; }
+.iss-psearch { width: 100%; }
+.iss-plist { max-height: 210px; overflow: auto; margin-top: 6px; border-radius: 9px; background: #fff; border: 1px solid rgba(18,72,84,.1); }
+.iss-prow { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 12.5px; cursor: pointer; border-bottom: 1px solid rgba(18,72,84,.05); }
+.iss-prow:hover { background: rgba(36,191,205,.07); }
+.iss-prow input { accent-color: var(--accent-ink); margin: 0; }
+.iss-prow small { margin-left: auto; color: var(--mut); font-size: 11px; white-space: nowrap; }
+.iss-pnone { padding: 10px; font-size: 12px; color: var(--mut); }
+.iss-note { margin-top: 14px; display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 650; }
+.iss-note .iss-nl span { font-weight: 500; color: var(--mut); }
+.iss-foot { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.iss-msg { font-size: 12px; color: var(--mut); flex: 1; min-width: 160px; }
+.iss-msg.err { color: var(--red); }
+.iss-warn { margin-top: 12px; padding: 9px 11px; border-radius: 10px; background: #fbf0d4; color: #5f3906; font-size: 12.5px; }
+.iss-bars { display: flex; flex-direction: column; gap: 7px; }
+.iss-bar { display: grid; grid-template-columns: minmax(130px, 210px) 1fr auto; gap: 10px; align-items: center; font: inherit; font-size: 12.5px; background: none; border: 0; padding: 2px 0; text-align: left; color: inherit; cursor: pointer; border-radius: 6px; }
+.iss-bar:disabled { cursor: default; }
+.iss-bar:hover .iss-bt { background: rgba(18,72,84,.1); }
+.iss-bar.on .iss-bl { font-weight: 800; color: var(--accent-ink); }
+.iss-bt { height: 14px; border-radius: 0 4px 4px 0; background: rgba(18,72,84,.06); overflow: hidden; }
+.iss-bt i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--accent); }
+.iss-bv { font-variant-numeric: tabular-nums; color: var(--dim); white-space: nowrap; font-size: 12px; }
+.iss-2col { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.iss-tbl td { vertical-align: top; }
+.iss-tbl tr.iss-row { cursor: pointer; }
+
+/* ── DL129: Jason's Daily 10 ────────────────────────────────────────────────── */
+.d10-hero { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.d10-hero-t { flex: 1; min-width: 240px; }
+.d10-day { font-size: 22px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+.d10-hsub { font-size: 12.5px; color: var(--mut); margin-top: 3px; max-width: 70ch; }
+.d10-strip { display: grid; grid-template-columns: repeat(var(--n, 10), 1fr); gap: 4px; width: min(380px, 100%); }
+.d10-strip i { height: 26px; border-radius: 7px; background: rgba(18,72,84,.08); box-shadow: inset 0 0 0 1px rgba(18,72,84,.06); }
+.d10-strip i.s-called, .d10-strip i.s-emailed, .d10-strip i.s-visited { background: #1f9a55; }
+.d10-strip i.s-voicemail { background: #5fbf8a; }
+.d10-strip i.s-noanswer { background: #e3a83d; }
+.d10-strip i.s-skipped { background: #b9c4c8; }
+.d10-count { font-size: 12.5px; color: var(--dim); margin-top: 6px; text-align: right; font-variant-numeric: tabular-nums; }
+.d10-count b { font-size: 15px; color: var(--ink); }
+.d10-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.d10-item { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(250px, 330px); gap: 12px; padding: 13px 14px; border-radius: 16px;
+  background: rgba(255,255,255,.72); border: 1px solid rgba(18,72,84,.09); }
+.d10-item.done { background: rgba(240,249,244,.75); border-color: rgba(31,154,85,.2); }
+.d10-item.try { background: rgba(253,247,234,.75); border-color: rgba(227,168,61,.28); }
+.d10-item.skip { opacity: .7; }
+.d10-rank { font-size: 15px; font-weight: 800; color: var(--mut); text-align: center; padding-top: 1px; font-variant-numeric: tabular-nums; }
+.d10-item.done .d10-rank { color: #1f9a55; }
+.d10-name { font-size: 15px; font-weight: 800; color: var(--ink); background: none; border: 0; padding: 0; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; text-align: left; }
+.d10-name:hover { color: var(--accent-ink); text-decoration: underline; }
+.d10-prac { font-size: 12.5px; color: var(--mut); margin-left: 6px; }
+.d10-why { margin-top: 5px; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--dim); }
+.d10-why div { display: flex; gap: 7px; align-items: baseline; }
+.d10-tg { flex: none; font-size: 10.5px; font-weight: 700; padding: 0 7px; border-radius: 999px; background: rgba(18,72,84,.07); color: var(--dim); white-space: nowrap; line-height: 1.7; }
+.d10-tg.t-down { background: rgba(180,82,31,.12); color: #8f3f14; }
+.d10-tg.t-quiet { background: rgba(194,122,14,.13); color: #7c4a06; }
+.d10-tg.t-inactive { background: var(--red-soft); color: var(--red); }
+.d10-tg.t-remakes { background: var(--pink-soft); color: var(--pink); }
+.d10-tg.t-tat { background: var(--purple-soft); color: var(--purple); }
+.d10-tg.t-issues { background: var(--accent-soft); color: var(--accent-ink); }
+.d10-tg.t-carry { background: rgba(92,113,121,.12); color: var(--dim); }
+.d10-meta { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 12px; color: var(--mut); }
+.d10-meta a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+.d10-meta a:hover { text-decoration: underline; }
+.d10-act { display: flex; flex-direction: column; gap: 6px; }
+.d10-outs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.d10-out { border: 1px solid rgba(18,72,84,.14); background: #fff; border-radius: 9px; padding: 6px 4px; font: inherit; font-size: 12px; font-weight: 650; color: var(--dim); cursor: pointer; white-space: nowrap; }
+.d10-out:hover { border-color: var(--accent); color: var(--accent-ink); }
+.d10-out.reach { color: #15703f; }
+.d10-out:focus-visible, .d10-sm:focus-visible, .d10-t:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.d10-noteln { width: 100%; box-sizing: border-box; padding: 6px 9px; border: 1px solid rgba(18,72,84,.14); border-radius: 9px; font: inherit; font-size: 12.5px; background: #fff; color: var(--ink); }
+.d10-row2 { display: flex; gap: 6px; justify-content: flex-end; }
+.d10-sm { border: 0; background: none; font: inherit; font-size: 11.5px; color: var(--mut); cursor: pointer; padding: 2px 4px; border-radius: 6px; }
+.d10-sm:hover { color: var(--accent-ink); }
+.d10-st { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 750; }
+.d10-st small { font-weight: 500; color: var(--mut); font-size: 11.5px; }
+.d10-stnote { font-size: 12.5px; color: var(--dim); white-space: pre-wrap; background: rgba(255,255,255,.7); border-radius: 8px; padding: 5px 8px; }
+.d10-q { font-size: 17px; font-weight: 800; margin-bottom: 10px; }
+.d10-seg { display: inline-flex; background: rgba(18,72,84,.06); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
+.d10-seg button { border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 650; color: var(--mut); padding: 5px 12px; border-radius: 8px; cursor: pointer; }
+.d10-seg button[aria-pressed="true"] { background: #fff; color: var(--accent-ink); box-shadow: 0 1px 2px rgba(14,70,82,.12); }
+.d10-targets { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.d10-t { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 11px 13px; border-radius: 13px; border: 1px solid rgba(18,72,84,.14);
+  background: rgba(255,255,255,.75); font: inherit; text-align: left; cursor: pointer; color: var(--ink); }
+.d10-t b { font-size: 13.5px; }
+.d10-t small { font-size: 11.5px; color: var(--mut); }
+.d10-t .ic { font-size: 16px; }
+.d10-t[aria-pressed="true"] { border-color: var(--accent); background: rgba(36,191,205,.12); box-shadow: inset 0 0 0 1px var(--accent); }
+.d10-t[aria-pressed="true"] small { color: var(--accent-ink); }
+.d10-t:disabled { opacity: .45; cursor: default; }
+.d10-filters { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 14px; font-size: 12.5px; color: var(--dim); }
+.d10-filters label { display: inline-flex; align-items: center; gap: 6px; }
+.d10-prev { margin-top: 14px; border-top: 1px solid rgba(18,72,84,.08); padding-top: 10px; }
+.d10-prev-h { font-size: 12.5px; color: var(--mut); margin-bottom: 6px; }
+.d10-prev ol { margin: 0; padding-left: 22px; font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.d10-prev li small { color: var(--mut); margin-left: 6px; }
+.d10-go { display: flex; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+.d10-go .btn-primary { padding: 9px 18px; }
+.d10-hist { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.d10-hd { padding: 8px 9px; border-radius: 11px; background: rgba(255,255,255,.6); border: 1px solid rgba(18,72,84,.08); font-size: 11.5px; color: var(--mut); }
+.d10-hd b { display: block; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.d10-hd.today { border-color: var(--accent); }
+@media (max-width: 760px) { .d10-item { grid-template-columns: 24px minmax(0, 1fr); } .d10-act { grid-column: 1 / -1; } }
 </style>
 </head>
 <body>
@@ -2059,39 +2226,69 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
       <button class="nav-back" id="navFwd" title="Forward" disabled aria-label="Go forward">→</button>
     </div>
     <nav class="tabs" id="tabsBar">
-      <div class="nav-group" aria-hidden="true">Sales</div>
-      <button class="tab-btn active" data-tab="overview">Sales Overview</button>
-      <button class="tab-btn" data-tab="sales">Sales Hub</button>
-      <div class="nav-group" aria-hidden="true">Doctors</div>
-      <button class="tab-btn" data-tab="docgrid">Doctor Grid</button>
-      <button class="tab-btn" data-tab="golden">Golden List</button>
-      <button class="tab-btn" data-tab="silver">Silver List</button>
-      <button class="tab-btn" data-tab="docdetail">Doctor Detail</button>
-      <div class="nav-group" aria-hidden="true">Products</div>
-      <button class="tab-btn" data-tab="prodgrid">Product Grid</button>
-      <button class="tab-btn" data-tab="proddetail">Product Detail</button>
-      <button class="tab-btn" data-tab="remakes">Remakes</button>
-      <button class="tab-btn" data-tab="holds">Holds</button>
-      <div class="nav-group" aria-hidden="true">Field</div>
-      <button class="tab-btn" data-tab="svgrid">Sales Visits</button>
-      <button class="tab-btn" data-tab="svdetail">Sales Visit Detail</button>
-      <button class="tab-btn" data-tab="repprog">Rep Progress</button>
-      <div class="nav-group" aria-hidden="true">Clients</div>
-      <button class="tab-btn" data-tab="status">Retention</button>
-      <button class="tab-btn" data-tab="churn">Churn</button>
-      <button class="tab-btn" data-tab="crosssell">Cross Selling</button>
-      <button class="tab-btn" data-tab="funnel">Sales Funnel</button>
-      <button class="tab-btn" data-tab="timeline">Client Timeline</button>
-      <button class="tab-btn" data-tab="map">State Map</button>
-      <button class="tab-btn" data-tab="prospects">Prospect Map</button>
-      <button class="tab-btn" data-tab="coach">Coach</button>
-      <div class="nav-group" aria-hidden="true">Production</div>
-      <button class="tab-btn" data-tab="daily">Daily Report</button>
-      <button class="tab-btn" data-tab="empgrid">Employee Grid</button>
-      <button class="tab-btn" data-tab="empdetail">Employee Detail</button>
-      <div class="nav-group" aria-hidden="true">Admin</div>
-      <button class="tab-btn" data-tab="reports">Reports</button>
-      <button class="tab-btn" data-tab="bridge">Salesly Bridge</button>
+      <div class="nav-sec" data-sec="sales">
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-sales"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Sales</span><span class="nav-gn">3</span></button>
+        <div class="nav-items" id="nav-sales" role="group" aria-label="Sales"><div class="nav-items-in">
+          <button class="tab-btn active" data-tab="overview">Sales Overview</button>
+          <button class="tab-btn" data-tab="sales">Sales Hub</button>
+          <button class="tab-btn" data-tab="daily10">Daily 10</button>
+        </div></div>
+      </div>
+      <div class="nav-sec" data-sec="doctors">
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-doctors"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Doctors</span><span class="nav-gn">4</span></button>
+        <div class="nav-items" id="nav-doctors" role="group" aria-label="Doctors"><div class="nav-items-in">
+          <button class="tab-btn" data-tab="docgrid">Doctor Grid</button>
+          <button class="tab-btn" data-tab="golden">Golden List</button>
+          <button class="tab-btn" data-tab="silver">Silver List</button>
+          <button class="tab-btn" data-tab="docdetail">Doctor Detail</button>
+        </div></div>
+      </div>
+      <div class="nav-sec" data-sec="products">
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-products"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Products</span><span class="nav-gn">4</span></button>
+        <div class="nav-items" id="nav-products" role="group" aria-label="Products"><div class="nav-items-in">
+          <button class="tab-btn" data-tab="prodgrid">Product Grid</button>
+          <button class="tab-btn" data-tab="proddetail">Product Detail</button>
+          <button class="tab-btn" data-tab="remakes">Remakes</button>
+          <button class="tab-btn" data-tab="holds">Holds</button>
+        </div></div>
+      </div>
+      <div class="nav-sec" data-sec="field">
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-field"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Field</span><span class="nav-gn">3</span></button>
+        <div class="nav-items" id="nav-field" role="group" aria-label="Field"><div class="nav-items-in">
+          <button class="tab-btn" data-tab="svgrid">Sales Visits</button>
+          <button class="tab-btn" data-tab="svdetail">Sales Visit Detail</button>
+          <button class="tab-btn" data-tab="repprog">Rep Progress</button>
+        </div></div>
+      </div>
+      <div class="nav-sec" data-sec="clients">
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-clients"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Clients</span><span class="nav-gn">9</span></button>
+        <div class="nav-items" id="nav-clients" role="group" aria-label="Clients"><div class="nav-items-in">
+          <button class="tab-btn" data-tab="status">Retention</button>
+          <button class="tab-btn" data-tab="churn">Churn</button>
+          <button class="tab-btn" data-tab="issues">Client Issues</button>
+          <button class="tab-btn" data-tab="crosssell">Cross Selling</button>
+          <button class="tab-btn" data-tab="funnel">Sales Funnel</button>
+          <button class="tab-btn" data-tab="timeline">Client Timeline</button>
+          <button class="tab-btn" data-tab="map">State Map</button>
+          <button class="tab-btn" data-tab="prospects">Prospect Map</button>
+          <button class="tab-btn" data-tab="coach">Coach</button>
+        </div></div>
+      </div>
+      <div class="nav-sec" data-sec="production">
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-production"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Production</span><span class="nav-gn">3</span></button>
+        <div class="nav-items" id="nav-production" role="group" aria-label="Production"><div class="nav-items-in">
+          <button class="tab-btn" data-tab="daily">Daily Report</button>
+          <button class="tab-btn" data-tab="empgrid">Employee Grid</button>
+          <button class="tab-btn" data-tab="empdetail">Employee Detail</button>
+        </div></div>
+      </div>
+      <div class="nav-sec" data-sec="admin">
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-admin"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Admin</span><span class="nav-gn">2</span></button>
+        <div class="nav-items" id="nav-admin" role="group" aria-label="Admin"><div class="nav-items-in">
+          <button class="tab-btn" data-tab="reports">Reports</button>
+          <button class="tab-btn" data-tab="bridge">Salesly Bridge</button>
+        </div></div>
+      </div>
     </nav>
     <div class="sidebar-foot"><span>View</span><div class="view-toggle" role="group" aria-label="Layout"><button type="button" data-view="auto" aria-pressed="true">Auto</button><button type="button" data-view="mobile" aria-pressed="false">Phone</button><button type="button" data-view="desktop" aria-pressed="false">Desktop</button></div></div>
   </aside>
@@ -2163,6 +2360,8 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
     <div class="tab-panel" id="panel-map"></div>
     <div class="tab-panel" id="panel-daily"></div>
     <div class="tab-panel" id="panel-holds"></div>
+    <div class="tab-panel" id="panel-daily10"></div>
+    <div class="tab-panel" id="panel-issues"></div>
   </div>
 </div>
 
@@ -2790,7 +2989,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL128 · 2026-12-11';
+const BUILD_ID = 'DL129 · 2026-12-11';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -5443,6 +5642,7 @@ function switchTab(tab) {
   // Leaving the current view (tab or modal) — record it so Back can return.
   navPush({ ...NAV_CURRENT });
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  navSync(tab);   // DL129: the tab's sidebar group opens
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
   UI.switching = true; try { renderTab(tab); } finally { UI.switching = false; }
   uiReveal(document.getElementById('panel-' + tab)); uiMobileSync();   // DL99
@@ -5454,7 +5654,7 @@ function switchTab(tab) {
 /* Detail tabs depend on the current selection, so they must re-render on every
    visit — never serve them from the rendered-cache. */
 const ALWAYS_RENDER = { docdetail: 1, proddetail: 1, bridge: 1, reports: 1, prospects: 1, queue: 1,
-                        empgrid: 1, empdetail: 1, svgrid: 1, svdetail: 1, repprog: 1, coach: 1, crosssell: 1, funnel: 1, daily: 1, holds: 1 };
+                        empgrid: 1, empdetail: 1, svgrid: 1, svdetail: 1, repprog: 1, coach: 1, crosssell: 1, funnel: 1, daily: 1, holds: 1, daily10: 1, issues: 1 };
 
 function renderTab(tab, force) {
   if (!force && !ALWAYS_RENDER[tab] && APP.rendered[tab]) return;
@@ -5487,6 +5687,8 @@ function renderTab(tab, force) {
     case 'map':       renderMap(); break;
     case 'daily':     renderDailyTab(); break;   // DL114
     case 'holds':     renderHolds(); break;      // DL115
+    case 'daily10':   renderDaily10(); break;    // DL129
+    case 'issues':    renderIssues(); break;     // DL129
   }
   if (!UI.switching) {   // DL99: first appearance gets the entrance; later re-draws a soft fade
     const panel = document.getElementById('panel-' + tab);
@@ -5921,6 +6123,8 @@ function funOpenClient(id) {
       <div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">${ts.map(t => `<span style="padding:2px 4px 2px 9px;border-radius:11px;font-size:12px;background:#0f8b9922;color:#0b616b;border:1px solid #0f8b9944">${esc(t)} <button class="funTagX" data-t="${esc(t)}" ${can ? '' : 'disabled'} style="border:none;background:none;cursor:pointer;color:#0b616b" title="Remove">✕</button></span>`).join('') || '<span style="font-size:12px;color:var(--mut)">No tags yet.</span>'}</div>
       <div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">${sugg.slice(0, 14).map(t => `<button class="funTagAdd" data-t="${esc(t)}" ${can ? '' : 'disabled'} style="border:1px dashed var(--line,#c5d3d8);background:none;border-radius:11px;padding:1px 9px;font-size:11.5px;cursor:pointer;color:var(--mut)">+ ${esc(t)}</button>`).join('')}</div>
       <div style="display:flex;gap:6px;margin-top:8px"><input id="funTagNew" maxlength="40" placeholder="New tag…" ${can ? '' : 'disabled'} style="flex:1;padding:5px 8px;border:1px solid var(--line,#d9e3e6);border-radius:8px;font-size:12.5px"><button id="funTagNewBtn" class="btn-text" ${can ? '' : 'disabled'}>Add tag</button></div>
+      <div style="margin:16px 0 6px;font-size:12px;font-weight:700">Why they sent less</div>
+      <div class="iss-dd" style="margin-top:0">${issList(id).length ? issChipsHTML(id) : '<span>No reasons tagged.</span>'}${issBtnHTML(id, issList(id).length ? '✎ Change reasons' : '＋ Tag reasons')}</div>
       <div style="margin:16px 0 6px;font-size:12px;font-weight:700">Notes</div>
       <textarea id="funNoteTxt" rows="3" maxlength="4000" placeholder="Add a note — a call, a visit, what they need…" ${can ? '' : 'disabled'} style="width:100%;box-sizing:border-box;padding:7px 9px;border:1px solid var(--line,#d9e3e6);border-radius:8px;font:inherit;font-size:13px"></textarea>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span id="funMMsg" style="font-size:12px;color:${msg && msg.err ? 'var(--red,#c2362f)' : 'var(--mut)'}">${msg ? esc(msg.text) : ''}</span><button id="funNoteAdd" class="btn-primary" ${can ? '' : 'disabled'} style="padding:6px 14px">Add note</button></div>
@@ -5957,6 +6161,662 @@ function funOpenClient(id) {
   }
   paint();
   if (!FUN.meta.loaded) funLoadMeta().then(() => paint());
+  if (!ISS.loaded) issLoad().then(() => { if (m.isConnected) paint(); });   // DL129
+}
+
+/* ══ DL129: the sidebar's groups open and close ═════════════════════════════════
+   One group open at a time — Sales opens to Sales Overview, Sales Hub and Daily 10, and so on. The group
+   of the tab on screen opens by itself (a link to Doctor Detail opens Doctors); its header stays tinted
+   if it's closed by hand, so you can always see where you are. */
+const NAV_KEY = 'dash_nav_open_v1';
+const navSecOf = tab => { const b = document.querySelector('#tabsBar .tab-btn[data-tab="' + tab + '"]'); return b ? b.closest('.nav-sec') : null; };
+function navSetOpen(sec, open) {
+  if (!sec) return;
+  sec.classList.toggle('closed', !open);
+  const h = sec.querySelector('.nav-group'), it = sec.querySelector('.nav-items');
+  if (h) h.setAttribute('aria-expanded', String(open));
+  if (it) { if (open) it.removeAttribute('inert'); else it.setAttribute('inert', ''); }
+}
+function navOpenOnly(sec, save) {
+  document.querySelectorAll('#tabsBar .nav-sec').forEach(s => navSetOpen(s, s === sec));
+  if (save) { try { localStorage.setItem(NAV_KEY, sec ? sec.dataset.sec : ''); } catch (e) {} }
+}
+function navSync(tab) {
+  const sec = navSecOf(tab); if (!sec) return;
+  document.querySelectorAll('#tabsBar .nav-sec').forEach(s => s.classList.toggle('has-active', s === sec));
+  if (sec.classList.contains('closed')) navOpenOnly(sec, true);
+}
+function navInit() {
+  const bar = document.getElementById('tabsBar'); if (!bar || bar.dataset.navInit) return; bar.dataset.navInit = '1';
+  const act = bar.querySelector('.tab-btn.active'), sec = act ? act.closest('.nav-sec') : bar.querySelector('.nav-sec');
+  navOpenOnly(sec, false); if (sec) sec.classList.add('has-active');
+  bar.querySelectorAll('.nav-group').forEach(h => h.addEventListener('click', () => {
+    const s = h.closest('.nav-sec');
+    if (s.classList.contains('closed')) navOpenOnly(s, true); else { navSetOpen(s, false); try { localStorage.setItem(NAV_KEY, ''); } catch (e) {} }
+  }));
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navInit); else navInit();
+
+/* ══ DL129: WHY A DOCTOR SENT LESS — reasons tagged on each doctor ═══════════════
+   A checkbox list per doctor (public.client_issues): Poor Customer Service, Shipping, Remakes, Turnaround
+   Times, Product Based (+ which products), and any reason an admin adds (public.issue_tags). One doctor can
+   have one reason or several — the Client Issues tab counts both. Every change is kept with who made it
+   (public.client_issue_log). Daily 10, Doctor Detail, Churn and the Sales Funnel open the same checklist. */
+const ISS_PRESETS = ['Poor Customer Service', 'Shipping', 'Remakes', 'Turnaround Times', 'Product Based'];
+const ISS_PROD = 'Product Based';
+const ISS_CLS = { 'Poor Customer Service': 'ic-svc', 'Shipping': 'ic-ship', 'Remakes': 'ic-rmk', 'Turnaround Times': 'ic-tat', 'Product Based': 'ic-prod' };
+const ISS = { loaded: false, loading: null, err: '', map: new Map(), tags: ISS_PRESETS.slice() };
+const issCls = t => ISS_CLS[t] || '';
+const issOf = id => ISS.map.get(id) || null;
+const issList = id => { const r = issOf(id); return r && Array.isArray(r.issues) ? r.issues : []; };
+function issErrText(e) {
+  const m = String((e && e.message) || e || '');
+  if (/does not exist|could not find the table|schema cache|PGRST205|42P01/i.test(m + ' ' + ((e && e.code) || ''))) return 'Reasons aren’t switched on in the database yet — they will be after today’s database update.';
+  return (typeof pgIsAuthError === 'function' && pgIsAuthError(e)) ? PG_SESSION_MSG : 'Reasons could not be loaded: ' + m;
+}
+async function issLoad(force) {
+  if (ISS.loading) return ISS.loading;
+  if (ISS.loaded && !force) return;
+  ISS.loading = (async () => {
+    try {
+      const db = pgClient();
+      if (!db || !(await pgSessionValid())) { ISS.err = 'Sign in (🔗 Salesly Bridge) to see and tag reasons.'; return; }
+      const [t, c] = await Promise.all([
+        db.from('issue_tags').select('label,preset,sort,active').order('sort').order('label'),
+        db.from('client_issues').select('dr_id,dr_name,practice,state,dental_group,issues,products,first_tagged_at,updated_at,updated_by_name')]);
+      if (t.error || c.error) { ISS.err = issErrText(t.error || c.error); return; }
+      const tags = (t.data || []).filter(x => x.active !== false).map(x => x.label);
+      ISS.tags = tags.length ? tags : ISS_PRESETS.slice();
+      ISS.map = new Map((c.data || []).map(r => [r.dr_id, r]));
+      ISS.loaded = true; ISS.err = '';
+    } catch (e) { ISS.err = issErrText(e); }
+  })();
+  try { await ISS.loading; } finally { ISS.loading = null; }
+}
+// the reasons as chips (Product Based names its product, or how many)
+function issChipsHTML(id) {
+  const r = issOf(id); if (!r || !r.issues || !r.issues.length) return '';
+  const ps = r.products || [];
+  return '<span class="iss-chips">' + r.issues.map(t => {
+    const pb = t === ISS_PROD && ps.length, tip = pb ? t + ': ' + ps.join(', ') : t;
+    return `<span class="iss-chip ${issCls(t)}" title="${esc(tip)}">${esc(t)}${pb ? ' · ' + esc(ps.length === 1 ? ps[0] : ps.length + ' products') : ''}</span>`;
+  }).join('') + '</span>';
+}
+// a small "Reasons" button (opens the checklist) — read-only for view-only logins
+const issBtnHTML = (id, label) => `<button type="button" class="iss-btn" data-iss-open="${esc(id)}" title="Why they sent less — tick the reasons">${esc(label || (issList(id).length ? '✎ Reasons' : '＋ Reasons'))}</button>`;
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest && e.target.closest('[data-iss-open]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation(); issOpen(b.getAttribute('data-iss-open'));
+});
+
+/* Every doctor in the data, once: their latest practice, place, group and contact; revenue over the last
+   12 months; and what they send (for the product picker). Full history — the date range doesn't apply. */
+function docDir() {
+  if (APP.derived && APP.derived._docDir) return APP.derived._docDir;
+  const md = liveMaxDate(), y1 = md ? +md - 365 * 864e5 : 0, m = new Map();
+  for (const r of (APP.raw || [])) {
+    if (!r || !r.drId) continue;
+    let d = m.get(r.drId);
+    if (!d) { d = { id: r.drId, name: r.drName || '(unknown)', practice: '', city: '', state: '', group: '', phone: '', email: '', at: null, last: null, rev12: 0, prods: new Map() }; m.set(r.drId, d); }
+    if (r.anchorDate && (!d.at || r.anchorDate >= d.at)) {
+      d.at = r.anchorDate; d.name = r.drName || d.name; d.practice = r.practice || d.practice; d.city = r.city || d.city;
+      d.state = r.stateAbbr || r.state || d.state; d.group = r.group || d.group; if (r.phone) d.phone = r.phone; if (r.email) d.email = r.email;
+    }
+    if (r.caseKey && r.anchorDate && !liveSkips(r) && (!d.last || r.anchorDate > d.last)) d.last = r.anchorDate;
+    if (r.anchorDate && +r.anchorDate >= y1) d.rev12 += r.netCost || 0;
+    if (r.product) d.prods.set(r.product, (d.prods.get(r.product) || 0) + (r.netCost || 0));
+  }
+  if (LIVE.byDr.size) m.forEach((d, id) => { const ds = liveDays(id); if (ds.length) { const l = new Date(ds[ds.length - 1]); if (!d.last || l > d.last) d.last = l; } });
+  if (APP.derived) APP.derived._docDir = m;
+  return m;
+}
+// every product, the biggest sellers first
+function issProducts() {
+  if (APP.derived && APP.derived._issProds) return APP.derived._issProds;
+  const m = new Map(); for (const r of (APP.raw || [])) if (r && r.product) m.set(r.product, (m.get(r.product) || 0) + (r.netCost || 0));
+  const out = [...m.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  if (APP.derived) APP.derived._issProds = out;
+  return out;
+}
+function issRerender(id) {
+  const fm = document.getElementById('funModal'); if (id && fm && fm.querySelector('#funNoteTxt')) funOpenClient(id);   // the Sales Funnel's notes & tags panel
+  const a = document.querySelector('#tabsBar .tab-btn.active'), t = a && a.dataset.tab;
+  if (t === 'issues' || t === 'daily10' || t === 'docdetail') renderTab(t, true);
+  else if (t === 'churn' && typeof chPaintDay === 'function') chPaintDay();
+}
+
+// ── the checklist for one doctor ──
+function issOpen(id) {
+  if (!id) return;
+  const D = docDir().get(id) || { id, name: '(unknown doctor)', practice: '', city: '', state: '', group: '', last: null, rev12: 0, prods: new Map() };
+  document.getElementById('issModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'issModal'; ov.className = 'iss-ov';
+  const prevFocus = document.activeElement;
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (e) {} };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+  document.addEventListener('keydown', onKey, true);
+  ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
+  document.body.appendChild(ov);
+  const ro = secViewOnly();
+  let sel = new Set(issList(id)), prods = new Set((issOf(id) || {}).products || []), q = '', busy = false;
+  const mine = [...D.prods.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  const paint = msg => {
+    const rec = issOf(id), can = ISS.loaded && !ISS.err && !ro;
+    const tags = ISS.tags.concat([...sel].filter(t => !ISS.tags.includes(t)));
+    const where = [D.practice, [D.city, D.state].filter(Boolean).join(', '), D.group && D.group !== 'Independent' ? D.group : ''].filter(Boolean).join(' · ');
+    const sub = [where, D.last ? 'last case ' + fmtDateShort(D.last) : '', D.rev12 ? fmtUSD(D.rev12) + ' in the last 12 months' : ''].filter(Boolean).join(' · ');
+    const hist = rec && rec.updated_at ? `${rec.first_tagged_at ? 'First tagged ' + fmtDateShort(new Date(rec.first_tagged_at)) + ' · ' : ''}last changed ${fmtDateShort(new Date(rec.updated_at))}${rec.updated_by_name ? ' by ' + rec.updated_by_name : ''}` : '';
+    ov.innerHTML = `<div class="iss-box" role="dialog" aria-modal="true" aria-labelledby="issTitle">
+      <div class="iss-head"><div><div class="iss-name" id="issTitle">${goldMark(id)}${esc(D.name)}</div><div class="iss-sub">${esc(sub)}</div></div>
+        <button type="button" class="iss-x" id="issClose" aria-label="Close">✕</button></div>
+      ${ISS.err ? `<div class="iss-warn">${esc(ISS.err)}</div>` : !ISS.loaded ? '<div class="iss-warn">Loading the reasons…</div>' : ''}
+      <div class="iss-q">Why are they sending less?<span>Tick every reason that applies.</span></div>
+      <div class="iss-opts">${tags.map(t => `<label class="iss-opt${sel.has(t) ? ' on' : ''}${can ? '' : ' dis'}"><input type="checkbox" data-t="${esc(t)}" ${sel.has(t) ? 'checked' : ''} ${can ? '' : 'disabled'}><span>${esc(t)}</span></label>`).join('')}</div>
+      ${can ? `<div class="iss-add"><input id="issNew" maxlength="40" placeholder="Another reason…" aria-label="Another reason"><button type="button" class="btn-text" id="issNewBtn">Add reason</button></div>` : ''}
+      <div class="iss-prod" id="issProd" ${sel.has(ISS_PROD) ? '' : 'hidden'}>
+        <div class="iss-pq">Which products?</div>
+        <div class="iss-psel" id="issPSel"></div>
+        ${can ? `<input class="iss-psearch" id="issPSearch" type="search" placeholder="Search products…" aria-label="Search products" value="${esc(q)}">
+        <div class="iss-plist" id="issPList"></div>` : ''}
+      </div>
+      ${can ? `<label class="iss-note"><span class="iss-nl">Note <span>· optional — added to their notes</span></span><textarea id="issNote" rows="2" maxlength="2000" placeholder="What did they say?"></textarea></label>` : ''}
+      <div class="iss-foot"><span class="iss-msg${msg && msg.err ? ' err' : ''}" id="issMsg">${esc(msg ? msg.text : hist)}</span>
+        <button type="button" class="btn-text" id="issCancel">${can ? 'Cancel' : 'Close'}</button>${can ? '<button type="button" class="btn-primary" id="issSave">Save reasons</button>' : ''}</div>
+    </div>`;
+    ov.querySelector('#issClose').onclick = close; ov.querySelector('#issCancel').onclick = close;
+    ov.querySelectorAll('.iss-opt input').forEach(cb => cb.onchange = () => {
+      const t = cb.dataset.t; if (cb.checked) sel.add(t); else sel.delete(t);
+      cb.closest('.iss-opt').classList.toggle('on', cb.checked);
+      if (t === ISS_PROD) { ov.querySelector('#issProd').hidden = !cb.checked; if (cb.checked) { const s = ov.querySelector('#issPSearch'); if (s) s.focus(); } }
+    });
+    const nb = ov.querySelector('#issNewBtn'); if (nb) { nb.onclick = addReason; ov.querySelector('#issNew').onkeydown = ev => { if (ev.key === 'Enter') { ev.preventDefault(); addReason(); } }; }
+    const ps = ov.querySelector('#issPSearch'); if (ps) ps.oninput = () => { q = ps.value; paintProds(); };
+    const sv = ov.querySelector('#issSave'); if (sv) sv.onclick = save;
+    paintProds();
+    const first = ov.querySelector('.iss-opt input:not([disabled])') || ov.querySelector('#issClose'); if (first && !msg) first.focus();
+  };
+  const paintProds = () => {
+    const ps = ov.querySelector('#issPSel'); if (!ps) return;
+    const can = ISS.loaded && !ISS.err && !ro;
+    ps.innerHTML = prods.size ? [...prods].map(p => `<span class="iss-chip ic-prod">${esc(p)}${can ? `<button type="button" data-p="${esc(p)}" aria-label="Remove ${esc(p)}">✕</button>` : ''}</span>`).join('')
+      : '<span style="font-size:12px;color:var(--mut)">No product picked yet.</span>';
+    ps.querySelectorAll('button[data-p]').forEach(b => b.onclick = () => { prods.delete(b.dataset.p); paintProds(); });
+    const pl = ov.querySelector('#issPList'); if (!pl) return;
+    const needle = q.trim().toLowerCase(), mineSet = new Set(mine);
+    const all = mine.concat(issProducts().filter(p => !mineSet.has(p)));
+    const hits = (needle ? all.filter(p => p.toLowerCase().includes(needle)) : all).slice(0, 80);
+    pl.innerHTML = hits.length ? hits.map(p => `<label class="iss-prow"><input type="checkbox" data-p="${esc(p)}" ${prods.has(p) ? 'checked' : ''}><span>${esc(p)}</span>${mineSet.has(p) ? '<small>they send this</small>' : ''}</label>`).join('')
+      : `<div class="iss-pnone">No product matches “${esc(q)}”.</div>`;
+    pl.querySelectorAll('input[data-p]').forEach(cb => cb.onchange = () => { if (cb.checked) prods.add(cb.dataset.p); else prods.delete(cb.dataset.p); paintProds(); });
+  };
+  const say = (text, err) => { const m = ov.querySelector('#issMsg'); if (m) { m.textContent = text; m.classList.toggle('err', !!err); } };
+  async function addReason() {
+    const inp = ov.querySelector('#issNew'), v = (inp.value || '').trim().replace(/\s+/g, ' ').slice(0, 40); if (!v) return;
+    const have = ISS.tags.find(t => t.toLowerCase() === v.toLowerCase());
+    if (have) { sel.add(have); inp.value = ''; paint(); return; }
+    const { error } = await pgClient().from('issue_tags').insert({ label: v, preset: false, sort: 100 });
+    if (error && !/duplicate|23505/i.test(error.message + (error.code || ''))) { say('Could not add the reason: ' + error.message, true); return; }
+    ISS.tags.push(v); sel.add(v); paint({ text: '“' + v + '” added — everyone sees it in the list now.' });
+  }
+  async function save() {
+    if (busy) return; busy = true;
+    const issues = ISS.tags.filter(t => sel.has(t)).concat([...sel].filter(t => !ISS.tags.includes(t)));
+    const products = sel.has(ISS_PROD) ? [...prods] : [];
+    const note = ((ov.querySelector('#issNote') || {}).value || '').trim();
+    if (sel.has(ISS_PROD) && !products.length) { busy = false; say('Pick at least one product for “Product Based”, or untick it.', true); return; }
+    say('Saving…');
+    const db = pgClient();
+    const row = { dr_id: id, dr_name: D.name, practice: D.practice || null, state: D.state || null, dental_group: D.group || null, issues, products };
+    const { data, error } = await db.from('client_issues').upsert(row, { onConflict: 'dr_id' }).select('dr_id,dr_name,practice,state,dental_group,issues,products,first_tagged_at,updated_at,updated_by_name').single();
+    if (error) { busy = false; say(issErrText(error).replace('Reasons could not be loaded', 'Could not save'), true); return; }
+    ISS.map.set(id, data);
+    if (note) {
+      const txt = (issues.length ? 'Reasons: ' + issues.join(', ') + (products.length ? ' (' + products.join(', ') + ')' : '') + '\n' : '') + note;
+      const n = await db.from('client_notes').insert({ dr_id: id, dr_name: D.name, practice: D.practice || '', note: txt }).select('id,dr_id,note,created_at,created_by_email').single();
+      if (!n.error && typeof FUN !== 'undefined' && FUN.meta && FUN.meta.loaded) FUN.meta.notes.set(id, [n.data].concat(funNotesOf(id)));
+    }
+    busy = false; close(); toast(issues.length ? 'Reasons saved' : 'Reasons cleared'); issRerender(id);
+  }
+  paint();
+  if (!ISS.loaded) issLoad().then(() => { if (ov.isConnected) { sel = new Set(issList(id)); prods = new Set((issOf(id) || {}).products || []); paint(); } });
+}
+// Doctor Detail: the doctor's reasons under their name
+function issDDHTML(id) {
+  if (!id) return '';
+  if (!ISS.loaded) { if (!ISS.loading && !ISS.err) issLoad().then(() => { const el = document.getElementById('ddIssues'); if (el && APP.selectedDoctorId === id) el.innerHTML = issDDInner(id); }); return `<div class="iss-dd" id="ddIssues">${issDDInner(id)}</div>`; }
+  return `<div class="iss-dd" id="ddIssues">${issDDInner(id)}</div>`;
+}
+function issDDInner(id) {
+  const has = issList(id).length;
+  return `<span>Why they sent less:</span>${has ? issChipsHTML(id) : '<span>no reasons tagged</span>'}${issBtnHTML(id, has ? (secViewOnly() ? 'View' : '✎ Change') : (secViewOnly() ? '' : '＋ Tag reasons'))}`;
+}
+
+/* ── the Client Issues tab: the reasons across doctors, one reason or several, and who ── */
+const ISSV = { list: 'all', state: '', group: '', only: null, lim: 60 };
+function issRows() {
+  const dir = docDir(), Q = quietInfo();
+  const out = [];
+  ISS.map.forEach((r, id) => {
+    if (!r.issues || !r.issues.length) return;
+    const d = dir.get(id) || {}, q = Q.get(id), t = trendOf(id);
+    out.push({ id, name: d.name || r.dr_name || '(unknown)', practice: d.practice || r.practice || '', city: d.city || '', state: d.state || r.state || '', group: d.group || r.dental_group || '',
+               list: isGolden(id) ? 'golden' : isSilver(id) ? 'silver' : '', issues: r.issues, products: r.products || [], last: d.last || (q && q.last) || null,
+               bd: q ? q.bd : null, rev12: d.rev12 || 0, t, first: r.first_tagged_at ? new Date(r.first_tagged_at) : null, upd: r.updated_at ? new Date(r.updated_at) : null, by: r.updated_by_name || '' });
+  });
+  return out;
+}
+function issStatusTxt(bd) { return bd == null ? '—' : bd >= 21 ? 'Inactive' : bd >= 15 ? 'Falloff' : bd >= 10 ? 'Quiet' : 'Active'; }
+function renderIssues() {
+  const el = document.getElementById('panel-issues'); if (!el) return;
+  const head = sub => `<div class="section-header"><div><div class="section-title">Client Issues</div><div class="section-sub">${sub}</div></div>
+      <div class="section-actions"><button class="btn-text" id="issRefresh" title="Load the reasons again">↻ Refresh</button><button class="btn-text" id="issCSV">⬇ Export CSV</button></div></div>`;
+  const bind = () => {
+    const r = document.getElementById('issRefresh'); if (r) r.onclick = () => { ISS.loaded = false; ISS.err = ''; issLoad(true).then(renderIssues); renderIssues(); };
+    const c = document.getElementById('issCSV'); if (c) c.onclick = issExport;
+  };
+  if (!APP.raw || !APP.raw.length) { el.innerHTML = head('Why doctors sent less, from the reasons tagged on each one') + '<div class="empty-state">Load data first.</div>'; return; }
+  if (!ISS.loaded) {
+    el.innerHTML = head('Why doctors sent less, from the reasons tagged on each one') + `<div class="empty-state">${ISS.err ? esc(ISS.err) : 'Loading the reasons…'}</div>`; bind();
+    if (!ISS.err && !ISS.loading) issLoad().then(() => { if (document.getElementById('panel-issues').classList.contains('active')) renderIssues(); });
+    return;
+  }
+  const all = issRows();
+  const states = [...new Set(all.map(r => r.state).filter(Boolean))].sort(), groups = [...new Set(all.map(r => r.group).filter(Boolean))].sort();
+  const pass = r => (ISSV.list === 'all' || r.list === ISSV.list || (ISSV.list === 'gs' && r.list)) && (!ISSV.state || r.state === ISSV.state) && (!ISSV.group || r.group === ISSV.group);
+  const R = all.filter(pass), shown = ISSV.only ? R.filter(r => r.issues.includes(ISSV.only)) : R;
+  const n = R.length, one = R.filter(r => r.issues.length === 1).length, sev = n - one;
+  const byTag = new Map(); R.forEach(r => r.issues.forEach(t => { const x = byTag.get(t) || { n: 0, solo: 0, rev: 0 }; x.n++; if (r.issues.length === 1) x.solo++; x.rev += r.rev12; byTag.set(t, x); }));
+  const tagsSorted = [...byTag.entries()].sort((a, b) => b[1].n - a[1].n || a[0].localeCompare(b[0]));
+  const top = tagsSorted[0], maxN = top ? top[1].n : 1;
+  const counts = [1, 2, 3].map(k => R.filter(r => k === 3 ? r.issues.length >= 3 : r.issues.length === k).length);
+  const pairs = new Map(); R.forEach(r => { const s = r.issues.slice().sort(); for (let i = 0; i < s.length; i++) for (let j = i + 1; j < s.length; j++) { const k = s[i] + ' + ' + s[j]; pairs.set(k, (pairs.get(k) || 0) + 1); } });
+  const prodN = new Map(); R.forEach(r => r.products.forEach(p => prodN.set(p, (prodN.get(p) || 0) + 1)));
+  const kpi = (label, value, sub) => `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub || ''}</div></div>`;
+  const sel = (id, opts, cur) => `<select class="gf-select" id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+  const bar = (label, x, max, right, attrs) => `<button type="button" class="iss-bar${attrs && attrs.on ? ' on' : ''}" ${attrs && attrs.t ? `data-t="${esc(attrs.t)}"` : 'disabled'}><span class="iss-bl">${label}</span><span class="iss-bt"><i style="width:${max ? Math.max(2, Math.round(x / max * 100)) : 0}%"></i></span><span class="iss-bv">${right}</span></button>`;
+  el.innerHTML = head(`Why doctors sent less, from the reasons tagged on each one · ${fmtN(all.length)} doctor${all.length === 1 ? '' : 's'} tagged · tag reasons from Daily 10, Doctor Detail, Churn or the Sales Funnel`) + `
+    <div class="card mb20"><div class="cs-acts" style="display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center">
+      <label class="coach-f"><span>Doctors</span>${sel('issList', [['all', 'Everyone tagged'], ['golden', '⭐ Golden List'], ['silver', '🥈 Silver List'], ['gs', 'Golden & Silver']], ISSV.list)}</label>
+      <label class="coach-f"><span>State</span>${sel('issState', [['', 'All states']].concat(states.map(s => [s, s])), ISSV.state)}</label>
+      <label class="coach-f"><span>Dental group</span>${sel('issGroup', [['', 'All groups']].concat(groups.map(g => [g, g])), ISSV.group)}</label>
+      ${ISSV.only ? `<span class="iss-chip ${issCls(ISSV.only)}">Only “${esc(ISSV.only)}” <button type="button" id="issOnlyX" style="border:0;background:none;cursor:pointer;color:inherit" aria-label="Show every reason">✕</button></span>` : ''}
+    </div></div>
+    <div class="rmk-kpis">
+      ${kpi('Doctors tagged', fmtN(n), n ? fmtUSD(R.reduce((t, r) => t + r.rev12, 0)) + ' in their last 12 months' : 'none yet')}
+      ${kpi('One reason', fmtN(one), n ? pct(one, n) + ' of tagged doctors' : '')}
+      ${kpi('Several reasons', fmtN(sev), n ? pct(sev, n) + ' — 2 or more at once' : '')}
+      ${kpi('Top reason', top ? esc(top[0]) : '—', top ? `${fmtN(top[1].n)} doctor${top[1].n === 1 ? '' : 's'} · ${pct(top[1].n, n)}` : '')}
+    </div>
+    ${n ? `<div class="iss-2col">
+      <div class="card"><div class="chart-title">Reasons <small class="text-mut">· doctors with each one · click one for its doctors</small></div>
+        <div class="iss-bars">${tagsSorted.map(([t, x]) => bar(`<span class="iss-chip ${issCls(t)}">${esc(t)}</span>`, x.n, maxN,
+          `${fmtN(x.n)} · ${pct(x.n, n)} <span class="text-mut">· ${x.solo ? 'their only reason for ' + fmtN(x.solo) : 'always with another'}</span>`, { t, on: ISSV.only === t })).join('')}</div></div>
+      <div class="card"><div class="chart-title">One reason or several</div>
+        <div class="iss-bars">${[['1 reason', counts[0]], ['2 reasons', counts[1]], ['3 or more', counts[2]]].map(([l, v]) => bar(esc(l), v, Math.max(...counts), `${fmtN(v)} · ${pct(v, n)}`)).join('')}</div>
+        ${pairs.size ? `<div class="chart-title" style="margin-top:16px">Reasons that come together</div>
+        <div class="iss-bars">${[...pairs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v], i, a) => bar(esc(k), v, a[0][1], fmtN(v) + ' doctor' + (v === 1 ? '' : 's'))).join('')}</div>` : ''}
+        ${prodN.size ? `<div class="chart-title" style="margin-top:16px">Products named</div>
+        <div class="iss-bars">${[...prodN.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, v], i, a) => bar(esc(k), v, a[0][1], fmtN(v) + ' doctor' + (v === 1 ? '' : 's'))).join('')}</div>` : ''}
+      </div></div>
+    <div class="card"><div class="chart-title">${ISSV.only ? `Doctors tagged “${esc(ISSV.only)}”` : 'Every tagged doctor'} <small class="text-mut">· ${fmtN(shown.length)} · biggest accounts first · click a doctor to change their reasons</small></div>
+      <div class="rmk-wrap"><table class="rmk-tbl iss-tbl"><thead><tr><th>Doctor</th><th>Practice</th><th>State</th><th>Group</th><th>Now</th><th>Reasons</th><th>Last case</th><th class="num">Last 12 months</th><th>30-day trend</th><th>Tagged</th></tr></thead><tbody>
+      ${shown.sort((a, b) => b.rev12 - a.rev12).slice(0, ISSV.lim).map(r => `<tr class="iss-row" data-id="${esc(r.id)}">
+        <td><b>${goldMark(r.id)}${esc(r.name)}</b></td><td class="text-mut">${esc(r.practice)}</td><td>${esc(r.state)}</td><td class="text-mut">${esc(r.group)}</td>
+        <td>${esc(issStatusTxt(r.bd))}</td><td>${issChipsHTML(r.id)}</td><td class="text-mut" style="white-space:nowrap">${r.last ? esc(fmtDateShort(r.last)) : '—'}</td>
+        <td class="num">${fmtUSD(r.rev12)}</td><td>${chgBadge(r.t)}</td>
+        <td class="text-mut" style="white-space:nowrap">${r.first ? esc(fmtDateShort(r.first)) : '—'}${r.by ? '<br><small>' + esc(r.by) + '</small>' : ''}</td></tr>`).join('')}</tbody></table></div>
+      ${shown.length > ISSV.lim ? `<button class="btn-text" id="issMore">Show ${Math.min(60, shown.length - ISSV.lim)} more of ${fmtN(shown.length - ISSV.lim)}</button>` : ''}</div>`
+    : `<div class="card"><div class="empty-state">${all.length ? 'No tagged doctors match these filters.' : 'No doctors tagged yet. Open a doctor from Daily 10, Doctor Detail, Churn or the Sales Funnel and tick the reasons they sent less — they’ll add up here.'}</div></div>`}`;
+  bind();
+  document.getElementById('issList').onchange = e => { ISSV.list = e.target.value; ISSV.lim = 60; renderIssues(); };
+  document.getElementById('issState').onchange = e => { ISSV.state = e.target.value; ISSV.lim = 60; renderIssues(); };
+  document.getElementById('issGroup').onchange = e => { ISSV.group = e.target.value; ISSV.lim = 60; renderIssues(); };
+  const ox = document.getElementById('issOnlyX'); if (ox) ox.onclick = () => { ISSV.only = null; renderIssues(); };
+  el.querySelectorAll('.iss-bar[data-t]').forEach(b => b.onclick = () => { ISSV.only = ISSV.only === b.dataset.t ? null : b.dataset.t; ISSV.lim = 60; renderIssues(); });
+  el.querySelectorAll('.iss-row').forEach(tr => tr.onclick = () => issOpen(tr.dataset.id));
+  const mo = document.getElementById('issMore'); if (mo) mo.onclick = () => { ISSV.lim += 60; renderIssues(); };
+}
+function issExport() {
+  if (!ISS.loaded) { toast('The reasons are still loading'); return; }
+  const rows = issRows().sort((a, b) => b.rev12 - a.rev12).map(r => ({
+    doctor: r.name, practice: r.practice, city: r.city, state: r.state, dental_group: r.group, list: r.list === 'golden' ? 'Golden' : r.list === 'silver' ? 'Silver' : '',
+    now: issStatusTxt(r.bd), reason_count: r.issues.length, reasons: r.issues.join('; '),
+    ...Object.fromEntries(ISS.tags.map(t => ['reason: ' + t, r.issues.includes(t) ? 'yes' : ''])),
+    products: r.products.join('; '), last_case: r.last ? isoDate(r.last) : '', revenue_last_12_months: Math.round(r.rev12),
+    last_30_business_days: Math.round(r.t.last || 0), the_30_before: Math.round(r.t.prev || 0),
+    first_tagged: r.first ? isoDate(r.first) : '', last_changed: r.upd ? isoDate(r.upd) : '', changed_by: r.by }));
+  downloadCSV('client_issues_' + isoDate(new Date()) + '.csv', rows);
+}
+
+/* ══ DL129: JASON'S DAILY 10 — the accounts to reach today ═══════════════════════
+   Each business day: 10 Golden (or Silver) accounts for Jason to reach, picked from what he chooses to
+   target — trending down, going quiet, inactive, high remakes, slow turnaround, or a reason already tagged —
+   within a state and dental group if he likes. Once locked in, the day's list is saved
+   (public.daily_touches) and is the same for anyone who opens it; each account is marked Called / Emailed /
+   Visited / Left voicemail / No answer / Skipped, with a note (also added to the doctor's notes).
+   Anyone reached (called, emailed, visited) or skipped in the last 14 days is left out of new picks.
+   The figures match the rest of the dashboard: the 30-business-day trend of the grids, the quiet days of
+   the Golden List (business days since the last case, Pilot's placed days included), and remakes and
+   turnaround over the last 90 days (lab remakes only; days on hold left out). */
+const DLT_TARGETS = [
+  { k: 'down', label: 'Trending down', icon: '📉', tip: 'Revenue down 25%+ over the last 30 business days vs the 30 before (on $500+), still sending' },
+  { k: 'quiet', label: 'Going quiet', icon: '🔕', tip: 'No case in 10–20 business days, or twice their usual gap' },
+  { k: 'inactive', label: 'Inactive', icon: '💤', tip: 'Stopped ordering — no case in 21+ business days (within the last year)' },
+  { k: 'remakes', label: 'High remakes', icon: '🔁', tip: '2+ remade cases in 90 days and a remake rate 1½× the lab’s (5%+ of units)' },
+  { k: 'tat', label: 'Slow turnaround', icon: '🐢', tip: '30%+ of their cases late in 90 days, or 1½+ days slower than the lab on average (days on hold left out)' },
+  { k: 'issues', label: 'Tagged with a reason', icon: '🏷', tip: 'Doctors with a reason tagged on Client Issues' }];
+const DLT_T = Object.fromEntries(DLT_TARGETS.map(t => [t.k, t]));
+const DLT_STATUS = { called: ['Called', '📞', 'done'], emailed: ['Emailed', '✉️', 'done'], visited: ['Visited', '🚗', 'done'],
+                     voicemail: ['Left voicemail', '📼', 'try'], noanswer: ['No answer', '🔕', 'try'], skipped: ['Skipped', '⏭', 'skip'] };
+const DLT_REACHED = new Set(['called', 'emailed', 'visited', 'voicemail']);
+const DLT = { owner: null, loaded: false, loading: null, err: '', day: '', items: [], hist: [], params: null, editing: false, busy: false,
+              pick: { list: 'golden', targets: new Set(['down', 'quiet', 'inactive', 'remakes', 'tat']), state: '', group: '', n: 10, skip: true, carry: true } };
+const dltDayTxt = (iso, opt) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', opt || { weekday: 'long', month: 'long', day: 'numeric' });
+const dltAddDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoDate(d); };
+function dltErrText(e) {
+  const m = String((e && e.message) || e || '');
+  if (/does not exist|could not find the (table|function)|schema cache|PGRST20[25]|42P01|42883/i.test(m + ' ' + ((e && e.code) || ''))) return 'The Daily 10 isn’t switched on in the database yet — it will be after today’s database update.';
+  return (typeof pgIsAuthError === 'function' && pgIsAuthError(e)) ? PG_SESSION_MSG : 'The Daily 10 could not be loaded: ' + m;
+}
+async function dltLoad() {
+  if (DLT.loading) return DLT.loading;
+  DLT.loading = (async () => {
+    try {
+      const db = pgClient();
+      if (!db || !(await pgSessionValid())) { DLT.err = 'Sign in (🔗 Salesly Bridge) to see the Daily 10.'; return; }
+      const o = await db.rpc('daily10_owner'); if (o.error) { DLT.err = dltErrText(o.error); return; }
+      if (!o.data) { DLT.err = 'The Daily 10 is for admins.'; return; }
+      DLT.owner = o.data; DLT.day = String(o.data.today || hldDay(Date.now())).slice(0, 10);
+      const [h, p] = await Promise.all([
+        db.from('daily_touches').select('id,day,rank,dr_id,dr_name,practice,state,dental_group,targets,why,status,note,done_at,done_by_name')
+          .eq('owner_id', DLT.owner.id).gte('day', dltAddDays(DLT.day, -42)).order('day', { ascending: false }).order('rank'),
+        db.from('daily_touch_days').select('day,params').eq('owner_id', DLT.owner.id).eq('day', DLT.day).maybeSingle()]);
+      if (h.error) { DLT.err = dltErrText(h.error); return; }
+      DLT.hist = h.data || []; DLT.items = DLT.hist.filter(r => r.day === DLT.day).sort((a, b) => a.rank - b.rank);
+      DLT.params = (p && p.data && p.data.params) || null; DLT.loaded = true; DLT.err = '';
+    } catch (e) { DLT.err = dltErrText(e); }
+  })();
+  try { await DLT.loading; } finally { DLT.loading = null; }
+}
+// 90 days of remakes and turnaround per doctor, with the lab's own figures to compare
+function dltStats90() {
+  const ck = '_dlt90:' + LIVE.at + ':' + (RMX.rows ? RMX.rows.length : 0) + ':' + (PILOT_OT.count || 0);
+  if (APP.derived && APP.derived[ck]) return APP.derived[ck];
+  const md = liveMaxDate(); if (!md) return { S: new Map(), lab: {} };
+  const end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), from = new Date(+end - 90 * 864e5);
+  const S = new Map(), lab = { u: 0, r: 0, ts: 0, tn: 0, j: 0, late: 0 };
+  const get = id => S.get(id) || S.set(id, { u: 0, r: 0, rc: new Set(), why: new Map(), ts: 0, tn: 0, tseen: new Set(), oseen: new Set(), j: 0, late: 0 }).get(id);
+  const add = (r, inv) => {
+    if (!r || !r.drId || !r.anchorDate || r.anchorDate < from || r.anchorDate > end) return;
+    const s = get(r.drId), u = r.rmQty || 0; s.u += u; lab.u += u;
+    if (r.remake) { const x = r.rmRem || 0; s.r += x; lab.r += x;
+      if (r.caseKey && !s.rc.has(r.caseKey)) { s.rc.add(r.caseKey); const w = rmWhyOf(r); if (w) s.why.set(w, (s.why.get(w) || 0) + 1); } }
+    if (!inv || !r.caseKey) return;
+    if (r.tat != null && r.tat >= 0 && r.tat <= 200 && !s.tseen.has(r.caseKey)) { s.tseen.add(r.caseKey); s.ts += r.tat; s.tn++; lab.ts += r.tat; lab.tn++; }
+    if (r.caseOnTime && !s.oseen.has(r.caseKey)) { s.oseen.add(r.caseKey); s.j++; lab.j++; if (r.caseOnTime === 'late') { s.late++; lab.late++; } }
+  };
+  for (const r of rawByGroupState()) add(r, true);
+  for (const r of rmxGS()) add(r, false);
+  lab.rate = lab.u ? lab.r / lab.u : 0; lab.tat = lab.tn ? lab.ts / lab.tn : null; lab.lateShare = lab.j ? lab.late / lab.j : null;
+  const out = { S, lab };
+  if (APP.derived) APP.derived[ck] = out;
+  return out;
+}
+// who qualifies for each target, with the reason in a line
+function dltCandidates(P) {
+  const dir = docDir(), Q = quietInfo(), { S, lab } = dltStats90(), md = liveMaxDate();
+  const pool = new Set(P.list === 'silver' ? silverIds() : goldenIds());
+  if (P.list === 'both') silverIds().forEach(id => pool.add(id));
+  const pc = v => Math.round(v * 100) + '%';
+  const out = new Map();
+  pool.forEach(id => {
+    const d = dir.get(id); if (!d) return;
+    if (P.state && d.state !== P.state) return;
+    if (P.group && d.group !== P.group) return;
+    const q = Q.get(id), t = trendOf(id), s = S.get(id), hit = {};
+    if (q && q.bd < 21 && t.prev >= 500 && t.pct != null && t.pct <= -0.25)
+      hit.down = [t.prev - t.last, `Revenue ▼${Math.abs(Math.round(t.pct * 100))}% — ${fmtUSD(t.prev)} → ${fmtUSD(t.last)}, last 30 business days vs the 30 before`];
+    if (q && q.bd < 21 && (q.bd >= 10 || (q.usual && q.bd >= Math.max(5, 2 * q.usual))))
+      hit.quiet = [d.rev12 + q.bd, `No case in ${bdWord(q.bd)}${q.usual ? ' (usually every ' + q.usual + ')' : ''} — last ${fmtDateShort(q.last)}`];
+    if (q && q.bd >= 21 && md && (+md - +q.last) <= 365 * 864e5)
+      hit.inactive = [d.rev12, `Stopped ordering — no case in ${bdWord(q.bd)}, last ${fmtDateShort(q.last)}`];
+    if (s && s.rc.size >= 2 && s.u >= 5 && s.r / s.u >= Math.max(0.05, 1.5 * (lab.rate || 0))) {
+      const why = [...s.why.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([w, k]) => w + (k > 1 ? ' ×' + k : '')).join(', ');
+      hit.remakes = [s.rc.size * 1e4 + s.r / s.u, `${s.rc.size} remade cases in 90 days — ${pc(s.r / s.u)} of units (lab ${pc(lab.rate || 0)})${why ? ' · ' + why : ''}`];
+    }
+    if (s) {
+      const ls = s.j >= 3 ? s.late / s.j : null, avg = s.tn >= 3 ? s.ts / s.tn : null;
+      if ((ls != null && ls >= 0.3) || (avg != null && lab.tat != null && avg >= lab.tat + 1.5))
+        hit.tat = [(ls || 0) * 100 + (avg || 0), [ls != null ? `${s.late} of ${s.j} cases late in 90 days` : '', avg != null ? `${avg.toFixed(1)} days on average${lab.tat != null ? ' (lab ' + lab.tat.toFixed(1) + ')' : ''}` : ''].filter(Boolean).join(' · ')];
+    }
+    const iss = issList(id);
+    if (iss.length) hit.issues = [d.rev12, 'Tagged: ' + iss.join(', ')];
+    if (Object.keys(hit).length) out.set(id, { id, d, hit });
+  });
+  return out;
+}
+// who's been reached (or skipped) in the last 14 days — left out of new picks
+function dltRecent() {
+  const since = dltAddDays(DLT.day, -14), m = new Map();
+  DLT.hist.forEach(r => { if (r.day >= since && r.day < DLT.day && r.status !== 'todo' && r.status !== 'noanswer' && !m.has(r.dr_id)) m.set(r.dr_id, r); });
+  return m;
+}
+// the last list before today: the ones not reached yet
+function dltCarry() {
+  const prevDay = DLT.hist.map(r => r.day).filter(d => d < DLT.day).sort().pop(); if (!prevDay) return { day: null, rows: [] };
+  return { day: prevDay, rows: DLT.hist.filter(r => r.day === prevDay && (r.status === 'todo' || r.status === 'noanswer')).sort((a, b) => a.rank - b.rank) };
+}
+// the picks: round-robin over the chosen targets, the biggest stake in each first
+function dltPick(P, opts) {
+  const C = dltCandidates(P), recent = P.skip ? dltRecent() : new Map(), have = new Set((opts && opts.exclude) || []);
+  const sel = DLT_TARGETS.filter(t => P.targets.has(t.k));
+  const lists = sel.map(t => [...C.values()].filter(c => c.hit[t.k] && !recent.has(c.id)).sort((a, b) => b.hit[t.k][0] - a.hit[t.k][0]));
+  const counts = Object.fromEntries(DLT_TARGETS.map(t => [t.k, [...C.values()].filter(c => c.hit[t.k] && !recent.has(c.id)).length]));
+  const out = [], n = (opts && opts.n != null) ? opts.n : P.n;
+  const carry = (opts && opts.carry) || [];
+  carry.forEach(r => { if (out.length < n && !have.has(r.dr_id)) { have.add(r.dr_id); const c = C.get(r.dr_id);
+    out.push(c ? dltItem(c, sel, true) : { dr_id: r.dr_id, dr_name: r.dr_name, practice: r.practice, state: r.state, dental_group: r.dental_group, targets: ['carry'].concat((r.targets || []).filter(k => k !== 'carry')), why: r.why || '' }); } });
+  let i = 0;
+  while (out.length < n && lists.some(l => l.length)) {
+    const l = lists[i % lists.length]; i++;
+    while (l.length) { const c = l.shift(); if (have.has(c.id)) continue; have.add(c.id); out.push(dltItem(c, sel)); break; }
+  }
+  return { picks: out, counts, total: C.size };
+}
+function dltItem(c, sel, carried) {
+  const ks = sel.filter(t => c.hit[t.k]).map(t => t.k), keys = ks.length ? ks : Object.keys(c.hit);
+  return { dr_id: c.id, dr_name: c.d.name, practice: c.d.practice || null, state: c.d.state || null, dental_group: c.d.group || null,
+           targets: (carried ? ['carry'] : []).concat(keys), why: keys.map(k => c.hit[k][1]).join('\n') };
+}
+const dltTargetTxt = k => k === 'carry' ? 'Carried over' : (DLT_T[k] ? DLT_T[k].label : k);
+const dltListWord = l => l === 'silver' ? 'Silver' : l === 'both' ? 'Golden & Silver' : 'Golden';
+
+function renderDaily10() {
+  const el = document.getElementById('panel-daily10'); if (!el) return;
+  const owner = DLT.owner, who = owner ? String(owner.name || 'Jason').split(' ')[0] : 'Jason';
+  const head = sub => `<div class="section-header"><div><div class="section-title">Daily 10</div><div class="section-sub">${sub}</div></div>
+      <div class="section-actions"><button class="btn-text" id="d10Refresh" title="Load the list again">↻ Refresh</button><button class="btn-text" id="d10CSV" title="Every touch in the last 6 weeks">⬇ Export touches</button></div></div>`;
+  const bind = () => {
+    const r = document.getElementById('d10Refresh'); if (r) r.onclick = () => { DLT.loaded = false; DLT.err = ''; renderDaily10(); };
+    const c = document.getElementById('d10CSV'); if (c) c.onclick = dltExport;
+  };
+  if (secViewOnly()) { el.innerHTML = head('The accounts to reach today') + '<div class="empty-state">The Daily 10 is for admins.</div>'; return; }
+  if (!APP.raw || !APP.raw.length) { el.innerHTML = head('The accounts to reach today') + '<div class="empty-state">Load data first.</div>'; return; }
+  if (!DLT.loaded) {
+    el.innerHTML = head('The accounts to reach today') + `<div class="empty-state">${DLT.err ? esc(DLT.err) : 'Loading today’s list…'}</div>`; bind();
+    if (!DLT.err && !DLT.loading) Promise.all([dltLoad(), issLoad()]).then(() => { if (document.getElementById('panel-daily10').classList.contains('active')) renderDaily10(); });
+    return;
+  }
+  const items = DLT.items, n = items.length, mine = owner && owner.me === owner.id;
+  const reached = items.filter(r => DLT_REACHED.has(r.status)).length, open = items.filter(r => r.status === 'todo').length;
+  const sub = `${esc(who)}’s accounts to reach today — the same list for everyone who opens it.${mine ? '' : ` You’re viewing ${esc(who)}’s list; what you mark is saved under your name.`}`;
+  const hero = `<div class="card d10-hero"><div class="d10-hero-t"><div class="d10-day">${esc(dltDayTxt(DLT.day))}</div>
+      <div class="d10-hsub">${n ? `${esc(dltListWord((DLT.params || {}).list))} List · ${esc(((DLT.params || {}).targets || []).map(dltTargetTxt).join(', ') || 'mixed')}${(DLT.params || {}).state ? ' · ' + esc(DLT.params.state) : ''}${(DLT.params || {}).group ? ' · ' + esc(DLT.params.group) : ''}` : `Pick what to target and lock in today’s list — it stays put for the day.`}</div></div>
+      ${n ? `<div><div class="d10-strip" style="--n:${n}" aria-hidden="true">${items.map(r => `<i class="s-${esc(r.status)}" title="${esc(r.dr_name || '')}: ${esc(r.status === 'todo' ? 'not yet' : DLT_STATUS[r.status][0])}"></i>`).join('')}</div>
+        <div class="d10-count"><b>${reached}</b> of ${n} reached${items.filter(r => r.status === 'noanswer').length ? ' · ' + items.filter(r => r.status === 'noanswer').length + ' no answer' : ''}${items.filter(r => r.status === 'skipped').length ? ' · ' + items.filter(r => r.status === 'skipped').length + ' skipped' : ''} · ${open} to go</div></div>` : ''}</div>`;
+  const showPicker = !n || DLT.editing;
+  el.innerHTML = head(sub) + hero + (showPicker ? '<div class="card" id="d10Pick"></div>' : '') +
+    (n ? `<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="chart-title" style="margin:0">Today’s list</div>
+        <span class="text-mut" style="font-size:12px">Biggest stake first · reasons from the last 30 business days and 90 days</span>
+        <span style="margin-left:auto;display:flex;gap:6px">${!showPicker ? '<button class="btn-text" id="d10Add">＋ Add one</button>' : ''}${!showPicker && open ? `<button class="btn-text" id="d10Redo" title="Pick again — only the ones not marked yet are replaced">↺ Pick again</button>` : ''}</span></div>
+      <ol class="d10-list">${items.map((r, i) => dltRowHTML(r, i)).join('')}</ol></div>` : '') +
+    `<div class="card"><div class="chart-title">The last two weeks</div><div class="d10-hist">${dltHistHTML()}</div></div>`;
+  bind();
+  if (showPicker) dltPaintPicker();
+  const add = document.getElementById('d10Add'); if (add) add.onclick = () => dltAddOne();
+  const redo = document.getElementById('d10Redo'); if (redo) redo.onclick = () => { DLT.editing = true; renderDaily10(); };
+  el.querySelectorAll('.d10-item').forEach(li => dltBindRow(li));
+}
+function dltRowHTML(r, i) {
+  const st = DLT_STATUS[r.status], cls = st ? st[2] : '', d = docDir().get(r.dr_id) || {};
+  const q = quietInfo().get(r.dr_id), phone = String(d.phone || '').replace(/^['"\s]+/, '').trim(), email = String(d.email || '').replace(/^['"\s]+/, '').trim();
+  const why = String(r.why || '').split('\n').filter(Boolean), tg = (r.targets || []);
+  const whyHTML = why.map((w, k) => `<div><span class="d10-tg t-${esc(tg.filter(x => x !== 'carry')[k] || 'carry')}">${esc(dltTargetTxt(tg.filter(x => x !== 'carry')[k] || 'carry'))}</span><span>${esc(w)}</span></div>`).join('')
+    + (tg.includes('carry') ? '<div><span class="d10-tg t-carry">Carried over</span><span>Not reached on the last list</span></div>' : '');
+  const subj = encodeURIComponent('Checking in from Vitality Dental Arts');
+  const act = r.status === 'todo'
+    ? `<div class="d10-outs">${Object.entries(DLT_STATUS).map(([k, s]) => `<button type="button" class="d10-out${s[2] === 'done' ? ' reach' : ''}" data-st="${k}" title="Mark: ${esc(s[0])}">${s[1]} ${esc(s[0] === 'Left voicemail' ? 'Voicemail' : s[0])}</button>`).join('')}</div>
+       <input class="d10-noteln" maxlength="2000" placeholder="Note — what they said (optional)" aria-label="Note for ${esc(r.dr_name || 'this doctor')}">
+       <div class="d10-row2"><button type="button" class="d10-sm" data-swap="1" title="Take this one off and pick the next account">⇄ Swap for another</button></div>`
+    : `<div class="d10-st">${st[1]} ${esc(st[0])} <small>${r.done_at ? esc(new Date(r.done_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) : ''}${r.done_by_name ? ' · ' + esc(r.done_by_name) : ''}</small></div>
+       ${r.note ? `<div class="d10-stnote">${esc(r.note)}</div>` : ''}
+       <div class="d10-row2"><button type="button" class="d10-sm" data-undo="1">Undo</button></div>`;
+  return `<li class="d10-item ${cls}" data-id="${r.id}" data-dr="${esc(r.dr_id)}">
+    <div class="d10-rank">${i + 1}</div>
+    <div class="d10-main">
+      <div><button type="button" class="d10-name" data-dd="${esc(r.dr_id)}" title="Open Doctor Detail">${goldMark(r.dr_id)}${esc(d.name || r.dr_name || '')}</button><span class="d10-prac">${esc([d.practice || r.practice, [d.city, d.state || r.state].filter(Boolean).join(', '), (d.group || r.dental_group) && (d.group || r.dental_group) !== 'Independent' ? (d.group || r.dental_group) : ''].filter(Boolean).join(' · '))}</span></div>
+      <div class="d10-why">${whyHTML}</div>
+      <div class="d10-meta">
+        ${q ? `<span>Last case ${esc(fmtDateShort(q.last))}</span>` : ''}${d.rev12 ? `<span>${fmtUSD(d.rev12)} in 12 months</span>` : ''}
+        ${phone ? `<a href="tel:${esc(String(phone).replace(/[^\d+]/g, ''))}">📞 ${esc(phone)}</a>` : ''}
+        ${email ? `<a href="mailto:${esc(email)}?subject=${subj}">✉ Email</a>` : ''}
+        ${issChipsHTML(r.dr_id)}${issBtnHTML(r.dr_id, issList(r.dr_id).length ? '✎ Reasons' : '＋ Why they sent less')}
+      </div>
+    </div>
+    <div class="d10-act">${act}</div></li>`;
+}
+function dltBindRow(li) {
+  const id = +li.dataset.id, r = DLT.items.find(x => x.id === id); if (!r) return;
+  li.querySelector('[data-dd]').onclick = () => { APP.selectedDoctorId = r.dr_id; switchTab('docdetail'); };
+  li.querySelectorAll('[data-st]').forEach(b => b.onclick = () => dltMark(r, b.dataset.st, (li.querySelector('.d10-noteln') || {}).value || ''));
+  const u = li.querySelector('[data-undo]'); if (u) u.onclick = () => dltMark(r, 'todo', null);
+  const s = li.querySelector('[data-swap]'); if (s) s.onclick = () => dltSwap(r);
+}
+async function dltMark(r, status, note) {
+  if (DLT.busy) return; DLT.busy = true;
+  try {
+    const db = pgClient(), txt = note == null ? null : String(note).trim() || null;
+    const patch = status === 'todo' ? { status } : { status, note: txt };
+    const { data, error } = await db.from('daily_touches').update(patch).eq('id', r.id).select('id,day,rank,dr_id,dr_name,practice,state,dental_group,targets,why,status,note,done_at,done_by_name').single();
+    if (error) { toast(dltErrText(error).replace('could not be loaded', 'could not be saved'), 'err'); return; }
+    Object.assign(r, data); const h = DLT.hist.find(x => x.id === r.id); if (h) Object.assign(h, data);
+    if (status !== 'todo' && txt) {   // the note goes on the doctor's notes too
+      const n = await db.from('client_notes').insert({ dr_id: r.dr_id, dr_name: r.dr_name, practice: r.practice || '', note: 'Daily 10 · ' + DLT_STATUS[status][0] + ' — ' + txt }).select('id,dr_id,note,created_at,created_by_email').single();
+      if (!n.error && typeof FUN !== 'undefined' && FUN.meta && FUN.meta.loaded) FUN.meta.notes.set(r.dr_id, [n.data].concat(funNotesOf(r.dr_id)));
+    }
+  } finally { DLT.busy = false; }
+  renderDaily10();
+}
+// take one off (not marked yet) and put the next account in its place
+async function dltSwap(r) {
+  if (DLT.busy) return; DLT.busy = true;
+  try {
+    const P = dltParams(), { picks } = dltPick(P, { n: 1, exclude: DLT.items.map(x => x.dr_id) });
+    const db = pgClient(), del = await db.from('daily_touches').delete().eq('id', r.id).eq('status', 'todo');
+    if (del.error) { toast(dltErrText(del.error).replace('could not be loaded', 'could not be changed'), 'err'); return; }
+    DLT.items = DLT.items.filter(x => x.id !== r.id); DLT.hist = DLT.hist.filter(x => x.id !== r.id);
+    if (picks.length) await dltInsert(picks, r.rank); else toast('No more accounts match today’s targets');
+  } finally { DLT.busy = false; }
+  renderDaily10();
+}
+async function dltAddOne() {
+  if (DLT.busy) return; DLT.busy = true;
+  try {
+    const { picks } = dltPick(dltParams(), { n: 1, exclude: DLT.items.map(x => x.dr_id) });
+    if (!picks.length) { toast('No more accounts match today’s targets'); return; }
+    await dltInsert(picks, DLT.items.reduce((m, x) => Math.max(m, x.rank), 0) + 1);
+  } finally { DLT.busy = false; }
+  renderDaily10();
+}
+function dltParams() {
+  const p = DLT.params || {}, P = DLT.pick;
+  return { list: p.list || P.list, targets: new Set(p.targets && p.targets.length ? p.targets : [...P.targets]), state: p.state != null ? p.state : P.state, group: p.group != null ? p.group : P.group, n: 1, skip: p.skip !== false };
+}
+async function dltInsert(picks, rank0) {
+  const db = pgClient();
+  const rows = picks.map((p, i) => ({ owner_id: DLT.owner.id, day: DLT.day, rank: rank0 + i, dr_id: p.dr_id, dr_name: p.dr_name, practice: p.practice, state: p.state, dental_group: p.dental_group, targets: p.targets, why: p.why }));
+  const { data, error } = await db.from('daily_touches').upsert(rows, { onConflict: 'owner_id,day,dr_id', ignoreDuplicates: true }).select('id,day,rank,dr_id,dr_name,practice,state,dental_group,targets,why,status,note,done_at,done_by_name');
+  if (error) { toast(dltErrText(error).replace('could not be loaded', 'could not be saved'), 'err'); return false; }
+  (data || []).forEach(x => { DLT.items.push(x); DLT.hist.push(x); });
+  DLT.items.sort((a, b) => a.rank - b.rank);
+  return true;
+}
+// lock in today's list: what's marked stays, the rest is replaced by the picks
+async function dltLock(picks, P) {
+  if (DLT.busy) return; DLT.busy = true;
+  try {
+    const db = pgClient();
+    const old = DLT.items.filter(r => r.status === 'todo');
+    if (old.length) { const del = await db.from('daily_touches').delete().in('id', old.map(r => r.id)).eq('status', 'todo');
+      if (del.error) { toast(dltErrText(del.error).replace('could not be loaded', 'could not be changed'), 'err'); return; }
+      const gone = new Set(old.map(r => r.id)); DLT.items = DLT.items.filter(r => !gone.has(r.id)); DLT.hist = DLT.hist.filter(r => !gone.has(r.id)); }
+    const kept = new Set(DLT.items.map(r => r.dr_id)), rank0 = DLT.items.reduce((m, x) => Math.max(m, x.rank), 0) + 1;
+    const params = { list: P.list, targets: [...P.targets], state: P.state || '', group: P.group || '', n: P.n, skip: P.skip };
+    const pd = await db.from('daily_touch_days').upsert({ owner_id: DLT.owner.id, day: DLT.day, params }, { onConflict: 'owner_id,day' });
+    if (pd.error) { toast(dltErrText(pd.error).replace('could not be loaded', 'could not be saved'), 'err'); return; }
+    DLT.params = params;
+    const ok = await dltInsert(picks.filter(p => !kept.has(p.dr_id)), rank0);
+    if (ok) { DLT.editing = false; toast('Today’s list is locked in'); }
+  } finally { DLT.busy = false; }
+  renderDaily10();
+}
+function dltPaintPicker() {
+  const host = document.getElementById('d10Pick'); if (!host) return;
+  const P = DLT.pick, carry = dltCarry(), kept = DLT.items.filter(r => r.status !== 'todo');
+  const C = dltCandidates(Object.assign({}, P, { state: '', group: '' }));
+  const states = [...new Set([...C.values()].map(c => c.d.state).filter(Boolean))].sort(), groups = [...new Set([...C.values()].map(c => c.d.group).filter(Boolean))].sort();
+  const useCarry = P.carry && carry.rows.length && !DLT.items.length ? carry.rows : [];
+  const { picks, counts } = dltPick(P, { n: Math.max(0, P.n - kept.length), carry: useCarry, exclude: kept.map(r => r.dr_id) });
+  const lw = dltListWord(P.list), sel = (id, opts, cur) => `<select class="gf-select" id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  host.innerHTML = `<div class="d10-q">What would you like to target today?</div>
+    <div class="d10-seg" role="group" aria-label="Which list">${[['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Both']].map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${P.list === k}">${l}</button>`).join('')}</div>
+    <div class="d10-targets">${DLT_TARGETS.map(t => `<button type="button" class="d10-t" data-t="${t.k}" aria-pressed="${P.targets.has(t.k)}" title="${esc(t.tip)}"><span class="ic" aria-hidden="true">${t.icon}</span><b>${t.k === 'issues' ? esc(lw) + ' tagged with a reason' : esc(lw) + ' ' + esc(t.label.toLowerCase())}</b><small>${fmtN(counts[t.k] || 0)} account${counts[t.k] === 1 ? '' : 's'}${P.state || P.group ? ' here' : ''}</small></button>`).join('')}</div>
+    <div class="d10-filters">
+      <label>State ${sel('d10State', [['', 'All states']].concat(states.map(s => [s, s])), P.state)}</label>
+      <label>Dental group ${sel('d10Group', [['', 'All groups']].concat(groups.map(g => [g, g])), P.group)}</label>
+      <label>How many ${sel('d10N', [[5, '5'], [10, '10'], [15, '15'], [20, '20']], P.n)}</label>
+      <label title="Called, emailed, visited, voicemail or skipped in the last 14 days"><input type="checkbox" id="d10Skip" ${P.skip ? 'checked' : ''}> Leave out anyone reached in the last 2 weeks</label>
+      ${carry.rows.length && !DLT.items.length ? `<label><input type="checkbox" id="d10Carry" ${P.carry ? 'checked' : ''}> Start with the ${carry.rows.length} not reached on ${esc(dltDayTxt(carry.day, { weekday: 'short', month: 'short', day: 'numeric' }))}</label>` : ''}
+    </div>
+    <div class="d10-prev"><div class="d10-prev-h">${picks.length ? `Today’s ${kept.length ? 'other ' : ''}${picks.length}${kept.length ? ` (the ${kept.length} already marked stay)` : ''}:` : P.targets.size ? 'No accounts match — try another target, state or group, or untick “leave out”.' : 'Pick at least one target.'}</div>
+      ${picks.length ? `<ol>${picks.map(p => `<li>${goldMark(p.dr_id)}<b>${esc(p.dr_name)}</b><small>${esc([p.practice, p.state].filter(Boolean).join(' · '))} — ${esc(p.targets.map(dltTargetTxt).join(', '))}</small></li>`).join('')}</ol>` : ''}</div>
+    <div class="d10-go">${DLT.editing ? '<button type="button" class="btn-text" id="d10Cancel">Keep today’s list</button>' : ''}<button type="button" class="btn-primary" id="d10Lock" ${picks.length ? '' : 'disabled'}>Lock in today’s ${picks.length + kept.length}</button></div>`;
+  host.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { P.list = b.dataset.l; dltPaintPicker(); });
+  host.querySelectorAll('.d10-t').forEach(b => b.onclick = () => { const k = b.dataset.t; if (P.targets.has(k)) P.targets.delete(k); else P.targets.add(k); dltPaintPicker(); });
+  host.querySelector('#d10State').onchange = e => { P.state = e.target.value; dltPaintPicker(); };
+  host.querySelector('#d10Group').onchange = e => { P.group = e.target.value; dltPaintPicker(); };
+  host.querySelector('#d10N').onchange = e => { P.n = +e.target.value; dltPaintPicker(); };
+  host.querySelector('#d10Skip').onchange = e => { P.skip = e.target.checked; dltPaintPicker(); };
+  const cc = host.querySelector('#d10Carry'); if (cc) cc.onchange = e => { P.carry = e.target.checked; dltPaintPicker(); };
+  const cn = host.querySelector('#d10Cancel'); if (cn) cn.onclick = () => { DLT.editing = false; renderDaily10(); };
+  host.querySelector('#d10Lock').onclick = () => dltLock(picks, P);
+}
+function dltHistHTML() {
+  const days = []; let d = DLT.day;
+  for (let k = 0; days.length < 10 && k < 20; k++) { const w = new Date(d + 'T12:00:00').getDay(); if (w !== 0 && w !== 6) days.push(d); d = dltAddDays(d, -1); }
+  return days.map(day => { const rs = DLT.hist.filter(r => r.day === day), got = rs.filter(r => DLT_REACHED.has(r.status)).length;
+    return `<div class="d10-hd${day === DLT.day ? ' today' : ''}" title="${rs.length ? esc(rs.length + ' on the list · ' + got + ' reached') : 'No list'}">${esc(dltDayTxt(day, { weekday: 'short', month: 'short', day: 'numeric' }))}<b>${rs.length ? got + ' / ' + rs.length : '—'}</b>${rs.length ? 'reached' : 'no list'}</div>`; }).join('');
+}
+function dltExport() {
+  if (!DLT.loaded) { toast('The list is still loading'); return; }
+  const rows = DLT.hist.slice().sort((a, b) => b.day.localeCompare(a.day) || a.rank - b.rank).map(r => ({
+    day: r.day, rank: r.rank, doctor: r.dr_name, practice: r.practice || '', state: r.state || '', dental_group: r.dental_group || '',
+    targets: (r.targets || []).map(dltTargetTxt).join('; '), why: String(r.why || '').replace(/\n/g, ' · '),
+    outcome: r.status === 'todo' ? 'Not yet' : DLT_STATUS[r.status][0], note: r.note || '',
+    marked_at: r.done_at ? new Date(r.done_at).toLocaleString('en-US') : '', marked_by: r.done_by_name || '',
+    reasons_tagged: issList(r.dr_id).join('; ') }));
+  downloadCSV('daily10_touches_' + DLT.day + '.csv', rows);
 }
 
 const FUN_BUCKETS = [
@@ -8421,7 +9281,8 @@ function renderDoctorGrid(mode) {
     aggByDoctor().forEach(d => { if (DGRID.only && !DGRID.only.has(d.drId)) return; const L = quietLevel((Q.get(d.drId) || {}).bd); if (L) n[L[1]]++; });
     Object.entries(n).forEach(([lv, c]) => { const el = document.getElementById('dgQc_' + lv); if (el) el.textContent = c.toLocaleString(); }); }
   setQuietBtns();
-  document.getElementById('dgExport').addEventListener('click', () => {
+  document.getElementById('dgExport').addEventListener('click', async () => {
+    if (!ISS.loaded && !ISS.err) await issLoad();   // DL129: the reasons tagged go in the file
     downloadCSV(DGRID === DG_GOLD ? 'golden-list.csv' : DGRID === DG_SILV ? 'silver-list.csv' : 'doctors.csv', dgFilteredDocs().map(d => ({
       name: d.name, email: d.email, phone: d.phone, city: d.city, state: d.state,
       cases: d.cases, revenue: d.revenue, avg_case: d.avgCase, remake_rate: d.remakeRate,
@@ -8435,6 +9296,7 @@ function renderDoctorGrid(mode) {
       last_contact_date: (lcGet(d.drId) || {}).date || '', last_contact_type: lcGet(d.drId) ? LC_KIND[lcGet(d.drId).kind] || '' : '',
       last_contact_by: (lcGet(d.drId) || {}).rep || '', days_since_contact: lcGet(d.drId) ? lcDays(lcGet(d.drId).date) : '',
       dead_account: isDead(d.drId) ? 'yes' : '',
+      reasons_tagged: issList(d.drId).join('; '), reason_count: issList(d.drId).length || '', products_named: ((issOf(d.drId) || {}).products || []).join('; '),   // DL129
       top_products: d.topProducts.join('; ')
     })));
   });
@@ -8860,6 +9722,7 @@ function renderDoctorDetail() {
                </div>`
             : ''}
         ${ddPeersHTML(APP.selectedDoctorId, ddPracticeTabs)}
+        ${issDDHTML(APP.selectedDoctorId)}
         <div class="detail-meta">
           ${(ddContact.email || s.email) ? `<span>${esc(ddContact.email || s.email)}</span>` : ''}
           ${(ddContact.phone || s.phone) ? `<span>${esc(ddContact.phone || s.phone)}</span>` : ''}
@@ -15828,7 +16691,7 @@ function chDoctorHTML(e) {
       <div class="rmk-sub">${esc(e.practice)}${e.city ? ' · ' + esc(e.city) : ''}${e.state ? ', ' + esc(e.state) : ''}</div>
       <div class="ch-facts">Last case <b>${fmtD(e.last)}</b> · churned <b>${fmtD(e.churn)}</b> (${e.TB} business days on)${e.usual ? ' · usually sent ' + (e.usual <= 1 ? 'every day' : 'every ~' + Math.max(1, bdOfDays(e.usual)) + ' business days') : ''} · <b>${fmtUSD(e.rev)}</b> and ${e.cases} cases in their last 12 months ·
         ${e.back ? `<span class="ch-back">↩ came back ${fmtD(e.back)}</span>` : '<span class="ch-gone">still gone</span>'}</div></div>
-      <div class="ch-acts"><button class="btn-text" data-open="${esc(e.id)}" data-tab="docdetail">Doctor Detail ↗</button><button class="btn-text" data-open="${esc(e.id)}" data-tab="timeline">Client Timeline ↗</button></div></div>
+      <div class="ch-acts"><button class="btn-text" data-open="${esc(e.id)}" data-tab="docdetail">Doctor Detail ↗</button><button class="btn-text" data-open="${esc(e.id)}" data-tab="timeline">Client Timeline ↗</button>${issBtnHTML(e.id, issList(e.id).length ? '✎ Reasons' : '＋ Why they stopped')}</div>${issList(e.id).length ? '<div class="iss-dd"><span>Reasons tagged:</span>' + issChipsHTML(e.id) + '</div>' : ''}</div>
     ${chTypeHTML(e)}
     <div class="ch-why"><div class="ch-wt">Projected reason${W.list.length > 1 ? 's' : ''}</div>
       ${W.list.map((x, i) => `<div class="ch-r${i === 0 ? ' top' : ''}"><span class="ch-ri">${CH_REASON[x.k].icon}</span><div><b>${esc(CH_REASON[x.k].label)}</b>${i === 0 && x.k !== 'none' ? ' <span class="ch-most">most likely</span>' : ''}<div>${esc(x.text)}</div></div></div>`).join('')}
@@ -21061,11 +21924,19 @@ function renderDailyTab() {
   // DL126: a ship-by moved back for days on hold says so (Pilot's own date in the tooltip)
   const sbCell = x => dlrFmt(x.ship_by) + (+x.hold_bd > 0 && x.sb_pilot && x.sb_pilot !== x.ship_by
     ? `<span class="dlr-sub" title="${esc('Pilot’s date: ' + dlrFmt(x.sb_pilot) + ' — moved back ' + x.hold_bd + ' business day' + (+x.hold_bd === 1 ? '' : 's') + ' for the days it was on hold')}">+${x.hold_bd} hold day${+x.hold_bd === 1 ? '' : 's'}</span>` : '');
+  /* DL129 (Dec 11): Placed, Ship-by AND Due side by side. The date late is measured by (the switch above) keeps its
+     "+N hold days"; the other is Pilot's own date. Shown once the database sends both dates (d_sb, d_due). */
+  const has3 = [R.late_yesterday, R.late_week, (R.on_hold || {}).list, R.day_orders, R.day_released, (R.prev_week || {}).late]
+    .some(L => Array.isArray(L) && L.some(x => x && ('d_due' in x || 'd_sb' in x)));
+  const dCols = has3 ? [{ h: 'Placed' }, { h: 'Ship-by' + (T.due ? '' : ' <span class="dlr-sub" style="display:inline">· late by this</span>') }, { h: 'Due' + (T.due ? ' <span class="dlr-sub" style="display:inline">· late by this</span>' : '') }]
+                     : [{ h: 'Placed' }, { h: T.col }];
+  const oth = v => v ? dlrFmt(v) : '<span class="dlr-mut">—</span>';
+  const dCells = x => !has3 ? [dlrFmt(x.placed), sbCell(x)] : T.due ? [dlrFmt(x.placed), oth(x.d_sb), sbCell(x)] : [dlrFmt(x.placed), sbCell(x), oth(x.d_due)];
   const status = x => { const s = dlrStatusOf(x, T); return `<span class="dlr-st"><i style="background:${s.color}"></i>${esc(s.label)}</span>` + (s.sub ? `<span class="dlr-sub">${esc(s.sub)}</span>` : ''); };
   const sideTag = s => s === 'dr' ? '<span class="dlr-tag dr">Dr.</span>' : s === 'adj' ? '<span class="dlr-tag dr" title="an adjustment — not counted against the lab">Adj.</span>' : '<span class="dlr-tag lab">Lab</span>';
   const pcx = (a, b) => b ? `<b>${(100 * a / b).toFixed(1)}%</b><span class="dlr-sub">${fmtN(a)}</span>` : '<span class="dlr-mut">—</span>';
-  const lateCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }, { h: 'Status' }];
-  const lateRow = x => [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), sbCell(x),
+  const lateCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }].concat(dCols, [{ h: 'Shipped' }, { h: 'Status' }]);
+  const lateRow = x => [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), ...dCells(x),
     x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', status(x)];
 
   // the day's unit volume, by product type
@@ -21075,9 +21946,9 @@ function renderDailyTab() {
       `<div class="dlr-hbar" aria-hidden="true"><i style="width:${(100 * u / umax).toFixed(1)}%"></i></div>`, dlrPct(u, DY.units)]),
     empty: 'No units became available to the lab on ' + esc(dayLbl) + '.' };
   DLR.tables['late-day'] = { cols: lateCols, rows: LY.map(lateRow), empty: 'Everything due to ship ' + esc(dayLbl) + ' went out on time.' };
-  DLR.tables.hold = { cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: T.past, num: 1 }]
+  DLR.tables.hold = { cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }].concat(dCols, [{ h: T.past, num: 1 }])
       .concat((OH.list || []).some(x => x.since) ? [{ h: 'On hold since' }] : []).concat([{ h: 'Hold reason' }]),
-    rows: (OH.list || []).map(x => [caseCell(x) + (x.entry ? ' <span class="dlr-tag">in entry</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), sbCell(x),
+    rows: (OH.list || []).map(x => [caseCell(x) + (x.entry ? ' <span class="dlr-tag">in entry</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), ...dCells(x),
       x.days_past ? `<b class="${x.days_past > 5 ? 'dlr-late' : 'dlr-warn'}">${fmtN(x.days_past)}</b><span class="dlr-sub">business day${x.days_past === 1 ? '' : 's'}</span>` : '<b>due today</b>']
       .concat((OH.list || []).some(y => y.since) ? [dlrFmt(x.since)] : []).concat([esc(x.reason || '')])),
     empty: 'No orders on hold that are due or past ' + T.their + '.' };
@@ -21102,17 +21973,17 @@ function renderDailyTab() {
   // the day at a glance
   const share = a => o.n ? (100 * a / o.n).toFixed(1) + '%' : '—';
   // DL119: each tile is a button — it opens the full list behind it, under the tiles
-  const DO = R.day_orders || [], ordCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }, { h: 'Status' }];
+  const DO = R.day_orders || [], ordCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }].concat(dCols, [{ h: 'Shipped' }, { h: 'Status' }]);
   const kOf = x => x.k || (x.v === 'on_time' ? (x.early ? 'early' : 'on_day') : x.v === 'one_late' || x.v === 'late' ? 'late_shipped' : x.v);
   const dayStatus = x => kOf(x) === 'no_sb' ? { label: 'Shipped', color: '#8a9ca3', sub: 'no ' + T.date } : x.v === 'on_time' ? { label: x.early ? 'Early' : 'On Time', color: DLR_OT_MAP[x.early ? 'early' : 'on_day'][2], sub: '' }
     : x.v === 'on_hold' ? { label: 'On Hold', color: DLR_OT_MAP.on_hold[2], sub: x.reason || '' } : dlrStatusOf(x, T);
-  const ordRow = x => { const st = dayStatus(x); return [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), sbCell(x),
+  const ordRow = x => { const st = dayStatus(x); return [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), ...dCells(x),
     x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', `<span class="dlr-st"><i style="background:${st.color}"></i>${esc(st.label)}</span>` + (st.sub ? `<span class="dlr-sub">${esc(st.sub)}</span>` : '')]; };
   const ordPick = (title, list, noun) => ({ title, n: list.length, noun: noun || 'order', cols: ordCols, rows: list.map(ordRow), empty: 'None.' });
   DLR.picks = {
     units: { title: 'Cases that became available to the lab on ' + esc(dayLbl), n: (R.day_released || []).length, noun: 'case',
-      cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }],
-      rows: (R.day_released || []).map(x => [caseCell(x) + (x.remake ? ' <span class="dlr-tag lab">refab</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), sbCell(x),
+      cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }].concat(dCols, [{ h: 'Shipped' }]),
+      rows: (R.day_released || []).map(x => [caseCell(x) + (x.remake ? ' <span class="dlr-tag lab">refab</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), ...dCells(x),
         x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-mut">—</span>']), empty: 'No cases became available that day.' },
     shipped: ordPick('Orders shipped ' + esc(dayLbl), DO.filter(x => ['early', 'on_day', 'late_shipped', 'no_sb'].includes(kOf(x)))),
     early: ordPick('Early — shipped ' + esc(dayLbl) + ', before ' + T.their, DO.filter(x => kOf(x) === 'early')),
