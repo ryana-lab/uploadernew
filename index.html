@@ -2790,7 +2790,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL127 · 2026-12-10';
+const BUILD_ID = 'DL128 · 2026-12-11';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -3454,12 +3454,16 @@ const RMK_TYPE = {
   doctor:     { icon: '', label: 'Doctor',     long: 'the doctor’s side — not counted' },
   adjustment: { icon: '', label: 'Adjustment', long: 'an adjustment, not a true remake — not counted' } };
 const RMK_ADJ_RE = /\badjust/i;
+// DL128: anything with "Dr." or the patient in it is the doctor's side — never the lab's (Dr. Adjusted Prep, Patient requested …)
+const RMK_DRPT_RE = /\bdr\.|\bpatients?\b|\bpatient['’]s\b/i;
 // clearly labelled only: "Dr – Prep", "Doctor: Impression", "Dr side", "Doctor's fault", "(Dr)", "not at fault".
 // NOT "Doctor notes indicate remake – open margin" — that's the lab's open margin, told from the doctor's notes.
 // DL127: and Pilot's own picklist reasons that start "Dr. " (Dr. Shade Change, Dr. Changed Material, Dr. Remake Requested …)
 const RMK_DOC_RE = /^(dr\.?|doctor|dentist)\s*[-–—:(\/]|^dr\.\s+\S|\b(dr\.?|doctor|dentist)['’]?s?[\s-]+(side|fault|error|issue|request(ed)?)\b|\((dr|doctor)\)|not at fault/i;
-function rmkTypeOf(why) {
-  const k = String(why || '').trim(), set = SETTINGS.remake_reason_types || {};
+function rmkTypeOf(why, raw) {   // raw: the reason as written (free text is filed under "Other / Reason Not Listed")
+  const k = String(why || '').trim(), t = String(raw || '').trim(), set = SETTINGS.remake_reason_types || {};
+  if (set[k] && k !== REMAKE_OTHER) return set[k];   // a reason set on the Remakes tab
+  if (RMK_DRPT_RE.test(k) || RMK_DRPT_RE.test(t)) return 'doctor';   // DL128: "Dr." or the patient — the doctor's, before "adjust"
   if (set[k]) return set[k];
   if (!k) return 'lab';
   if (RMK_ADJ_RE.test(k)) return 'adjustment';
@@ -3511,11 +3515,13 @@ function rmkApply(rows) {
     const ticked = lines.filter(r => r.productRemake && rmkTier(r) > 0);
     const redone = ticked.length ? ticked : counted;
     // the case's reason: the main product's own, else the first specific one on another flagged line
-    let why = String(main.remakeReasonOrig || '').trim();
-    if (!rmkSpecific(why)) { const x = lines.find(r => r.remakeRaw && rmkSpecific(r.remakeReasonOrig)); if (x) why = String(x.remakeReasonOrig).trim(); }
+    let why = String(main.remakeReasonOrig || '').trim(), src = main;
+    if (!rmkSpecific(why)) { const x = lines.find(r => r.remakeRaw && rmkSpecific(r.remakeReasonOrig)); if (x) { why = String(x.remakeReasonOrig).trim(); src = x; } }
+    // DL128: the reason as written (free text is filed under "Other / Reason Not Listed") — "Dr." or the patient makes it the doctor's
+    const rawWhy = String(src.remakeReasonText || '').trim();
     lines.forEach(r => { r.remakeReason = r.remakeReasonOrig; });
     if (why) main.remakeReason = why;
-    const type = rmkTypeOf(why);
+    const type = rmkTypeOf(why, rawWhy);
     main.rmDisc = lines.reduce((t, r) => t + Math.abs(r.remakeDiscount || 0), 0);   // credits from every line of the case
     /* DL70: a PRODUCT's own remakes are read exactly as the data marks them — every line the
        software marks remade counts toward its own product (since Aug 2026, where specific items
@@ -15094,7 +15100,7 @@ function rmkTypesHTML(rows) {
   return `<details class="card mb20 rmk-types"${RMK.typesOpen ? ' open' : ''}><summary>Which remakes count against the lab — ${list.length} reasons ·
       🧪 ${cnt('lab')} lab · 🩺 ${cnt('doctor')} doctor-side · 🔧 ${cnt('adjustment')} adjustment <span class="text-mut">· click to review</span></summary>
     <div class="rmk-tnote">Only <b>Lab</b> remakes count — in the remake rate, the grids, details, reports and churn. New reasons sort themselves:
-      anything with “adjust” is an adjustment; a reason starting “Dr –”, “Dr:”, “Doctor –” or “Doctor:”, or saying “Dr side”, “Doctor’s fault”, “(Dr)” or “not at fault”, is the doctor’s side. Set any reason here — saved for everyone.</div>
+      anything mentioning “Dr.” or the patient is the doctor’s (even “Dr. Adjusted Prep”); anything else with “adjust” is an adjustment; a reason starting “Dr –”, “Dr:”, “Doctor –” or “Doctor:”, or saying “Dr side”, “Doctor’s fault”, “(Dr)” or “not at fault”, is the doctor’s side. Set any reason here — saved for everyone.</div>
     <div class="rmk-wrap"><table class="rmk-tbl"><thead><tr><th>Reason</th><th class="num">Cases</th><th>Counts as</th><th></th></tr></thead><tbody>
     ${list.map(([k, x]) => `<tr><td>${esc(k)}</td><td class="num">${fmtN(x.n)}</td><td><select class="gf-select rmk-tsel" data-k="${esc(k)}">
         ${Object.entries(RMK_TYPE).map(([t, T]) => `<option value="${t}"${x.t === t ? ' selected' : ''}>${T.icon} ${T.label} — ${T.long}</option>`).join('')}</select></td>
