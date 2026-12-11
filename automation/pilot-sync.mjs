@@ -273,7 +273,25 @@ async function pullCases(today) {
   let liveOnly = 0;
   for (const c of live.rows) if (c && c.id && c.status === 'Live' && !byId.has(c.id)) { byId.set(c.id, c); liveOnly++; }
   const rows = [...byId.values()].map(caseRow).filter(r => r.case_id);
-  return { rows, recentPages: recent.pages, livePages: live.pages, liveOnly, sinceDay };
+  return { rows, recentPages: recent.pages, livePages: live.pages, liveOnly, sinceDay, fieldNames: caseFieldNames(recent.rows.concat(live.rows)) };
+}
+// Dec 11 (DL129): which of Pilot's fields could say a case is OUTSOURCED — field NAMES and how many of the cases read
+// (entered lately, or in production) have each one filled. Never a value (the one exception: the statuses, which are Pilot's own words).
+const OUTSOURCE_HINT = /outsourc|vendor|partner|supplier|sub.?lab|manufactur|location|station|task|step|stage|workflow|route|sent|external|third/i;
+function caseFieldNames(cases) {
+  const top = new Map(), item = new Map(), statuses = new Map();
+  const filled = v => v != null && v !== '' && v !== false && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length);
+  const walk = (o, m, pre, depth) => { if (!o || typeof o !== 'object' || depth > 2) return;
+    for (const k of Object.keys(o)) { const name = pre + k, v = o[k];
+      if (OUTSOURCE_HINT.test(name)) m.set(name, (m.get(name) || 0) + (filled(v) ? 1 : 0));
+      if (v && typeof v === 'object' && !Array.isArray(v) && !/customer|patient|doctor|office|address|contact|user|employee/i.test(k)) walk(v, m, name + '.', depth + 1); } };
+  for (const c of cases || []) {
+    if (!c) continue; walk(c, top, '', 0);
+    if (c.status) statuses.set(String(c.status), (statuses.get(String(c.status)) || 0) + 1);
+    for (const li of (Array.isArray(c.caseLineItems) ? c.caseLineItems : [])) walk(li, item, 'caseLineItems.', 1);
+  }
+  const fmt = m => [...m.entries()].map(([k, n]) => `${k} (${n} filled)`).join(', ') || 'none';
+  return `on cases: ${fmt(top)}; on their line items: ${fmt(item)}; statuses: ${[...statuses.entries()].map(([k, n]) => k + ' ' + n).join(', ') || '—'}`;
 }
 // counts only: how often each field came back filled (no values are ever printed)
 function caseFieldReport(rows) {
@@ -420,7 +438,7 @@ async function main() {
       try {
         const pc = await pullCases(days[days.length - 1]);
         log(`Cases (Daily Report): ${pc.rows.length} — entered since ${pc.sinceDay} (${pc.recentPages} pages) plus ${pc.liveOnly} older still in production (${pc.livePages} pages).`);
-        log(`  Fields filled: ${caseFieldReport(pc.rows)}.`);
+        log(`  Fields filled: ${caseFieldReport(pc.rows)}.`); log(`  Fields that could mark an outsourced case (names only): ${pc.fieldNames}.`);
         status.cases = { fetched: pc.rows.length };
         log(`  Holds: ${pc.rows.filter(r => r.is_on_hold).length} on hold now; ${pc.rows.filter(r => r.put_on_hold_at).length} with a hold date, ${pc.rows.filter(r => r.put_off_hold_at).length} with an off-hold date.`);
         if (HOLD_EVENTS_ON) { const he = await pullHoldEvents(pc.sinceDay + 'T05:00:00Z');
@@ -484,7 +502,7 @@ async function loadCases(lastDay) {
     try {
       const pc = await pullCases(lastDay);
       log(`Cases (Daily Report): ${pc.rows.length} read — entered since ${pc.sinceDay} (${pc.recentPages} pages) plus ${pc.liveOnly} older still in production.`);
-      log(`  Fields filled: ${caseFieldReport(pc.rows)}.`);
+      log(`  Fields filled: ${caseFieldReport(pc.rows)}.`); log(`  Fields that could mark an outsourced case (names only): ${pc.fieldNames}.`);
       const orig = await findOriginals(pc.rows, lastDay);
       if (orig.asked) log(`  Remakes: looked up ${orig.asked} original case${orig.asked === 1 ? '' : 's'} — ${orig.found} with a ship date${orig.failed ? `, ${orig.failed} could not be read` : ''}.`);
       let ins = 0, upd = 0;
