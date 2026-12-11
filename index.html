@@ -2790,7 +2790,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL125 · 2026-12-10';
+const BUILD_ID = 'DL127 · 2026-12-10';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -2913,6 +2913,7 @@ function finishIngest(rawRows, fileName, freshUpload) {
     internRows(rawRows);                   // DL101: CSV uploads and saved copies too (database pages already are)
     const records = normalizeRecords(rawRows);
     APP.raw = records;
+    if (RMX.payload) rmxBuild();   // DL127: the Pilot remake ledger against these invoices at once (never both counting)
     // Keep the original raw rows (pre-normalization) so we can re-export the full
     // merged CSV and so "Add Data" can merge new rows by Case_Number.
     APP.rawRows = rawRows;
@@ -3383,6 +3384,7 @@ function canonRemakeReason(raw) {
   const s = canonLabel(raw);
   if (!s) return '';
   if (REMAKE_VOCAB.has(remakeKey(s))) return s;
+  if (/^dr\.\s+\S/i.test(s) && s.length <= 40) return s;   // DL127: Pilot's own "Dr. …" picklist reasons (Dr. Shade Change …) — not free text
   if (s.length > 32 || /[;#]|\.\s|\.$/.test(s)) return REMAKE_OTHER;
   return s;
 }
@@ -3454,7 +3456,8 @@ const RMK_TYPE = {
 const RMK_ADJ_RE = /\badjust/i;
 // clearly labelled only: "Dr – Prep", "Doctor: Impression", "Dr side", "Doctor's fault", "(Dr)", "not at fault".
 // NOT "Doctor notes indicate remake – open margin" — that's the lab's open margin, told from the doctor's notes.
-const RMK_DOC_RE = /^(dr\.?|doctor|dentist)\s*[-–—:(\/]|\b(dr\.?|doctor|dentist)['’]?s?[\s-]+(side|fault|error|issue|request(ed)?)\b|\((dr|doctor)\)|not at fault/i;
+// DL127: and Pilot's own picklist reasons that start "Dr. " (Dr. Shade Change, Dr. Changed Material, Dr. Remake Requested …)
+const RMK_DOC_RE = /^(dr\.?|doctor|dentist)\s*[-–—:(\/]|^dr\.\s+\S|\b(dr\.?|doctor|dentist)['’]?s?[\s-]+(side|fault|error|issue|request(ed)?)\b|\((dr|doctor)\)|not at fault/i;
 function rmkTypeOf(why) {
   const k = String(why || '').trim(), set = SETTINGS.remake_reason_types || {};
   if (set[k]) return set[k];
@@ -3477,7 +3480,7 @@ const rmkIsPart = name => RMK_COMP_RE.test(name || '') && !RMK_RESTO_RE.test(nam
    charges, rush, reprocessing and balance lines never count.
    Order within a remade case: restorations → parts → additionals. */
 const rmkTier = r => {
-  if (!r.product || !((r.rmQtyRaw || r.qty || 0) > 0)) return 0;
+  if (!r.product || !((r.rmQtyRaw || r.qty || r.rmQ || 0) > 0)) return 0;
   if (r.mainProduct) return rmkIsPart(r.product) ? 2 : 1;
   return ANCILLARY_RE.test(r.product) && !NON_MAIN_RE.test(r.product) && !/\bbalance\b/i.test(r.product) ? 3 : 0;
 };
@@ -3489,7 +3492,7 @@ function rmkApply(rows) {
     if (r.remakeReasonOrig == null) r.remakeReasonOrig = r.remakeReason || '';   // the line's own reason, never overwritten
     // DL68: a PRODUCT's own base — every unit of it made, riding along with a crown or not
     // (rmQty, the lab-wide base, counts only what a case's remake would count)
-    r.rmUnitsP = r.caseKey && rmkTier(r) ? (r.rmQtyRaw > 0 ? r.rmQtyRaw : (r.qty || 0)) : 0;
+    r.rmUnitsP = r.caseKey && rmkTier(r) ? (r.rmQtyRaw > 0 ? r.rmQtyRaw : (r.qty || r.rmQ || 0)) : 0;
     r.remake = false; r.rmQty = 0; r.rmRem = 0; r.rmRemP = 0; r.rmOther = null; r.rmOtherU = 0; r.rmMain = false; r.rmDisc = 0; r.remakeType = null;
     if (r.caseKey) (byCase.get(r.caseKey) || byCase.set(r.caseKey, []).get(r.caseKey)).push(r);
   });
@@ -3497,8 +3500,8 @@ function rmkApply(rows) {
     const tiers = [[], [], [], []]; lines.forEach(r => { const t = rmkTier(r); if (t) tiers[t].push(r); });
     const counted = tiers[1].length ? tiers[1] : tiers[2].length ? tiers[2] : tiers[3];   // restorations → parts → additionals
     if (!counted.length) return;
-    counted.forEach(r => { r.rmQty = r.rmQtyRaw > 0 ? r.rmQtyRaw : (r.qty || 0); });   // units: each counted line's own quantity
-    const main = counted.reduce((a, b) => ((b.netCost || 0) > (a.netCost || 0) ? b : a));   // the lead line: the case's reason, type and credits
+    counted.forEach(r => { r.rmQty = r.rmQtyRaw > 0 ? r.rmQtyRaw : (r.qty || r.rmQ || 0); });   // units: each counted line's own quantity
+    const main = counted.reduce((a, b) => ((b.netCost || b.rmVal || 0) > (a.netCost || a.rmVal || 0) ? b : a));   // the lead line: the case's reason, type and credits
     main.rmMain = true;
     // a REMAKE is a case marked Remake (the case box). An item ticked "Product Remake" on a case NOT
     // marked Remake is left out (Jul–Sep 2026: no reasons, looked like ordinary crowns — your call, Nov 9).
@@ -3518,11 +3521,11 @@ function rmkApply(rows) {
        software marks remade counts toward its own product (since Aug 2026, where specific items
        are ticked, those items). The lab-wide and doctor counts stay one per restoration (below). */
     if (type === 'lab') (ticked.length ? ticked : lines.filter(r => r.remakeRaw && rmkTier(r) > 0)).forEach(r => {
-      const q = r.rmUnitsP || r.rmQtyRaw || r.qty || 0; r.rmRemP = r.remakeQty > 0 && r.remakeQty < q ? r.remakeQty : q;
+      const q = r.rmUnitsP || r.rmQtyRaw || r.qty || r.rmQ || 0; r.rmRemP = r.remakeQty > 0 && r.remakeQty < q ? r.remakeQty : q;
       if (why) r.remakeReason = why; r.remakeType = type; });
     redone.forEach(r => {
       if (why) r.remakeReason = why; r.remakeType = type;
-      const q = r.rmQtyRaw > 0 ? r.rmQtyRaw : (r.qty || 0);
+      const q = r.rmQtyRaw > 0 ? r.rmQtyRaw : (r.qty || r.rmQ || 0);
       const u = r.remakeQty > 0 && r.remakeQty < q ? r.remakeQty : q;   // the software's remake quantity, if it says fewer
       if (type === 'lab') { r.remake = true; r.rmRem = u; } else { r.rmOther = type; r.rmOtherU = u; }
     });
@@ -3532,6 +3535,7 @@ function rmkApply(rows) {
 // a reason's type changed: re-apply to the loaded data and redraw
 function rmkReapply() {
   if (APP.raw) rmkApply(APP.raw);
+  rmxReapply();   // DL127: the Pilot ledger by the same rules, and the invoices of its cases stripped again
   APP.derived = {}; APP.rendered = {};
   if (typeof CS !== 'undefined' && CS) CS.cache = null;
   const a = document.querySelector('.tab-btn.active'); renderTab((a && a.dataset.tab) || 'overview', true);
@@ -3541,6 +3545,107 @@ function rmkNotCounted(rows) {
   const o = { doctor: 0, adjustment: 0, reasons: new Map() };
   rows.forEach(r => { if (!r.rmOther) return; const u = r.rmOtherU || 0; o[r.rmOther] += u; const k = String(r.remakeReason || '').trim() || '(no reason)'; o.reasons.set(k, (o.reasons.get(k) || 0) + u); });
   return o;
+}
+
+/* ══ DL127: REMAKES FROM PILOT ═══════════════════════════════════════════════════
+   From Aug 1, 2026 — Pilot's first full month — remakes come from Pilot itself, not the invoices:
+   • WHEN: the day the remake case is ENTERED (invoices only show it when it's invoiced, ~a week later,
+     and about a quarter of each month's remakes landed in the next month's invoices).
+   • WHAT: the items Pilot marks remade on the remake case, at their own quantity — the units really
+     redone. A remake with nothing marked counts its main restoration, as before. Same rules as the
+     invoices otherwise (rmkApply): one case, restorations → parts → additionals, the reason's type
+     (lab / doctor / adjustment, as set on the Remakes tab) — only the lab's remakes count.
+   • THE BASE: the units entered that month, also from Pilot — so a rate is remade ÷ made, both by entry.
+   The ledger (RMX.rows) holds one line per item of every Pilot case since then. The invoice lines of those
+   cases keep their money, units and turnaround but carry no remake figures (rmxStrip); every remake figure
+   adds the ledger lines in its own scope (rmxFiltered / rmxGS / rmxAll). Before Aug 2026, and for cases
+   Pilot never had, the invoices count exactly as before. Remake credits ($) are only on invoices: a ledger
+   case's credits ride on its lead remade line. */
+const RMX = { cut: new Date(2026, 7, 1), payload: null, rows: null, keys: null, remade: null, why: null, tried: 0, n: 0 };
+const rmxAll = () => RMX.rows || [];
+// the ledger lines the global filters keep (as applyFilters does for the invoices)
+function rmxFiltered() {
+  if (!RMX.rows) return [];
+  if (APP.derived._rmxF) return APP.derived._rmxF;
+  const f = APP.filters; let fromD = f.fromDate, toD = f.toDate;
+  if (fromD && toD && fromD > toD) { const t = fromD; fromD = toD; toD = t; }
+  const st = f.state ? String(f.state).trim() : '', stU = st.toUpperCase();
+  const out = RMX.rows.filter(r => r.anchorDate && (!fromD || r.anchorDate >= fromD) && (!toD || r.anchorDate <= toD)
+    && (!st || r.state === st || r.stateAbbr === stU) && (!f.group || r.group === f.group));
+  APP.derived._rmxF = out; return out;
+}
+// …and those Group and State keep (as rawByGroupState does)
+function rmxGS() {
+  if (!RMX.rows) return [];
+  if (APP.derived._rmxGS) return APP.derived._rmxGS;
+  const f = APP.filters, st = f.state ? String(f.state).trim() : '', stU = st.toUpperCase();
+  const out = (st || f.group) ? RMX.rows.filter(r => (!st || r.state === st || r.stateAbbr === stU) && (!f.group || r.group === f.group)) : RMX.rows;
+  APP.derived._rmxGS = out; return out;
+}
+// a case is a remake (for tables that flag cases): the invoices' own verdict, or Pilot's for its cases
+const rmIsRemake = r => !!(r && (r.remake || r.rmPilot));
+const rmWhyOf = r => (r && r.rmPilot ? r.rmPilotWhy : r && r.remakeReason) || '';
+// build the ledger from lab_remake_ledger, against the invoices now loaded
+function rmxBuild() {
+  const P = RMX.payload; if (!P || !Array.isArray(P.cases) || !APP.raw) { RMX.rows = null; RMX.keys = null; return; }
+  const D = P.dict || {}, dn = D.d || [], on = D.o || [], pn = D.p || [], rn = D.rr || [];
+  const keys = new Set(P.cases.map(c => String(c[0]).toLowerCase()));
+  // the invoice lines of those cases: who the case belongs to, and bridge names / values for its items
+  const inv = new Map();
+  for (const r of APP.raw) if (r.caseKey && keys.has(r.caseKey)) (inv.get(r.caseKey) || inv.set(r.caseKey, []).get(r.caseKey)).push(r);
+  // a Pilot doctor + office → the dashboard doctor its invoiced cases belong to (for cases not invoiced yet)
+  const who = new Map();
+  for (const c of P.cases) {
+    const L = inv.get(String(c[0]).toLowerCase()); if (!L) continue;
+    const rep = L.find(r => r.drId && r.practice) || L.find(r => r.drId); if (!rep) continue;
+    const pk = c[2] + '|' + c[3], m = who.get(pk) || who.set(pk, new Map()).get(pk);
+    const e = m.get(rep.drId) || m.set(rep.drId, { n: 0, rep }).get(rep.drId); e.n++; if (rep.anchorDate > e.rep.anchorDate) e.rep = rep;
+  }
+  const best = new Map(); who.forEach((m, pk) => { let b = null; m.forEach(e => { if (!b || e.n > b.n) b = e; }); if (b) best.set(pk, b.rep); });
+  const rows = [], lc = s => String(s || '');
+  for (const c of P.cases) {
+    const k = String(c[0]).toLowerCase(), d = c[1] ? dlrD(c[1]) : null; if (!d) continue;
+    const L = inv.get(k), rep = (L && (L.find(r => r.drId && r.practice) || L.find(r => r.drId))) || best.get(c[2] + '|' + c[3]) || null;
+    const items = Array.isArray(c[6]) ? c[6] : [];
+    for (const it of items) {
+      const pRaw = lc(pn[it[0]]).trim(); if (!pRaw) continue;
+      const pc = canonLabel(pRaw);
+      const m = L ? (L.find(r => r.productOrig === pc) || L.find(r => r.product === pc)) : null;   // the invoice's name for it (a bridge, say)
+      const product = m ? m.product : pc, q = +it[1] || 0;
+      if (!(q > 0)) continue;
+      const why = canonRemakeReason(lc(rn[it[3]]));
+      rows.push({ rmLedger: true, caseKey: k, anchorDate: d, anchorIso: strIntern(isoDate(d)), anchorMonth: strIntern(monthKey(d)),
+        drId: rep ? rep.drId : null, drName: rep ? rep.drName : lc(dn[c[2]]), practice: rep ? rep.practice : '', group: rep ? rep.group : '',
+        state: rep ? rep.state : '', stateAbbr: rep ? rep.stateAbbr : '', city: rep ? rep.city : '',
+        pilotDoctor: lc(dn[c[2]]), pilotOffice: lc(on[c[3]]), round: c[5],
+        product: strIntern(product), productOrig: '', productCat: productCategory(product), mainProduct: isMainProduct(product),
+        qty: 0, rmQ: q, netCost: 0, rmVal: m ? (m.netCost || 0) : 0,
+        rmQty: isMainProduct(product) ? q : 0, remake: !!c[4], productRemake: !!it[2],
+        remakeReason: strIntern(why), remakeReasonText: strIntern(lc(rn[it[3]]).trim()), remakeQty: 0, remakeDiscount: 0 });
+    }
+  }
+  rmkApply(rows);
+  // credits: only the invoices carry them — a case's ride on its lead line
+  const lead = new Map(); rows.forEach(r => { if (r.rmMain) lead.set(r.caseKey, r); });
+  lead.forEach((r, k) => { const L = inv.get(k); r.rmDisc = L ? L.reduce((t, x) => t + Math.abs(x.remakeDiscount || 0), 0) : 0; });
+  RMX.rows = rows; RMX.keys = keys; RMX.n = P.cases.length;
+  RMX.remade = new Set(); RMX.why = new Map();
+  rows.forEach(r => { if (r.remake) RMX.remade.add(r.caseKey); if (r.rmMain && r.remakeRaw && r.remakeReason) RMX.why.set(r.caseKey, r.remakeReason); });
+  rmxStrip(APP.raw);
+}
+// the invoice lines of Pilot's cases: money, units, turnaround stay — remake figures go (the ledger has them)
+function rmxStrip(rows) {
+  if (!RMX.keys || !rows) return;
+  for (const r of rows) {
+    if (!r || !r.caseKey || !RMX.keys.has(r.caseKey)) { if (r) r.rmPilot = false; continue; }
+    r.rmQty = 0; r.rmUnitsP = 0; r.remake = false; r.rmRem = 0; r.rmRemP = 0; r.rmOther = null; r.rmOtherU = 0; r.rmMain = false; r.rmDisc = 0; r.remakeType = null;
+    r.rmByPilot = true; r.rmPilot = RMX.remade.has(r.caseKey); r.rmPilotWhy = RMX.why.get(r.caseKey) || '';
+  }
+}
+function rmxReapply() {
+  if (!RMX.payload) return;
+  rmxBuild();
+  APP.derived = {}; APP.rendered = {};
 }
 
 /* ══ GOLDEN / SILVER: removing a doctor (DL66) ═════════════════════════════════
@@ -3883,38 +3988,40 @@ function applyDoctorAliases(rows) {
 const PRODUCT_BASELINE_MIN_CASES = 5;
 let PRODUCT_BASELINES = { byProduct: {}, overall: null, builtFrom: 0 };
 
-/* TURNAROUND WITH OR WITHOUT HOLD DAYS. A case's hold days (the longest
-   recorded on any of its lines) can be taken out, leaving the lab's own time.
-   The choice is remembered per browser and applies to every turnaround figure
-   and target at once. */
-const TAT_MODE_KEY = 'dash.tatExclHolds';
-function tatExclHolds() { try { return localStorage.getItem(TAT_MODE_KEY) === '1'; } catch (e) { return false; } }
+/* DL126: DAYS ON HOLD NEVER COUNT TOWARD TURNAROUND — anywhere, for anyone. A case's turnaround is
+   received → invoiced in calendar days MINUS every day it spent on hold. Its hold days are the larger of
+     · the invoice's Days On Hold (the longest on any of its lines — the only record for older cases), and
+     · Pilot's hold history (every hold, put on → taken off, overlaps merged, nothing after shipping),
+       from lab_case_hold_days, loaded with the ship-by verdicts (otPilotLoad).
+   r.tatGross keeps the figure with holds in it for reference only; nothing shows or sums it. */
+const TAT_HOLDS = { map: null, tried: 0 };
+// the verdicts or the hold history still to come (a failed hold-history load is tried again after a minute, not on every call)
+const otNeedsLoad = () => !PILOT_OT.map || (!TAT_HOLDS.map && Date.now() - TAT_HOLDS.tried > 60e3) || (!RMX.payload && Date.now() - RMX.tried > 60e3);
+function tatExclHolds() { return true; }   // always — kept so older callers read the same
 function applyTatMode(rows) {
-  const hold = new Map();
+  const hold = new Map(), hist = TAT_HOLDS.map;
   for (const r of rows) {
     if (!r) continue;
-    if (r.tatGross === undefined) r.tatGross = r.tat;
+    if (r.tatGross === undefined) { r.tatGross = r.tat; r.tatBilledGross = r.tatBilled; }
     if (r.caseKey && r.daysOnHold > 0) hold.set(r.caseKey, Math.max(hold.get(r.caseKey) || 0, r.daysOnHold));
   }
-  const excl = tatExclHolds();
+  if (hist) for (const r of rows) {
+    if (!r || !r.caseKey) continue;
+    const h = hist.get(String(r.caseKey).toLowerCase()); if (h > 0) hold.set(r.caseKey, Math.max(hold.get(r.caseKey) || 0, h));
+  }
   for (const r of rows) {
     if (!r) continue;
-    r.tatNet = r.tatGross == null ? null : Math.max(0, r.tatGross - (r.caseKey ? (hold.get(r.caseKey) || 0) : 0));
-    r.tat = excl ? r.tatNet : r.tatGross;
+    const h = r.caseKey ? (hold.get(r.caseKey) || 0) : 0;
+    r.caseHoldDays = h;
+    // a figure that was never a turnaround (negative, or over 200 days of bookkeeping) stays out as before
+    r.tatNet = (r.tatGross == null || r.tatGross < 0 || r.tatGross > 200) ? r.tatGross : Math.max(0, r.tatGross - h);
+    r.tat = r.tatNet;
+    r.tatBilled = r.tatBilledGross == null ? null : Math.max(0, r.tatBilledGross - h);
   }
   applyProductBaselines(rows);
 }
-function setTatExclHolds(on) {
-  try { localStorage.setItem(TAT_MODE_KEY, on ? '1' : '0'); } catch (e) {}
-  if (APP.raw) applyTatMode(APP.raw);
-  APP.derived = {}; APP.rendered = {};
-  if (typeof CS !== 'undefined' && CS) CS.cache = null;
-  const a = document.querySelector('.tab-btn.active'); renderTab((a && a.dataset.tab) || 'overview', true);
-}
-function tatToggleHTML() {
-  const on = tatExclHolds();
-  return `<button type="button" class="tat-toggle${on ? ' on' : ''}" onclick="setTatExclHolds(${!on})" title="${on ? 'Turnaround excludes days on hold — click to include them' : 'Turnaround includes days on hold — click to show the lab’s own time'}">${on ? 'Hold days excluded' : 'Exclude hold days'}</button>`;
-}
+function setTatExclHolds() {}   // DL126: there is no switch any more — hold days are always left out
+function tatToggleHTML() { return ''; }
 const fmtTat = v => v == null ? '—' : (Number.isInteger(v) ? String(v) : v.toFixed(1));
 // "90% within" — the 90th percentile of a set of case turnarounds
 function tatP90(values) { if (!values || !values.length) return null; const v = values.slice().sort((a, b) => a - b); return v[Math.min(v.length - 1, Math.floor(0.9 * v.length))]; }
@@ -4047,7 +4154,7 @@ function liveBuild(data) {
 // a doctor's placed days up to a moment (ms, local midnights)
 const liveDays = (drId, end) => { const L = LIVE.byDr.get(drId); if (!L || !L.exact) return []; return end ? L.dayList.filter(t => t <= +end) : L.dayList; };
 function otBasis(long) {
-  return PILOT_OT.map ? (long ? 'vs. Pilot’s ship-by date · early = shipped before it, on time = on it, late = after it' : 'vs. Pilot’s ship-by date')
+  return PILOT_OT.map ? (long ? 'vs. Pilot’s ship-by date, days on hold given back · early = shipped before it, on time = on it, late = after it' : 'vs. Pilot’s ship-by date (days on hold don’t count)')
                       : (long ? 'vs. each product’s average turnaround, ±1 day' : 'vs. each product’s average (±1 day)');
 }
 // DL116: one load at a time, and callers can wait for it (the report builder does); a load that found
@@ -4063,17 +4170,34 @@ async function otPilotFetch() {
   const db = pgClient();
   PILOT_OT.loading = true;
   try {
-    const { data, error } = await db.rpc('lab_case_ship_verdicts');
-    if (error || !data || !Array.isArray(data.rows) || !data.rows.length) return;
-    const m = new Map();
-    for (const row of data.rows) if (row && row[0]) m.set(String(row[0]).toLowerCase(), String(row[1] || ''));
-    PILOT_OT.map = m; PILOT_OT.count = m.size;
+    // DL126: the hold history comes with the verdicts — both keep hold days out (turnaround, and the ship-by)
+    TAT_HOLDS.tried = Date.now(); RMX.tried = Date.now();
+    // DL127: and Pilot's remake ledger — every remake figure from Aug 2026 reads it
+    const [vr, hr, lr] = await Promise.all([db.rpc('lab_case_ship_verdicts'), db.rpc('lab_case_hold_days').then(x => x, e => ({ error: e })),
+                                            db.rpc('lab_remake_ledger').then(x => x, e => ({ error: e }))]);
+    let holdsNew = false, ledgerNew = false;
+    if (lr && !lr.error && lr.data && Array.isArray(lr.data.cases)) { RMX.payload = lr.data; ledgerNew = true; }
+    if (hr && !hr.error && hr.data && Array.isArray(hr.data.rows)) {
+      const hm = new Map(); for (const row of hr.data.rows) if (row && row[0] && +row[1] > 0) hm.set(String(row[0]).toLowerCase(), +row[1]);
+      TAT_HOLDS.map = hm; holdsNew = true;
+    }
+    const { data, error } = vr || {};
+    const gotVerdicts = !error && data && Array.isArray(data.rows) && data.rows.length;
+    if (!gotVerdicts && !holdsNew && !ledgerNew) return;
+    if (gotVerdicts) {
+      const m = new Map();
+      for (const row of data.rows) if (row && row[0]) m.set(String(row[0]).toLowerCase(), String(row[1] || ''));
+      PILOT_OT.map = m; PILOT_OT.count = m.size;
+    }
     if (APP.raw && APP.raw.length) {
-      applyProductBaselines(APP.raw);
-      delete APP.derived.byDoctor; delete APP.derived.byProduct;   // the only cached sums that carry on-time counts
+      applyTatMode(APP.raw);   // turnaround without hold days, then the verdicts (applyProductBaselines)
+      if (RMX.payload) rmxBuild();   // DL127: remakes from Pilot (the invoices of its cases stripped of theirs)
+      APP.derived = {};        // every cached sum carries turnaround, on-time or remake counts
+      if (typeof BRIDGE !== 'undefined' && BRIDGE) BRIDGE.data = null;   // the Salesly lines carry turnaround
+      if (typeof CS !== 'undefined' && CS) CS.cache = null;
       APP.rendered = {};
       const a = document.querySelector('.tab-btn.active'), t = a && a.dataset.tab;
-      if (t && ['docdetail', 'proddetail', 'docgrid', 'prodgrid', 'golden', 'silver', 'churn', 'coach'].includes(t)) renderTab(t, true);
+      if (t && !['daily', 'holds'].includes(t)) renderTab(t, true);
     }
   } catch (e) { /* the product-average rule stays */ }
   finally { PILOT_OT.loading = false; }
@@ -4188,14 +4312,15 @@ function aggKPIs() {
     const totalUnits = data.reduce((s,r) => s + r.qty, 0);
     // Case-level, not row-level: one case spans several line-item rows
     const totalCases = countCases(data);
-    const remakeCount = countCases(data.filter(r => r.remake));
+    const LX = rmxFiltered();   // DL127: Pilot's remakes (and the units they're a rate of) from Aug 2026, by the day entered
+    const remakeCount = countCases(data.filter(r => r.remake)) + countCases(LX.filter(r => r.remake));
     /* Remake rate is measured BY UNIT: units remade / units produced. A case
        remaking three crowns is three units of rework, not one. On the current
        data this reads ~6.6% where the old per-case figure read ~5.2%, because
        remakes skew toward multi-unit cases. */
-    const remakeUnits = data.reduce((s, r) => s + (r.remake ? (r.rmRem || 0) : 0), 0);
-    const rmUnitsAll = data.reduce((s, r) => s + (r.rmQty || 0), 0);
-    const rmCaseBase = countCases(data.filter(r => r.rmQty > 0));   // DL72: the by-case base
+    const remakeUnits = data.reduce((s, r) => s + (r.remake ? (r.rmRem || 0) : 0), 0) + LX.reduce((s, r) => s + (r.remake ? (r.rmRem || 0) : 0), 0);
+    const rmUnitsAll = data.reduce((s, r) => s + (r.rmQty || 0), 0) + LX.reduce((s, r) => s + (r.rmQty || 0), 0);
+    const rmCaseBase = countCases(data.filter(r => r.rmQty > 0)) + countCases(LX.filter(r => r.rmQty > 0));   // DL72: the by-case base
     const onHoldCount = countCases(data.filter(r => r.onHold));
     const doctors = new Set(data.map(r => r.drId)).size;
     const products = new Set(data.map(r => r.product)).size;
@@ -4284,6 +4409,11 @@ function aggByDoctor() {
       d.products.set(r.product, (d.products.get(r.product) || 0) + 1);
       if (r.caseKey) { tallyPractice(d.practices, r.practice, r.anchorDate); noteContact(d.contacts, r); }
     }
+    for (const r of rmxFiltered()) {   // DL127: remakes from Pilot
+      const d = map.get(r.drId); if (!d) continue;
+      if (r.rmQty > 0) { if (!d.rmCaseSet) d.rmCaseSet = new Set(); addCase(d.rmCaseSet, r.caseKey); }
+      d.uAll = (d.uAll || 0) + (r.rmQty || 0); if (r.remake) { addCase(d.remakeSet, r.caseKey); d.remakeUnits = (d.remakeUnits || 0) + (r.rmRem || 0); }
+    }
     return Array.from(map.values()).map(d => {
       const practiceInfo = buildPracticeInfo(d.practices);
       const cases = d.caseSet.size;
@@ -4336,6 +4466,11 @@ function aggByProduct() {
       addTat(p, r);
       otAdd(p, r, r.onTimeStatus, ['ontimeCases', 'onTimeEarly', 'onTimeOnTime', 'onTimeLate']);   // each case once per product
     }
+    for (const r of rmxFiltered()) {   // DL127: remakes from Pilot
+      const p = map.get(r.product); if (!p) continue;
+      if (r.rmUnitsP > 0) { if (!p.rmCaseSet) p.rmCaseSet = new Set(); addCase(p.rmCaseSet, r.caseKey); }
+      p.uAll = (p.uAll || 0) + (r.rmUnitsP || 0); if (r.rmRemP > 0) { addCase(p.remakeSet, r.caseKey); p.remakeUnits = (p.remakeUnits || 0) + r.rmRemP; }
+    }
     return Array.from(map.values()).map(p => ({
       name: p.name,
       category: p.category,
@@ -4370,6 +4505,10 @@ function aggByMonth() {
       m.units += r.qty;          // the "Units" series on the overview chart
       m.uAll = (m.uAll || 0) + (r.rmQty || 0); if (r.remake) { addCase(m.remakeSet, r.caseKey); m.remakeUnits = (m.remakeUnits || 0) + (r.rmRem || 0); }
     }
+    for (const r of rmxFiltered()) {   // DL127: remakes from Pilot, in the month they were entered
+      const m = map.get(r.anchorMonth); if (!m) continue;
+      m.uAll = (m.uAll || 0) + (r.rmQty || 0); if (r.remake) { addCase(m.remakeSet, r.caseKey); m.remakeUnits = (m.remakeUnits || 0) + (r.rmRem || 0); }
+    }
     for (const m of map.values()) { m.cases = m.caseSet.size; m.remakes = m.remakeSet.size; }
     // Drop sparse months (under 10 records) — these are typically stray rows with
     // malformed dates that would otherwise push the real months off the visible chart.
@@ -4396,6 +4535,10 @@ function aggByState() {
       addCase(s.caseSet, r.caseKey);
       s.uAll = (s.uAll || 0) + (r.rmQty || 0); if (r.remake) { addCase(s.remakeSet, r.caseKey); s.remakeUnits = (s.remakeUnits || 0) + (r.rmRem || 0); }
       s.doctors.add(r.drId);
+    }
+    for (const r of rmxFiltered()) {   // DL127: remakes from Pilot
+      const s = r.state && map.get(r.state); if (!s) continue;
+      s.uAll = (s.uAll || 0) + (r.rmQty || 0); if (r.remake) { addCase(s.remakeSet, r.caseKey); s.remakeUnits = (s.remakeUnits || 0) + (r.rmRem || 0); }
     }
     return Array.from(map.values()).map(s => ({
       name: s.name,
@@ -4439,6 +4582,12 @@ function aggRemakeReasons() {
     const map = new Map();
     for (const r of data) {
       if (!r.remake || !r.caseKey) continue;          // FIX: count cases, not line items
+      const k = r.remakeReason || 'Unspecified';
+      if (!map.has(k)) map.set(k, new Set());
+      map.get(k).add(r.caseKey);
+    }
+    for (const r of rmxFiltered()) {   // DL127: Pilot's remakes
+      if (!r.remake || !r.caseKey) continue;
       const k = r.remakeReason || 'Unspecified';
       if (!map.has(k)) map.set(k, new Set());
       map.get(k).add(r.caseKey);
@@ -5103,6 +5252,7 @@ function initDashboard() {
           APP.rawRows = merged;
           showProgress('Merging', 60, added.toLocaleString() + ' new rows', '60%');
           APP.raw = normalizeRecords(merged);
+          if (RMX.payload) rmxBuild();   // DL127
           APP.meta = {
             fileName: (APP.meta?.fileName ? APP.meta.fileName + ' + ' : '') + file.name,
             uploadedAt: new Date().toISOString(),
@@ -5572,7 +5722,7 @@ function creditSummary(rows) {
   for (const r of rows) {
     if (r.grossCost != null) t.hasLayout = true;
     if (!r.creditType) continue;
-    const x = t[r.creditType]; x.n++; x.v += r.creditValue; x.cases.add(r.caseNo); if (r.remake) x.remakes++;
+    const x = t[r.creditType]; x.n++; x.v += r.creditValue; x.cases.add(r.caseNo); if (rmIsRemake(r)) x.remakes++;
     t.total += r.creditValue; t.lines.push(r);
   }
   return t;
@@ -5606,7 +5756,7 @@ function ddCreditsHTML(rows) {
   const money = v => v == null ? '<span style="color:var(--mut)">—</span>' : fmtUSDFull(v);
   const row = r => `<tr style="border-top:1px solid var(--line,#e9f0f2)">
       <td style="padding:4px 6px;white-space:nowrap">${fmtDateShort(r.invoiced)}</td>
-      <td style="padding:4px 6px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.product)}">${esc(r.product)}${r.remake ? ' <span title="remake">🔁</span>' : ''}</td>
+      <td style="padding:4px 6px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(r.product)}">${esc(r.product)}${rmIsRemake(r) ? ' <span title="remake">🔁</span>' : ''}</td>
       <td style="padding:4px 6px;white-space:nowrap">${CREDIT_KINDS[r.creditType].icon} ${CREDIT_KINDS[r.creditType].label}</td>
       <td style="padding:4px 6px;text-align:right">${money(r.grossCost)}</td><td style="padding:4px 6px;text-align:right;font-weight:700">${fmtUSDFull(r.creditValue)}</td>
       <td style="padding:4px 6px;text-align:right">${fmtUSDFull(r.netCost)}</td></tr>`;
@@ -5826,7 +5976,7 @@ function funDoctors() {
     if (!c) d.cases.set(r.caseNo, c = { no: r.caseNo, date: dt, rev: 0, products: new Map(), cats: new Map(), remake: false });
     if (dt < c.date) c.date = dt;
     const amt = r.netCost || 0; c.rev += amt; d.revenue += amt;
-    if (r.remake) c.remake = true;
+    if (rmIsRemake(r)) c.remake = true;
     const main = typeof r.mainProduct === 'boolean' ? r.mainProduct : true;   // shipping / fees stay out of the product mix
     if (main && r.product) {
       c.products.set(r.product, (c.products.get(r.product) || 0) + (r.qty || 1));
@@ -6421,9 +6571,9 @@ function renderOverview() {
       <div class="kpi"><div class="kpi-label">Total Revenue</div><div class="kpi-value">${fmtUSDFull(k.totalRev)}</div><div class="kpi-sub">${fmtN(k.totalCases)} invoiced cases · what doctors were billed</div>${k.remakeDisc > 0 ? `<div class="kpi-sub kpi-pilot" title="Pilot's “Invoiced” counts remake lines before their remake discount; this dashboard counts what was actually billed. Add the two and they match.">Pilot “Invoiced”: <b>${fmtUSDc(k.totalRev + k.remakeDisc)}</b> <span>= ${fmtUSDc(k.totalRev)} billed + ${fmtUSDc(k.remakeDisc)} remake discounts</span></div>` : ''}</div>
       <div class="kpi"><div class="kpi-label">Median Case Value</div><div class="kpi-value">${fmtUSDFull(k.medianCase)}</div><div class="kpi-sub">mean ${fmtUSDFull(k.avgCase)} · ${fmtN(k.totalUnits)} units shipped</div></div>
       <div class="kpi"><div class="kpi-label">Active Doctors</div><div class="kpi-value">${fmtN(k.doctors)}</div><div class="kpi-sub">${fmtN(k.products)} unique products</div></div>
-      <div class="kpi"><div class="kpi-label">Remake Rate</div><div class="kpi-value">${fmtPct(k.remakeRate)}</div><div class="kpi-sub">${fmtN(k.remakeUnits)} of ${fmtN(k.rmUnitsAll)} units reworked · <b>by case ${fmtPct(k.remakeCaseRate)}</b> (${fmtN(k.remakeCount)} of ${fmtN(k.rmCaseBase)})</div></div>
+      <div class="kpi"><div class="kpi-label">Remake Rate</div><div class="kpi-value">${fmtPct(k.remakeRate)}</div><div class="kpi-sub">${fmtN(k.remakeUnits)} of ${fmtN(k.rmUnitsAll)} units reworked${RMX.rows ? ' (from Pilot since Aug 2026, by the day entered)' : ''} · <b>by case ${fmtPct(k.remakeCaseRate)}</b> (${fmtN(k.remakeCount)} of ${fmtN(k.rmCaseBase)})</div></div>
       <div class="kpi"><div class="kpi-label">On-Hold Rate</div><div class="kpi-value">${fmtPct(k.onHoldRate)}</div><div class="kpi-sub">${fmtN(k.onHoldCount)} held cases</div></div>
-      <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${k.avgTAT == null ? '—' : k.avgTAT.toFixed(1) + '<span class="sup">days</span>'}</div><div class="kpi-sub">entry → invoiced · 90% within ${fmtTat(k.p90TAT)} days${tatExclHolds() ? ' · hold days excluded' : ''}<br>${tatToggleHTML()} <span title="Build identifier — use this to confirm you are running the latest file.">${BUILD_ID}</span></div></div>
+      <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${k.avgTAT == null ? '—' : k.avgTAT.toFixed(1) + '<span class="sup">days</span>'}</div><div class="kpi-sub">entry → invoiced, days on hold left out · 90% within ${fmtTat(k.p90TAT)} days<br><span title="Build identifier — use this to confirm you are running the latest file.">${BUILD_ID}</span></div></div>
     </div>
 
     ${ovCreditsHTML(APP.filtered)}
@@ -6543,7 +6693,7 @@ function renderOverview() {
     (reason) => openDoctorModal(
       'Remake Reason: ' + reason,
       'Doctors with remakes for this reason',
-      aggDoctorsWhere(r => r.remake && (r.remakeReason || 'Unspecified') === reason),
+      aggDoctorsWhere(r => (r.remake && (r.remakeReason || 'Unspecified') === reason) || (r.rmPilot && (r.rmPilotWhy || 'Unspecified') === reason)),   // DL127: Pilot's remakes too
       'remake_' + reason.toLowerCase().replace(/[^a-z0-9]+/g,'_') + '.csv'
     ));
   renderHBars('hb0h', holdReasons.slice(0, 7).map(r => [r.name, r.count]), 'count',
@@ -6566,7 +6716,7 @@ function renderOverview() {
       case_no: r.caseNo, doctor: r.drName, state: r.state, product: r.product, category: r.productCat,
       qty: r.qty, unit_price: r.unitPrice, net_cost: r.netCost,
       invoice_date: r.invoiced ? isoDate(r.invoiced) : '', remake: r.remakeRaw ? 'Y' : 'N',
-      on_hold: r.onHold ? 'Y' : 'N', days_on_hold: r.daysOnHold, scanner: r.scanner, tat_days: r.tat
+      on_hold: r.onHold ? 'Y' : 'N', days_on_hold: r.daysOnHold, scanner: r.scanner, tat_days: r.tat, tat_hold_days_left_out: r.caseHoldDays || 0
     })));
   });
 
@@ -7639,6 +7789,12 @@ function seriesTrends(cacheKey, keyOf, unitsOf, remOf) {   // unitsOf: the remak
       if (r.caseKey && r.tat != null && r.tat >= 0 && r.tat <= 200 && !W.seen.has(r.caseKey)) { W.seen.add(r.caseKey); W.ts += r.tat; W.tn++; }
     }
   }
+  for (const r of rmxGS()) {   // DL127: remakes from Pilot, by the day entered
+    const key = keyOf(r); if (!key || !r.anchorDate || r.anchorDate > w.end) continue;
+    const x = out.by.get(key); if (!x) continue;
+    const W = r.anchorDate >= w.lastStart ? x.L : r.anchorDate >= w.prevStart ? x.P : null;
+    if (W) { W.u += (unitsOf ? unitsOf(r) : r.rmQty) || 0; W.r += (remOf ? remOf(r) : (r.remake ? r.rmRem : 0)) || 0; }
+  }
   out.by.forEach(x => {
     x.pct = x.prev > 0 ? (x.last - x.prev) / x.prev : null; x.delta = x.last - x.prev;
     x.remL = x.L.u ? x.L.r / x.L.u : null; x.remP = x.P.u ? x.P.r / x.P.u : null;
@@ -7731,13 +7887,17 @@ function ddLiveHTML(drId) {
   if (!L) return head(asOf ? 'Pilot, as of ' + esc(asOf) : '') + '<div class="text-mut" style="font-size:13px">This doctor isn’t matched to Pilot yet — once one of their Pilot cases is invoiced, their live cases show here.</div>';
   if (!R.length) return head(['Pilot, as of ' + esc(asOf), lastTxt].filter(Boolean).join(' · ')) + '<div class="text-mut" style="font-size:13px">No cases in the lab right now.</div>';
   const today = new Date(); today.setHours(0, 0, 0, 0);
-  const past = R.filter(x => x.ship_by && dlrD(x.ship_by) < today).length, held = R.filter(x => x.hold).length;
+  const past = R.filter(x => !x.hold && x.ship_by && dlrD(x.ship_by) < today).length, held = R.filter(x => x.hold).length;   // DL126: a case on hold is never late
   const offices = new Set(R.map(x => x.office || '')), many = offices.size > 1;
   const sub = [`<b>${fmtN(R.length)}</b> case${R.length === 1 ? '' : 's'}`, held ? `<b>${fmtN(held)}</b> on hold` : '', past ? `<b class="ddl-late">${fmtN(past)}</b> past ship-by` : '', lastTxt, 'Pilot, as of ' + esc(asOf)].filter(Boolean).join(' · ');
   const stage = x => x.hold ? `<span class="ddl-st hold">On hold</span>${x.reason ? `<div class="ddl-sub">${esc(x.reason)}${x.since ? ' · since ' + esc(fmtDateShort(dlrD(x.since))) : ''}</div>` : (x.since ? `<div class="ddl-sub">since ${esc(fmtDateShort(dlrD(x.since)))}</div>` : '')}`
     : x.status === 'Entry' ? '<span class="ddl-st entry">In entry</span>' : '<span class="ddl-st prod">In production</span>';
+  // DL126: days on hold never count — a ship-by that passed during a hold is moved back by them once the case is off hold
+  // (the database does it; Pilot's own date is in the tooltip), and a case still on hold shows no lateness
   const sb = x => { if (!x.ship_by) return '<span class="text-mut">—</span>'; const d = dlrD(x.ship_by), n = d < today ? bizDaysAfter(d, today) : 0;
-    return esc(fmtDateShort(d)) + (d < today ? `<div class="ddl-sub ddl-late">${n ? n + ' business day' + (n === 1 ? '' : 's') + ' past' : 'past'}</div>` : +d === +today ? '<div class="ddl-sub">today</div>' : ''); };
+    const moved = +x.hold_bd > 0 && x.sb_pilot && x.sb_pilot !== x.ship_by
+      ? `<div class="ddl-sub" title="${esc('Pilot’s date: ' + fmtDateShort(dlrD(x.sb_pilot)) + ' — moved back ' + x.hold_bd + ' business day' + (+x.hold_bd === 1 ? '' : 's') + ' for the days it was on hold')}">+${x.hold_bd} hold day${+x.hold_bd === 1 ? '' : 's'}</div>` : '';
+    return esc(fmtDateShort(d)) + moved + (x.hold ? '' : d < today ? `<div class="ddl-sub ddl-late">${n ? n + ' business day' + (n === 1 ? '' : 's') + ' past' : 'past'}</div>` : +d === +today ? '<div class="ddl-sub">today</div>' : ''); };
   const rows = R.map(x => `<tr>${DD_LIVE_IDS ? `<td><b>${esc(x.case || '')}</b></td>` : ''}<td>${esc(fmtDateShort(dlrD(x.placed)))}</td>${many ? `<td>${esc(x.office || '—')}</td>` : ''}
     <td>${caseProdHTML(x)}${x.remake ? ` <span class="ddl-rm">remake${x.round > 1 ? ' #' + x.round : ''}</span>` : ''}</td><td class="num">${fmtN(+x.units || 0)}</td>
     <td>${stage(x)}</td><td>${sb(x)}</td><td>${x.due ? esc(fmtDateShort(dlrD(x.due))) : '<span class="text-mut">—</span>'}</td></tr>`).join('');
@@ -7747,18 +7907,20 @@ function ddRemakesHTML(drId) {
   const md = getMaxDate(); if (!md || !drId) return '';
   const end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), from = new Date(+end - 90 * 864e5), fresh = new Date(+end - 14 * 864e5);
   let units = 0, rUnits = 0, lastEver = null; const items = new Map();
-  for (const r of rawByGroupState()) {
-    if (r.drId !== drId || !r.anchorDate || r.anchorDate > end) continue;
+  const visit = r => {
+    if (r.drId !== drId || !r.anchorDate || r.anchorDate > end) return;
     if (r.remake && (!lastEver || r.anchorDate > lastEver.anchorDate)) lastEver = r;
-    if (r.anchorDate <= from) continue;
+    if (r.anchorDate <= from) return;
     units += r.rmQty || 0;
-    if (!r.remake) continue;
+    if (!r.remake) return;
     rUnits += r.rmRem || 0;
     const k = (r.caseNo || r.caseKey || '') + '|' + (r.product || '');
     let x = items.get(k);
     if (!x) { x = { date: r.anchorDate, caseNo: r.caseNo || '', product: r.product || '—', reason: '', qty: 0 }; items.set(k, x); }
     x.qty += r.rmRem || 0; if (r.anchorDate > x.date) x.date = r.anchorDate; if (!x.reason && r.remakeReason) x.reason = r.remakeReason;
-  }
+  };
+  for (const r of rawByGroupState()) visit(r);
+  for (const r of rmxGS()) visit(r);   // DL127: Pilot's remakes, on the day they were entered
   const list = [...items.values()].sort((a, b) => b.date - a.date), nFresh = list.filter(x => x.date >= fresh).length;
   const reasons = {}; list.forEach(x => { const k = x.reason || 'No reason given'; reasons[k] = (reasons[k] || 0) + x.qty; });
   const top = Object.entries(reasons).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -7780,7 +7942,7 @@ function cmp30HTML(x) {
   return `<div class="card mb20 c30"><div class="c30-h"><div class="chart-title" style="margin:0">Last 30 business days vs the 30 before</div><small>${esc(trendWindowText())}</small></div>
     <div class="c30-g">${tile('Revenue', fmtUSD(x.last), fmtUSD(x.prev), chgBadge(x), '')}
       ${tile('Remake rate', pct1(x.remL), pct1(x.remP), remChg(x), `${fmtN(x.L.r)} of ${fmtN(x.L.u)} units vs ${fmtN(x.P.r)} of ${fmtN(x.P.u)}`)}
-      ${tile('Avg turnaround', days1(x.tatL), days1(x.tatP), tatChg(x), `${fmtN(x.L.tn)} cases vs ${fmtN(x.P.tn)}${tatExclHolds() ? ' · hold days excluded' : ''}`)}</div></div>`;
+      ${tile('Avg turnaround', days1(x.tatL), days1(x.tatP), tatChg(x), `${fmtN(x.L.tn)} cases vs ${fmtN(x.P.tn)} · days on hold left out`)}</div></div>`;
 }
 // least-squares straight line through a series (nulls skipped) → value at each index
 function trendLine(vals) {
@@ -8470,8 +8632,8 @@ function ddCaseVal(r, k) {
     case 'shade':  return String(r.shade || '');
     case 'qty':    return +r.qty || 0;
     case 'net':    return +r.netCost || 0;
-    case 'remake': return r.remake ? 1 : 0;
-    case 'hold':   return +r.daysOnHold || 0;
+    case 'remake': return rmIsRemake(r) ? 1 : 0;
+    case 'hold':   return +r.caseHoldDays || +r.daysOnHold || 0;
     case 'tat':    return r.tat == null ? null : +r.tat;
   }
   return null;
@@ -8499,8 +8661,8 @@ function ddCasesTableHTML(cases) {
         <td>${esc(r.shade)}</td>
         <td class="num">${r.qty}</td>
         <td class="num">${fmtUSDFull(r.netCost)}</td>
-        <td>${r.remake ? '<span class="tag tag-red">Y</span>' : '<span class="text-mut">—</span>'}</td>
-        <td class="num">${r.daysOnHold > 0 ? r.daysOnHold + 'd' : '—'}</td>
+        <td>${rmIsRemake(r) ? '<span class="tag tag-red">Y</span>' : '<span class="text-mut">—</span>'}</td>
+        <td class="num">${(r.caseHoldDays || r.daysOnHold) > 0 ? (r.caseHoldDays || r.daysOnHold) + 'd' : '—'}</td>
         <td class="num">${r.tat == null ? '—' : r.tat + 'd'}</td>
       </tr>`).join('')}</tbody>
   </table>`;
@@ -8580,10 +8742,12 @@ function renderDoctorDetail() {
   const totalRev = cases.reduce((s,r) => s + r.netCost, 0);
   const totalUnits = cases.reduce((s,r) => s + r.qty, 0);
   const caseCount = countCases(cases);
-  const remakes = countCases(cases.filter(r => r.remake));
-  const caseBaseK = countCases(cases.filter(r => r.rmQty > 0));   // DL72: the by-case base
-  const remakeUnitsK = cases.reduce((s, r) => s + (r.remake ? (r.rmRem || 0) : 0), 0);
-  const allUnitsK    = cases.reduce((s, r) => s + (r.rmQty || 0), 0);   // main products
+  // DL127: Pilot's remakes for this doctor (at this practice, when one is picked), by the day entered
+  const LXd = rmxFiltered().filter(r => r.drId === id && (!APP.ddPractice || (r.practice || '').trim().toLowerCase() === APP.ddPractice));
+  const remakes = countCases(cases.filter(r => r.remake)) + countCases(LXd.filter(r => r.remake));
+  const caseBaseK = countCases(cases.filter(r => r.rmQty > 0)) + countCases(LXd.filter(r => r.rmQty > 0));   // DL72: the by-case base
+  const remakeUnitsK = cases.reduce((s, r) => s + (r.remake ? (r.rmRem || 0) : 0), 0) + LXd.reduce((s, r) => s + (r.remake ? (r.rmRem || 0) : 0), 0);
+  const allUnitsK    = cases.reduce((s, r) => s + (r.rmQty || 0), 0) + LXd.reduce((s, r) => s + (r.rmQty || 0), 0);   // main products
   const onHold = cases.filter(r => r.onHold).length;
   // Average turnaround (received → invoiced) across this doctor's valid cases
   // Median is the headline; held cases make the mean unrepresentative
@@ -8625,6 +8789,10 @@ function renderDoctorDetail() {
     m.uAll = (m.uAll || 0) + (r.rmQty || 0); if (r.remake) { addCase(m.remakeSet, r.caseKey); m.remakes = m.remakeSet.size; m.remakeUnits = (m.remakeUnits || 0) + (r.rmRem || 0); }
     addTat(m, r);
     otAdd(m, r, r.caseOnTime, ['otTotal', 'otEarly', 'otOnTime', 'otLate']);   // each case once
+  }
+  for (const r of LXd) {   // DL127
+    const m = r.anchorMonth && mmap.get(r.anchorMonth); if (!m) continue;
+    m.uAll = (m.uAll || 0) + (r.rmQty || 0); if (r.remake) { addCase(m.remakeSet, r.caseKey); m.remakes = m.remakeSet.size; m.remakeUnits = (m.remakeUnits || 0) + (r.rmRem || 0); }
   }
   // Fill in zero months so the chart shows a continuous timeline even if this doctor
   // had no cases that month
@@ -8703,7 +8871,7 @@ function renderDoctorDetail() {
       <div class="kpi"><div class="kpi-label">Cases</div><div class="kpi-value">${fmtN(caseCount)}</div><div class="kpi-sub">${fmtN(totalUnits)} units</div></div>
       <div class="kpi"><div class="kpi-label">Avg Case</div><div class="kpi-value">${fmtUSDFull(caseCount ? totalRev/caseCount : 0)}</div></div>
       <div class="kpi"><div class="kpi-label">Remake Rate</div><div class="kpi-value">${fmtPct(allUnitsK ? remakeUnitsK/allUnitsK : 0)}</div><div class="kpi-sub">${fmtN(remakeUnitsK)} of ${fmtN(allUnitsK)} units · <b>by case ${fmtPct(caseBaseK ? remakes / caseBaseK : 0)}</b> (${fmtN(remakes)} of ${fmtN(caseBaseK)})</div></div>
-      <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${ddTat == null ? '—' : ddTat.toFixed(1) + '<span class="sup">days</span>'}</div><div class="kpi-sub">entry → invoiced · 90% within ${fmtTat(tatP90(tatValues(cases)))} days${tatExclHolds() ? ' · hold days excluded' : ''}<br>${tatToggleHTML()}</div></div>
+      <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${ddTat == null ? '—' : ddTat.toFixed(1) + '<span class="sup">days</span>'}</div><div class="kpi-sub">entry → invoiced, days on hold left out · 90% within ${fmtTat(tatP90(tatValues(cases)))} days</div></div>
       ${onTimeKpiHTML(ddOnTime)}
       <div class="kpi"><div class="kpi-label">On Hold</div><div class="kpi-value">${onHold}</div><div class="kpi-sub">cases delayed</div></div>
       <div class="kpi"><div class="kpi-label">First → Last</div><div class="kpi-value" style="font-size:15px">${fmtDateShort(first)} – ${fmtDateShort(last)}</div></div>
@@ -8812,7 +8980,7 @@ function renderDoctorDetail() {
     downloadCSV(`${s.drName.replace(/\s+/g,'_')}${scopeTag}_cases.csv`, cases.map(r => ({
       case_no: r.caseNo, date: isoDate(r.anchorDate), product: r.product, tooth: r.tooth, shade: r.shade,
       qty: r.qty, unit_price: r.unitPrice, net_cost: r.netCost, remake: r.remakeRaw ? 'Y' : 'N',
-      remake_reason: r.remakeReason, on_hold: r.onHold ? 'Y' : 'N', days_on_hold: r.daysOnHold, tat_days: r.tat
+      remake_reason: r.remakeReason, on_hold: r.onHold ? 'Y' : 'N', days_on_hold: r.daysOnHold, tat_days: r.tat, tat_hold_days_left_out: r.caseHoldDays || 0
     })));
   });
 
@@ -9048,6 +9216,13 @@ function computeDoctorStatusUncached(asOf) {
       if (!d.firstDate || r.anchorDate < d.firstDate) d.firstDate = r.anchorDate;
       if (!d.lastDate || r.anchorDate > d.lastDate) d.lastDate = r.anchorDate;
     }
+  }
+  for (const r of rmxGS()) {   // DL127: Pilot's remakes (and their base) for each doctor and practice — the Salesly lines carry them
+    if (asOfEnd && r.anchorDate && r.anchorDate > asOfEnd) continue;
+    const d = map.get(r.drId); if (!d) continue;
+    d.uAll = (d.uAll || 0) + (r.rmQty || 0); if (r.remake) { if (!d._remakeSet) d._remakeSet = new Set(); addCase(d._remakeSet, r.caseKey); d.remakes = d._remakeSet.size; d.remakeUnits = (d.remakeUnits || 0) + (r.rmRem || 0); }
+    const pk = (r.practice || '').trim().toLowerCase().replace(/\s+/g, ' ').trim(), pd = pk && d.practiceDates.get(pk); if (!pd) continue;
+    pd.uAll = (pd.uAll || 0) + (r.rmQty || 0); if (r.remake) { addCase(pd.remakeSet, r.caseKey); pd.remakes = pd.remakeSet.size; pd.remakeUnits = (pd.remakeUnits || 0) + (r.rmRem || 0); }
   }
   const docs = Array.from(map.values());
   // DL121: Pilot's live cases — the days each doctor placed a case, at each practice
@@ -11356,15 +11531,15 @@ const CX_M = {   // the measures
   practices:   { label: 'Practices', fmt: 'int', def: 'Distinct practices' },
   products:    { label: 'Products', fmt: 'int', def: 'Distinct products' },
   remakeRate:  { label: 'Remake rate', fmt: 'pct', rate: true, def: 'Units remade ÷ units produced (by unit, like the Overview)' },
-  remakeUnits: { label: 'Units remade', fmt: 'int', add: true, def: 'Units on lines marked as a remake' },
+  remakeUnits: { label: 'Units remade', fmt: 'int', add: true, def: 'Units remade — from Aug 2026 the items Pilot marks remade, on the day the remake was entered; before that, the invoices' },
   remakeCases: { label: 'Remake cases', fmt: 'int', add: true, def: 'Distinct cases with a remake line' },
   remakeDisc:  { label: 'Remake discounts', fmt: 'usd', add: true, def: 'Sum of remake discounts' },
   holdRate:    { label: 'On-hold rate', fmt: 'pct', rate: true, def: 'Held cases ÷ cases' },
   holdCases:   { label: 'Held cases', fmt: 'int', add: true, def: 'Distinct cases that went on hold' },
   holdDays:    { label: 'Avg days on hold', fmt: 'd1', def: 'Average days on hold, per held case' },
-  tatMedian:   { label: 'Median turnaround', fmt: 'days', def: 'Middle turnaround, one per case, received → invoiced' },
-  tatAvg:      { label: 'Avg turnaround', fmt: 'days', def: 'Mean turnaround, one per case, received → invoiced (the Overview\'s headline)' },
-  tatP90:      { label: 'Slowest 10% at', fmt: 'days', def: '90% of cases were invoiced within this many days' },
+  tatMedian:   { label: 'Median turnaround', fmt: 'days', def: 'Middle turnaround, one per case, received → invoiced, days on hold left out' },
+  tatAvg:      { label: 'Avg turnaround', fmt: 'days', def: 'Mean turnaround, one per case, received → invoiced, days on hold left out (the Overview\'s headline)' },
+  tatP90:      { label: 'Slowest 10% at', fmt: 'days', def: '90% of cases were invoiced within this many days, not counting days on hold' },
   onTimePct:   { label: 'Early or on time', fmt: 'pct', rate: true, def: 'Cases shipped on or before Pilot\'s ship-by date (before Pilot\'s verdicts load: their product\'s normal turnaround)' },
   latePct:     { label: 'Late', fmt: 'pct', rate: true, def: 'Cases shipped after Pilot\'s ship-by date, or not shipped once it has passed' }
 };
@@ -11403,7 +11578,7 @@ const CX_D_ORDER = Object.keys(CX_D);
 const cxPlural = (label, n) => { const w = label.toLowerCase(); return n === 1 ? w : /[^aeiou]y$/.test(w) ? w.slice(0, -1) + 'ies' : /(s|x|ch|sh)$/.test(w) ? w + 'es' : w + 's'; };
 
 // all the measures for a set of lines, with the dashboard's own helpers
-function cxCompute(rows, perProduct) {   // perProduct: a product / product-type row — remakes read as marked (DL70)
+function cxCompute(rows, perProduct, lx) {   // perProduct: a product / product-type row — remakes read as marked (DL70); lx: Pilot's ledger lines (DL127)
   let units = 0, rev = 0, remU = 0, rmUnits = 0, remDisc = 0, early = 0, ontime = 0, late = 0;
   const drs = new Set(), prs = new Set(), prods = new Set(), caseVal = new Map(), remC = new Set(), holdC = new Map(), otB = {};
   for (const r of rows) {
@@ -11414,8 +11589,12 @@ function cxCompute(rows, perProduct) {   // perProduct: a product / product-type
     rmUnits += (perProduct ? r.rmUnitsP : r.rmQty) || 0;
     { const ru = perProduct ? (r.rmRemP || 0) : (r.remake ? (r.rmRem || 0) : 0); if (ru > 0) { remU += ru; if (r.caseKey) remC.add(r.caseKey); } }
     remDisc += Math.abs(r.remakeDiscount || 0);
-    if (r.onHold && r.caseKey) holdC.set(r.caseKey, Math.max(holdC.get(r.caseKey) || 0, r.daysOnHold || 0));
+    if (r.onHold && r.caseKey) holdC.set(r.caseKey, Math.max(holdC.get(r.caseKey) || 0, r.caseHoldDays || r.daysOnHold || 0));
     otAdd(otB, r, r.caseOnTime, ['t', 'e', 'o', 'l']);   // each case once
+  }
+  for (const r of (lx || rows.lx || [])) {   // DL127: Pilot's remakes and their base (credits stay with the invoices above)
+    rmUnits += (perProduct ? r.rmUnitsP : r.rmQty) || 0;
+    const ru = perProduct ? (r.rmRemP || 0) : (r.remake ? (r.rmRem || 0) : 0); if (ru > 0) { remU += ru; if (r.caseKey) remC.add(r.caseKey); }
   }
   early = otB.e || 0; ontime = otB.o || 0; late = otB.l || 0;
   const cases = caseVal.size, tv = tatValues(rows).sort((a, b) => a - b), otn = early + ontime + late;
@@ -11452,7 +11631,7 @@ function cxRows(p, dim, ctx) {
   const st = COACH_STATUS.find(s => s.key === (p.status || 'any')) || COACH_STATUS[0];
   const c = String(p.customer || ''), ck = c.split(': ')[0], cv = c.split(': ').slice(1).join(': ');
   const only = CX_D[dim] && CX_D[dim].only;
-  return rawByGroupState().filter(r => {
+  const pass = r => {
     if (!r || !r.anchorDate || !coachIn(r.anchorDate, R)) return false;
     if (p.product && p.product !== 'any' && !(String(r.product || '').trim() && sel.test(r.product))) return false;
     if (p.group && p.group !== 'all' && r.group !== p.group) return false;
@@ -11466,7 +11645,10 @@ function cxRows(p, dim, ctx) {
     if (st.key !== 'any' && !st.test(ctx.entryOf(r) || {}, R)) return false;
     if (only && !only(r)) return false;
     return true;
-  });
+  };
+  const rows = rawByGroupState().filter(pass);
+  rows.lx = rmxGS().filter(pass);   // DL127: Pilot's ledger lines under the same question (remake figures only)
+  return rows;
 }
 
 function cxContext() {
@@ -11491,11 +11673,14 @@ function cxExplore(tpl, p) {
     g.rows.push(r);
     if (dim === 'doctor' && r.practice) g.practices.set(r.practice, (g.practices.get(r.practice) || 0) + 1);
   }
+  for (const r of rows.lx || []) {   // DL127: Pilot's ledger lines join the groups the invoices made
+    const k = D.key(r, ctx); const g = k != null && k !== '' && groups.get(k); if (g) (g.lx || (g.lx = [])).push(r);
+  }
   const sortBy = (p.sort && CX_M[p.sort]) ? p.sort : (tpl.sort || measures[0]);
   const minN = +(p.min || tpl.min || 0), minOn = CX_M[sortBy].rate || ['tatMedian', 'tatAvg', 'tatP90', 'holdDays', 'avgCase', 'medianCase', 'unitPrice'].includes(sortBy);
   const minField = /^tat|onTime|late/.test(sortBy) ? 'cases' : (/remake|unitPrice/.test(sortBy) ? 'units' : 'cases');
   let out = [...groups.values()].map(g => {
-    const m = cxCompute(g.rows, dim === 'product' || dim === 'category'), row = { _k: g.key, dim: D.show ? D.show(g.key, g) : g.key };
+    const m = cxCompute(g.rows, dim === 'product' || dim === 'category', g.lx || []), row = { _k: g.key, dim: D.show ? D.show(g.key, g) : g.key };
     if (dim === 'doctor') row.practice = [...g.practices.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0])[0] || '';
     measures.forEach(k => row[k] = m[k]);
     row._cases = m.cases; row._units = m.units;
@@ -12105,7 +12290,10 @@ function coachNLChipsHTML(parsed, dropped, removable) {
 function coachCasesBehind(a, row) {
   const d = a.drill; if (!d) return;
   const ctx = cxContext(), D = CX_D[d.dim] || CX_D.none;
-  const rows = cxRows(d.p, d.dim, ctx).filter(r => d.dim === 'none' || D.key(r, ctx) === row._k);
+  const all = cxRows(d.p, d.dim, ctx), rows = all.filter(r => d.dim === 'none' || D.key(r, ctx) === row._k);
+  // DL127: Pilot's cases behind it too — their invoice lines (money, units, turnaround), or for one not invoiced yet, Pilot's units
+  const lx = (all.lx || []).filter(r => d.dim === 'none' || D.key(r, ctx) === row._k), lkeys = new Set(lx.map(r => r.caseKey)), have = new Set(rows);
+  if (lkeys.size) for (const r of rawByGroupState()) if (r.caseKey && lkeys.has(r.caseKey) && !have.has(r)) rows.push(r);
   const by = new Map();
   rows.forEach(r => {
     if (!r.caseKey) return;
@@ -12114,9 +12302,16 @@ function coachCasesBehind(a, row) {
                     remake: false, held: false, tat: null, ontime: r.caseOnTime || '' }; by.set(r.caseKey, c); }
     if (String(r.product || '').trim()) c.products.add(r.product);
     c.units += r.qty || 0; c.rev += r.netCost || 0;
-    if (r.remake) c.remake = true; if (r.onHold) c.held = true;
+    if (rmIsRemake(r)) c.remake = true; if (r.onHold) c.held = true;
     if (c.tat == null && r.tat != null && r.tat >= 0 && r.tat <= 200) c.tat = r.tat;
     if (r.anchorDate && r.anchorDate < c.date) c.date = r.anchorDate;
+  });
+  lx.forEach(r => {   // a Pilot case not invoiced yet
+    let c = by.get(r.caseKey);
+    if (!c) { c = { caseNo: r.caseKey, date: r.anchorDate, doctor: r.drName || r.pilotDoctor || '', practice: r.practice || r.pilotOffice || '', products: new Set(), units: 0, rev: 0,
+                    remake: false, held: false, tat: null, ontime: '', _pilot: true }; by.set(r.caseKey, c); }
+    if (c._pilot) { if (r.product) c.products.add(r.product); c.units += r.rmQ || 0; }
+    if (r.remake) c.remake = true;
   });
   const list = [...by.values()].sort((x, y) => y.date - x.date);
   const what = d.dim === 'none' ? 'this answer' : D.label.toLowerCase() + ' ' + (row.dim || row._k);
@@ -14918,10 +15113,12 @@ function renderRemakes() {
   const el = document.getElementById('panel-remakes');
   const rows = APP.filtered || [];
   if (!rows.length) { el.innerHTML = '<div class="empty-state"><div class="empty-icon">🔁</div>No data in this view.</div>'; return; }
-  const R = rmkRollup(rows), S = rmkSections(R), NC = rmkNotCounted(rows);
+  const rowsX = rows.concat(rmxFiltered());   // DL127: Pilot's remakes (and their base) from Aug 2026, by the day entered
+  const R = rmkRollup(rowsX), S = rmkSections(R), NC = rmkNotCounted(rowsX);
   let lo = null, hi = null; rows.forEach(r => { if (r.anchorDate) { if (!lo || r.anchorDate < lo) lo = r.anchorDate; if (!hi || r.anchorDate > hi) hi = r.anchorDate; } });
   const span = lo && hi ? (hi - lo) + 864e5 : 0;
-  let P = span ? rmkRollup(rawByGroupState().filter(r => r.anchorDate && r.anchorDate < lo && r.anchorDate >= new Date(+lo - span))) : null;
+  const inPrev = r => r.anchorDate && r.anchorDate < lo && r.anchorDate >= new Date(+lo - span);
+  let P = span ? rmkRollup(rawByGroupState().filter(inPrev).concat(rmxGS().filter(inPrev))) : null;
   if (P && !P.units) P = null;
   const rate = R.units ? R.remade / R.units : 0, pRate = P ? P.remade / P.units : null;
   const caseRate = R.cases.size ? R.remCases.size / R.cases.size : 0, pCaseRate = P && P.cases.size ? P.remCases.size / P.cases.size : null;
@@ -14937,7 +15134,7 @@ function renderRemakes() {
     <div class="section-header">
       <div>
         <div class="section-title">Remakes</div>
-        <div class="section-sub"><b>Overall &amp; per doctor:</b> remade units ÷ units, one per restoration — on each case marked Remake, the items ticked “Product Remake”, or if none are ticked the case’s primary units (a crown + abutment + model remake = 1). <b>Per product:</b> read exactly as the data marks it — every line marked remade counts toward its own product, ÷ every unit of that product made · only the lab’s remakes count; doctor-side and adjustments are shown, not counted · ${lo ? esc(fmtDateShort(lo)) + ' – ' + esc(fmtDateShort(hi)) : ''} · “All” is the full dataset</div>
+        <div class="section-sub"><b>Overall &amp; per doctor:</b> remade units ÷ units, one per restoration — on each case marked Remake, the items ticked “Product Remake”, or if none are ticked the case’s primary units (a crown + abutment + model remake = 1). <b>Per product:</b> read exactly as the data marks it — every line marked remade counts toward its own product, ÷ every unit of that product made · only the lab’s remakes count; doctor-side and adjustments are shown, not counted · <b>From Aug 2026, from Pilot:</b> each remake counts the day it was entered, at the items Pilot marks remade, ÷ the units entered — the invoices before that · ${lo ? esc(fmtDateShort(lo)) + ' – ' + esc(fmtDateShort(hi)) : ''} · “All” is the full dataset</div>
       </div>
       <div class="section-actions"><button class="btn-text" id="rmkXlsx">⬇ Excel report</button></div>
     </div>
@@ -14949,7 +15146,7 @@ function renderRemakes() {
       ${kpi('Doctors with a remake', fmtN(R.docs.size), `of ${fmtN(R.byDoc.size)} sending`)}
       ${kpi('Top reason', topR ? esc(topR[0]) : '—', topR ? `${fmtN(topR[1].rem)} units · ${rmkPct(spec ? topR[1].rem / spec : 0)} of remakes with a reason` : '')}
     </div>
-    ${rmkTypesHTML(rows)}
+    ${rmkTypesHTML(rowsX)}
     <div class="card mb20" id="rmkCalCard"></div>
     <div class="card mb20">
       <div class="rmk-viewbar">
@@ -15359,13 +15556,14 @@ function chIndex() {
     const pl = d.pracLast.get(r.practice || ''); if (!pl || r.anchorDate > pl) d.pracLast.set(r.practice || '', r.anchorDate);
   }
   if (LIVE.byDr.size) docs.forEach(d => liveDays(d.id).forEach(t => d.days.add(+chDay0(new Date(t)))));
+  for (const r of rmxGS()) { const d = r.drId && docs.get(r.drId); if (d) (d.lx || (d.lx = [])).push(r); }   // DL127: Pilot's remakes, for the reasons
   docs.forEach(d => { d.dayList = [...d.days].sort((a, b) => a - b); if (!d.dayList.length) docs.delete(d.id); });
   const out = { docs, start };
   if (APP.derived) APP.derived.chIndex = out;
   return out;
 }
 // one window's facts: cases, revenue, turnaround, late, remakes, holds, prices
-function chWindow(rows, from, to) {
+function chWindow(rows, from, to, lx) {
   const W = { cases: new Map(), rev: 0, units: 0, remU: 0, rem: [], held: new Set(), holdDays: 0, cats: new Map(), prods: new Map() };
   rows.forEach(r => { if (r.anchorDate <= from || r.anchorDate > to) return;
     let c = W.cases.get(r.caseKey); if (!c) { c = { t: r.anchorDate, tat: null, verdict: r.caseOnTime || null, products: new Set(), rem: false, hold: false }; W.cases.set(r.caseKey, c); }
@@ -15378,16 +15576,21 @@ function chWindow(rows, from, to) {
     if (r.mainProduct && r.productCat && (r.qty || 0) > 0 && (r.netCost || 0) > 0) { const k = W.cats.get(r.productCat) || { u: 0, $: 0 }; k.u += r.qty; k.$ += r.netCost; W.cats.set(r.productCat, k);
       const pk = W.prods.get(r.product) || { u: 0, $: 0 }; pk.u += r.qty; pk.$ += r.netCost; W.prods.set(r.product, pk); }
   });
+  const lxRem = new Set();
+  (lx || []).forEach(r => { if (r.anchorDate <= from || r.anchorDate > to) return;   // DL127: Pilot's remakes, by the day entered
+    if (r.rmQty > 0) W.units += r.rmQty;
+    if (r.remake) { W.remU += r.rmRem || 0; const c = W.cases.get(r.caseKey); if (c) c.rem = true; else lxRem.add(r.caseKey);
+      W.rem.push({ t: r.anchorDate, product: r.product, cat: r.productCat, reason: rmkSpecific(r.remakeReason) ? r.remakeReason : '', qty: r.rmRem || 0 }); } });
   const cs = [...W.cases.values()], tats = cs.map(c => c.tat).filter(v => v != null), judged = cs.filter(c => c.verdict);
   W.n = cs.length; W.tat = tats.length ? tats.reduce((a, b) => a + b, 0) / tats.length : null; W.tatN = tats.length;
   W.late = judged.filter(c => c.verdict === 'late').length; W.judged = judged.length;
-  W.remCases = cs.filter(c => c.rem).length; W.remRate = W.units ? W.remU / W.units : 0;
+  W.remCases = cs.filter(c => c.rem).length + lxRem.size; W.remRate = W.units ? W.remU / W.units : 0;
   return W;
 }
 // the projected reasons for one churn: strongest first
 function chReasons(ep, idx) {
   const d = idx.docs.get(ep.id), L = ep.last, end = new Date(+L + CH_DAY - 1);
-  const F = chWindow(d.rows, new Date(+L - 90 * CH_DAY), end), B = chWindow(d.rows, new Date(+L - 455 * CH_DAY), new Date(+L - 90 * CH_DAY));
+  const F = chWindow(d.rows, new Date(+L - 90 * CH_DAY), end, d.lx), B = chWindow(d.rows, new Date(+L - 455 * CH_DAY), new Date(+L - 90 * CH_DAY), d.lx);
   const fmtD = t => t.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), out = [];
   // 🆕 a product new to them was remade, then they stopped
   const firstSeen = new Map(); d.rows.forEach(r => { if (!r.mainProduct || !r.productCat) return; const f = firstSeen.get(r.productCat); if (!f || r.anchorDate < f) firstSeen.set(r.productCat, r.anchorDate); });
@@ -15787,10 +15990,11 @@ function renderProductDetail() {
   const totalRev = cases.reduce((s,r) => s + r.netCost, 0);
   const totalUnits = cases.reduce((s,r) => s + r.qty, 0);
   const caseCount = countCases(cases);
-  const remakes = countCases(cases.filter(r => r.rmRemP > 0));   // DL70: as marked
-  const caseBaseK = countCases(cases.filter(r => r.rmUnitsP > 0));   // DL72: cases with this product
-  const remakeUnitsK = cases.reduce((s, r) => s + (r.rmRemP || 0), 0);
-  const allUnitsK    = cases.reduce((s, r) => s + (r.rmUnitsP || 0), 0);   // main products
+  const LXp = rmxFiltered().filter(r => r.product === product);   // DL127: Pilot's remakes of this product, by the day entered
+  const remakes = countCases(cases.filter(r => r.rmRemP > 0)) + countCases(LXp.filter(r => r.rmRemP > 0));   // DL70: as marked
+  const caseBaseK = countCases(cases.filter(r => r.rmUnitsP > 0)) + countCases(LXp.filter(r => r.rmUnitsP > 0));   // DL72: cases with this product
+  const remakeUnitsK = cases.reduce((s, r) => s + (r.rmRemP || 0), 0) + LXp.reduce((s, r) => s + (r.rmRemP || 0), 0);
+  const allUnitsK    = cases.reduce((s, r) => s + (r.rmUnitsP || 0), 0) + LXp.reduce((s, r) => s + (r.rmUnitsP || 0), 0);   // main products
   const sample = cases[0];
 
   // Monthly: revenue, units, remake%, tat — use shared valid-month list
@@ -15805,6 +16009,10 @@ function renderProductDetail() {
     m.uAll = (m.uAll || 0) + (r.rmUnitsP || 0); if (r.rmRemP > 0) { addCase(m.remakeSet, r.caseKey); m.remakes = m.remakeSet.size; m.remakeUnits = (m.remakeUnits || 0) + r.rmRemP; }
     addTat(m, r);
     otAdd(m, r, r.onTimeStatus, ['otTotal', 'otEarly', 'otOnTime', 'otLate']);   // each case once
+  }
+  for (const r of LXp) {   // DL127
+    const m = r.anchorMonth && mmap.get(r.anchorMonth); if (!m) continue;
+    m.uAll = (m.uAll || 0) + (r.rmUnitsP || 0); if (r.rmRemP > 0) { addCase(m.remakeSet, r.caseKey); m.remakes = m.remakeSet.size; m.remakeUnits = (m.remakeUnits || 0) + r.rmRemP; }
   }
   // Backfill any missing months with zeros so the timeline reads left-to-right
   for (const k of validMonths) {
@@ -15826,7 +16034,7 @@ function renderProductDetail() {
 
   // Remake reasons for this product
   const rmap = new Map();
-  for (const r of cases.filter(c => c.remake)) rmap.set(r.remakeReason || 'Unspecified', (rmap.get(r.remakeReason || 'Unspecified') || 0) + 1);
+  for (const r of cases.filter(c => c.remake).concat(LXp.filter(c => c.remake))) rmap.set(r.remakeReason || 'Unspecified', (rmap.get(r.remakeReason || 'Unspecified') || 0) + 1);   // DL127: Pilot's too
   const reasons = Array.from(rmap.entries()).sort((a,b) => b[1]-a[1]);
 
   // Top 5 doctors units by month (stacked)
@@ -16384,6 +16592,10 @@ function aggByCity() {
     o.revenue += r.netCost; addCase(o._cs, r.caseKey); o.cases = o._cs.size;
     o.uAll = (o.uAll || 0) + (r.rmQty || 0); if (r.remake) { addCase(o._rs, r.caseKey); o.remakes = o._rs.size; o.remakeUnits = (o.remakeUnits || 0) + (r.rmRem || 0); }
     if (r.drId) o._drs.add(r.drId);
+  }
+  for (const r of rmxFiltered()) {   // DL127: Pilot's remakes
+    if (!r.city) continue; const o = m.get(cityKey(r.city, r.state)); if (!o) continue;
+    o.uAll = (o.uAll || 0) + (r.rmQty || 0); if (r.remake) { addCase(o._rs, r.caseKey); o.remakes = o._rs.size; o.remakeUnits = (o.remakeUnits || 0) + (r.rmRem || 0); }
   }
   const arr = [];
   for (const o of m.values()) { o.doctors = o._drs.size; delete o._drs; delete o._cs; delete o._rs; arr.push(o); }
@@ -19028,6 +19240,7 @@ async function sbFindExisting(list) {
 }
 async function sbSync(ev) {
   try { await liveLoad(); } catch (e) {}   // DL122: statuses and last case from Pilot's live cases before anything is pushed
+  if (otNeedsLoad()) { try { await otPilotLoad(); } catch (e) {} }   // DL126: turnaround without hold days in every line
   // An automatic sync usually runs while another tab is on screen, so the Bridge
   // tab may never have rendered and BRIDGE.data would still be null. Build it on
   // demand rather than silently bailing out.
@@ -19347,6 +19560,13 @@ function rpAdd(b, r, perProduct) {
   b.uAll = (b.uAll || 0) + ((perProduct ? r.rmUnitsP : r.rmQty) || 0); { const ru = perProduct ? (r.rmRemP || 0) : (r.remake ? (r.rmRem || 0) : 0); if (ru > 0) { addCase(b.remakeSet, r.caseKey); b.remakes = b.remakeSet.size; b.remakeUnits = (b.remakeUnits || 0) + ru; } }
   addTat(b, r);
 }
+// DL127: a Pilot ledger line — its remake figures only (money, cases and turnaround come from the invoices)
+function rpAddRm(b, r, perProduct) {
+  const base = (perProduct ? r.rmUnitsP : r.rmQty) || 0;
+  if (base > 0 && r.caseKey) { if (!b.rmCaseSet) b.rmCaseSet = new Set(); b.rmCaseSet.add(r.caseKey); }
+  b.uAll = (b.uAll || 0) + base;
+  const ru = perProduct ? (r.rmRemP || 0) : (r.remake ? (r.rmRem || 0) : 0); if (ru > 0) { addCase(b.remakeSet, r.caseKey); b.remakes = b.remakeSet.size; b.remakeUnits = (b.remakeUnits || 0) + ru; }
+}
 function rpMetrics(b) {
   return {
     rev: b.rev,
@@ -19409,6 +19629,15 @@ function rpAggregate(entityOf, perProduct) {
     for (const p of RP_PERIODS) {
       if (off >= p.cur[0] && off <= p.cur[1]) { rpAdd(overall[p.key].cur, r); if (ent) rpAdd(ent.periods[p.key].cur, r, perProduct); }
       if (off >= p.prev[0] && off <= p.prev[1]) { rpAdd(overall[p.key].prev, r); if (ent) rpAdd(ent.periods[p.key].prev, r, perProduct); }
+    }
+  }
+  for (const r of rmxGS()) {   // DL127: Pilot's remakes, by the day entered
+    if (!r.anchorDate) continue;
+    const off = biz.map[rpBizFoldDay(r.anchorDate)]; if (off == null) continue;
+    const e = entityOf(r), ent = e && e.key ? entities.get(e.key) : null;
+    for (const p of RP_PERIODS) {
+      if (off >= p.cur[0] && off <= p.cur[1]) { rpAddRm(overall[p.key].cur, r); if (ent) rpAddRm(ent.periods[p.key].cur, r, perProduct); }
+      if (off >= p.prev[0] && off <= p.prev[1]) { rpAddRm(overall[p.key].prev, r); if (ent) rpAddRm(ent.periods[p.key].prev, r, perProduct); }
     }
   }
   return { overall, entities, maxDate: biz.maxDate, maxBiz: biz.maxBiz };
@@ -20570,7 +20799,8 @@ function rpBuildGoldenReport() {
 function rpBuildRemakesReport() {
   rpBegin('remakes', rpReportDay());
   const day = rpReportDay(), biz = rpBizContext(), F = RP_F, Q = quietInfo(day);
-  const rowsIn = (a, b) => rawByGroupState().filter(r => { if (!r.anchorDate) return false; const o = biz.map[rpBizFoldDay(r.anchorDate)]; return o != null && o >= a && o <= b; });
+  const inB = (a, b) => r => { if (!r.anchorDate) return false; const o = biz.map[rpBizFoldDay(r.anchorDate)]; return o != null && o >= a && o <= b; };
+  const rowsIn = (a, b) => rawByGroupState().filter(inB(a, b)).concat(rmxGS().filter(inB(a, b)));   // DL127: Pilot's remakes, by the day entered
   const W = { day: [rmkRollup(rowsIn(0, 0)), rmkRollup(rowsIn(1, 1))], week: [rmkRollup(rowsIn(0, 6)), rmkRollup(rowsIn(7, 13))], month: [rmkRollup(rowsIn(0, 29)), rmkRollup(rowsIn(30, 59))] };
   const pct = v => v == null ? '—' : (v * 100).toFixed(1) + '%';
   const rate = R => R.units ? R.remade / R.units : null;
@@ -20684,7 +20914,8 @@ const DLR_OT_DEFS = [   // [term, what it means, part of Late?]
   ['Late – Shipped', 'order shipped that day, after its ship-by date', 1],
   ['Not Yet Shipped', 'order due that day that did not ship — 1 business day late the next morning; it can get back on track with overnight shipping', 1],
   ['Not Yet Shipped – 2+ Days Late', 'order due before that day that still had not shipped by the end of it', 1],
-  ['On Hold', 'order on hold in Pilot at the end of the day, past its ship-by date and not shipped — listed in its own section below, not in the late orders']];
+  ['On Hold', 'order on hold in Pilot at the end of the day, past its ship-by date and not shipped — listed in its own section below, not in the late orders'],
+  ['Days on hold', 'never count against an order: once it comes off hold, if its ship-by date passed while it was held, the date moves back by the business days it spent on hold (marked “+ hold days” under the date). Turnaround everywhere leaves every day on hold out']];
 // a day's activity counts, from lab_daily_report's day_act / prev_week.days[].act
 const dlrActRow = x => { x = x || {}; const r = { act: true };
   ['n', 'shipped', 'no_sb', 'early', 'on_day', 'late_shipped', 'due_unshipped', 'late_unshipped', 'on_hold'].forEach(k => { r[k] = +x[k] || 0; });
@@ -20821,11 +21052,14 @@ function renderDailyTab() {
   const caseCell = x => x.case ? `<span class="dlr-case">${esc(x.case)}</span>` : '<span class="dlr-mut">—</span>';
   const docCell = x => `<b>${esc(x.doctor || '—')}</b><span class="dlr-sub">${esc(x.office || '')}</span>`;
   const typeCell = caseProdHTML;
+  // DL126: a ship-by moved back for days on hold says so (Pilot's own date in the tooltip)
+  const sbCell = x => dlrFmt(x.ship_by) + (+x.hold_bd > 0 && x.sb_pilot && x.sb_pilot !== x.ship_by
+    ? `<span class="dlr-sub" title="${esc('Pilot’s date: ' + dlrFmt(x.sb_pilot) + ' — moved back ' + x.hold_bd + ' business day' + (+x.hold_bd === 1 ? '' : 's') + ' for the days it was on hold')}">+${x.hold_bd} hold day${+x.hold_bd === 1 ? '' : 's'}</span>` : '');
   const status = x => { const s = dlrStatusOf(x, T); return `<span class="dlr-st"><i style="background:${s.color}"></i>${esc(s.label)}</span>` + (s.sub ? `<span class="dlr-sub">${esc(s.sub)}</span>` : ''); };
-  const sideTag = s => s === 'dr' ? '<span class="dlr-tag dr">Dr.</span>' : '<span class="dlr-tag lab">Lab</span>';
+  const sideTag = s => s === 'dr' ? '<span class="dlr-tag dr">Dr.</span>' : s === 'adj' ? '<span class="dlr-tag dr" title="an adjustment — not counted against the lab">Adj.</span>' : '<span class="dlr-tag lab">Lab</span>';
   const pcx = (a, b) => b ? `<b>${(100 * a / b).toFixed(1)}%</b><span class="dlr-sub">${fmtN(a)}</span>` : '<span class="dlr-mut">—</span>';
   const lateCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }, { h: 'Status' }];
-  const lateRow = x => [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
+  const lateRow = x => [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), sbCell(x),
     x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', status(x)];
 
   // the day's unit volume, by product type
@@ -20837,7 +21071,7 @@ function renderDailyTab() {
   DLR.tables['late-day'] = { cols: lateCols, rows: LY.map(lateRow), empty: 'Everything due to ship ' + esc(dayLbl) + ' went out on time.' };
   DLR.tables.hold = { cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: T.past, num: 1 }]
       .concat((OH.list || []).some(x => x.since) ? [{ h: 'On hold since' }] : []).concat([{ h: 'Hold reason' }]),
-    rows: (OH.list || []).map(x => [caseCell(x) + (x.entry ? ' <span class="dlr-tag">in entry</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
+    rows: (OH.list || []).map(x => [caseCell(x) + (x.entry ? ' <span class="dlr-tag">in entry</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), sbCell(x),
       x.days_past ? `<b class="${x.days_past > 5 ? 'dlr-late' : 'dlr-warn'}">${fmtN(x.days_past)}</b><span class="dlr-sub">business day${x.days_past === 1 ? '' : 's'}</span>` : '<b>due today</b>']
       .concat((OH.list || []).some(y => y.since) ? [dlrFmt(x.since)] : []).concat([esc(x.reason || '')])),
     empty: 'No orders on hold that are due or past ' + T.their + '.' };
@@ -20866,13 +21100,13 @@ function renderDailyTab() {
   const kOf = x => x.k || (x.v === 'on_time' ? (x.early ? 'early' : 'on_day') : x.v === 'one_late' || x.v === 'late' ? 'late_shipped' : x.v);
   const dayStatus = x => kOf(x) === 'no_sb' ? { label: 'Shipped', color: '#8a9ca3', sub: 'no ' + T.date } : x.v === 'on_time' ? { label: x.early ? 'Early' : 'On Time', color: DLR_OT_MAP[x.early ? 'early' : 'on_day'][2], sub: '' }
     : x.v === 'on_hold' ? { label: 'On Hold', color: DLR_OT_MAP.on_hold[2], sub: x.reason || '' } : dlrStatusOf(x, T);
-  const ordRow = x => { const st = dayStatus(x); return [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
+  const ordRow = x => { const st = dayStatus(x); return [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), sbCell(x),
     x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', `<span class="dlr-st"><i style="background:${st.color}"></i>${esc(st.label)}</span>` + (st.sub ? `<span class="dlr-sub">${esc(st.sub)}</span>` : '')]; };
   const ordPick = (title, list, noun) => ({ title, n: list.length, noun: noun || 'order', cols: ordCols, rows: list.map(ordRow), empty: 'None.' });
   DLR.picks = {
     units: { title: 'Cases that became available to the lab on ' + esc(dayLbl), n: (R.day_released || []).length, noun: 'case',
       cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: T.col }, { h: 'Shipped' }],
-      rows: (R.day_released || []).map(x => [caseCell(x) + (x.remake ? ' <span class="dlr-tag lab">refab</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), dlrFmt(x.ship_by),
+      rows: (R.day_released || []).map(x => [caseCell(x) + (x.remake ? ' <span class="dlr-tag lab">refab</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), sbCell(x),
         x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-mut">—</span>']), empty: 'No cases became available that day.' },
     shipped: ordPick('Orders shipped ' + esc(dayLbl), DO.filter(x => ['early', 'on_day', 'late_shipped', 'no_sb'].includes(kOf(x)))),
     early: ordPick('Early — shipped ' + esc(dayLbl) + ', before ' + T.their, DO.filter(x => kOf(x) === 'early')),
@@ -21219,6 +21453,7 @@ async function rpBuildDailyReport() {
   const RED = '#b3302a', AMB = '#9a5b00', GRY = '#8a9ca3';
   const EC = 25;   // rows per list, as in the tab (the rest are a click away there)
   const sideChip = sd => sd === 'dr' ? '<span style="display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#3f4fb5;background:#eef0fb">Dr.</span>'
+                       : sd === 'adj' ? '<span style="display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#3f4fb5;background:#eef0fb">Adj.</span>'
                                      : '<span style="display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#a92e28;background:#fbeceb">Lab</span>';
   const share = a => pc(a, o.n);
   h += '<div style="' + F + 'font-size:12.5px;color:#4a5a61;margin:4px 0 10px 4px">Everything below is for <b style="color:#22313a">' + esc(dLbl) + '</b>, the last invoiced business day — the previous week’s summary is at the end.</div>';
@@ -21260,7 +21495,7 @@ async function rpBuildDailyReport() {
   const status = x => { const st = dlrStatusOf(x); return dot(st.color) + esc(st.label) + (st.sub ? sub(esc(st.sub)) : ''); };
   const docCell = x => '<b>' + esc(x.doctor || '—') + '</b>' + sub(esc(x.office || ''));
   const lateHeads = ['Doctor', 'Product', ['Units', 1], 'Placed', 'Ship-by', 'Shipped', 'Status'];   // the tab's columns; case numbers stay in the tab
-  const lateRow = x => '<tr>' + td(docCell(x)) + td(caseProdMail(x)) + td(fmtN(x.units), true) + td(D(x.placed)) + td(D(x.ship_by)) +
+  const lateRow = x => '<tr>' + td(docCell(x)) + td(caseProdMail(x)) + td(fmtN(x.units), true) + td(D(x.placed)) + td(D(x.ship_by) + (+x.hold_bd > 0 && x.sb_pilot && x.sb_pilot !== x.ship_by ? sub('+' + x.hold_bd + ' hold day' + (+x.hold_bd === 1 ? '' : 's')) : '')) +
     td(x.shipped ? D(x.shipped) : '<b style="color:' + RED + '">Not shipped</b>') + td(status(x)) + '</tr>';
   const LY = R.late_yesterday || [], capY = rpCap(EC, 'late-day'), nyY = LY.filter(x => !x.shipped).length;
   h += card('Yesterday’s Late Orders – need to be sent overnight today', 'ship-by ' + esc(dLbl) + ' · ' + fmtN(LY.length) + ' order' + (LY.length === 1 ? '' : 's') + (nyY ? ' · <b style="color:' + RED + '">' + fmtN(nyY) + ' not shipped yet</b> (listed first)' : ''),
@@ -21269,7 +21504,7 @@ async function rpBuildDailyReport() {
   h += card('On Hold – Due to Ship or Past Ship-By', 'not shipped, on hold in Pilot, with a ship-by date of today or earlier · newest ship-by first',
     chips([[fmtN(HS.n), 'on hold'], [fmtN(HS.today), 'due today'], [fmtN(HS.wk), 'up to a week past'], [fmtN(HS.mo), '1–4 weeks past'], [fmtN(HS.older), 'over 4 weeks past']]) +
     (HL.length ? table(['Doctor', 'Product', ['Units', 1], 'Placed', 'Ship-by', ['Past ship-by', 1]].concat(HL.some(x => x.since) ? ['On hold since'] : []).concat(['Hold reason']), HL.slice(0, capH).map(x => '<tr>' + td(docCell(x)) + td(caseProdMail(x)) +
-      td(fmtN(x.units), true) + td(D(x.placed)) + td(D(x.ship_by)) +
+      td(fmtN(x.units), true) + td(D(x.placed)) + td(D(x.ship_by) + (+x.hold_bd > 0 && x.sb_pilot && x.sb_pilot !== x.ship_by ? sub('+' + x.hold_bd + ' hold day' + (+x.hold_bd === 1 ? '' : 's')) : '')) +
       td(x.days_past ? '<b style="color:' + (x.days_past > 5 ? RED : AMB) + '">' + fmtN(x.days_past) + '</b>' + sub('business day' + (x.days_past === 1 ? '' : 's')) : '<b>due today</b>', true) +
       (HL.some(y => y.since) ? td(D(x.since)) : '') + td(esc(x.reason || '')) + '</tr>')) + (HL.length > capH ? more(HL.length - capH, 'orders on hold', 'hold') : '') + rpLessLink('hold', HL.length, EC)
       : nil('No orders on hold that are due to ship or past their ship-by date.')), 'hold');
@@ -21320,7 +21555,7 @@ async function rpBuildDailyReport() {
   return h;
 }
 async function rpBuildAll() {
-  if (!PILOT_OT.map) { try { await otPilotLoad(); } catch (e) {} }   // DL116: Early / On-Time / Late by Pilot's ship-by date in every report
+  if (otNeedsLoad()) { try { await otPilotLoad(); } catch (e) {} }   // DL116: Early / On-Time / Late by Pilot's ship-by date in every report; DL126: turnaround without hold days
   try { await liveLoad(); } catch (e) {}   // DL121: statuses and last case from Pilot's placed days
   await keyAcctLoad(true);           // the diamond list, fresh, for the status report
   const asOf = isoDate(rpReportDay());   // the day the reports describe
