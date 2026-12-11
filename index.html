@@ -2079,6 +2079,13 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"] { display: none; }
 .iss-tbl td { vertical-align: top; }
 .iss-tbl tr.iss-row { cursor: pointer; }
 
+/* ── DL130: case numbers open in Pilot ── */
+a.pilot-lnk { color: inherit; text-decoration: none; border-bottom: 1px dotted rgba(13,116,128,.6); }
+a.pilot-lnk:hover { color: var(--accent-ink); border-bottom-style: solid; }
+a.pilot-lnk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+.pilot-lnk-ic { font-size: 11px; margin-left: 2px; color: var(--accent-ink); }
+.pilot-steps { margin: 12px 0 10px; padding-left: 20px; font-size: 13.5px; }
+.pilot-steps li { margin: 3px 0; }
 /* ── DL129: Jason's Daily 10 ────────────────────────────────────────────────── */
 .d10-hero { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
 .d10-hero-t { flex: 1; min-width: 240px; }
@@ -2101,7 +2108,13 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"] { display: none; }
 .d10-rank { font-size: 15px; font-weight: 800; color: var(--mut); text-align: center; padding-top: 1px; font-variant-numeric: tabular-nums; }
 .d10-item.done .d10-rank { color: #1f9a55; }
 .d10-name { font-size: 15px; font-weight: 800; color: var(--ink); background: none; border: 0; padding: 0; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; text-align: left; }
-.d10-name:hover { color: var(--accent-ink); text-decoration: underline; }
+.d10-name { color: var(--accent-ink); }
+.d10-name:hover { text-decoration: underline; }
+.d10-go-ic { font-size: 12px; font-weight: 600; }
+.d10-plink { border: 0; background: none; padding: 0; font: inherit; font-weight: 700; color: var(--accent-ink); cursor: pointer; text-align: left; }
+.d10-plink:hover { text-decoration: underline; }
+.d10-tgh { font-size: 12px; font-weight: 700; color: var(--mut); margin: 12px 0 6px; }
+.d10-quick { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 10px; font-size: 12px; }
 .d10-prac { font-size: 12.5px; color: var(--mut); margin-left: 6px; }
 .d10-why { margin-top: 5px; display: flex; flex-direction: column; gap: 3px; font-size: 12.5px; color: var(--dim); }
 .d10-why div { display: flex; gap: 7px; align-items: baseline; }
@@ -2989,7 +3002,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL129 · 2026-12-11';
+const BUILD_ID = 'DL130 · 2026-12-11';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -3616,7 +3629,7 @@ let FIN_DROPPED = { lines: 0, amount: 0 }, OB_DROPPED = { lines: 0, amount: 0 };
    Kept in Supabase's app_settings (admins only — the 11 am job signs in as one),
    so every admin, every computer and the emailed reports use the same choices.
    Cached in this browser so a CSV-only session still has them. */
-const SETTINGS_KEYS = ['list_removals', 'list_additions', 'remake_reason_types', 'dead_accounts', 'arpp_pilot'];   // DL104: + dead accounts · DL108: + the ARPP pilot lists
+const SETTINGS_KEYS = ['list_removals', 'list_additions', 'remake_reason_types', 'dead_accounts', 'arpp_pilot', 'pilot_case_url'];   // DL130: + the Pilot case link   // DL104: + dead accounts · DL108: + the ARPP pilot lists
 const SETTINGS = (() => { const o = {}; SETTINGS_KEYS.forEach(k => { try { o[k] = JSON.parse(localStorage.getItem('vda_set_' + k) || 'null'); } catch (e) { o[k] = null; } }); return o; })();
 async function settingsLoad() {
   const db = typeof pgClient === 'function' ? pgClient() : null; if (!db) return false;
@@ -6499,19 +6512,36 @@ function issExport() {
    The figures match the rest of the dashboard: the 30-business-day trend of the grids, the quiet days of
    the Golden List (business days since the last case, Pilot's placed days included), and remakes and
    turnaround over the last 90 days (lab remakes only; days on hold left out). */
+/* DL130 (Dec 11): many more targets, in four groups. Trending down over 30, 60 or 90 days (calendar days, vs the same
+   span before); the statuses (new, winback, going quiet, falloff, inactive); quality (recent remakes, high remakes,
+   late cases, slow turnaround, on hold now); and follow-ups and growth (growing, stopped a product, narrow product mix,
+   not contacted, tagged with a reason). */
+const DLT_GROUPS = [['rev', 'Revenue'], ['status', 'Status'], ['quality', 'Quality'], ['follow', 'Follow-ups & growth']];
 const DLT_TARGETS = [
-  { k: 'down', label: 'Trending down', icon: '📉', tip: 'Revenue down 25%+ over the last 30 business days vs the 30 before (on $500+), still sending' },
-  { k: 'quiet', label: 'Going quiet', icon: '🔕', tip: 'No case in 10–20 business days, or twice their usual gap' },
-  { k: 'inactive', label: 'Inactive', icon: '💤', tip: 'Stopped ordering — no case in 21+ business days (within the last year)' },
-  { k: 'remakes', label: 'High remakes', icon: '🔁', tip: '2+ remade cases in 90 days and a remake rate 1½× the lab’s (5%+ of units)' },
-  { k: 'tat', label: 'Slow turnaround', icon: '🐢', tip: '30%+ of their cases late in 90 days, or 1½+ days slower than the lab on average (days on hold left out)' },
-  { k: 'issues', label: 'Tagged with a reason', icon: '🏷', tip: 'Doctors with a reason tagged on Client Issues' }];
+  { k: 'down', g: 'rev', label: 'Trending down · 30 days', icon: '📉', tip: 'Revenue down 25%+ in the last 30 days vs the 30 before (on $500+), still sending' },
+  { k: 'down60', g: 'rev', label: 'Trending down · 60 days', icon: '📉', tip: 'Revenue down 25%+ in the last 60 days vs the 60 before (on $1,000+), still sending' },
+  { k: 'down90', g: 'rev', label: 'Trending down · 90 days', icon: '📉', tip: 'Revenue down 25%+ in the last 90 days vs the 90 before (on $1,500+), still sending' },
+  { k: 'up', g: 'rev', label: 'Growing — say thanks', icon: '📈', tip: 'Revenue up 25%+ in the last 30 days vs the 30 before (on $500+)' },
+  { k: 'new', g: 'status', label: 'New', icon: '🌱', tip: 'First-ever case in the last 30 days — a welcome / check-in call' },
+  { k: 'winback', g: 'status', label: 'Winback', icon: '🔄', tip: 'Sending again after a silence of 44+ business days — keep them' },
+  { k: 'quiet', g: 'status', label: 'Going quiet', icon: '🔕', tip: 'No case in 10–14 business days, or twice their usual gap' },
+  { k: 'falloff', g: 'status', label: 'Falloff', icon: '⚠️', tip: 'No case in 15–20 business days' },
+  { k: 'inactive', g: 'status', label: 'Inactive', icon: '💤', tip: 'Stopped ordering — no case in 21+ business days (within the last year)' },
+  { k: 'rmkrecent', g: 'quality', label: 'Recent remakes', icon: '🔁', tip: 'A lab remake in the last 14 days — call before it costs the account' },
+  { k: 'remakes', g: 'quality', label: 'High remakes', icon: '🔁', tip: '2+ remade cases in 90 days and a remake rate 1½× the lab’s (5%+ of units)' },
+  { k: 'late', g: 'quality', label: 'Late cases', icon: '⏰', tip: 'A case shipped late in the last 30 days (against its ship-by date, hold days given back)' },
+  { k: 'tat', g: 'quality', label: 'Slow turnaround', icon: '🐢', tip: '30%+ of their cases late in 90 days, or 1½+ days slower than the lab on average (days on hold left out)' },
+  { k: 'hold', g: 'quality', label: 'On hold now', icon: '⏸', tip: 'Cases on hold in Pilot right now' },
+  { k: 'dropped', g: 'follow', label: 'Stopped a product', icon: '🧩', tip: 'Sent a product type 3+ times in the 6 months before, none in the last 90 days — still sending other work' },
+  { k: 'narrow', g: 'follow', label: 'Narrow product mix', icon: '🎯', tip: '$5,000+ a year but only 1–2 product types — room to cross-sell' },
+  { k: 'nocontact', g: 'follow', label: 'Not contacted in 30+ days', icon: '📇', tip: 'No visit, call or email in Salesly or the Daily 10 in 30+ days' },
+  { k: 'issues', g: 'follow', label: 'Tagged with a reason', icon: '🏷', tip: 'Doctors with a reason tagged on Client Issues' }];
 const DLT_T = Object.fromEntries(DLT_TARGETS.map(t => [t.k, t]));
 const DLT_STATUS = { called: ['Called', '📞', 'done'], emailed: ['Emailed', '✉️', 'done'], visited: ['Visited', '🚗', 'done'],
                      voicemail: ['Left voicemail', '📼', 'try'], noanswer: ['No answer', '🔕', 'try'], skipped: ['Skipped', '⏭', 'skip'] };
 const DLT_REACHED = new Set(['called', 'emailed', 'visited', 'voicemail']);
 const DLT = { owner: null, loaded: false, loading: null, err: '', day: '', items: [], hist: [], params: null, editing: false, busy: false,
-              pick: { list: 'golden', targets: new Set(['down', 'quiet', 'inactive', 'remakes', 'tat']), state: '', group: '', n: 10, skip: true, carry: true } };
+              pick: { list: 'golden', targets: new Set(['down', 'down90', 'winback', 'quiet', 'falloff', 'inactive', 'rmkrecent', 'late']), state: '', group: '', n: 10, skip: true, carry: true } };
 const dltDayTxt = (iso, opt) => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', opt || { weekday: 'long', month: 'long', day: 'numeric' });
 const dltAddDays = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return isoDate(d); };
 function dltErrText(e) {
@@ -6564,31 +6594,87 @@ function dltStats90() {
   return out;
 }
 // who qualifies for each target, with the reason in a line
+// revenue windows, first case, product types, recent late cases and recent remakes — per doctor, one pass
+function dltWin() {
+  const ck = '_dltw:' + LIVE.at + ':' + (RMX.rows ? RMX.rows.length : 0) + ':' + (PILOT_OT.count || 0);
+  if (APP.derived && APP.derived[ck]) return APP.derived[ck];
+  const md = liveMaxDate(), W = new Map(); if (!md) return W;
+  const end = +new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), D = 864e5;
+  const get = id => W.get(id) || W.set(id, { a: { 30: 0, 60: 0, 90: 0 }, b: { 30: 0, 60: 0, 90: 0 }, first: null, cats12: new Set(), cat90: new Set(),
+    catPrev: new Map(), late: new Map(), rmk: new Map() }).get(id);
+  const add = (r, inv) => {
+    if (!r || !r.drId || !r.anchorDate) return; const t = +r.anchorDate; if (t > end) return;
+    const age = (end - t) / D, w = get(r.drId);
+    if (inv) {
+      if (r.caseKey && !liveSkips(r) && (!w.first || r.anchorDate < w.first)) w.first = r.anchorDate;
+      [30, 60, 90].forEach(n => { if (age < n) w.a[n] += r.netCost || 0; else if (age < 2 * n) w.b[n] += r.netCost || 0; });
+      if (r.productCat && r.mainProduct && r.caseKey) {
+        if (age < 365) w.cats12.add(r.productCat);
+        if (age < 90) w.cat90.add(r.productCat);
+        else if (age < 270) { const c = w.catPrev.get(r.productCat) || { cases: new Set(), rev: 0 }; c.cases.add(r.caseKey); c.rev += r.netCost || 0; w.catPrev.set(r.productCat, c); }
+      }
+      if (r.caseKey && r.caseOnTime === 'late' && age < 30 && !w.late.has(r.caseKey)) w.late.set(r.caseKey, { t: r.anchorDate, prod: r.product || '' });
+    }
+    if (r.remake && r.caseKey && age < 14 && !w.rmk.has(r.caseKey)) w.rmk.set(r.caseKey, { t: r.anchorDate, why: rmWhyOf(r), prod: r.product || '' });
+  };
+  for (const r of rawByGroupState()) add(r, true);
+  for (const r of rmxGS()) add(r, false);
+  if (LIVE.byDr.size) W.forEach((w, id) => { const ds = liveDays(id); if (ds.length) { const f = new Date(ds[0]); if (!w.first || f < w.first) w.first = f; } });
+  if (APP.derived) APP.derived[ck] = W;
+  return W;
+}
+// who qualifies for each target, with the reason in a line
 function dltCandidates(P) {
-  const dir = docDir(), Q = quietInfo(), { S, lab } = dltStats90(), md = liveMaxDate();
-  const pool = new Set(P.list === 'silver' ? silverIds() : goldenIds());
-  if (P.list === 'both') silverIds().forEach(id => pool.add(id));
-  const pc = v => Math.round(v * 100) + '%';
+  const dir = docDir(), Q = quietInfo(), { S, lab } = dltStats90(), W = dltWin(), md = liveMaxDate();
+  const ST = new Map(computeDoctorStatus().map(d => [d.drId, d]));
+  let pool;
+  if (P.list === 'all') pool = new Set([...dir.values()].filter(d => d.rev12 >= 2000 && !isDead(d.id)).map(d => d.id));
+  else { pool = new Set(P.list === 'silver' ? silverIds() : goldenIds()); if (P.list === 'both') silverIds().forEach(id => pool.add(id)); }
+  const pc = v => Math.round(v * 100) + '%', fd = t => fmtDateShort(t);
+  const touched = new Map(); (DLT.hist || []).forEach(r => { if (DLT_REACHED.has(r.status) && r.done_at) { const t = r.done_at.slice(0, 10); if (!touched.has(r.dr_id) || t > touched.get(r.dr_id)) touched.set(r.dr_id, t); } });
+  const today = (DLT.day || isoDate(new Date()));
   const out = new Map();
   pool.forEach(id => {
     const d = dir.get(id); if (!d) return;
     if (P.state && d.state !== P.state) return;
     if (P.group && d.group !== P.group) return;
-    const q = Q.get(id), t = trendOf(id), s = S.get(id), hit = {};
-    if (q && q.bd < 21 && t.prev >= 500 && t.pct != null && t.pct <= -0.25)
-      hit.down = [t.prev - t.last, `Revenue ▼${Math.abs(Math.round(t.pct * 100))}% — ${fmtUSD(t.prev)} → ${fmtUSD(t.last)}, last 30 business days vs the 30 before`];
-    if (q && q.bd < 21 && (q.bd >= 10 || (q.usual && q.bd >= Math.max(5, 2 * q.usual))))
-      hit.quiet = [d.rev12 + q.bd, `No case in ${bdWord(q.bd)}${q.usual ? ' (usually every ' + q.usual + ')' : ''} — last ${fmtDateShort(q.last)}`];
+    const q = Q.get(id), t = trendOf(id), s = S.get(id), w = W.get(id), st = ST.get(id), hit = {};
+    const sending = q && q.bd < 21;
+    if (w && sending) [[30, 'down', 500], [60, 'down60', 1000], [90, 'down90', 1500]].forEach(([n, k, min]) => {
+      const a = w.a[n], b = w.b[n]; if (b >= min && a <= 0.75 * b)
+        hit[k] = [b - a, `Revenue ▼${Math.round((1 - a / b) * 100)}% — ${fmtUSD(b)} → ${fmtUSD(a)}, last ${n} days vs the ${n} before`]; });
+    if (w && w.b[30] >= 500 && w.a[30] >= 1.25 * w.b[30])
+      hit.up = [w.a[30] - w.b[30], `Revenue ▲${Math.round((w.a[30] / w.b[30] - 1) * 100)}% — ${fmtUSD(w.b[30])} → ${fmtUSD(w.a[30])} in the last 30 days — say thanks`];
+    if (w && w.first && md && (+md - +w.first) / 864e5 < 30)
+      hit.new = [d.rev12 + 1e6, `New — first case ${fd(w.first)}${d.rev12 ? ', ' + fmtUSD(d.rev12) + ' so far' : ''}`];
+    if (st && st.status === 'winback') hit.winback = [d.rev12, `Sending again after a long silence (44+ business days)${q ? ' — last case ' + fd(q.last) : ''}`];
+    if (q && q.bd < 15 && (q.bd >= 10 || (q.usual && q.bd >= Math.max(5, 2 * q.usual))))
+      hit.quiet = [d.rev12 + q.bd, `No case in ${bdWord(q.bd)}${q.usual ? ' (usually every ' + q.usual + ')' : ''} — last ${fd(q.last)}`];
+    if (q && q.bd >= 15 && q.bd < 21) hit.falloff = [d.rev12, `Falloff — no case in ${bdWord(q.bd)}, last ${fd(q.last)}`];
     if (q && q.bd >= 21 && md && (+md - +q.last) <= 365 * 864e5)
-      hit.inactive = [d.rev12, `Stopped ordering — no case in ${bdWord(q.bd)}, last ${fmtDateShort(q.last)}`];
+      hit.inactive = [d.rev12, `Stopped ordering — no case in ${bdWord(q.bd)}, last ${fd(q.last)}`];
+    if (w && w.rmk.size) { const L = [...w.rmk.values()].sort((a, b) => b.t - a.t);
+      hit.rmkrecent = [+L[0].t + L.length, `${L.length} remake${L.length === 1 ? '' : 's'} in the last 14 days — ${L.slice(0, 2).map(x => fd(x.t) + ' ' + (x.prod || '') + (x.why ? ' (' + x.why + ')' : '')).join('; ')}`]; }
     if (s && s.rc.size >= 2 && s.u >= 5 && s.r / s.u >= Math.max(0.05, 1.5 * (lab.rate || 0))) {
-      const why = [...s.why.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([w, k]) => w + (k > 1 ? ' ×' + k : '')).join(', ');
+      const why = [...s.why.entries()].sort((a, b) => b[1] - a[1]).slice(0, 2).map(([x, k]) => x + (k > 1 ? ' ×' + k : '')).join(', ');
       hit.remakes = [s.rc.size * 1e4 + s.r / s.u, `${s.rc.size} remade cases in 90 days — ${pc(s.r / s.u)} of units (lab ${pc(lab.rate || 0)})${why ? ' · ' + why : ''}`];
     }
+    if (w && w.late.size) { const L = [...w.late.values()].sort((a, b) => b.t - a.t);
+      hit.late = [L.length * 1e6 + d.rev12, `${L.length} case${L.length === 1 ? '' : 's'} shipped late in the last 30 days — ${L.slice(0, 3).map(x => fd(x.t) + (x.prod ? ' ' + x.prod : '')).join('; ')}`]; }
     if (s) {
       const ls = s.j >= 3 ? s.late / s.j : null, avg = s.tn >= 3 ? s.ts / s.tn : null;
       if ((ls != null && ls >= 0.3) || (avg != null && lab.tat != null && avg >= lab.tat + 1.5))
         hit.tat = [(ls || 0) * 100 + (avg || 0), [ls != null ? `${s.late} of ${s.j} cases late in 90 days` : '', avg != null ? `${avg.toFixed(1)} days on average${lab.tat != null ? ' (lab ' + lab.tat.toFixed(1) + ')' : ''}` : ''].filter(Boolean).join(' · ')];
+    }
+    const L = LIVE.byDr.get(id);
+    if (L && L.hold > 0) hit.hold = [L.hold * 1e6 + d.rev12, `${L.hold} case${L.hold === 1 ? '' : 's'} on hold in Pilot right now${L.open ? ' (of ' + L.open + ' in the lab)' : ''}`];
+    if (w && sending) { const dr = [...w.catPrev.entries()].filter(([c, x]) => x.cases.size >= 3 && !w.cat90.has(c)).sort((a, b) => b[1].rev - a[1].rev);
+      if (dr.length) hit.dropped = [dr[0][1].rev, `Stopped sending ${dr.slice(0, 2).map(([c, x]) => c + ' (' + x.cases.size + ' cases before)').join(' and ')} — none in the last 90 days`]; }
+    if (w && d.rev12 >= 5000 && w.cats12.size >= 1 && w.cats12.size <= 2)
+      hit.narrow = [d.rev12, `${fmtUSD(d.rev12)} a year but only ${[...w.cats12].join(' and ')} — room to cross-sell`];
+    { const lc = typeof lcGet === 'function' ? lcGet(id) : null, dl = touched.get(id), last = [lc && lc.date, dl].filter(Boolean).sort().pop();
+      const days = last ? Math.round((new Date(today + 'T12:00:00') - new Date(last + 'T12:00:00')) / 864e5) : null;
+      if (LC.loaded && (days == null || days >= 30)) hit.nocontact = [d.rev12, last ? `Last contact ${fmtDateShort(new Date(last + 'T12:00:00'))} — ${days} days ago` : 'No visit, call or email on record'];
     }
     const iss = issList(id);
     if (iss.length) hit.issues = [d.rev12, 'Tagged: ' + iss.join(', ')];
@@ -6630,7 +6716,7 @@ function dltItem(c, sel, carried) {
            targets: (carried ? ['carry'] : []).concat(keys), why: keys.map(k => c.hit[k][1]).join('\n') };
 }
 const dltTargetTxt = k => k === 'carry' ? 'Carried over' : (DLT_T[k] ? DLT_T[k].label : k);
-const dltListWord = l => l === 'silver' ? 'Silver' : l === 'both' ? 'Golden & Silver' : 'Golden';
+const dltListWord = l => l === 'silver' ? 'Silver' : l === 'both' ? 'Golden & Silver' : l === 'all' ? '' : 'Golden';
 
 function renderDaily10() {
   const el = document.getElementById('panel-daily10'); if (!el) return;
@@ -6645,14 +6731,14 @@ function renderDaily10() {
   if (!APP.raw || !APP.raw.length) { el.innerHTML = head('The accounts to reach today') + '<div class="empty-state">Load data first.</div>'; return; }
   if (!DLT.loaded) {
     el.innerHTML = head('The accounts to reach today') + `<div class="empty-state">${DLT.err ? esc(DLT.err) : 'Loading today’s list…'}</div>`; bind();
-    if (!DLT.err && !DLT.loading) Promise.all([dltLoad(), issLoad()]).then(() => { if (document.getElementById('panel-daily10').classList.contains('active')) renderDaily10(); });
+    if (!DLT.err && !DLT.loading) Promise.all([dltLoad(), issLoad(), Promise.resolve(lcLoad()).catch(() => {})]).then(() => { if (document.getElementById('panel-daily10').classList.contains('active')) renderDaily10(); });
     return;
   }
   const items = DLT.items, n = items.length, mine = owner && owner.me === owner.id;
   const reached = items.filter(r => DLT_REACHED.has(r.status)).length, open = items.filter(r => r.status === 'todo').length;
   const sub = `${esc(who)}’s accounts to reach today — the same list for everyone who opens it.${mine ? '' : ` You’re viewing ${esc(who)}’s list; what you mark is saved under your name.`}`;
   const hero = `<div class="card d10-hero"><div class="d10-hero-t"><div class="d10-day">${esc(dltDayTxt(DLT.day))}</div>
-      <div class="d10-hsub">${n ? `${esc(dltListWord((DLT.params || {}).list))} List · ${esc(((DLT.params || {}).targets || []).map(dltTargetTxt).join(', ') || 'mixed')}${(DLT.params || {}).state ? ' · ' + esc(DLT.params.state) : ''}${(DLT.params || {}).group ? ' · ' + esc(DLT.params.group) : ''}` : `Pick what to target and lock in today’s list — it stays put for the day.`}</div></div>
+      <div class="d10-hsub">${n ? `${(DLT.params || {}).list === 'all' ? 'All accounts ($2K+ a year)' : esc(dltListWord((DLT.params || {}).list)) + ' List'} · ${esc((() => { const ts = ((DLT.params || {}).targets || []).map(dltTargetTxt); return ts.length > 4 ? ts.slice(0, 3).join(', ') + ' and ' + (ts.length - 3) + ' more targets' : ts.join(', ') || 'mixed'; })())}${(DLT.params || {}).state ? ' · ' + esc(DLT.params.state) : ''}${(DLT.params || {}).group ? ' · ' + esc(DLT.params.group) : ''}` : `Pick what to target and lock in today’s list — it stays put for the day.`}</div></div>
       ${n ? `<div><div class="d10-strip" style="--n:${n}" aria-hidden="true">${items.map(r => `<i class="s-${esc(r.status)}" title="${esc(r.dr_name || '')}: ${esc(r.status === 'todo' ? 'not yet' : DLT_STATUS[r.status][0])}"></i>`).join('')}</div>
         <div class="d10-count"><b>${reached}</b> of ${n} reached${items.filter(r => r.status === 'noanswer').length ? ' · ' + items.filter(r => r.status === 'noanswer').length + ' no answer' : ''}${items.filter(r => r.status === 'skipped').length ? ' · ' + items.filter(r => r.status === 'skipped').length + ' skipped' : ''} · ${open} to go</div></div>` : ''}</div>`;
   const showPicker = !n || DLT.editing;
@@ -6685,9 +6771,10 @@ function dltRowHTML(r, i) {
   return `<li class="d10-item ${cls}" data-id="${r.id}" data-dr="${esc(r.dr_id)}">
     <div class="d10-rank">${i + 1}</div>
     <div class="d10-main">
-      <div><button type="button" class="d10-name" data-dd="${esc(r.dr_id)}" title="Open Doctor Detail">${goldMark(r.dr_id)}${esc(d.name || r.dr_name || '')}</button><span class="d10-prac">${esc([d.practice || r.practice, [d.city, d.state || r.state].filter(Boolean).join(', '), (d.group || r.dental_group) && (d.group || r.dental_group) !== 'Independent' ? (d.group || r.dental_group) : ''].filter(Boolean).join(' · '))}</span></div>
+      <div><button type="button" class="d10-name" data-dd="${esc(r.dr_id)}" title="Open Doctor Detail">${goldMark(r.dr_id)}${esc(d.name || r.dr_name || '')}<span class="d10-go-ic" aria-hidden="true"> ↗</span></button><span class="d10-prac">${esc([d.practice || r.practice, [d.city, d.state || r.state].filter(Boolean).join(', '), (d.group || r.dental_group) && (d.group || r.dental_group) !== 'Independent' ? (d.group || r.dental_group) : ''].filter(Boolean).join(' · '))}</span></div>
       <div class="d10-why">${whyHTML}</div>
       <div class="d10-meta">
+        <a href="#" class="d10-ddl" data-dd2="${esc(r.dr_id)}">Doctor Detail ↗</a>
         ${q ? `<span>Last case ${esc(fmtDateShort(q.last))}</span>` : ''}${d.rev12 ? `<span>${fmtUSD(d.rev12)} in 12 months</span>` : ''}
         ${phone ? `<a href="tel:${esc(String(phone).replace(/[^\d+]/g, ''))}">📞 ${esc(phone)}</a>` : ''}
         ${email ? `<a href="mailto:${esc(email)}?subject=${subj}">✉ Email</a>` : ''}
@@ -6698,7 +6785,7 @@ function dltRowHTML(r, i) {
 }
 function dltBindRow(li) {
   const id = +li.dataset.id, r = DLT.items.find(x => x.id === id); if (!r) return;
-  li.querySelector('[data-dd]').onclick = () => { APP.selectedDoctorId = r.dr_id; switchTab('docdetail'); };
+  li.querySelectorAll('[data-dd], [data-dd2]').forEach(a => a.onclick = ev => { ev.preventDefault(); APP.selectedDoctorId = r.dr_id; switchTab('docdetail'); });
   li.querySelectorAll('[data-st]').forEach(b => b.onclick = () => dltMark(r, b.dataset.st, (li.querySelector('.d10-noteln') || {}).value || ''));
   const u = li.querySelector('[data-undo]'); if (u) u.onclick = () => dltMark(r, 'todo', null);
   const s = li.querySelector('[data-swap]'); if (s) s.onclick = () => dltSwap(r);
@@ -6780,8 +6867,9 @@ function dltPaintPicker() {
   const { picks, counts } = dltPick(P, { n: Math.max(0, P.n - kept.length), carry: useCarry, exclude: kept.map(r => r.dr_id) });
   const lw = dltListWord(P.list), sel = (id, opts, cur) => `<select class="gf-select" id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   host.innerHTML = `<div class="d10-q">What would you like to target today?</div>
-    <div class="d10-seg" role="group" aria-label="Which list">${[['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Both']].map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${P.list === k}">${l}</button>`).join('')}</div>
-    <div class="d10-targets">${DLT_TARGETS.map(t => `<button type="button" class="d10-t" data-t="${t.k}" aria-pressed="${P.targets.has(t.k)}" title="${esc(t.tip)}"><span class="ic" aria-hidden="true">${t.icon}</span><b>${t.k === 'issues' ? esc(lw) + ' tagged with a reason' : esc(lw) + ' ' + esc(t.label.toLowerCase())}</b><small>${fmtN(counts[t.k] || 0)} account${counts[t.k] === 1 ? '' : 's'}${P.state || P.group ? ' here' : ''}</small></button>`).join('')}</div>
+    <div class="d10-seg" role="group" aria-label="Which list">${[['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Both lists'], ['all', 'All accounts ($2K+ a year)']].map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${P.list === k}">${l}</button>`).join('')}</div>
+    ${DLT_GROUPS.map(([g, gl]) => `<div class="d10-tgh">${esc(gl)}</div><div class="d10-targets">${DLT_TARGETS.filter(t => t.g === g).map(t => `<button type="button" class="d10-t" data-t="${t.k}" aria-pressed="${P.targets.has(t.k)}" title="${esc(t.tip)}"><span class="ic" aria-hidden="true">${t.icon}</span><b>${esc(t.label)}</b><small>${fmtN(counts[t.k] || 0)} ${esc(lw)} account${counts[t.k] === 1 ? '' : 's'}${P.state || P.group ? ' here' : ''}</small></button>`).join('')}</div>`).join('')}
+    <div class="d10-quick"><button type="button" class="btn-text" id="d10All">Select all</button><button type="button" class="btn-text" id="d10None">Clear</button><span class="text-mut">${P.targets.size} of ${DLT_TARGETS.length} targets on · picks take turns across them, the biggest stake first</span></div>
     <div class="d10-filters">
       <label>State ${sel('d10State', [['', 'All states']].concat(states.map(s => [s, s])), P.state)}</label>
       <label>Dental group ${sel('d10Group', [['', 'All groups']].concat(groups.map(g => [g, g])), P.group)}</label>
@@ -6790,9 +6878,12 @@ function dltPaintPicker() {
       ${carry.rows.length && !DLT.items.length ? `<label><input type="checkbox" id="d10Carry" ${P.carry ? 'checked' : ''}> Start with the ${carry.rows.length} not reached on ${esc(dltDayTxt(carry.day, { weekday: 'short', month: 'short', day: 'numeric' }))}</label>` : ''}
     </div>
     <div class="d10-prev"><div class="d10-prev-h">${picks.length ? `Today’s ${kept.length ? 'other ' : ''}${picks.length}${kept.length ? ` (the ${kept.length} already marked stay)` : ''}:` : P.targets.size ? 'No accounts match — try another target, state or group, or untick “leave out”.' : 'Pick at least one target.'}</div>
-      ${picks.length ? `<ol>${picks.map(p => `<li>${goldMark(p.dr_id)}<b>${esc(p.dr_name)}</b><small>${esc([p.practice, p.state].filter(Boolean).join(' · '))} — ${esc(p.targets.map(dltTargetTxt).join(', '))}</small></li>`).join('')}</ol>` : ''}</div>
+      ${picks.length ? `<ol>${picks.map(p => `<li>${goldMark(p.dr_id)}<button type="button" class="d10-plink" data-dd="${esc(p.dr_id)}" title="Open Doctor Detail">${esc(p.dr_name)}</button><small>${esc([p.practice, p.state].filter(Boolean).join(' · '))} — ${esc(p.targets.map(dltTargetTxt).join(', '))}</small></li>`).join('')}</ol>` : ''}</div>
     <div class="d10-go">${DLT.editing ? '<button type="button" class="btn-text" id="d10Cancel">Keep today’s list</button>' : ''}<button type="button" class="btn-primary" id="d10Lock" ${picks.length ? '' : 'disabled'}>Lock in today’s ${picks.length + kept.length}</button></div>`;
   host.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { P.list = b.dataset.l; dltPaintPicker(); });
+  host.querySelectorAll('.d10-plink').forEach(b => b.onclick = () => { APP.selectedDoctorId = b.dataset.dd; switchTab('docdetail'); });   // DL130
+  host.querySelector('#d10All').onclick = () => { DLT_TARGETS.forEach(t => P.targets.add(t.k)); dltPaintPicker(); };
+  host.querySelector('#d10None').onclick = () => { P.targets.clear(); dltPaintPicker(); };
   host.querySelectorAll('.d10-t').forEach(b => b.onclick = () => { const k = b.dataset.t; if (P.targets.has(k)) P.targets.delete(k); else P.targets.add(k); dltPaintPicker(); });
   host.querySelector('#d10State').onchange = e => { P.state = e.target.value; dltPaintPicker(); };
   host.querySelector('#d10Group').onchange = e => { P.group = e.target.value; dltPaintPicker(); };
@@ -16190,7 +16281,7 @@ async function hldLoad() {
       const on = a[ix.on_at] ? Date.parse(a[ix.on_at]) : null, off = a[ix.off_at] ? Date.parse(a[ix.off_at]) : null, onNow = !!a[ix.on_now], dayOnly = !!a[ix.day_only];
       const end = off != null ? off : onNow ? now : null;
       const durMs = on != null && end != null ? (dayOnly ? (Date.parse(hldDay(end)) - Date.parse(hldDay(on))) : Math.max(0, end - on)) : null;
-      return { case: a[ix.case] || '', doctor: a[ix.doctor] || '', office: a[ix.office] || '', group: a[ix.group] || '', types: a[ix.types] || '', products: a[ix.products] || '',
+      return { case: a[ix.case] || '', cid: ix.cid != null ? a[ix.cid] || '' : '', doctor: a[ix.doctor] || '', office: a[ix.office] || '', group: a[ix.group] || '', types: a[ix.types] || '', products: a[ix.products] || '',
         units: +a[ix.units] || 0, status: a[ix.status] || '', placed: a[ix.placed], sb: a[ix.ship_by], sh: a[ix.shipped], on, off, offEst: !!a[ix.off_est],
         reason: String(a[ix.reason] || '').trim(), actor: a[ix.actor] || '', onNow, dayOnly, durMs, ended: off != null, day: on != null ? hldDay(on) : null };
     });
@@ -16203,7 +16294,7 @@ async function hldLoad() {
 function renderHolds() {
   const el = document.getElementById('panel-holds'); if (!el) return;
   const head = sub => `<div class="section-header"><div><div class="section-title">Holds</div><div class="section-sub">${sub}</div></div>
-      <div class="section-actions"><button class="btn-text" id="hldRefresh" title="Load again — after a Pilot pull">↻ Refresh</button></div></div>`;
+      <div class="section-actions">${pilotLinkCtl()}<button class="btn-text" id="hldRefresh" title="Load again — after a Pilot pull">↻ Refresh</button></div></div>`;
   const bindRefresh = () => { const b = document.getElementById('hldRefresh'); if (b) b.onclick = () => { HLD.rows = null; HLD.err = ''; HLD.at = 0; renderHolds(); }; };
   if (!HLD.rows && !HLD.err) { el.innerHTML = head('Every case put on hold in Pilot — when, why and for how long') + '<div class="empty-state">Loading holds…</div>'; bindRefresh(); if (!HLD.loading) hldLoad(); return; }
   if (HLD.err) { el.innerHTML = head('Every case put on hold in Pilot') + `<div class="empty-state">Could not load the holds: ${esc(HLD.err)}</div>`; bindRefresh(); return; }
@@ -16248,7 +16339,61 @@ function renderHolds() {
   hldPaintCal(); hldPaintView(); bindRefresh();
   el.querySelectorAll('#hldViews .pill').forEach(b => b.addEventListener('click', () => { HLD.view = b.dataset.v; el.querySelectorAll('#hldViews .pill').forEach(x => x.classList.toggle('active', x === b)); hldPaintView(); }));
 }
-const hldCaseCell = r => r.case ? `<span class="dlr-case">${esc(r.case)}</span>` : '<span class="text-mut">—</span>';
+/* ══ DL130: CASE NUMBERS OPEN THE CASE IN PILOT ══════════════════════════════════
+   Where Pilot case numbers show (Daily Report, Holds, Case Breakdown), each one links to the case in Pilot, in a
+   new tab. The link's pattern is learned once from one case's web address, pasted by an admin (🔗 Pilot links):
+   the address with the case's Pilot ID in it ({id}) or its case number ({number}). Kept in the shared settings. */
+const PILOT_UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+function pilotUrlFrom(addr) {
+  const a = String(addr || '').trim(); if (!/^https:\/\/[^\s"'<>]+$/i.test(a)) return { err: 'Paste the full web address — it starts with https://' };
+  if (PILOT_UUID_RE.test(a)) return { t: a.replace(PILOT_UUID_RE, '{id}') };
+  const m = a.match(/(^|[^\d])(\d{10})(?!\d)/); if (m) return { t: a.replace(m[2], '{number}') };
+  return { err: 'That address has no case ID or case number in it — open one case in Pilot, then copy the address shown.' };
+}
+function pilotCaseUrl(x) {
+  const t = SETTINGS.pilot_case_url; if (!t || typeof t !== 'string' || !/^https:\/\//i.test(t)) return '';
+  if (t.includes('{id}')) return x && x.cid && PILOT_UUID_RE.test(x.cid) ? t.replace('{id}', encodeURIComponent(x.cid)) : '';
+  if (t.includes('{number}')) return x && x.case && /^\d{6,12}$/.test(String(x.case)) ? t.replace('{number}', encodeURIComponent(x.case)) : '';
+  return '';
+}
+const pilotLink = (x, inner) => { const u = pilotCaseUrl(x); return u ? `<a class="pilot-lnk" href="${esc(u)}" target="_blank" rel="noopener noreferrer" title="Open this case in Pilot">${inner}<span class="pilot-lnk-ic" aria-hidden="true">↗</span></a>` : inner; };
+// the small control that sets it up (admins)
+function pilotLinkCtl() {
+  if (secViewOnly()) return '';
+  const on = !!SETTINGS.pilot_case_url;
+  return `<button type="button" class="dlr-btn pilot-ctl" data-pilot-setup title="${on ? 'Case numbers open the case in Pilot — click to change the link' : 'Make case numbers open the case in Pilot'}">🔗 ${on ? 'Pilot links on' : 'Link case #s to Pilot'}</button>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest && e.target.closest('[data-pilot-setup]'); if (!b) return;
+  e.preventDefault(); pilotSetup();
+});
+function pilotSetup() {
+  document.getElementById('pilotModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'pilotModal'; ov.className = 'iss-ov';
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
+  ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
+  const cur = SETTINGS.pilot_case_url || '';
+  ov.innerHTML = `<div class="iss-box" role="dialog" aria-modal="true" aria-labelledby="pilotT" style="width:min(560px,100%)">
+    <div class="iss-head"><div><div class="iss-name" id="pilotT">Open cases in Pilot</div><div class="iss-sub">Case numbers on the Daily Report, Holds and Case Breakdown become links to the case in Pilot.</div></div>
+      <button type="button" class="iss-x" id="pilotX" aria-label="Close">✕</button></div>
+    <ol class="pilot-steps"><li>Open <b>any one case</b> in Pilot in your browser.</li><li>Copy the web address from the address bar.</li><li>Paste it here and click <b>Save</b>.</li></ol>
+    <input id="pilotAddr" class="iss-psearch" placeholder="https://… (a case’s address in Pilot)" aria-label="A case’s address in Pilot" value="">
+    ${cur ? `<div class="iss-sub" style="margin-top:8px">Now: <code>${esc(cur)}</code></div>` : ''}
+    <div class="iss-foot"><span class="iss-msg" id="pilotMsg"></span>${cur ? '<button type="button" class="btn-text" id="pilotOff">Turn links off</button>' : ''}
+      <button type="button" class="btn-text" id="pilotCancel">Cancel</button><button type="button" class="btn-primary" id="pilotSave">Save</button></div></div>`;
+  document.body.appendChild(ov);
+  const msg = (t, err) => { const m = ov.querySelector('#pilotMsg'); m.textContent = t; m.classList.toggle('err', !!err); };
+  const after = () => { const a = document.querySelector('#tabsBar .tab-btn.active'), t = a && a.dataset.tab; if (t === 'daily' || t === 'holds') renderTab(t, true); };
+  ov.querySelector('#pilotX').onclick = close; ov.querySelector('#pilotCancel').onclick = close;
+  const off = ov.querySelector('#pilotOff'); if (off) off.onclick = async () => { const how = await settingsSave('pilot_case_url', ''); toast('Pilot links off — ' + settingsSaidHow(how)); close(); after(); };
+  ov.querySelector('#pilotSave').onclick = async () => {
+    const r = pilotUrlFrom(ov.querySelector('#pilotAddr').value); if (r.err) { msg(r.err, true); return; }
+    const how = await settingsSave('pilot_case_url', r.t); toast('Case numbers now open in Pilot — ' + settingsSaidHow(how)); close(); after();
+  };
+  ov.querySelector('#pilotAddr').focus();
+}
+const hldCaseCell = r => r.case ? pilotLink(r, `<span class="dlr-case">${esc(r.case)}</span>`) : '<span class="text-mut">—</span>';
 function hldDocCell(r) {
   const id = r.doctor ? hldDrMap().get(r.doctor) : null;
   return (id ? `<a href="#" class="rmk-dr hld-dr" data-dr="${esc(id)}">${goldMark(id)}${esc(r.doctor)}</a>` : `<b>${esc(r.doctor || '—')}</b>`) + `<div class="rmk-sub">${esc(r.office || '')}</div>`;
@@ -21900,7 +22045,7 @@ function renderDailyTab() {
       <input type="date" class="gf-input" id="dlrDayIn" value="${iso}" max="${isoDate(latest)}" aria-label="Report day">
       <button type="button" class="dlr-btn" data-dlr-step="1" aria-label="Next business day"${isLatest || DLR.day > latest ? ' disabled' : ''}>›</button>
       ${isLatest ? '' : '<button type="button" class="dlr-btn" data-dlr-latest>Latest</button>'}
-      <button type="button" class="dlr-btn" data-dlr-refresh title="Load again — after a Pilot pull">↻ Refresh</button></div>
+      <button type="button" class="dlr-btn" data-dlr-refresh title="Load again — after a Pilot pull">↻ Refresh</button>${pilotLinkCtl()}</div>
     <div class="dlr-basis" role="group" aria-label="Measure lateness by"><span>Late is measured by</span>
       <button type="button" class="dlr-btn${DLR.basis === 'ship_by' ? ' on' : ''}" data-dlr-basis="ship_by" aria-pressed="${DLR.basis === 'ship_by'}">Ship-by date</button>
       <button type="button" class="dlr-btn${DLR.basis === 'due' ? ' on' : ''}" data-dlr-basis="due" aria-pressed="${DLR.basis === 'due'}">Due date</button></div>`;
@@ -21918,7 +22063,7 @@ function renderDailyTab() {
   const DY = dlrDayOf(R), WK = dlrWeekOf(R), o = DY.ot;
   const LY = R.late_yesterday || [], LW = WK ? WK.late : (R.late_week || []), OH = R.on_hold || {}, HS = OH.summary || {};
   const notYetY = LY.filter(x => !x.shipped).length, notYetW = LW.filter(x => !x.shipped).length;
-  const caseCell = x => x.case ? `<span class="dlr-case">${esc(x.case)}</span>` : '<span class="dlr-mut">—</span>';
+  const caseCell = x => x.case ? pilotLink(x, `<span class="dlr-case">${esc(x.case)}</span>`) : '<span class="dlr-mut">—</span>';   // DL130: opens in Pilot
   const docCell = x => `<b>${esc(x.doctor || '—')}</b><span class="dlr-sub">${esc(x.office || '')}</span>`;
   const typeCell = caseProdHTML;
   // DL126: a ship-by moved back for days on hold says so (Pilot's own date in the tooltip)
@@ -22112,7 +22257,7 @@ function cbHTML() {
     const showPast = /past/.test(CB.pick), sbFirst = !/due/.test(CB.pick);
     const st = x => x.hold ? `<span class="ddl-st hold">On hold</span>${x.reason ? `<span class="dlr-sub">${esc(x.reason)}</span>` : ''}`
       : x.status === 'Entry' ? '<span class="ddl-st entry">In entry</span>' : x.status === 'Live' ? '<span class="ddl-st prod">In production</span>' : `<span class="ddl-st entry">${esc(x.status || '—')}</span>`;
-    const rows = R.map(x => `<tr><td class="rn"></td><td>${x.case ? `<span class="dlr-case">${esc(x.case)}</span>` : '<span class="dlr-mut">—</span>'}${x.remake ? ' <span class="dlr-tag lab">remake</span>' : ''}</td>
+    const rows = R.map(x => `<tr><td class="rn"></td><td>${x.case ? pilotLink(x, `<span class="dlr-case">${esc(x.case)}</span>`) : '<span class="dlr-mut">—</span>'}${x.remake ? ' <span class="dlr-tag lab">remake</span>' : ''}</td>
       <td><b>${esc(x.doctor || '—')}</b><span class="dlr-sub">${esc(x.office || '')}</span></td><td>${caseProdHTML(x)}</td><td class="num">${fmtN(+x.units || 0)}</td>
       <td>${st(x)}</td><td>${dlrFmt(x.placed)}</td><td>${dlrFmt(x.ship_by)}${showPast && sbFirst ? past(x.ship_by) : ''}</td><td>${dlrFmt(x.due)}${showPast && !sbFirst ? past(x.due) : ''}</td>
       ${CB.pick === 'shipped' || CB.pick === 'invoiced' ? `<td>${dlrFmt(x.shipped)}</td><td>${dlrFmt(x.invoiced)}</td>` : ''}</tr>`).join('');
