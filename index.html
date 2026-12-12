@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.11-DL131</title>
+<title>Lab Sales Dashboard v2026.12.11-DL132</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2080,6 +2080,7 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabs
 .iss-tbl tr.iss-row { cursor: pointer; }
 
 /* DL131: remade cases' Pilot numbers */
+.mb-tag.lab { background: rgba(43,138,154,.12); color: #1d6672; }
 .pcase-ctl { float: right; font-weight: 400; } .pcase-ctl .dlr-btn { font-size: 12px; }
 /* ── DL131: the outreach Inbox and the ✉ Email composer ── */
 .mail-box { width: min(680px, 100%); }
@@ -3088,7 +3089,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL131 · 2026-12-11';
+const BUILD_ID = 'DL132 · 2026-12-11';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7119,6 +7120,13 @@ async function mailLoad(force) {
   try { await MAIL.loading; } finally { MAIL.loading = null; }
 }
 const mailConnected = () => !!(MAIL.me && MAIL.me.status === 'ok');
+/* DL131 (Dec 11, "can we just have emails send out from here vs connecting google?"): no Gmail needed. Without it an
+   email goes out through the lab's email service (Resend, like the daily reports) from the lab's address with your
+   name on it; replies go to your own email and you get a copy. Connecting Gmail is optional: then it sends from your
+   Gmail and the replies show here too. A conversation started one way carries on the same way. */
+const mailLabThread = t => !!t && String(t.gmail_thread_id || '').startsWith('lab:');
+const mailMyEmail = () => String((pgUser && pgUser.email) || '');
+const mailAnyGmail = () => MAIL.accts.some(a => a.status === 'ok');
 async function mailInvoke(fn, body) {
   const db = pgClient(); if (!db) return { error: 'Sign in first.' };
   try {
@@ -7184,7 +7192,7 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation();
   mailCompose(b.hasAttribute('data-mail-dr') ? { drId: b.getAttribute('data-mail-dr') } : { query: b.getAttribute('data-mail-any') || '' });
 });
-const mailBtnHTML = (drId, label, cls) => secViewOnly() ? '' : `<button type="button" class="${cls || 'btn-text'} mail-btn" data-mail-dr="${esc(drId)}" title="Email this doctor from your Gmail">${esc(label || '✉ Email')}</button>`;
+const mailBtnHTML = (drId, label, cls) => secViewOnly() ? '' : `<button type="button" class="${cls || 'btn-text'} mail-btn" data-mail-dr="${esc(drId)}" title="Email this doctor from the dashboard">${esc(label || '✉ Email')}</button>`;
 async function mailCompose(o) {
   o = o || {};
   if (!MAIL.loaded) await mailLoad();
@@ -7202,14 +7210,14 @@ async function mailCompose(o) {
   let q = o.query || '', busy = false;
   const st = { to: reply ? reply.to_email : (o.email || (D && D.email) || ''), subject: reply ? reply.subject : (o.subject || ''), body: o.body || '' };
   const paint = msg => {
-    const can = mailConnected();
+    const gm = reply ? !mailLabThread(reply) : mailConnected(), can = !gm || mailConnected();   // DL131: the lab's email needs no Gmail
     const hits = !D && q.trim().length >= 2 ? [...dir.values()].filter(d => (d.name + ' ' + d.practice + ' ' + d.city).toLowerCase().includes(q.trim().toLowerCase())).sort((a, b) => b.rev12 - a.rev12).slice(0, 8) : [];
     ov.innerHTML = `<div class="iss-box mail-box" role="dialog" aria-modal="true" aria-labelledby="mailT">
       <div class="iss-head"><div><div class="iss-name" id="mailT">${reply ? 'Reply' : 'New email'}</div>
-        <div class="iss-sub">${can ? 'From your Gmail · ' + esc(MAIL.me.email) + ' — it’s in your Sent folder, and replies come to your inbox and here.' : 'Connect your Gmail to send from the dashboard.'}</div></div>
+        <div class="iss-sub">${gm ? (can ? 'From your Gmail · ' + esc(MAIL.me.email) + ' — it’s in your Sent folder, and replies come to your inbox and here.' : 'This conversation is in your Gmail — connect it again to reply from here.')
+          : `Sent by the dashboard as <b>${esc(MAIL.myName || 'you')}</b>${mailMyEmail() ? ' · ' + esc(mailMyEmail()) : ''} — replies come straight to your email, and you get a copy.`}</div></div>
         <button type="button" class="iss-x" id="mailX" aria-label="Close">✕</button></div>
-      ${!can ? `<div class="iss-warn">${MAIL.err ? esc(MAIL.err) : MAIL.me && MAIL.me.status === 'error' ? 'Your Gmail needs connecting again.' : 'Your Gmail isn’t connected yet.'}
-          ${MAIL.err ? '' : '<button type="button" class="btn-primary" id="mailConn" style="margin-left:8px">Connect Gmail</button>'}</div>` : ''}
+      ${MAIL.err ? `<div class="iss-warn">${esc(MAIL.err)}</div>` : !can ? `<div class="iss-warn">Your Gmail needs connecting again. <button type="button" class="btn-primary" id="mailConn" style="margin-left:8px">Connect Gmail</button></div>` : ''}
       <div class="mail-f"><label>To doctor</label>${D ? `<div class="mail-dr">${goldMark(D.id)}<b>${esc(D.name)}</b><span>${esc([D.practice, [D.city, D.state].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>${reply ? '' : '<button type="button" class="d10-sm" id="mailDrX">Change</button>'}</div>`
         : `<input id="mailQ" class="iss-psearch" placeholder="Search a doctor, practice or city…" value="${esc(q)}" autocomplete="off">
            <div class="mail-hits">${hits.map(d => `<button type="button" class="mail-hit" data-id="${esc(d.id)}">${goldMark(d.id)}<b>${esc(d.name)}</b> <span>${esc([d.practice, d.state].filter(Boolean).join(' · '))}${d.email ? '' : ' · no email on file'}</span></button>`).join('')}</div>`}</div>
@@ -7217,11 +7225,11 @@ async function mailCompose(o) {
       ${reply ? '' : `<div class="mail-f"><label for="mailTpl">Template</label><select id="mailTpl" class="gf-select"><option value="">— none —</option>${MAIL.templates.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div>`}
       <div class="mail-f"><label for="mailSubj">Subject</label><input id="mailSubj" class="iss-psearch" maxlength="300" value="${esc(st.subject)}" ${reply ? 'readonly' : ''}></div>
       <div class="mail-f"><label for="mailBody">Message</label><textarea id="mailBody" rows="9" maxlength="20000" placeholder="Write your message…">${esc(st.body)}</textarea></div>
-      <div class="mail-sig">${can && MAIL.me.signature ? 'Your signature is added at the end.' : can ? 'No signature yet — add one on the Inbox tab.' : ''} Outreach only: no patient names or health details.</div>
+      <div class="mail-sig">${MAIL.me && MAIL.me.signature ? 'Your signature is added at the end.' : gm ? 'No signature yet — add one on the Inbox tab.' : `“${esc(MAIL.myName || 'Your name')}” and “Vitality Dental Arts” are added at the end.`} Outreach only: no patient names or health details.</div>
       <div class="iss-foot"><span class="iss-msg${msg && msg.err ? ' err' : ''}" id="mailMsg">${msg ? esc(msg.text) : ''}</span>
         ${!reply ? '<button type="button" class="btn-text" id="mailSaveTpl" title="Save this subject and message as a template everyone can use">Save as template</button>' : ''}
-        ${!can && st.to ? `<a class="btn-text" href="mailto:${esc(st.to)}?subject=${encodeURIComponent(st.subject || '')}">Open in my email app</a>` : ''}
-        <button type="button" class="btn-text" id="mailCancel">Cancel</button><button type="button" class="btn-primary" id="mailSend" ${can ? '' : 'disabled'}>Send</button></div></div>`;
+        ${st.to && !reply ? `<a class="btn-text" href="mailto:${esc(st.to)}?subject=${encodeURIComponent(st.subject || '')}" title="Write it in your own email program instead">Open in my email app</a>` : ''}
+        <button type="button" class="btn-text" id="mailCancel">Cancel</button><button type="button" class="btn-primary" id="mailSend" ${can && !MAIL.err ? '' : 'disabled'}>Send</button></div></div>`;
     const keep = () => { const g = id => ov.querySelector('#' + id); if (g('mailTo')) st.to = g('mailTo').value; if (g('mailSubj')) st.subject = g('mailSubj').value; if (g('mailBody')) st.body = g('mailBody').value; };
     ov.querySelector('#mailX').onclick = close; ov.querySelector('#mailCancel').onclick = close;
     const cn = ov.querySelector('#mailConn'); if (cn) cn.onclick = () => { keep(); mailConnect(); };
@@ -7247,10 +7255,11 @@ async function mailCompose(o) {
     if (!st.subject) return say('Add a subject.', 1);
     if (!st.body.trim()) return say('Write a message.', 1);
     busy = true; say('Sending…'); const btn = ov.querySelector('#mailSend'); if (btn) btn.disabled = true;
-    const r = await mailInvoke('gmail-send', { to: st.to, subject: st.subject, text: st.body, dr_id: D ? D.id : null, dr_name: D ? D.name : null, practice: D ? D.practice : null, thread_id: reply ? reply.id : null });
+    const viaGmail = reply ? !mailLabThread(reply) : mailConnected();   // DL131: else the lab's email
+    const r = await mailInvoke(viaGmail ? 'gmail-send' : 'outreach-send', { to: st.to, subject: st.subject, text: st.body, dr_id: D ? D.id : null, dr_name: D ? D.name : null, practice: D ? D.practice : null, thread_id: reply ? reply.id : null });
     busy = false;
     if (r.error) { if (btn) btn.disabled = false; return say(r.error === 'not_connected' ? 'Your Gmail isn’t connected — connect it first.' : 'Not sent: ' + r.error, 1); }
-    close(); toast('Sent from your Gmail');
+    close(); toast(viaGmail ? 'Sent from your Gmail' : 'Sent — replies will come to your email');   // DL131
     if (D) mailLogSalesly(D, st.subject);
     await mailLoad(true);
     if (o.onSent) { try { o.onSent(r.data, { subject: st.subject }); } catch (e) {} }
@@ -7272,7 +7281,7 @@ async function mailLogSalesly(D, subject) {
 function renderInbox() {
   const el = document.getElementById('panel-inbox'); if (!el) return;
   const head = sub => `<div class="section-header"><div><div class="section-title">Inbox</div><div class="section-sub">${sub}</div></div>
-      <div class="section-actions">${secViewOnly() ? '' : '<button class="btn-primary" id="mbNew">✉ New email</button>'}<button class="btn-text" id="mbCheck" title="Check Gmail for new replies now">↻ Check now</button></div></div>`;
+      <div class="section-actions">${secViewOnly() ? '' : '<button class="btn-primary" id="mbNew">✉ New email</button>'}${mailAnyGmail() ? '<button class="btn-text" id="mbCheck" title="Check Gmail for new replies now">↻ Check now</button>' : ''}</div></div>`;
   const bindHead = () => { const n = document.getElementById('mbNew'); if (n) n.onclick = () => mailCompose({}); const c = document.getElementById('mbCheck'); if (c) c.onclick = () => mailCheckNow(c); };
   if (secViewOnly()) { el.innerHTML = head('Outreach email') + '<div class="empty-state">The Inbox is for admins.</div>'; return; }
   if (!MAIL.loaded) {
@@ -7288,12 +7297,14 @@ function renderInbox() {
   const list = pool.filter(pass), cnt = f => pool.filter(t => f === 'all' ? t.status !== 'done' : f === 'done' ? t.status === 'done' : f === 'needs' ? t.status !== 'done' && t.last_from === 'them' : t.status !== 'done' && t.last_from === 'me').length;
   const unread = pool.reduce((n, t) => n + (t.unread || 0), 0);
   if (MAIL.sel && !MAIL.threads.some(t => t.id === MAIL.sel)) MAIL.sel = null;
-  const acct = me ? (me.status === 'ok' ? `<span class="mb-ok">● Connected</span> ${esc(me.email)}${me.last_sync_at ? ' · checked ' + esc(mailWhen(me.last_sync_at)) : ''}` : `<span class="mb-bad">● Needs connecting again</span> ${esc(me.error || '')}`) : 'Your Gmail isn’t connected.';
+  const acct = me && me.status === 'ok' ? `<span class="mb-ok">● Gmail connected</span> ${esc(me.email)}${me.last_sync_at ? ' · checked ' + esc(mailWhen(me.last_sync_at)) : ''} — you send from your Gmail, and replies show here.`
+    : me && me.status === 'error' ? `<span class="mb-bad">● Gmail needs connecting again</span> ${esc(me.error || '')}`
+    : `<b>You can email doctors now</b> — the dashboard sends as ${esc(MAIL.myName || 'you')}${mailMyEmail() ? ' (' + esc(mailMyEmail()) + ')' : ''}. Replies come straight to your email, and you get a copy of everything you send.`;
   const owners = new Map(MAIL.accts.map(a => [a.owner_id, a.email]));
   el.innerHTML = head(`Your outreach email: what you send from the dashboard and every reply · ${fmtN(unread)} unread`) + `
     <div class="card mb-acct"><div>${acct}</div><div class="mb-acct-a">
-      ${can ? '<button class="btn-text" id="mbSig">✎ Signature</button><button class="btn-text" id="mbOff">Disconnect</button>' : '<button class="btn-primary" id="mbConn">Connect Gmail</button>'}</div>
-      ${!me ? '<div class="mb-how">Connect once: you sign in with your work Google account and allow the dashboard to send and read the emails it starts. Only those threads are ever read.</div>' : ''}
+      ${can ? '<button class="btn-text" id="mbSig">✎ Signature</button><button class="btn-text" id="mbOff">Disconnect</button>' : `<button class="${me && me.status === 'error' ? 'btn-primary' : 'btn-text'}" id="mbConn">Connect Gmail${me && me.status === 'error' ? '' : ' (optional)'}</button>`}</div>
+      ${!can && !(me && me.status === 'error') ? '<div class="mb-how">Optional: connect your Gmail to send from it instead and see doctors’ replies right here. You sign in with your work Google account and allow the dashboard to send and read only the emails it starts.</div>' : ''}
       <div id="mbSigBox"></div></div>
     <div class="card mb-wrap">
       <div class="mb-bar">
@@ -7305,8 +7316,8 @@ function renderInbox() {
         <div class="mb-list" role="list">${list.length ? list.map(t => `<button type="button" class="mb-row${t.id === MAIL.sel ? ' on' : ''}${t.unread ? ' unread' : ''}" data-id="${t.id}" role="listitem">
             <span class="mb-r1"><b>${goldMark(t.dr_id)}${esc(t.dr_name || t.to_email || '')}</b><small>${esc(mailWhen(t.last_at))}</small></span>
             <span class="mb-r2">${t.unread ? '<i class="mb-dot" aria-label="unread"></i>' : ''}${esc(t.subject || '(no subject)')}</span>
-            <span class="mb-r3">${t.last_from === 'them' ? '<span class="mb-tag in">Replied</span>' : '<span class="mb-tag">Sent</span>'}${t.msg_count > 1 ? ' · ' + t.msg_count + ' messages' : ''}${MAIL.who === 'all' && owners.get(t.owner_id) ? ' · ' + esc(owners.get(t.owner_id)) : ''}</span></button>`).join('')
-          : `<div class="mb-empty">${pool.length ? 'Nothing here.' : can ? 'No emails yet. Click ✉ New email, or ✉ Email on a doctor.' : 'Connect your Gmail to start.'}</div>`}</div>
+            <span class="mb-r3">${t.last_from === 'them' ? '<span class="mb-tag in">Replied</span>' : '<span class="mb-tag">Sent</span>'}${mailLabThread(t) ? ' <span class="mb-tag lab" title="Sent by the dashboard — replies go to the sender’s own email">Sent by dashboard</span>' : ''}${t.msg_count > 1 ? ' · ' + t.msg_count + ' messages' : ''}${MAIL.who === 'all' && owners.get(t.owner_id) ? ' · ' + esc(owners.get(t.owner_id)) : ''}</span></button>`).join('')
+          : `<div class="mb-empty">${pool.length ? 'Nothing here.' : 'No emails yet. Click ✉ New email, or ✉ Email on a doctor.'}</div>`}</div>
         <div class="mb-view" id="mbView">${MAIL.sel ? '<div class="mb-empty">Loading…</div>' : '<div class="mb-empty">Pick a conversation.</div>'}</div>
       </div></div>`;
   bindHead();
@@ -7346,13 +7357,14 @@ async function mailPaintThread() {
   }
   if (t.unread) { t.unread = 0; pgClient().from('outreach_threads').update({ unread: 0 }).eq('id', t.id).then(() => {}, () => {});
     const row = document.querySelector(`.mb-row[data-id="${t.id}"]`); if (row) { row.classList.remove('unread'); const d = row.querySelector('.mb-dot'); if (d) d.remove(); } }
-  const mine = t.owner_id === (pgUser && pgUser.id) && mailConnected();
+  const own = t.owner_id === (pgUser && pgUser.id), lab = mailLabThread(t), mine = own && (lab || mailConnected());
   host.innerHTML = `<div class="mb-th"><div><div class="mb-subj">${esc(t.subject || '(no subject)')}</div>
       <div class="mb-who">${t.dr_id ? `<a href="#" class="mb-dd" data-dd="${esc(t.dr_id)}">${goldMark(t.dr_id)}${esc(t.dr_name || '')} ↗</a>` : esc(t.dr_name || '')}${t.practice ? ' · ' + esc(t.practice) : ''} · ${esc(t.to_email || '')}</div></div>
       <button class="btn-text" id="mbDone">${t.status === 'done' ? '↺ Reopen' : '✓ Mark done'}</button></div>
     <div class="mb-msgs">${ms.map(m => `<div class="mb-msg ${m.direction}"><div class="mb-mh"><b>${esc(m.direction === 'out' ? 'You' : (m.from_name || m.from_email || ''))}</b>${m.direction === 'in' && m.from_name ? ' <small>' + esc(m.from_email) + '</small>' : ''}<small class="mb-mt">${esc(new Date(m.sent_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</small></div>${mailBodyHTML(m.body_text)}</div>`).join('') || '<div class="mb-empty">No messages yet.</div>'}</div>
-    ${mine ? `<div class="mb-reply"><textarea id="mbReplyT" rows="4" maxlength="20000" placeholder="Write a reply…"></textarea><div class="mb-ra"><span class="iss-msg" id="mbReplyMsg"></span><button class="btn-primary" id="mbReplyS">Send reply</button></div></div>`
-          : `<div class="mb-note">${t.owner_id === (pgUser && pgUser.id) ? 'Connect your Gmail to reply from here.' : 'This conversation is in ' + esc((MAIL.accts.find(a => a.owner_id === t.owner_id) || {}).email || 'another rep’s') + ' Gmail — only they can reply.'}</div>`}`;
+    ${mine ? `<div class="mb-reply"><textarea id="mbReplyT" rows="4" maxlength="20000" placeholder="${lab ? 'Write a follow-up…' : 'Write a reply…'}"></textarea><div class="mb-ra"><span class="iss-msg" id="mbReplyMsg"></span><button class="btn-primary" id="mbReplyS">${lab ? 'Send follow-up' : 'Send reply'}</button></div></div>`
+          : `<div class="mb-note">${own ? 'Connect your Gmail to reply from here.' : lab ? 'Sent by another admin from the dashboard — the replies go to that person’s email.' : 'This conversation is in ' + esc((MAIL.accts.find(a => a.owner_id === t.owner_id) || {}).email || 'another rep’s') + ' Gmail — only they can reply.'}</div>`}
+    ${lab ? '<div class="mb-note">Sent by the dashboard: the doctor’s reply goes to the sender’s own email, not here. Click ✓ Mark done once it’s handled.</div>' : ''}`;
   const dd = host.querySelector('.mb-dd'); if (dd) dd.onclick = e => { e.preventDefault(); APP.selectedDoctorId = dd.dataset.dd; switchTab('docdetail'); };
   host.querySelector('#mbDone').onclick = async () => { const next = t.status === 'done' ? 'open' : 'done';
     const { error } = await pgClient().from('outreach_threads').update({ status: next }).eq('id', t.id);
@@ -7361,7 +7373,7 @@ async function mailPaintThread() {
     const txt = host.querySelector('#mbReplyT').value, say = (m, e) => { const x = host.querySelector('#mbReplyMsg'); x.textContent = m; x.classList.toggle('err', !!e); };
     if (!txt.trim()) return say('Write a reply first.', 1);
     rs.disabled = true; say('Sending…');
-    const r = await mailInvoke('gmail-send', { to: t.to_email, subject: t.subject, text: txt, dr_id: t.dr_id, dr_name: t.dr_name, practice: t.practice, thread_id: t.id });
+    const r = await mailInvoke(lab ? 'outreach-send' : 'gmail-send', { to: t.to_email, subject: t.subject, text: txt, dr_id: t.dr_id, dr_name: t.dr_name, practice: t.practice, thread_id: t.id });
     rs.disabled = false;
     if (r.error) return say('Not sent: ' + r.error, 1);
     toast('Reply sent'); MAIL.msgs.delete(t.id); await mailLoad(true); renderInbox();
