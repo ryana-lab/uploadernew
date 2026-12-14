@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.14-DL137</title>
+<title>Lab Sales Dashboard v2026.12.14-DL138</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2160,6 +2160,22 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabs
 .mail-chip button { border: 0; background: none; cursor: pointer; color: var(--mut); font-size: 12px; padding: 0 4px; border-radius: 50%; }
 .mail-chip button:hover { color: var(--red); }
 .mail-file { cursor: pointer; } .mail-file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+/* DL138: marketing material */
+.mail-mkt { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 8px; font-size: 12.5px; }
+.mail-mkt-l { font-weight: 700; color: var(--dim); font-size: 12.5px; text-transform: none; letter-spacing: 0; margin: 0; }
+.mail-mkt .gf-select { max-width: 290px; }
+.mail-mkt-p { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.mail-mkt-b.on { background: rgba(36,191,205,.14); border-color: rgba(36,191,205,.5); color: #0f6f78; }
+.mkt-box { max-width: 860px; }
+.mkt-tbl td { vertical-align: top; } .mkt-cell { min-width: 170px; }
+.mkt-f { font-size: 12.5px; font-weight: 600; margin-bottom: 4px; } .mkt-f small { color: var(--mut); font-weight: 500; }
+.mkt-a { display: flex; flex-wrap: wrap; gap: 4px; }
+.mkt-up { cursor: pointer; } .mkt-up:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mkt-add { border-style: dashed; } .mkt-del { color: var(--red); border-color: rgba(220,60,60,.4); }
+.mkt-bulk { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 10px 0; font-size: 12.5px; }
+.mkt-plan { margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: rgba(36,191,205,.07); border: 1px solid rgba(36,191,205,.3); font-size: 12.5px; }
+.mkt-plan ul { margin: 6px 0; padding-left: 18px; columns: 2; column-gap: 24px; } .mkt-plan li { break-inside: avoid; margin-bottom: 2px; }
+.mkt-plan-bad { color: #9a5b00; margin-top: 4px; } .mkt-plan-a { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
 .mb-acct { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; }
 .mb-acct-a { margin-left: auto; display: flex; gap: 6px; }
 .mb-acct #mbSigBox { flex-basis: 100%; }
@@ -3153,7 +3169,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL137 · 2026-12-14';
+const BUILD_ID = 'DL138 · 2026-12-14';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7333,6 +7349,42 @@ const mailBtnHTML = (drId, label, cls) => secViewOnly() ? '' : `<button type="bu
 const MAIL_PL = [['heartland', 'Heartland'], ['corporate', 'Corporate'], ['volume', 'Volume'], ['mb2', 'MB2'], ['elite', 'Elite / EDA'], ['udp', 'UDP'],
   ['adi', 'ADI'], ['smilebrands', 'Smile Brands'], ['dca', 'DCA'], ['retail', 'Retail']];
 const MAIL_FILE_OK = /\.(pdf|png|jpe?g|gif|webp|docx?|xlsx?|pptx?|csv|txt)$/i, MAIL_FILE_MAX = 6 * 1024 * 1024;
+/* ── DL138 (Dec 14): MARKETING MATERIAL — "a separate section for MKT material to send just like a pricelist … named by
+   the group, then crown, implant, removable — click the group then the options should appear to email out".
+   One file per group and kind in the private "marketing" bucket (<group>/<kind>.<pdf|png|jpg>), put there by admins
+   on the Inbox tab (📣 Marketing material); the composer attaches them; outreach-send / gmail-send read them. ── */
+const MKT_KINDS = [['crown', 'Crown'], ['implant', 'Implant'], ['removable', 'Removable']];
+const MKT_RE = /^([a-z0-9]{2,24})\/(crown|implant|removable)\.(pdf|png|jpg)$/, MKT_MAX = 10 * 1024 * 1024, MKT_MAX_SEND = 12 * 1024 * 1024, MAIL_ALL_MAX = 15 * 1024 * 1024;
+const MKT = { list: null, loading: null, missing: false, err: '' };
+const mktGroupLabel = g => (MAIL_PL.find(x => x[0] === g) || [])[1] || (g.charAt(0).toUpperCase() + g.slice(1));
+const mktKindLabel = k => (MKT_KINDS.find(x => x[0] === k) || [])[1] || k;
+const mktMissingErr = e => /PGRST202|Could not find the function|marketing_files/i.test(String((e && (e.code || '')) + ' ' + ((e && e.message) || e || '')));
+// what's in the bucket: [{ path, g, k, ext, size, at }]
+function mktLoad(force) {
+  if (MKT.loading && !force) return MKT.loading;
+  if (MKT.list && !force) return Promise.resolve(MKT.list);
+  MKT.loading = (async () => {
+    try { const { data, error } = await pgClient().rpc('marketing_files');
+      if (error) { if (mktMissingErr(error)) MKT.missing = true; else MKT.err = error.message || 'error'; MKT.list = []; return MKT.list; }
+      MKT.missing = false; MKT.err = '';
+      MKT.list = (Array.isArray(data) ? data : []).map(o => { const m = String(o.name || '').match(MKT_RE); return m ? { path: m[0], g: m[1], k: m[2], ext: m[3], size: +o.size || 0, at: o.at } : null; }).filter(Boolean);
+    } catch (e) { MKT.err = String((e && e.message) || e); MKT.list = []; }
+    finally { MKT.loading = null; }
+    return MKT.list;
+  })();
+  return MKT.loading;
+}
+// a file named for its spot ("Heartland - Crown.png", "smile_brands_implant.pdf") → { g, k }; null when it isn't clear
+const MKT_GUESS = [['heartland', /heartland/], ['corporate', /corporate|\bcorp\b/], ['volume', /volume/], ['mb2', /\bmb ?2\b/], ['elite', /elite|\beda\b/],
+  ['udp', /\budp\b|united dental/], ['adi', /\badi\b|affordable dentures/], ['smilebrands', /smile ?brands?/], ['dca', /\bdca\b|dental care alliance/], ['retail', /retail/]];
+function mktGuess(name) {
+  const n = ' ' + String(name || '').toLowerCase().replace(/\.[a-z0-9]{2,4}$/, '').replace(/[_\-.()]+/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const gs = MKT_GUESS.filter(([, re]) => re.test(n)).map(x => x[0]);
+  const ks = [['crown', /crown|bridge|\bc ?& ?b\b/], ['implant', /implant/], ['removable', /removable|denture/]].filter(([, re]) => re.test(n)).map(x => x[0]);
+  return gs.length === 1 && ks.length === 1 ? { g: gs[0], k: ks[0] } : null;
+}
+const mktGroups = () => { const by = new Map(); (MKT.list || []).forEach(x => (by.get(x.g) || by.set(x.g, []).get(x.g)).push(x));
+  const order = MAIL_PL.map(x => x[0]); return [...by.entries()].sort((a, b) => ((order.indexOf(a[0]) + 1) || 99) - ((order.indexOf(b[0]) + 1) || 99) || a[0].localeCompare(b[0])); };
 const mailFileB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result || '').replace(/^data:[^,]*,/, '')); r.onerror = () => rej(new Error('read')); r.readAsDataURL(f); });
 const mailKB = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 // what the dashboard knows about a doctor, strongest first: { ic, text, say? }
@@ -7393,8 +7445,22 @@ async function mailCompose(o) {
   const reply = o.threadId ? MAIL.threads.find(t => t.id === o.threadId) : null;
   if (reply && !D && reply.dr_id) D = dir.get(reply.dr_id) || { id: reply.dr_id, name: reply.dr_name, practice: reply.practice, email: '' };
   let q = o.query || '', busy = false;
-  const st = { to: reply ? reply.to_email : (o.email || (D && D.email) || ''), subject: reply ? reply.subject : (o.subject || ''), body: o.body || '', att: [], insOpen: true };
+  const st = { to: reply ? reply.to_email : (o.email || (D && D.email) || ''), subject: reply ? reply.subject : (o.subject || ''), body: o.body || '', att: [], insOpen: true, mktG: '' };
   let insFor = null, ins = [];   // DL135: what we know about the doctor chosen
+  // DL138: marketing material — pick a group, then its pieces (and its price list) appear as buttons
+  const mktRowHTML = () => {
+    if (MKT.missing) return '';
+    const heart = /@mydentalmail\.com\s*$/i.test(st.to);
+    if (!MKT.list) return '<div class="mail-mkt"><span class="mail-mkt-l">📣 Marketing material</span><span class="text-mut">Loading…</span></div>';
+    const G = mktGroups();
+    if (!G.length) return `<div class="mail-mkt"><span class="mail-mkt-l">📣 Marketing material</span><span class="text-mut">${MKT.err ? 'Couldn’t load it: ' + esc(MKT.err) : 'None yet — admins add it on the Inbox tab (📣 Marketing material).'}</span></div>`;
+    const g = st.mktG && G.some(x => x[0] === st.mktG) ? st.mktG : '', pieces = g ? (G.find(x => x[0] === g) || [, []])[1] : [];
+    return `<div class="mail-mkt"><label class="mail-mkt-l" for="mailMktG">📣 Marketing material</label>
+      <select id="mailMktG" class="gf-select"><option value="">Pick a group…</option>${G.map(([k, L]) => `<option value="${esc(k)}"${k === g ? ' selected' : ''}>${esc(mktGroupLabel(k))} (${L.length})${heart && k === 'heartland' ? ' — Heartland doctor' : ''}</option>`).join('')}</select>
+      ${g ? `<span class="mail-mkt-p" role="group" aria-label="${esc(mktGroupLabel(g) + ' — attach')}">${MKT_KINDS.map(([k, l]) => { const x = pieces.find(p => p.k === k); if (!x) return '';
+          const on = st.att.some(a => a.mkt === x.path); return `<button type="button" class="d10-sm mail-mkt-b${on ? ' on' : ''}" data-mkt="${esc(x.path)}" aria-pressed="${on}" title="${esc(mktGroupLabel(g) + ' ' + l + ' · ' + x.ext.toUpperCase() + ' · ' + mailKB(x.size))}">${on ? '✓ ' : '＋ '}${esc(l)}</button>`; }).join('')}
+        ${MAIL_PL.some(x => x[0] === g) ? `<button type="button" class="d10-sm mail-mkt-b${st.att.some(a => a.pl === g) ? ' on' : ''}" data-mktpl="${esc(g)}" aria-pressed="${st.att.some(a => a.pl === g)}">${st.att.some(a => a.pl === g) ? '✓ ' : '＋ '}Price list</button>` : ''}</span>` : ''}</div>`;
+  };
   const paint = msg => {
     const gm = reply ? !mailLabThread(reply) : mailConnected(), can = !gm || mailConnected();   // DL131: the lab's email needs no Gmail
     const hits = !D && q.trim().length >= 2 ? [...dir.values()].filter(d => (d.name + ' ' + d.practice + ' ' + d.city).toLowerCase().includes(q.trim().toLowerCase())).sort((a, b) => b.rev12 - a.rev12).slice(0, 8) : [];
@@ -7416,10 +7482,11 @@ async function mailCompose(o) {
       <div class="mail-f"><label for="mailSubj">Subject</label><input id="mailSubj" class="iss-psearch" maxlength="300" value="${esc(st.subject)}" ${reply ? 'readonly' : ''}></div>
       <div class="mail-f"><label for="mailBody">Message</label><textarea id="mailBody" rows="9" maxlength="20000" placeholder="Write your message…">${esc(st.body)}</textarea></div>
       <div class="mail-f"><label>Attachments</label>
-        <div class="mail-att">${st.att.map((a, i) => `<span class="mail-chip">${a.pl ? '💲' : '📎'} ${esc(a.name)}${a.size ? ` <small>${esc(mailKB(a.size))}</small>` : ''}<button type="button" data-attx="${i}" aria-label="${esc('Remove ' + a.name)}">✕</button></span>`).join('')}
+        <div class="mail-att">${st.att.map((a, i) => `<span class="mail-chip">${a.pl ? '💲' : a.mkt ? '📣' : '📎'} ${esc(a.name)}${a.size ? ` <small>${esc(mailKB(a.size))}</small>` : ''}<button type="button" data-attx="${i}" aria-label="${esc('Remove ' + a.name)}">✕</button></span>`).join('')}
           <select id="mailPl" class="gf-select" aria-label="Attach a price list"><option value="">＋ Price list…</option>${MAIL_PL.map(([k, l]) => `<option value="${k}"${st.att.some(a => a.pl === k) ? ' disabled' : ''}>${esc(l)}${/@mydentalmail\.com\s*$/i.test(st.to) && k === 'heartland' ? ' — Heartland doctor' : ''}</option>`).join('')}</select>
           <label class="btn-text mail-file">📎 Attach a file<input type="file" id="mailFile" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt"></label></div>
-        <div class="mail-note">Price lists come from the database. Files: PDFs, pictures, Word, Excel or PowerPoint — up to 5, 6 MB together, and nothing that shows a patient.</div></div>
+        ${mktRowHTML()}
+        <div class="mail-note">Price lists and marketing material come from the database. Files: PDFs, pictures, Word, Excel or PowerPoint — up to 5, 6 MB together, and nothing that shows a patient. Everything attached: 15 MB at most.</div></div>
       <div class="mail-sig">${MAIL.me && MAIL.me.signature ? 'Your signature is added at the end.' : gm ? 'No signature yet — add one on the Inbox tab.' : `“${esc(MAIL.myName || 'Your name')}” and “Vitality Dental Arts” are added at the end.`} Outreach only: no patient names or health details.</div>
       <div class="iss-foot"><span class="iss-msg${msg && msg.err ? ' err' : ''}" id="mailMsg">${msg ? esc(msg.text) : ''}</span>
         ${!reply ? '<button type="button" class="btn-text" id="mailSaveTpl" title="Save this subject and message as a template everyone can use">Save as template</button>' : ''}
@@ -7448,11 +7515,25 @@ async function mailCompose(o) {
     const pl = ov.querySelector('#mailPl'); if (pl) pl.onchange = () => { keep(); const k = pl.value, l = (MAIL_PL.find(x => x[0] === k) || [])[1]; if (!l) return;
       if (st.att.filter(a => a.pl).length >= 3) return paint({ err: 1, text: 'At most 3 price lists.' });
       st.att.push({ pl: k, name: l + ' price list' }); paint(); };
+    // DL138: marketing material
+    const mg = ov.querySelector('#mailMktG'); if (mg) mg.onchange = () => { keep(); st.mktG = mg.value; paint(); const n = ov.querySelector('#mailMktG'); if (n) n.focus(); };
+    ov.querySelectorAll('[data-mkt]').forEach(b => b.onclick = () => { keep(); const x = (MKT.list || []).find(p => p.path === b.dataset.mkt); if (!x) return;
+      const i = st.att.findIndex(a => a.mkt === x.path); if (i >= 0) { st.att.splice(i, 1); return paint(); }
+      const M = st.att.filter(a => a.mkt);
+      if (M.length >= 6) return paint({ err: 1, text: 'At most 6 pieces of marketing material.' });
+      if (M.reduce((t, a) => t + (a.size || 0), 0) + x.size > MKT_MAX_SEND) return paint({ err: 1, text: 'Marketing material can be 12 MB together at most.' });
+      if (st.att.reduce((t, a) => t + (a.size || 0), 0) + x.size > MAIL_ALL_MAX) return paint({ err: 1, text: 'Everything attached can be 15 MB together at most.' });
+      st.att.push({ mkt: x.path, name: mktGroupLabel(x.g) + ' ' + mktKindLabel(x.k), size: x.size }); paint(); });
+    ov.querySelectorAll('[data-mktpl]').forEach(b => b.onclick = () => { keep(); const k = b.dataset.mktpl, l = (MAIL_PL.find(x => x[0] === k) || [])[1]; if (!l) return;
+      const i = st.att.findIndex(a => a.pl === k); if (i >= 0) { st.att.splice(i, 1); return paint(); }
+      if (st.att.filter(a => a.pl).length >= 3) return paint({ err: 1, text: 'At most 3 price lists.' });
+      st.att.push({ pl: k, name: l + ' price list' }); paint(); });
     const fi = ov.querySelector('#mailFile'); if (fi) fi.onchange = async () => { keep(); const fs = [...(fi.files || [])];
       for (const f of fs) {
         if (!MAIL_FILE_OK.test(f.name)) { paint({ err: 1, text: `“${f.name}” isn’t a file type that can go out — PDFs, pictures, Word, Excel, PowerPoint, CSV or text.` }); return; }
         if (st.att.filter(a => !a.pl).length >= 5) { paint({ err: 1, text: 'At most 5 files.' }); return; }
-        if (st.att.reduce((t, a) => t + (a.size || 0), 0) + f.size > MAIL_FILE_MAX) { paint({ err: 1, text: 'Files can be 6 MB together at most.' }); return; }
+        if (st.att.filter(a => a.file).reduce((t, a) => t + (a.size || 0), 0) + f.size > MAIL_FILE_MAX) { paint({ err: 1, text: 'Files can be 6 MB together at most.' }); return; }
+        if (st.att.reduce((t, a) => t + (a.size || 0), 0) + f.size > MAIL_ALL_MAX) { paint({ err: 1, text: 'Everything attached can be 15 MB together at most.' }); return; }   // DL138
         try { st.att.push({ file: true, name: f.name, type: f.type || '', size: f.size, b64: await mailFileB64(f) }); } catch (e) { paint({ err: 1, text: `Couldn’t read “${f.name}”.` }); return; }
       }
       paint(); };
@@ -7471,18 +7552,25 @@ async function mailCompose(o) {
     busy = true; say('Sending…'); const btn = ov.querySelector('#mailSend'); if (btn) btn.disabled = true;
     const viaGmail = reply ? !mailLabThread(reply) : mailConnected();   // DL131: else the lab's email
     const r = await mailInvoke(viaGmail ? 'gmail-send' : 'outreach-send', { to: st.to, subject: st.subject, text: st.body, dr_id: D ? D.id : null, dr_name: D ? D.name : null, practice: D ? D.practice : null, thread_id: reply ? reply.id : null,
-      pricelists: st.att.filter(a => a.pl).map(a => a.pl), files: st.att.filter(a => a.file).map(a => ({ name: a.name, type: a.type, b64: a.b64 })) });   // DL135: attachments
+      pricelists: st.att.filter(a => a.pl).map(a => a.pl), marketing: st.att.filter(a => a.mkt).map(a => a.mkt),   // DL138: marketing material
+      files: st.att.filter(a => a.file).map(a => ({ name: a.name, type: a.type, b64: a.b64 })) });   // DL135: attachments
     busy = false;
     if (r.error) { if (btn) btn.disabled = false; return say(r.error === 'not_connected' ? 'Your Gmail isn’t connected — connect it first.' : 'Not sent: ' + r.error, 1); }
-    const nAtt = st.att.length, gotAtt = r.data && r.data.attached;
+    const nAtt = st.att.length, gotAtt = r.data && r.data.attached, short = nAtt && (gotAtt == null || +gotAtt < nAtt);
     close(); toast(nAtt && gotAtt == null ? 'Sent — but WITHOUT the attachments: the email service on the server still needs its update (DL135)'
-      : viaGmail ? 'Sent from your Gmail' : 'Sent — replies will come to your email', nAtt && gotAtt == null ? 9000 : 0);   // DL131; DL135: attachments
+      : short ? `Sent — but only ${fmtN(+gotAtt)} of the ${fmtN(nAtt)} attachments went: the email service on the server still needs its update (DL138)`
+      : viaGmail ? 'Sent from your Gmail' : 'Sent — replies will come to your email', short ? 9000 : 0);   // DL131; DL135: attachments; DL138: marketing
     if (D) mailLogSalesly(D, st.subject);
     await mailLoad(true);
     if (o.onSent) { try { o.onSent(r.data, { subject: st.subject }); } catch (e) {} }
     mailRerender();
   }
   paint();
+  // DL138: the marketing material there is — then the row redraws, keeping what's typed and where the cursor is
+  if (!MKT.list) mktLoad().then(() => { if (!ov.isConnected) return; const g = id => ov.querySelector('#' + id);
+    if (g('mailTo')) st.to = g('mailTo').value; if (g('mailSubj')) st.subject = g('mailSubj').value; if (g('mailBody')) st.body = g('mailBody').value;
+    const a = document.activeElement, fid = a && ov.contains(a) ? a.id : '', pos = a && typeof a.selectionStart === 'number' ? [a.selectionStart, a.selectionEnd] : null;
+    paint(); if (fid) { const n = ov.querySelector('#' + fid); if (n) { n.focus(); try { if (pos) n.setSelectionRange(pos[0], pos[1]); } catch (e) {} } } });
 }
 // a sent email also goes on the doctor's Salesly office as an email (so "Last contact" moves) — when one office is clearly theirs
 async function mailLogSalesly(D, subject) {
@@ -7498,8 +7586,9 @@ async function mailLogSalesly(D, subject) {
 function renderInbox() {
   const el = document.getElementById('panel-inbox'); if (!el) return;
   const head = sub => `<div class="section-header"><div><div class="section-title">Inbox</div><div class="section-sub">${sub}</div></div>
-      <div class="section-actions">${secViewOnly() ? '' : '<button class="btn-primary" id="mbNew">✉ New email</button>'}${mailAnyGmail() ? '<button class="btn-text" id="mbCheck" title="Check Gmail for new replies now">↻ Check now</button>' : ''}</div></div>`;
-  const bindHead = () => { const n = document.getElementById('mbNew'); if (n) n.onclick = () => mailCompose({}); const c = document.getElementById('mbCheck'); if (c) c.onclick = () => mailCheckNow(c); };
+      <div class="section-actions">${secViewOnly() ? '' : '<button class="btn-primary" id="mbNew">✉ New email</button>'}${secViewOnly() || MKT.missing ? '' : '<button class="btn-text" id="mbMkt" title="The marketing material that can go out with an email — by group: Crown, Implant, Removable">📣 Marketing material</button>'}${mailAnyGmail() ? '<button class="btn-text" id="mbCheck" title="Check Gmail for new replies now">↻ Check now</button>' : ''}</div></div>`;
+  const bindHead = () => { const n = document.getElementById('mbNew'); if (n) n.onclick = () => mailCompose({}); const c = document.getElementById('mbCheck'); if (c) c.onclick = () => mailCheckNow(c);
+    const m = document.getElementById('mbMkt'); if (m) m.onclick = () => mktManage(); };   // DL138
   if (secViewOnly()) { el.innerHTML = head('Outreach email') + '<div class="empty-state">The Inbox is for admins.</div>'; return; }
   if (!MAIL.loaded) {
     el.innerHTML = head('Outreach email from the dashboard') + `<div class="empty-state">${MAIL.err ? esc(MAIL.err) : 'Loading the Inbox…'}</div>`; bindHead();
@@ -7546,6 +7635,114 @@ function renderInbox() {
   const qi = document.getElementById('mbQ'); qi.oninput = () => { MAIL.q = qi.value; const pos = qi.selectionStart; renderInbox(); const n = document.getElementById('mbQ'); n.focus(); n.setSelectionRange(pos, pos); };
   el.querySelectorAll('.mb-row').forEach(b => b.onclick = () => { MAIL.sel = +b.dataset.id; el.querySelectorAll('.mb-row').forEach(x => x.classList.toggle('on', x === b)); mailPaintThread(); });
   if (MAIL.sel) mailPaintThread();
+}
+/* DL138: 📣 Marketing material — one file per group and kind; upload, replace, open, remove (admins) */
+async function mktManage() {
+  document.getElementById('mktModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'mktModal'; ov.className = 'iss-ov';
+  const prevFocus = document.activeElement;
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (e) {} };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
+  ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
+  document.body.appendChild(ov);
+  let msg = null, busy = '', confirmDel = '', plan = null;   // plan: several files at once, before they're saved
+  const db = () => pgClient().storage.from('marketing');
+  const groups = () => { const ks = MAIL_PL.map(x => x[0]); (MKT.list || []).forEach(x => { if (!ks.includes(x.g)) ks.push(x.g); }); return ks; };
+  const paint = () => {
+    const L = MKT.list || [], n = L.length;
+    ov.innerHTML = `<div class="iss-box mkt-box" role="dialog" aria-modal="true" aria-labelledby="mktT">
+      <div class="iss-head"><div><div class="iss-name" id="mktT">📣 Marketing material</div>
+        <div class="iss-sub">What can go out with an email, by group — one Crown, Implant and Removable piece each. In the email, pick the group and click the pieces to attach.</div></div>
+        <button type="button" class="iss-x" id="mktX" aria-label="Close">✕</button></div>
+      <div class="rmt-privacy">📣 Outreach material only — nothing that shows a patient. PDF, PNG or JPG, up to 10 MB each. Uploading to a filled spot replaces what’s there.</div>
+      ${MKT.missing ? '<div class="iss-warn">Marketing material needs its database update (DL138) before files can be added.</div>' : MKT.err ? `<div class="iss-warn">Couldn’t load the list: ${esc(MKT.err)}</div>` : ''}
+      ${MKT.missing ? '' : `<div class="mkt-bulk"><label class="btn-primary mkt-up">＋ Add several files<input type="file" hidden multiple accept=".pdf,.png,.jpg,.jpeg" id="mktBulk"></label>
+        <span class="text-mut">Name each file for its group and kind — “Heartland - Crown.png”, “MB2 - Implant.pdf” — and they go to the right spot.</span></div>`}
+      ${plan ? `<div class="mkt-plan"><b>${plan.ok.length ? `Ready to save ${fmtN(plan.ok.length)}:` : 'Nothing to save:'}</b>
+        ${plan.ok.length ? `<ul>${plan.ok.map(x => `<li>${esc(x.f.name)} → <b>${esc(mktGroupLabel(x.g) + ' · ' + mktKindLabel(x.k))}</b>${x.rep ? ' <span class="text-mut">(replaces what’s there)</span>' : ''}</li>`).join('')}</ul>` : ''}
+        ${plan.bad.length ? `<div class="mkt-plan-bad">Left out: ${plan.bad.map(x => `${esc(x.name)} <span class="text-mut">(${esc(x.why)})</span>`).join(' · ')}</div>` : ''}
+        <div class="mkt-plan-a"><button type="button" class="btn-text" id="mktPlanX">Cancel</button>${plan.ok.length ? `<button type="button" class="btn-primary" id="mktPlanGo">Save all ${fmtN(plan.ok.length)}</button>` : ''}</div></div>` : ''}
+      ${!MKT.list ? '<div class="text-mut rmt-small">Loading…</div>' : `<div class="rmk-wrap"><table class="rmk-tbl mkt-tbl"><thead><tr><th>Group</th>${MKT_KINDS.map(([, l]) => `<th>${esc(l)}</th>`).join('')}</tr></thead><tbody>
+        ${groups().map(g => `<tr><td><b>${esc(mktGroupLabel(g))}</b></td>${MKT_KINDS.map(([k, l]) => { const x = L.find(p => p.g === g && p.k === k), id = g + '/' + k, lab = mktGroupLabel(g) + ' ' + l;
+          return `<td class="mkt-cell">${busy === id || busy === '*' ? '<span class="text-mut">Working…</span>' : x ? `<div class="mkt-f">📄 ${esc(x.ext.toUpperCase())} · ${esc(mailKB(x.size))}${x.at ? ` <small>${esc(fmtDateShort(new Date(x.at)))}</small>` : ''}</div>
+              <div class="mkt-a"><button type="button" class="d10-sm" data-mkopen="${esc(x.path)}" title="${esc('Open ' + lab)}">Open</button>
+                <label class="d10-sm mkt-up" title="${esc('Replace ' + lab)}">Replace<input type="file" hidden accept=".pdf,.png,.jpg,.jpeg" data-mkup="${esc(id)}"></label>
+                ${confirmDel === x.path ? `<button type="button" class="d10-sm mkt-del" data-mkdelok="${esc(x.path)}">Remove?</button>` : `<button type="button" class="d10-sm" data-mkdel="${esc(x.path)}" title="${esc('Remove ' + lab)}">Remove</button>`}</div>`
+            : `<label class="d10-sm mkt-up mkt-add" title="${esc('Upload ' + lab)}">＋ Upload<input type="file" hidden accept=".pdf,.png,.jpg,.jpeg" data-mkup="${esc(id)}"></label>`}</td>`; }).join('')}</tr>`).join('')}
+        </tbody></table></div>`}
+      <div class="iss-foot"><span class="iss-msg${msg && msg.err ? ' err' : ''}" id="mktMsg">${msg ? esc(msg.text) : `${fmtN(n)} piece${n === 1 ? '' : 's'}`}</span><button type="button" class="btn-text" id="mktClose">Close</button></div></div>`;
+    ov.querySelector('#mktX').onclick = close; ov.querySelector('#mktClose').onclick = close;
+    ov.querySelectorAll('input[data-mkup]').forEach(inp => inp.onchange = () => upload(inp.dataset.mkup, inp.files && inp.files[0]));
+    ov.querySelectorAll('[data-mkdel]').forEach(b => b.onclick = () => { confirmDel = b.dataset.mkdel; msg = { text: 'Click “Remove?” to remove it for everyone.' }; paint(); });
+    ov.querySelectorAll('[data-mkdelok]').forEach(b => b.onclick = () => remove(b.dataset.mkdelok));
+    ov.querySelectorAll('[data-mkopen]').forEach(b => b.onclick = () => open(b.dataset.mkopen));
+    const bk = ov.querySelector('#mktBulk'); if (bk) bk.onchange = () => planFiles([...(bk.files || [])]);
+    const px = ov.querySelector('#mktPlanX'); if (px) px.onclick = () => { plan = null; msg = null; paint(); };
+    const pgo = ov.querySelector('#mktPlanGo'); if (pgo) pgo.onclick = saveAll;
+  };
+  // several files: where each goes, from its name — shown first, saved on "Save all"
+  function planFiles(fs) {
+    if (busy || !fs.length) return;
+    const ok = [], bad = [], seen = new Set();
+    fs.forEach(f => { const ext = (String(f.name).toLowerCase().match(/\.(pdf|png|jpe?g)$/) || [])[1], gk = mktGuess(f.name);
+      if (!ext) return bad.push({ name: f.name, why: 'not a PDF, PNG or JPG' });
+      if (f.size > MKT_MAX) return bad.push({ name: f.name, why: mailKB(f.size) + ' — 10 MB at most' });
+      if (!gk) return bad.push({ name: f.name, why: 'the name doesn’t say one group and Crown, Implant or Removable' });
+      const id = gk.g + '/' + gk.k; if (seen.has(id)) return bad.push({ name: f.name, why: 'another file is going to the same spot' }); seen.add(id);
+      ok.push({ f, g: gk.g, k: gk.k, ext: ext === 'jpeg' ? 'jpg' : ext, rep: (MKT.list || []).some(x => x.g === gk.g && x.k === gk.k) }); });
+    const order = MAIL_PL.map(x => x[0]), ko = MKT_KINDS.map(x => x[0]);
+    ok.sort((a, b) => ((order.indexOf(a.g) + 1) || 99) - ((order.indexOf(b.g) + 1) || 99) || ko.indexOf(a.k) - ko.indexOf(b.k));
+    plan = { ok, bad }; msg = null; paint();
+  }
+  async function saveAll() {
+    if (!plan || busy) return; const P = plan.ok; let done = 0; const fail = [];
+    busy = '*'; plan = null;
+    for (const x of P) {
+      msg = { text: `Saving ${fmtN(done + 1)} of ${fmtN(P.length)}: ${mktGroupLabel(x.g)} ${mktKindLabel(x.k)}…` }; paint();
+      const path = x.g + '/' + x.k + '.' + x.ext;
+      try { const { error } = await db().upload(path, x.f, { upsert: true, contentType: x.ext === 'pdf' ? 'application/pdf' : x.ext === 'png' ? 'image/png' : 'image/jpeg', cacheControl: '60' });
+        if (error) throw error;
+        const old = (MKT.list || []).filter(o => o.g === x.g && o.k === x.k && o.path !== path).map(o => o.path); if (old.length) await db().remove(old);
+        done++; }
+      catch (e) { fail.push(x.f.name + ' (' + ((e && e.message) || e) + ')'); }
+    }
+    busy = ''; msg = fail.length ? { err: 1, text: `Saved ${fmtN(done)} of ${fmtN(P.length)}. Not saved: ${fail.join(' · ')}` } : { text: `Saved all ${fmtN(done)} — they can go out with an email now.` };
+    await refresh();
+  }
+  const refresh = async () => { await mktLoad(true); paint(); };
+  async function upload(id, f) {
+    if (!f || busy) return;
+    const ext = (String(f.name).toLowerCase().match(/\.(pdf|png|jpe?g)$/) || [])[1];
+    if (!ext) { msg = { err: 1, text: `“${f.name}” isn’t a PDF, PNG or JPG.` }; return paint(); }
+    if (f.size > MKT_MAX) { msg = { err: 1, text: `“${f.name}” is ${mailKB(f.size)} — 10 MB at most. Save a smaller copy (for example, “Reduce file size” in Preview or Acrobat).` }; return paint(); }
+    const e2 = ext === 'jpeg' ? 'jpg' : ext, path = id + '.' + e2, [g, k] = id.split('/');
+    if (!MKT_RE.test(path)) return;
+    busy = id; msg = { text: `Uploading ${mktGroupLabel(g)} ${mktKindLabel(k)}…` }; paint();
+    try {
+      const { error } = await db().upload(path, f, { upsert: true, contentType: e2 === 'pdf' ? 'application/pdf' : e2 === 'png' ? 'image/png' : 'image/jpeg', cacheControl: '60' });
+      if (error) throw error;
+      const old = (MKT.list || []).filter(x => x.g === g && x.k === k && x.path !== path).map(x => x.path);   // the same spot in another format
+      if (old.length) await db().remove(old);
+      busy = ''; msg = { text: `${mktGroupLabel(g)} ${mktKindLabel(k)} saved — it can go out with an email now.` };
+    } catch (e) { busy = ''; msg = { err: 1, text: 'Couldn’t upload it: ' + ((e && e.message) || e) }; }
+    await refresh();
+  }
+  async function remove(path) {
+    if (busy) return; const m = path.match(MKT_RE); if (!m) return;
+    busy = m[1] + '/' + m[2]; confirmDel = ''; paint();
+    try { const { error } = await db().remove([path]); if (error) throw error; busy = ''; msg = { text: `${mktGroupLabel(m[1])} ${mktKindLabel(m[2])} removed.` }; }
+    catch (e) { busy = ''; msg = { err: 1, text: 'Couldn’t remove it: ' + ((e && e.message) || e) }; }
+    await refresh();
+  }
+  async function open(path) {
+    const m = path.match(MKT_RE); if (!m) return;
+    try { const { data, error } = await db().download(path); if (error || !data) throw error || new Error('not found');
+      const u = URL.createObjectURL(data), a = document.createElement('a'); a.href = u; a.download = `Vitality Dental Arts - ${mktGroupLabel(m[1])} ${mktKindLabel(m[2])}.${m[3]}`;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+    catch (e) { msg = { err: 1, text: 'Couldn’t open it: ' + ((e && e.message) || e) }; paint(); }
+  }
+  paint(); await refresh();
+  const first = ov.querySelector('.mkt-up, #mktClose'); if (first) first.focus();
 }
 function mailSigEdit() {
   const box = document.getElementById('mbSigBox'); if (!box) return;
