@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.11-DL132</title>
+<title>Lab Sales Dashboard v2026.12.13-DL134</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -3089,7 +3089,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL132 · 2026-12-11';
+const BUILD_ID = 'DL134 · 2026-12-13';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -11441,10 +11441,11 @@ function drawStatusBody(docs, segs) {
   // counting whole doctors, which is why a filtered view could read a nonsense
   // "243 of 103". The winback rule must match the cards too: base status OR the
   // isWinbackSegment overlay.
-  const allEntries = statusEntries(docs);
-  const segTotal = (STATUS.seg === 'winback')
-    ? allEntries.filter(d => d.isWinbackSegment).length
-    : allEntries.filter(d => d.status === STATUS.seg).length;
+  // DL134: the total is the segment with no search — the very rule the list uses (filterStatusSegment).
+  // It counted Current Clients as status 'current' only, while the list also holds winbacks that have
+  // settled back in, so the tab read "487 of 366 rows".
+  // With no search the list itself is the segment, so it is counted once (keeps the tab quick).
+  const segTotal = !STATUS.query ? segDocs.length : (() => { const q = STATUS.query; STATUS.query = ''; try { return filterStatusSegment(docs).length; } finally { STATUS.query = q; } })();
   // Distinct doctors behind those rows — a doctor working three practices
   // contributes three rows, so showing both makes the number self-explanatory.
   const segDoctors = new Set(segDocs.map(d => d.drId)).size;
@@ -21061,9 +21062,14 @@ async function sbSync(ev) {
    The lab isn't in office on weekends, so every trend window counts
    INVOICED BUSINESS DAYS, never calendar days:
      Daily     = latest invoiced business day vs the one before it
-     Weekly    = last 7 invoiced business days  vs the prior 7
-     Monthly   = last 30 invoiced business days vs the prior 30
-     Quarterly = last 91 invoiced business days vs the prior 91
+     Weekly    = last 5 invoiced business days  vs the prior 5   (a week)
+     Monthly   = last 21 invoiced business days vs the prior 21  (about a month)
+     Quarterly = last 63 invoiced business days vs the prior 63  (about 3 months)
+   DL133: these were 7 / 30 / 91 — calendar-day counts used as BUSINESS days, so
+   "Monthly" covered about 6 weeks ($908K when a month is ~$600–650K), "Weekly"
+   about a week and a half and "Quarterly" over 4 months. The Employee report
+   still counts calendar days (7 / 30 / 91 — see rpEmpWindows), which is right
+   for production.
    Weekend-dated cases (rare) are folded into the preceding Friday so
    nothing is dropped; days with no invoicing (weekends, holidays)
    don't exist on the axis at all.
@@ -21075,12 +21081,21 @@ async function sbSync(ev) {
 const RP_SNAP_KEY = 'labreports_status_snap';
 /* cap = how many rows show up front. The rest are one link away: "+ N more … see them all in
    the dashboard" rebuilds the same report for the same day with nothing cut (DL65, DL112). */
+// n / cur / prev = INVOICED BUSINESS DAYS (offset 0 = the report day). cal = the same period in
+// calendar days, for the Employee report. span = what the period amounts to, in plain words.
 const RP_PERIODS = [
-  { key: 'daily',     label: 'Daily',     n: 1,  cur: [0, 0],   prev: [1, 1],     cap: 25 },
-  { key: 'weekly',    label: 'Weekly',    n: 7,  cur: [0, 6],   prev: [7, 13],    cap: 25 },
-  { key: 'monthly',   label: 'Monthly',   n: 30, cur: [0, 29],  prev: [30, 59],   cap: 25 },
-  { key: 'quarterly', label: 'Quarterly', n: 91, cur: [0, 90],  prev: [91, 181],  cap: 25 }
+  { key: 'daily',     label: 'Daily',     n: 1,  cur: [0, 0],   prev: [1, 1],     cal: 1,  span: '',               cap: 25 },
+  { key: 'weekly',    label: 'Weekly',    n: 5,  cur: [0, 4],   prev: [5, 9],     cal: 7,  span: 'a week',         cap: 25 },
+  { key: 'monthly',   label: 'Monthly',   n: 21, cur: [0, 20],  prev: [21, 41],   cal: 30, span: 'about a month',  cap: 25 },
+  { key: 'quarterly', label: 'Quarterly', n: 63, cur: [0, 62],  prev: [63, 125],  cal: 91, span: 'about 3 months', cap: 25 }
 ];
+// "Nov 11 – Dec 11": the dates a run of business-day offsets covers (days = newest first, UTC ms)
+function rpBizSpan(days, a, b) {
+  if (!days || !days.length || a >= days.length) return '';
+  const f = ms => { const d = new Date(ms); return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()] + ' ' + d.getUTCDate(); };
+  const hi = days[a], lo = days[Math.min(b, days.length - 1)];
+  return hi === lo ? f(hi) : f(lo) + ' – ' + f(hi);
+}
 
 function rpNewBucket() { return { rev: 0, units: 0, rows: 0, caseSet: new Set(), remakeSet: new Set(), remakes: 0, tatSum: 0, tatN: 0 }; }
 function rpAdd(b, r, perProduct) {
@@ -21115,7 +21130,7 @@ function rpMetrics(b) {
    only ("invoiced business days"): weekend-dated cases are FOLDED into the
    preceding Friday (nothing is dropped), and days with no invoicing at all
    (weekends, holidays, closures) simply don't exist on the axis — so
-   "last 7 days" is literally the last 7 invoiced business days. */
+   "last 5 days" is literally the last 5 invoiced business days. */
 function rpBizFoldDay(d) {
   const dow = d.getDay();
   const shift = dow === 6 ? 1 : dow === 0 ? 2 : 0;   // Sat→Fri, Sun→Fri
@@ -21139,7 +21154,7 @@ function rpBizContext() {
     const t = new Date(days[0]);
     maxBiz = new Date(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate());
   }
-  return { maxBiz, map, maxDate, bizDays: days.length };
+  return { maxBiz, map, maxDate, bizDays: days.length, days };
 }
 
 /* Bucket the Group/State-scoped records by INVOICED-business-day offset,
@@ -21173,7 +21188,7 @@ function rpAggregate(entityOf, perProduct) {
       if (off >= p.prev[0] && off <= p.prev[1]) { rpAddRm(overall[p.key].prev, r); if (ent) rpAddRm(ent.periods[p.key].prev, r, perProduct); }
     }
   }
-  return { overall, entities, maxDate: biz.maxDate, maxBiz: biz.maxBiz };
+  return { overall, entities, maxDate: biz.maxDate, maxBiz: biz.maxBiz, days: biz.days };
 }
 
 /* ── email-HTML helpers (inline styles only — email-client safe) ── */
@@ -21341,11 +21356,16 @@ function rpIncompleteNote() {
     '<b>⚠ ' + esc(x.label) + ' looks incomplete:</b> ' + fmtUSD(x.day) + ' invoiced vs about ' + fmtUSD(Math.round(x.typical)) +
     ' on a typical day. The data probably hadn\'t finished syncing when this report was built — treat the Daily figures with caution.</div>';
 }
-function rpWindowNote(p) {
-  if (p.key === 'daily') return 'latest invoiced business day vs the one before';
-  return 'last ' + p.n + ' invoiced business days vs prior ' + p.n;
+function rpWindowNote(p, days, stacked) {
+  const cur = rpBizSpan(days, p.cur[0], p.cur[1]), prev = rpBizSpan(days, p.prev[0], p.prev[1]);
+  if (stacked)   // the summary table's column heads: short lines that fit a phone
+    return (p.key === 'daily' ? 'latest business day' : 'last ' + p.n + ' business days' + (p.span ? '<br>(' + p.span + ')' : '')) +
+      (cur ? '<br><b style="color:#12303a;white-space:nowrap">' + cur + '</b>' : '') + (prev ? '<br><span style="white-space:nowrap">vs ' + prev + '</span>' : '');
+  if (p.key === 'daily') return 'latest invoiced business day' + (cur ? ' (' + cur + ')' : '') + ' vs the one before' + (prev ? ' (' + prev + ')' : '');
+  return 'last ' + p.n + ' invoiced business days' + (p.span ? ' (' + p.span + ')' : '') + (cur ? ', ' + cur : '') +
+    ' vs the ' + p.n + ' before' + (prev ? ', ' + prev : '');
 }
-function rpSummaryTable(overall) {
+function rpSummaryTable(overall, days) {
   const rows = [
     { m: 'rev',    label: 'Revenue' },
     { m: 'units',  label: 'Units' },
@@ -21354,14 +21374,14 @@ function rpSummaryTable(overall) {
   ];
   let h = '<table cellpadding="0" cellspacing="0" style="' + RP_F + 'width:100%;border-collapse:collapse;background:#fff;border:1px solid #dbe6e9;border-radius:10px;margin-bottom:18px">' +
     '<tr><th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#5c7179;border-bottom:1px solid #dbe6e9">Metric</th>' +
-    RP_PERIODS.map(p => '<th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#5c7179;border-bottom:1px solid #dbe6e9">' + p.label + '<div style="font-weight:500;text-transform:none;letter-spacing:0">' + rpWindowNote(p) + '</div></th>').join('') + '</tr>';
+    RP_PERIODS.map(p => '<th style="text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#5c7179;border-bottom:1px solid #dbe6e9">' + p.label + '<div style="font-weight:500;text-transform:none;letter-spacing:0">' + rpWindowNote(p, days, true) + '</div></th>').join('') + '</tr>';
   rows.forEach(r => {
     h += '<tr><td style="padding:10px 12px;font-weight:700;color:#12303a;border-bottom:1px solid #eef4f6;font-size:13px">' + r.label + '</td>' +
       RP_PERIODS.map(p => '<td style="padding:10px 12px;border-bottom:1px solid #eef4f6;font-size:13px">' + rpCell(rpMetrics(overall[p.key].cur), rpMetrics(overall[p.key].prev), r.m) + '</td>').join('') + '</tr>';
   });
   return h + '</table>';
 }
-function rpEntitySection(p, entities, entityNoun) {
+function rpEntitySection(p, entities, entityNoun, days) {
   const RPQ = entityNoun === 'Client' ? quietInfo(rpReportDay()) : null;   // gone-quiet marks on client rows
   const list = [];
   entities.forEach((ent, key) => {
@@ -21385,7 +21405,7 @@ function rpEntitySection(p, entities, entityNoun) {
     headRow + rows.map(bodyRow).join('') + '</table>';
 
   let h = '<div id="' + rpSecId(p.key) + '" style="' + RP_F + 'font-size:15px;font-weight:800;color:#12303a;margin:20px 0 8px">' + p.label + ' — per ' + entityNoun +
-    ' <span style="font-weight:500;font-size:11px;color:#5c7179">(' + rpWindowNote(p) +
+    ' <span style="font-weight:500;font-size:11px;color:#5c7179">(' + rpWindowNote(p, days) +
     (rest.length ? ' · top ' + p.cap + ' of ' + list.length + ' by |Δ revenue| — the rest in the dashboard'
                  : cap === Infinity && list.length > p.cap ? ' · all ' + list.length + ' by |Δ revenue|' : '') + ')</span></div>';
   if (!shown.length) return h + '<div style="' + RP_F + 'font-size:12px;color:#5c7179;font-style:italic;margin-bottom:6px">No activity in this window.</div>';
@@ -21403,10 +21423,10 @@ function rpBuildDoctorReport() {
   rpBegin('doctors', rpReportDay());
   const agg = rpAggregate(r => r.drId ? { key: r.drId, label: r.drName || '(unnamed)', sub: r.practice || '' } : null);
   let h = rpHead('Daily Customer Report', 'Doctor-level trends — revenue, units, remake %, turnaround', agg.maxDate) + rpIncompleteNote() + quietKeyEmail();
-  h += rpSummaryTable(agg.overall);
+  h += rpSummaryTable(agg.overall, agg.days);
   h += rpGoldenSection();
   h += rpQuietSection();
-  RP_PERIODS.forEach(p => { h += rpEntitySection(p, agg.entities, 'Client'); });
+  RP_PERIODS.forEach(p => { h += rpEntitySection(p, agg.entities, 'Client', agg.days); });
   return h;
 }
 
@@ -21414,8 +21434,8 @@ function rpBuildProductReport() {
   rpBegin('products', rpReportDay());
   const agg =rpAggregate(r => r.product ? { key: r.product, label: r.product, sub: r.productCat || '' } : null, true);
   let h = rpHead('Daily Product Report', 'Product-level trends — revenue, units, remake %, turnaround', agg.maxDate) + rpIncompleteNote();
-  h += rpSummaryTable(agg.overall);
-  RP_PERIODS.forEach(p => { h += rpEntitySection(p, agg.entities, 'Product'); });
+  h += rpSummaryTable(agg.overall, agg.days);
+  RP_PERIODS.forEach(p => { h += rpEntitySection(p, agg.entities, 'Product', agg.days); });
   return h;
 }
 
@@ -21800,10 +21820,10 @@ async function rpBuildVisitReport(forDate) {
 function rpEmpWindows(maxDate) {
   const d0 = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate());
   const back = n => new Date(d0.getTime() - n * 864e5);
-  return RP_PERIODS.map(p => ({
-    key: p.key, label: p.label, n: p.n, cap: p.cap,
-    curFrom: back(p.cur[1]), curTo: back(p.cur[0]),
-    prvFrom: back(p.prev[1]), prvTo: back(p.prev[0])
+  return RP_PERIODS.map(p => ({   // DL133: calendar days (p.cal), not the business-day offsets the sales reports use
+    key: p.key, label: p.label, n: p.cal, cap: p.cap,
+    curFrom: back(p.cal - 1), curTo: back(0),
+    prvFrom: back(2 * p.cal - 1), prvTo: back(p.cal)
   }));
 }
 
@@ -22326,15 +22346,18 @@ function rpBuildGoldenReport() {
 /* ══ 🔁 DAILY REMAKES REPORT — the Remakes tab as an email ════════════════════
    Main products only (no models, add-ons, parts, try-ins, shipping or fees).
    For the report day (the last complete business day): the remake rate, units,
-   cases and credits for the day, the last 7 and the last 30 business days, each
-   against the period before; every case remade that day; and, for the last 30
-   business days, the products, specific reasons and doctors with the most. */
+   cases and credits for the day, the week (last 5 business days) and the month
+   (last 21 business days — DL133, were 7 and 30), each against the period before;
+   every case remade that day; and, for the month, the products, specific reasons
+   and doctors with the most. */
 function rpBuildRemakesReport() {
   rpBegin('remakes', rpReportDay());
   const day = rpReportDay(), biz = rpBizContext(), F = RP_F, Q = quietInfo(day);
   const inB = (a, b) => r => { if (!r.anchorDate) return false; const o = biz.map[rpBizFoldDay(r.anchorDate)]; return o != null && o >= a && o <= b; };
   const rowsIn = (a, b) => rawByGroupState().filter(inB(a, b)).concat(rmxGS().filter(inB(a, b)));   // DL127: Pilot's remakes, by the day entered
-  const W = { day: [rmkRollup(rowsIn(0, 0)), rmkRollup(rowsIn(1, 1))], week: [rmkRollup(rowsIn(0, 6)), rmkRollup(rowsIn(7, 13))], month: [rmkRollup(rowsIn(0, 29)), rmkRollup(rowsIn(30, 59))] };
+  const PW = RP_PERIODS.find(p => p.key === 'weekly'), PM = RP_PERIODS.find(p => p.key === 'monthly');   // DL133: a real week and month
+  const W = { day: [rmkRollup(rowsIn(0, 0)), rmkRollup(rowsIn(1, 1))], week: [rmkRollup(rowsIn(...PW.cur)), rmkRollup(rowsIn(...PW.prev))], month: [rmkRollup(rowsIn(...PM.cur)), rmkRollup(rowsIn(...PM.prev))] };
+  const mSpan = rpBizSpan(biz.days, PM.cur[0], PM.cur[1]), mWord = 'Last ' + PM.n + ' business days' + (mSpan ? ' (' + mSpan + ')' : ''), mWordLc = 'last ' + PM.n + ' business days' + (mSpan ? ', ' + mSpan : '');
   const pct = v => v == null ? '—' : (v * 100).toFixed(1) + '%';
   const rate = R => R.units ? R.remade / R.units : null;
   const th = l => '<th style="text-align:left;padding:8px 12px;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#5c7179;border-bottom:1px solid #dbe6e9">' + l + '</th>';
@@ -22355,7 +22378,8 @@ function rpBuildRemakesReport() {
 
   // 1. at a glance
   h += sec('At a glance', 'each period vs the one before it');
-  const per = [['Day', dayLbl + ' vs the business day before', W.day], ['Week', 'last 7 business days vs prior 7', W.week], ['Month', 'last 30 business days vs prior 30', W.month]];
+  const per = [['Day', dayLbl + ' vs the business day before', W.day], ['Week', 'last ' + PW.n + ' business days, ' + rpBizSpan(biz.days, PW.cur[0], PW.cur[1]) + ' vs the ' + PW.n + ' before', W.week],
+    ['Month', 'last ' + PM.n + ' business days, ' + mSpan + ' vs the ' + PM.n + ' before', W.month]];
   h += table(['Period', 'Remake rate', 'Remade units', 'Cases remade', 'Credits given'], per.map(([l, sub, [a, b]]) =>
     '<tr>' + td('<b style="color:#12303a">' + l + '</b><div style="font-size:11px;color:#5c7179">' + sub + '</div>') +
     td('<b style="font-size:15px;color:#12303a">' + pct(rate(a)) + '</b>' + ptsChg(rate(a), rate(b))) +
@@ -22363,8 +22387,8 @@ function rpBuildRemakesReport() {
     td('<b style="font-size:15px;color:#12303a">' + fmtN(a.remCases.size) + '</b>' + numChg(a.remCases.size, b.remCases.size) + '<div style="font-size:11px;color:#5c7179">of ' + fmtN(a.cases.size) + ' cases · by case <b>' + pct(a.cases.size ? a.remCases.size / a.cases.size : null) + '</b></div>') +
     td('<b style="font-size:15px;color:#12303a">' + fmtUSD(a.disc) + '</b>') + '</tr>'));
 
-  { const nc = rmkNotCounted(rowsIn(0, 29));
-    if (nc.doctor + nc.adjustment) h += '<div style="' + F + 'font-size:12px;color:#3f565e;margin:6px 0 4px">Not counted against the lab (last 30 business days): 🩺 <b>' + fmtN(nc.doctor) + '</b> doctor-side · 🔧 <b>' + fmtN(nc.adjustment) + '</b> adjustments. Remade units are what was actually redone — the restorations, or a part or model remade on its own.</div>'; }
+  { const nc = rmkNotCounted(rowsIn(...PM.cur));
+    if (nc.doctor + nc.adjustment) h += '<div style="' + F + 'font-size:12px;color:#3f565e;margin:6px 0 4px">Not counted against the lab (' + esc(mWordLc) + '): 🩺 <b>' + fmtN(nc.doctor) + '</b> doctor-side · 🔧 <b>' + fmtN(nc.adjustment) + '</b> adjustments. Remade units are what was actually redone — the restorations, or a part or model remade on its own.</div>'; }
   // 2. every case remade on the report day
   const D = W.day[0], cases = new Map();
   D.lines.forEach(L => { const k = L.caseKey || L.caseNo || (L.drId + '|' + L.product);
@@ -22377,23 +22401,23 @@ function rpBuildRemakesReport() {
       td(it.reason ? esc(it.reason) : '<span style="color:#8a9ca3">—</span>') + td(fmtN(it.qty), true) + '</tr>')))
     : nil('No remakes on ' + dayLbl + '.');
 
-  // 3. the last 30 business days in brief
+  // 3. the month (last 21 business days) in brief
   const M = W.month[0], S = rmkSections(M), spec = M.remade - M.vague;
   // DL112: each top-10 list now says how many there are and links to all of them
   const C10 = k => rpCap(10, k), topNote = (n, k) => n > C10(k) ? 'top ' + C10(k) + ' of ' + n : n > 10 ? 'all ' + n : '';
   const more = (n, noun, k) => (n > C10(k) ? rpMoreLink(n - C10(k), noun, 'remakes', k) : '') + rpLessLink(k, n, 10);
-  h += '<div id="' + rpSecId('m-prods') + '"></div>' + sec('Last 30 business days — products remade most', topNote(S.prods.length, 'm-prods'));
+  h += '<div id="' + rpSecId('m-prods') + '"></div>' + sec(mWord + ' — products remade most', topNote(S.prods.length, 'm-prods'));
   h += S.prods.length ? table(['Product', 'Remade units', 'Remake rate', 'Top reason'], S.prods.sort((a, b) => b.rem - a.rem).slice(0, C10('m-prods')).map(x => '<tr>' +
       td('<b style="color:#12303a">' + esc(x.name) + '</b><div style="font-size:11px;color:#5c7179">' + esc(x.cat) + '</div>') + td(fmtN(x.rem), true) + td(pct(x.rate), true) +
-      td(rmkTop(x.reasons) ? esc(rmkTop(x.reasons)) : '<span style="color:#8a9ca3">—</span>') + '</tr>')) + more(S.prods.length, 'products', 'm-prods') : nil('No remakes in the last 30 business days.');
-  h += '<div id="' + rpSecId('m-reasons') + '"></div>' + sec('Last 30 business days — top reasons', [topNote(S.reasons.length, 'm-reasons'), M.vague ? fmtN(M.vague) + ' remade units (' + pct(M.remade ? M.vague / M.remade : 0) + ') had no specific reason and aren’t listed' : ''].filter(Boolean).join(' · '));
+      td(rmkTop(x.reasons) ? esc(rmkTop(x.reasons)) : '<span style="color:#8a9ca3">—</span>') + '</tr>')) + more(S.prods.length, 'products', 'm-prods') : nil('No remakes in the last ' + PM.n + ' business days.');
+  h += '<div id="' + rpSecId('m-reasons') + '"></div>' + sec(mWord + ' — top reasons', [topNote(S.reasons.length, 'm-reasons'), M.vague ? fmtN(M.vague) + ' remade units (' + pct(M.remade ? M.vague / M.remade : 0) + ') had no specific reason and aren’t listed' : ''].filter(Boolean).join(' · '));
   h += S.reasons.length ? table(['Reason', 'Remade units', 'Share', 'Products most remade for it'], S.reasons.sort((a, b) => b.rem - a.rem).slice(0, C10('m-reasons')).map(x => '<tr>' +
       td('<b style="color:#12303a">' + esc(x.name) + '</b>') + td(fmtN(x.rem), true) + td(pct(spec ? x.rem / spec : 0), true) + td('<span style="color:#5c7179">' + esc(x.prods) + '</span>') + '</tr>')) + more(S.reasons.length, 'reasons', 'm-reasons') : nil('No specific reasons recorded.');
-  h += '<div id="' + rpSecId('m-docs') + '"></div>' + sec('Last 30 business days — doctors with the most remakes', topNote(S.docs.length, 'm-docs'));
+  h += '<div id="' + rpSecId('m-docs') + '"></div>' + sec(mWord + ' — doctors with the most remakes', topNote(S.docs.length, 'm-docs'));
   h += S.docs.length ? table(['Doctor', 'Remade units', 'Remake rate', 'Last remake', 'Top reason'], S.docs.sort((a, b) => b.rem - a.rem).slice(0, C10('m-docs')).map(x => '<tr>' +
       td('<b style="color:#12303a">' + goldMarkEmail(x._dr) + esc(x.name || '') + '</b>' + quietMarkEmail(Q.get(x._dr)) + '<div style="font-size:11px;color:#5c7179">' + esc(x.practice || '') + '</div>') +
       td(fmtN(x.rem), true) + td(pct(x.rate) + '<div style="font-size:11px;color:#5c7179">of ' + fmtN(x.units) + ' units</div>', true) + td(x.last ? esc(fmtDateShort(x.last)) : '—') +
-      td(rmkTop(x.reasons) ? esc(rmkTop(x.reasons)) : '<span style="color:#8a9ca3">—</span>') + '</tr>')) + more(S.docs.length, 'doctors', 'm-docs') : nil('No remakes in the last 30 business days.');
+      td(rmkTop(x.reasons) ? esc(rmkTop(x.reasons)) : '<span style="color:#8a9ca3">—</span>') + '</tr>')) + more(S.docs.length, 'doctors', 'm-docs') : nil('No remakes in the last ' + PM.n + ' business days.');
   return h;
 }
 
@@ -23407,7 +23431,8 @@ function renderReports() {
 
     <div class="info-bar ib"><b>Business days only (Mon–Fri).</b> All trend windows count <b>invoiced business days</b>,
       never calendar days: Daily = latest invoiced business day (<b>${esc(fmtDate(biz.maxBiz))}</b>) vs the one before,
-      Weekly = last 7 invoiced business days vs the prior 7, Monthly = last 30 vs the prior 30, Quarterly = last 91 vs the prior 91.
+      Weekly = last 5 invoiced business days vs the prior 5 (a week), Monthly = last 21 vs the prior 21 (about a month), Quarterly = last 63 vs the prior 63 (about 3 months).
+      Each column shows the exact dates it covers.
       Weekend-dated cases are counted with the preceding Friday, and days with no invoicing (weekends, holidays) are skipped entirely. The <b>Customer</b> and <b>Product</b> reports show those trends for revenue,
       units, remake % and turnaround — total change and % change, overall and per client / per product — and the
       <b>Status Changes report</b> lists doctors added that day to New, Winback, Falloff and Inactive (same rules as the
@@ -23536,13 +23561,15 @@ function renderReports() {
       const filled = Object.values(patch).filter(Boolean).length;
       if (el) {
         el.textContent = filled
-          ? 'Recipients saved ' + new Date().toLocaleTimeString() + ' — used on the next “Push tonight\'s reports”.'
+          ? 'Recipients saved ' + new Date().toLocaleTimeString() + ' — used from the next send.'
           : 'No recipients set. Reports with no recipient are skipped, so add at least one address.';
         el.style.color = filled ? '#15803d' : '#9a5b00';
       }
     }
   };
-  ['rpRcpt', 'rpRcpt_doctors', 'rpRcpt_products', 'rpRcpt_status', 'rpRcpt_visits'].forEach(id => {
+  // DL134: every box saves — the Golden & Silver, Remakes, Employee production and Daily Report boxes had no
+  // listener, so a recipient typed only there was never saved and the 11 am send didn't include them.
+  ['rpRcpt', 'rpRcpt_doctors', 'rpRcpt_products', 'rpRcpt_status', 'rpRcpt_golden', 'rpRcpt_remakes', 'rpRcpt_visits', 'rpRcpt_employees', 'rpRcpt_daily'].forEach(id => {
     const el = document.getElementById(id);
     if (el) { el.addEventListener('change', rpSaveRecipients); el.addEventListener('blur', rpSaveRecipients); }
   });
