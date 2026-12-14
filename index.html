@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.13-DL134</title>
+<title>Lab Sales Dashboard v2026.12.14-DL135</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2082,6 +2082,54 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabs
 /* DL131: remade cases' Pilot numbers */
 .mb-tag.lab { background: rgba(43,138,154,.12); color: #1d6672; }
 .pcase-ctl { float: right; font-weight: 400; } .pcase-ctl .dlr-btn { font-size: 12px; }
+
+/* ── DL135: remake follow-up — notes, photos, Drive links, open / resolved, units remade ── */
+.rmt-cell { display: inline-flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.rmt-btn { border: 1px dashed rgba(18,72,84,.28); background: none; border-radius: 999px; padding: 2px 9px; font: inherit; font-size: 11.5px; font-weight: 650; color: var(--accent-ink); cursor: pointer; white-space: nowrap; }
+.rmt-btn:hover { background: rgba(36,191,205,.1); border-style: solid; } .rmt-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.rmt-st, .rmt-u { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+.rmt-st.open { background: #fdebd3; color: #8a4b08; } .rmt-st.resolved { background: rgba(46,160,90,.12); color: #1f6b3d; }
+.rmt-u.ok { background: rgba(46,160,90,.12); color: #1f6b3d; } .rmt-u.chk { background: #fbf0d4; color: #6b4a07; cursor: pointer; }
+.rmt-u.chk:hover { background: #f6e2ad; }
+.rmt-head { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; } .rmt-head small { flex-basis: 100%; }
+.rmt-tbl tr.rmt-row { cursor: pointer; } .rmt-tbl tr.rmt-row:hover td { background: rgba(36,191,205,.05); }
+.rmt-more { margin-top: 8px; }
+.rmt-box { width: min(820px, 100%); }
+.rmt-privacy { margin-top: 12px; padding: 8px 11px; border-radius: 10px; background: rgba(36,191,205,.07); border: 1px solid rgba(36,191,205,.22); font-size: 12.5px; color: var(--dim); }
+.rmt-sec { margin-top: 6px; } .rmt-sec .iss-q { margin-top: 14px; }
+.rmt-small { font-size: 12.5px; }
+.rmt-cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+.rmt-side { border: 1px solid rgba(18,72,84,.12); border-radius: 12px; padding: 10px 12px; background: rgba(255,255,255,.7); min-width: 0; }
+.rmt-sh { font-weight: 800; font-size: 13px; margin-bottom: 4px; } .rmt-sh > span:last-child { font-weight: 500; font-size: 12px; color: var(--mut); margin-left: 4px; }
+.rmt-items { list-style: none; margin: 4px 0 8px; padding: 0; font-size: 12.5px; } .rmt-items li { padding: 2px 0; }
+.rmt-tick { display: inline-block; width: 16px; font-weight: 800; color: #1f6b3d; } .rmt-tick.no { color: var(--mut); }
+.rmt-lt { width: 100%; border-collapse: collapse; font-size: 12px; } .rmt-lt th { text-align: left; font-size: 10.5px; color: var(--mut); font-weight: 700; padding: 3px 6px; border-bottom: 1px solid var(--border); }
+.rmt-lt td { padding: 4px 6px; border-bottom: 1px solid rgba(18,72,84,.06); vertical-align: top; } .rmt-lt .num { text-align: right; }
+.rmt-tag { display: inline-block; font-size: 10.5px; font-weight: 700; border-radius: 6px; padding: 0 6px; margin: 1px 3px 1px 0; white-space: nowrap; }
+.rmt-tag.cr { background: rgba(194,54,47,.1); color: #8f231d; } .rmt-tag.tk { background: rgba(46,160,90,.12); color: #1f6b3d; } .rmt-tag.ch { background: rgba(18,72,84,.07); color: var(--dim); }
+.rmt-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; font-size: 13px; }
+.rmt-acts label { font-weight: 650; font-size: 12.5px; color: var(--dim); }
+.rmt-num { width: 76px; flex: none; }
+.rmt-stbar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 14px; }
+.rmt-list { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 10px; max-height: 46vh; overflow: auto; }
+.rmt-item { border-radius: 12px; background: rgba(18,72,84,.04); padding: 8px 11px; }
+.rmt-nh { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 12.5px; } .rmt-nh > span { color: var(--mut); font-size: 12px; }
+.rmt-na { margin-left: auto; display: inline-flex; gap: 6px; } .rmt-na .btn-text { font-size: 12px; padding: 0 2px; }
+.rmt-conf { font-size: 12px; color: var(--dim); } .btn-text.danger { color: var(--red); font-weight: 700; }
+.rmt-nt { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.45; margin-top: 3px; color: var(--ink); }
+.rmt-link { display: inline-block; margin-top: 4px; font-size: 13.5px; font-weight: 650; color: var(--accent-ink); overflow-wrap: anywhere; }
+.rmt-ph { display: block; margin-top: 6px; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: 10px; }
+.rmt-ph img { display: block; max-width: 100%; max-height: 180px; border-radius: 10px; border: 1px solid rgba(18,72,84,.12); }
+.rmt-ph.loading { font-size: 12px; color: var(--mut); cursor: default; padding: 18px 0; }
+.rmt-cap { font-size: 12.5px; color: var(--dim); margin-top: 4px; }
+.rmt-ta { width: 100%; box-sizing: border-box; padding: 9px 11px; border: 1px solid rgba(18,72,84,.16); border-radius: 10px; font: inherit; font-size: 14px; line-height: 1.45; background: #fff; color: var(--ink); resize: vertical; }
+.rmt-file { cursor: pointer; } .rmt-file.dis { opacity: .5; pointer-events: none; }
+.rmt-file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+.rmt-linkf { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 6px; margin-top: 8px; align-items: center; }
+@media (max-width: 640px) { .rmt-linkf { grid-template-columns: 1fr; } }
+.rmt-light { position: fixed; inset: 0; z-index: 120; background: rgba(10,24,28,.82); display: flex; align-items: center; justify-content: center; padding: 3vh 3vw; cursor: zoom-out; }
+.rmt-light img { max-width: 100%; max-height: 100%; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+.rmt-light .iss-x { position: absolute; top: 14px; right: 18px; color: #fff; }
 /* ── DL131: the outreach Inbox and the ✉ Email composer ── */
 .mail-box { width: min(680px, 100%); }
 .mail-f { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; }
@@ -2096,6 +2144,21 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabs
 .mail-hit:hover, .mail-hit:focus-visible { background: rgba(36,191,205,.12); outline: none; }
 .mail-hit span { color: var(--mut); font-size: 12px; }
 .mail-sig { font-size: 12px; color: var(--mut); margin-top: 6px; }
+.mail-note { font-size: 12px; color: var(--mut); margin-top: 6px; }
+
+/* DL135: the composer — what we know about the doctor, and attachments */
+.mail-ins { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255,214,102,.13); border: 1px solid rgba(214,160,20,.28); }
+.mail-ins-h { display: flex; align-items: center; gap: 8px; font-size: 13px; } .mail-ins-h .btn-text { margin-left: auto; font-size: 12px; }
+.mail-ins ul { list-style: none; margin: 6px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.mail-ins li { display: grid; grid-template-columns: 20px 1fr auto; gap: 6px; align-items: start; font-size: 12.5px; line-height: 1.4; color: var(--dim); }
+.mail-ins-ic { text-align: center; } .mail-ins-add { white-space: nowrap; }
+.mail-att { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.mail-att .gf-select { max-width: 200px; }
+.mail-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 4px 3px 9px; border-radius: 999px; background: rgba(36,191,205,.1); border: 1px solid rgba(36,191,205,.3); font-size: 12.5px; font-weight: 600; }
+.mail-chip small { color: var(--mut); font-weight: 500; }
+.mail-chip button { border: 0; background: none; cursor: pointer; color: var(--mut); font-size: 12px; padding: 0 4px; border-radius: 50%; }
+.mail-chip button:hover { color: var(--red); }
+.mail-file { cursor: pointer; } .mail-file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .mb-acct { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; font-size: 13px; }
 .mb-acct-a { margin-left: auto; display: flex; gap: 6px; }
 .mb-acct #mbSigBox { flex-basis: 100%; }
@@ -3089,7 +3152,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL134 · 2026-12-13';
+const BUILD_ID = 'DL135 · 2026-12-14';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -3812,7 +3875,10 @@ function rmkApply(rows) {
     // DL69: where the software ticks "Product Remake" on specific items (since Aug 2026), ONLY those were
     // redone — count them; otherwise count the case's primary units (restorations → parts → additionals)
     const ticked = lines.filter(r => r.productRemake && rmkTier(r) > 0);
-    const redone = ticked.length ? ticked : counted;
+    // DL135: ticked items count in the same order as the rest — restorations, else parts, else additionals — so a ticked
+    // crown and its ticked model is 1 remade unit, not 2 (the model still counts toward its own product, below)
+    const tTop = ticked.length ? Math.min(...ticked.map(rmkTier)) : 0;
+    const redone = ticked.length ? ticked.filter(r => rmkTier(r) === tTop) : counted;
     // the case's reason: the main product's own, else the first specific one on another flagged line
     let why = String(main.remakeReasonOrig || '').trim(), src = main;
     if (!rmkSpecific(why)) { const x = lines.find(r => r.remakeRaw && rmkSpecific(r.remakeReasonOrig)); if (x) { why = String(x.remakeReasonOrig).trim(); src = x; } }
@@ -3825,15 +3891,24 @@ function rmkApply(rows) {
     /* DL70: a PRODUCT's own remakes are read exactly as the data marks them — every line the
        software marks remade counts toward its own product (since Aug 2026, where specific items
        are ticked, those items). The lab-wide and doctor counts stay one per restoration (below). */
-    if (type === 'lab') (ticked.length ? ticked : lines.filter(r => r.remakeRaw && rmkTier(r) > 0)).forEach(r => {
-      const q = r.rmUnitsP || r.rmQtyRaw || r.qty || r.rmQ || 0; r.rmRemP = r.remakeQty > 0 && r.remakeQty < q ? r.remakeQty : q;
-      if (why) r.remakeReason = why; r.remakeType = type; });
-    redone.forEach(r => {
+    // DL135: the units someone at the lab confirmed were redone (the case's follow-up panel) replace Pilot's count —
+    // given out lead line first, each line at most its own quantity
+    const ov = rmtUnits(lines[0].caseKey), byLead = L => L.slice().sort((a, b) => (b.rmMain ? 1 : 0) - (a.rmMain ? 1 : 0));
+    if (type === 'lab') { let leftP = ov != null ? ov : Infinity;
+      byLead(ticked.length ? ticked : lines.filter(r => r.remakeRaw && rmkTier(r) > 0)).forEach(r => {
+        const q = r.rmUnitsP || r.rmQtyRaw || r.qty || r.rmQ || 0, u0 = r.remakeQty > 0 && r.remakeQty < q ? r.remakeQty : q;
+        const u = Math.min(u0, leftP); leftP -= u; r.rmRemP = u;
+        if (why) r.remakeReason = why; r.remakeType = type; }); }
+    let leftR = ov != null ? ov : Infinity, pilotU = 0;
+    byLead(redone).forEach(r => {
       if (why) r.remakeReason = why; r.remakeType = type;
       const q = r.rmQtyRaw > 0 ? r.rmQtyRaw : (r.qty || r.rmQ || 0);
-      const u = r.remakeQty > 0 && r.remakeQty < q ? r.remakeQty : q;   // the software's remake quantity, if it says fewer
+      const u0 = r.remakeQty > 0 && r.remakeQty < q ? r.remakeQty : q;   // the software's remake quantity, if it says fewer
+      pilotU += u0;
+      const u = Math.min(u0, leftR); leftR -= u; if (!(u > 0)) return;
       if (type === 'lab') { r.remake = true; r.rmRem = u; } else { r.rmOther = type; r.rmOtherU = u; }
     });
+    if (type === 'lab' && lines[0].rmLedger) RMT.caseU.set(rmtKey(lines[0].caseKey), pilotU);   // Pilot's cases (Aug 2026 on): the ones the panel can compare
   });
   return rows;
 }
@@ -3867,6 +3942,11 @@ function rmkNotCounted(rows) {
    Pilot never had, the invoices count exactly as before. Remake credits ($) are only on invoices: a ledger
    case's credits ride on its lead remade line. */
 const RMX = { cut: new Date(2026, 7, 1), payload: null, rows: null, keys: null, remade: null, why: null, tried: 0, n: 0 };
+/* DL135: remake follow-up (the case panel — see rmtOpen). units: case → the units someone at the lab confirmed were redone
+   (replaces Pilot's count everywhere); caseU: case → what Pilot's data counts (for "Check units" and "1 of 3"). */
+const RMT = { units: new Map(), open: [], sum: new Map(), caseU: new Map(), ctx: new Map(), loaded: false, missing: false, tab: null, cap: 25 };
+const rmtKey = k => String(k || '').trim().toLowerCase();
+const rmtUnits = k => { const v = RMT.units.get(rmtKey(k)); return v == null ? null : +v; };
 const rmxAll = () => RMX.rows || [];
 // the ledger lines the global filters keep (as applyFilters does for the invoices)
 function rmxFiltered() {
@@ -4478,9 +4558,11 @@ async function otPilotFetch() {
     // DL126: the hold history comes with the verdicts — both keep hold days out (turnaround, and the ship-by)
     TAT_HOLDS.tried = Date.now(); RMX.tried = Date.now();
     // DL127: and Pilot's remake ledger — every remake figure from Aug 2026 reads it
-    const [vr, hr, lr] = await Promise.all([db.rpc('lab_case_ship_verdicts'), db.rpc('lab_case_hold_days').then(x => x, e => ({ error: e })),
-                                            db.rpc('lab_remake_ledger').then(x => x, e => ({ error: e }))]);
-    let holdsNew = false, ledgerNew = false;
+    const [vr, hr, lr, tr] = await Promise.all([db.rpc('lab_case_ship_verdicts'), db.rpc('lab_case_hold_days').then(x => x, e => ({ error: e })),
+                                            db.rpc('lab_remake_ledger').then(x => x, e => ({ error: e })),
+                                            db.rpc('remake_tracking').then(x => x, e => ({ error: e }))]);   // DL135: units remade, open cases
+    let holdsNew = false, ledgerNew = false, unitsNew = false;
+    if (tr && !tr.error && tr.data) unitsNew = rmtTake(tr.data); else if (tr && tr.error && rmtMissingErr(tr.error)) RMT.missing = true;
     if (lr && !lr.error && lr.data && Array.isArray(lr.data.cases)) { RMX.payload = lr.data; ledgerNew = true; }
     if (hr && !hr.error && hr.data && Array.isArray(hr.data.rows)) {
       const hm = new Map(); for (const row of hr.data.rows) if (row && row[0] && +row[1] > 0) hm.set(String(row[0]).toLowerCase(), +row[1]);
@@ -4488,7 +4570,7 @@ async function otPilotFetch() {
     }
     const { data, error } = vr || {};
     const gotVerdicts = !error && data && Array.isArray(data.rows) && data.rows.length;
-    if (!gotVerdicts && !holdsNew && !ledgerNew) return;
+    if (!gotVerdicts && !holdsNew && !ledgerNew && !unitsNew) { if (RMT.loaded) rmtPaintCard(); return; }
     if (gotVerdicts) {
       const m = new Map();
       for (const row of data.rows) if (row && row[0]) m.set(String(row[0]).toLowerCase(), String(row[1] || ''));
@@ -4496,6 +4578,7 @@ async function otPilotFetch() {
     }
     if (APP.raw && APP.raw.length) {
       applyTatMode(APP.raw);   // turnaround without hold days, then the verdicts (applyProductBaselines)
+      if (unitsNew) rmkApply(APP.raw);   // DL135: the confirmed units, on the invoices too
       if (RMX.payload) rmxBuild();   // DL127: remakes from Pilot (the invoices of its cases stripped of theirs)
       APP.derived = {};        // every cached sum carries turnaround, on-time or remake counts
       if (typeof BRIDGE !== 'undefined' && BRIDGE) BRIDGE.data = null;   // the Salesly lines carry turnaround
@@ -7193,6 +7276,61 @@ document.addEventListener('click', e => {
   mailCompose(b.hasAttribute('data-mail-dr') ? { drId: b.getAttribute('data-mail-dr') } : { query: b.getAttribute('data-mail-any') || '' });
 });
 const mailBtnHTML = (drId, label, cls) => secViewOnly() ? '' : `<button type="button" class="${cls || 'btn-text'} mail-btn" data-mail-dr="${esc(drId)}" title="Email this doctor from the dashboard">${esc(label || '✉ Email')}</button>`;
+/* ── DL135 (Dec 14): in the composer — what we know about the doctor, and attachments ──────────────────────────────
+   "When selecting a dr through the email can we have those ai insights we have within the churn dashboard and the dr
+   detail? Showing hey I see you used to send x product and you no longer do" — the same findings the Churn tab (why
+   they may have stopped), Cross Selling (lapsed products, colleagues, what similar doctors send) and Doctor Detail
+   (last case, their rhythm, revenue, remakes) show, each with a sentence that can go straight into the email.
+   "Can we also add attachments & pricelists that are stored in the database?" — the lab's price lists (the same files
+   the onboarding emails send, from the database) and files from the computer; outreach-send / gmail-send attach them. */
+const MAIL_PL = [['heartland', 'Heartland'], ['corporate', 'Corporate'], ['volume', 'Volume'], ['mb2', 'MB2'], ['elite', 'Elite / EDA'], ['udp', 'UDP'],
+  ['adi', 'ADI'], ['smilebrands', 'Smile Brands'], ['dca', 'DCA'], ['retail', 'Retail']];
+const MAIL_FILE_OK = /\.(pdf|png|jpe?g|gif|webp|docx?|xlsx?|pptx?|csv|txt)$/i, MAIL_FILE_MAX = 6 * 1024 * 1024;
+const mailFileB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result || '').replace(/^data:[^,]*,/, '')); r.onerror = () => rej(new Error('read')); r.readAsDataURL(f); });
+const mailKB = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+// what the dashboard knows about a doctor, strongest first: { ic, text, say? }
+function mailInsights(id) {
+  const out = []; if (!id) return out;
+  const day = d => d ? fmtDateShort(d) : '';
+  // their rhythm, and the last case
+  try { const q = quietInfo().get(id);
+    if (q) { const late = q.usual ? q.bd >= Math.max(8, 2.5 * q.usual) : q.bd >= 15;
+      out.push({ ic: late ? '⏳' : '🗓', score: late ? 90 : 5, text: `Last case ${day(q.last)} — ${fmtN(q.bd)} business day${q.bd === 1 ? '' : 's'} ago${q.usual ? `; they usually send every ${fmtN(q.usual)}` : ''}.`,
+        say: late ? 'It’s been a little while since we’ve seen a case from you, and I wanted to check in — is there anything we could be doing better for you?' : '' }); } } catch (e) {}
+  // gone now: the Churn tab's most likely reasons
+  try { const T = (typeof SH_STATE !== 'undefined' && SH_STATE.churnDays) || 30, { eps, idx } = chEpisodes(T, CH.min);
+    const ep = eps.filter(e => e.id === id && !e.back).sort((a, b) => b.last - a.last)[0];
+    if (ep) { const why = ep.why || (ep.why = chReasons(ep, idx));
+      const SAY = { remake: 'I know we had to remake some of your recent work, and I want to make sure we got it right — I’d love to hear how it went.',
+        newprod: 'I know the first case you tried with us in a new product needed a remake — I’d love the chance to get it right for you.',
+        tat: 'I know some of your recent cases took longer than they should have. We’ve been working hard on our turnaround and I’d love the chance to show you.',
+        hold: 'I know a few of your recent cases got held up — I’d love to make the next ones smoother for you.',
+        price: 'I wanted to make sure our pricing is still working for you — I’m happy to go over it together.' };
+      why.list.filter(w => w.k !== 'none').slice(0, 2).forEach(w => out.push({ ic: '🚪', score: 85, text: 'Why they may have stopped: ' + w.text, say: SAY[w.k] || '' })); } } catch (e) {}
+  // Cross Selling: products they stopped sending, and what colleagues / similar doctors send
+  try { const C = csCompute();
+    C.opps.filter(o => o.d && o.d.id === id).sort((a, b) => b.value - a.value).slice(0, 3).forEach(o => {
+      const ev = o.evidence || {}, c = String(o.cat || '');
+      const say = o.type === 'lapsed' ? `I noticed it’s been a while since we’ve seen any ${c} from you — the last one was ${day(ev.last)}. Is there anything we could do better there?`
+        : o.type === 'colleague' && ev.colleague ? `${csDr(ev.colleague)} at your practice already sends us ${c} — we’d love to take care of yours too.`
+        : o.type === 'similar' && ev.anchor ? `A lot of the doctors who send us ${ev.anchor} also trust us with their ${c} — I’d love to show you what we can do.` : '';
+      out.push({ ic: o.type === 'lapsed' ? '↩' : '➕', score: o.type === 'lapsed' ? 75 : 50, text: (o.type === 'lapsed' ? 'Stopped sending: ' : 'Could send us: ') + o.why, say }); }); } catch (e) {}
+  // revenue and remakes, the last 90 days vs the 90 before
+  try { const md = getMaxDate(), end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), a = new Date(+end - 90 * 864e5), b = new Date(+end - 180 * 864e5);
+    let now = 0, before = 0; const rem = new Map(); let remN = 0;
+    for (const r of rawByGroupState()) { if (r.drId !== id || !r.anchorDate || r.anchorDate > end) continue;
+      if (r.anchorDate > a) now += r.netCost || 0; else if (r.anchorDate > b) before += r.netCost || 0;
+      if (r.anchorDate > a && r.remake) { remN += r.rmRem || 0; rem.set(r.product, (rem.get(r.product) || 0) + (r.rmRem || 0)); } }
+    for (const r of rmxGS()) if (r.drId === id && r.remake && r.anchorDate > a && r.anchorDate <= end) { remN += r.rmRem || 0; rem.set(r.product, (rem.get(r.product) || 0) + (r.rmRem || 0)); }
+    if (now || before) { const ch = before ? (now - before) / before : null;
+      out.push({ ic: ch != null && ch <= -0.25 ? '📉' : ch != null && ch >= 0.25 ? '📈' : '💵', score: ch != null && ch <= -0.25 ? 60 : 8,
+        text: `${fmtUSD(now)} in the last 90 days vs ${fmtUSD(before)} the 90 before${ch != null ? ` (${ch >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(ch * 100))}%)` : ''}.` }); }
+    if (remN) out.push({ ic: '🔁', score: 40, text: `${fmtN(remN)} remade unit${remN === 1 ? '' : 's'} in the last 90 days — ${[...rem.entries()].sort((x, y) => y[1] - x[1]).slice(0, 2).map(e => e[0]).join(', ')}.`,
+      say: 'I know we had to remake some of your recent work, and I want to make sure we got it right — I’d love to hear how it went.' });
+  } catch (e) {}
+  const seen = new Set();
+  return out.sort((x, y) => y.score - x.score).filter(x => { if (!x.say) return true; if (seen.has(x.say)) { x.say = ''; return true; } seen.add(x.say); return true; }).slice(0, 7);
+}
 async function mailCompose(o) {
   o = o || {};
   if (!MAIL.loaded) await mailLoad();
@@ -7208,7 +7346,8 @@ async function mailCompose(o) {
   const reply = o.threadId ? MAIL.threads.find(t => t.id === o.threadId) : null;
   if (reply && !D && reply.dr_id) D = dir.get(reply.dr_id) || { id: reply.dr_id, name: reply.dr_name, practice: reply.practice, email: '' };
   let q = o.query || '', busy = false;
-  const st = { to: reply ? reply.to_email : (o.email || (D && D.email) || ''), subject: reply ? reply.subject : (o.subject || ''), body: o.body || '' };
+  const st = { to: reply ? reply.to_email : (o.email || (D && D.email) || ''), subject: reply ? reply.subject : (o.subject || ''), body: o.body || '', att: [], insOpen: true };
+  let insFor = null, ins = [];   // DL135: what we know about the doctor chosen
   const paint = msg => {
     const gm = reply ? !mailLabThread(reply) : mailConnected(), can = !gm || mailConnected();   // DL131: the lab's email needs no Gmail
     const hits = !D && q.trim().length >= 2 ? [...dir.values()].filter(d => (d.name + ' ' + d.practice + ' ' + d.city).toLowerCase().includes(q.trim().toLowerCase())).sort((a, b) => b.rev12 - a.rev12).slice(0, 8) : [];
@@ -7221,10 +7360,19 @@ async function mailCompose(o) {
       <div class="mail-f"><label>To doctor</label>${D ? `<div class="mail-dr">${goldMark(D.id)}<b>${esc(D.name)}</b><span>${esc([D.practice, [D.city, D.state].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>${reply ? '' : '<button type="button" class="d10-sm" id="mailDrX">Change</button>'}</div>`
         : `<input id="mailQ" class="iss-psearch" placeholder="Search a doctor, practice or city…" value="${esc(q)}" autocomplete="off">
            <div class="mail-hits">${hits.map(d => `<button type="button" class="mail-hit" data-id="${esc(d.id)}">${goldMark(d.id)}<b>${esc(d.name)}</b> <span>${esc([d.practice, d.state].filter(Boolean).join(' · '))}${d.email ? '' : ' · no email on file'}</span></button>`).join('')}</div>`}</div>
+      ${(() => { if (!D) return ''; if (insFor !== D.id) { insFor = D.id; ins = mailInsights(D.id); } if (!ins.length) return '';
+        return `<div class="mail-ins"><div class="mail-ins-h"><b>💡 What we know about ${esc(D.name)}</b><button type="button" class="btn-text" id="mailInsT" aria-expanded="${st.insOpen}">${st.insOpen ? 'Hide' : 'Show'}</button></div>
+          ${st.insOpen ? `<ul>${ins.map((x, i) => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span class="mail-ins-t">${esc(x.text)}</span>${x.say ? `<button type="button" class="d10-sm mail-ins-add" data-ins="${i}" title="${esc('Adds: “' + x.say + '”')}">＋ Add to email</button>` : ''}</li>`).join('')}</ul>
+          <div class="mail-note">From Doctor Detail, Churn and Cross Selling. “Add to email” puts a sentence where your cursor is — edit it to sound like you.</div>` : ''}</div>`; })()}
       <div class="mail-f"><label for="mailTo">Email address</label><input id="mailTo" class="iss-psearch" value="${esc(st.to)}" placeholder="name@practice.com" ${reply ? 'readonly' : ''}></div>
       ${reply ? '' : `<div class="mail-f"><label for="mailTpl">Template</label><select id="mailTpl" class="gf-select"><option value="">— none —</option>${MAIL.templates.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div>`}
       <div class="mail-f"><label for="mailSubj">Subject</label><input id="mailSubj" class="iss-psearch" maxlength="300" value="${esc(st.subject)}" ${reply ? 'readonly' : ''}></div>
       <div class="mail-f"><label for="mailBody">Message</label><textarea id="mailBody" rows="9" maxlength="20000" placeholder="Write your message…">${esc(st.body)}</textarea></div>
+      <div class="mail-f"><label>Attachments</label>
+        <div class="mail-att">${st.att.map((a, i) => `<span class="mail-chip">${a.pl ? '💲' : '📎'} ${esc(a.name)}${a.size ? ` <small>${esc(mailKB(a.size))}</small>` : ''}<button type="button" data-attx="${i}" aria-label="${esc('Remove ' + a.name)}">✕</button></span>`).join('')}
+          <select id="mailPl" class="gf-select" aria-label="Attach a price list"><option value="">＋ Price list…</option>${MAIL_PL.map(([k, l]) => `<option value="${k}"${st.att.some(a => a.pl === k) ? ' disabled' : ''}>${esc(l)}${/@mydentalmail\.com\s*$/i.test(st.to) && k === 'heartland' ? ' — Heartland doctor' : ''}</option>`).join('')}</select>
+          <label class="btn-text mail-file">📎 Attach a file<input type="file" id="mailFile" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt"></label></div>
+        <div class="mail-note">Price lists come from the database. Files: PDFs, pictures, Word, Excel or PowerPoint — up to 5, 6 MB together, and nothing that shows a patient.</div></div>
       <div class="mail-sig">${MAIL.me && MAIL.me.signature ? 'Your signature is added at the end.' : gm ? 'No signature yet — add one on the Inbox tab.' : `“${esc(MAIL.myName || 'Your name')}” and “Vitality Dental Arts” are added at the end.`} Outreach only: no patient names or health details.</div>
       <div class="iss-foot"><span class="iss-msg${msg && msg.err ? ' err' : ''}" id="mailMsg">${msg ? esc(msg.text) : ''}</span>
         ${!reply ? '<button type="button" class="btn-text" id="mailSaveTpl" title="Save this subject and message as a template everyone can use">Save as template</button>' : ''}
@@ -7235,7 +7383,7 @@ async function mailCompose(o) {
     const cn = ov.querySelector('#mailConn'); if (cn) cn.onclick = () => { keep(); mailConnect(); };
     const qi = ov.querySelector('#mailQ'); if (qi) { qi.oninput = () => { keep(); q = qi.value; const pos = qi.selectionStart; paint(); const n = ov.querySelector('#mailQ'); n.focus(); n.setSelectionRange(pos, pos); }; }
     ov.querySelectorAll('.mail-hit').forEach(b => b.onclick = () => { keep(); D = dir.get(b.dataset.id); st.to = st.to || (D && D.email) || ''; if (D && D.email) st.to = D.email; paint(); });
-    const dx = ov.querySelector('#mailDrX'); if (dx) dx.onclick = () => { keep(); D = null; paint(); };
+    const dx = ov.querySelector('#mailDrX'); if (dx) dx.onclick = () => { keep(); D = null; insFor = null; paint(); };
     const tp = ov.querySelector('#mailTpl'); if (tp) tp.onchange = () => { keep(); const t = MAIL.templates.find(x => String(x.id) === tp.value); if (!t) return;
       const d = D || { name: '', practice: '' }; st.subject = mailFill(t.subject, d); st.body = mailFill(t.body, d); paint(); const sel = ov.querySelector('#mailTpl'); if (sel) sel.value = String(t.id); };
     const sv = ov.querySelector('#mailSaveTpl'); if (sv) sv.onclick = async () => { keep(); const name = window.prompt('Name this template (everyone will see it):', st.subject.slice(0, 60)); if (!name) return;
@@ -7243,6 +7391,25 @@ async function mailCompose(o) {
       const { data, error } = await pgClient().from('outreach_templates').insert({ name: name.trim().slice(0, 80), subject: generic(st.subject), body: generic(st.body) }).select('id,name,subject,body,created_by_name,updated_at').single();
       if (error) return paint({ err: 1, text: 'Couldn’t save the template: ' + error.message });
       MAIL.templates.push(data); MAIL.templates.sort((a, b) => a.name.localeCompare(b.name)); paint({ text: 'Template “' + data.name + '” saved.' }); };
+    const it = ov.querySelector('#mailInsT'); if (it) it.onclick = () => { keep(); st.insOpen = !st.insOpen; paint(); };
+    ov.querySelectorAll('[data-ins]').forEach(b => b.onclick = () => { const x = ins[+b.dataset.ins]; if (!x || !x.say) return; keep();
+      const ta = ov.querySelector('#mailBody'), pos = ta && document.activeElement === ta ? ta.selectionStart : null, t = st.body;
+      if (!t.trim()) { const last = D ? String(D.name || '').replace(/^\s*dr\.?\s+/i, '').trim().split(/\s+/).pop() : ''; st.body = `Hi Dr. ${last},\n\n${x.say}\n\n`; }
+      else if (pos != null) { const pre = t.slice(0, pos).replace(/\s*$/, ''), post = t.slice(pos).replace(/^\s*/, ''); st.body = (pre ? pre + '\n\n' : '') + x.say + (post ? '\n\n' + post : '\n\n'); }
+      else st.body = t.replace(/\s*$/, '') + '\n\n' + x.say + '\n\n';
+      x.say = ''; paint({ text: 'Added to your message — edit it as you like.' }); const n = ov.querySelector('#mailBody'); if (n) { n.focus(); n.selectionStart = n.selectionEnd = n.value.length; } });
+    const pl = ov.querySelector('#mailPl'); if (pl) pl.onchange = () => { keep(); const k = pl.value, l = (MAIL_PL.find(x => x[0] === k) || [])[1]; if (!l) return;
+      if (st.att.filter(a => a.pl).length >= 3) return paint({ err: 1, text: 'At most 3 price lists.' });
+      st.att.push({ pl: k, name: l + ' price list' }); paint(); };
+    const fi = ov.querySelector('#mailFile'); if (fi) fi.onchange = async () => { keep(); const fs = [...(fi.files || [])];
+      for (const f of fs) {
+        if (!MAIL_FILE_OK.test(f.name)) { paint({ err: 1, text: `“${f.name}” isn’t a file type that can go out — PDFs, pictures, Word, Excel, PowerPoint, CSV or text.` }); return; }
+        if (st.att.filter(a => !a.pl).length >= 5) { paint({ err: 1, text: 'At most 5 files.' }); return; }
+        if (st.att.reduce((t, a) => t + (a.size || 0), 0) + f.size > MAIL_FILE_MAX) { paint({ err: 1, text: 'Files can be 6 MB together at most.' }); return; }
+        try { st.att.push({ file: true, name: f.name, type: f.type || '', size: f.size, b64: await mailFileB64(f) }); } catch (e) { paint({ err: 1, text: `Couldn’t read “${f.name}”.` }); return; }
+      }
+      paint(); };
+    ov.querySelectorAll('[data-attx]').forEach(b => b.onclick = () => { keep(); st.att.splice(+b.dataset.attx, 1); paint(); });
     const sd = ov.querySelector('#mailSend'); if (sd) sd.onclick = send;
     const f = ov.querySelector(D ? (reply ? '#mailBody' : (st.subject ? '#mailBody' : '#mailTpl')) : '#mailQ'); if (f && !msg) f.focus();
   };
@@ -7256,10 +7423,13 @@ async function mailCompose(o) {
     if (!st.body.trim()) return say('Write a message.', 1);
     busy = true; say('Sending…'); const btn = ov.querySelector('#mailSend'); if (btn) btn.disabled = true;
     const viaGmail = reply ? !mailLabThread(reply) : mailConnected();   // DL131: else the lab's email
-    const r = await mailInvoke(viaGmail ? 'gmail-send' : 'outreach-send', { to: st.to, subject: st.subject, text: st.body, dr_id: D ? D.id : null, dr_name: D ? D.name : null, practice: D ? D.practice : null, thread_id: reply ? reply.id : null });
+    const r = await mailInvoke(viaGmail ? 'gmail-send' : 'outreach-send', { to: st.to, subject: st.subject, text: st.body, dr_id: D ? D.id : null, dr_name: D ? D.name : null, practice: D ? D.practice : null, thread_id: reply ? reply.id : null,
+      pricelists: st.att.filter(a => a.pl).map(a => a.pl), files: st.att.filter(a => a.file).map(a => ({ name: a.name, type: a.type, b64: a.b64 })) });   // DL135: attachments
     busy = false;
     if (r.error) { if (btn) btn.disabled = false; return say(r.error === 'not_connected' ? 'Your Gmail isn’t connected — connect it first.' : 'Not sent: ' + r.error, 1); }
-    close(); toast(viaGmail ? 'Sent from your Gmail' : 'Sent — replies will come to your email');   // DL131
+    const nAtt = st.att.length, gotAtt = r.data && r.data.attached;
+    close(); toast(nAtt && gotAtt == null ? 'Sent — but WITHOUT the attachments: the email service on the server still needs its update (DL135)'
+      : viaGmail ? 'Sent from your Gmail' : 'Sent — replies will come to your email', nAtt && gotAtt == null ? 9000 : 0);   // DL131; DL135: attachments
     if (D) mailLogSalesly(D, st.subject);
     await mailLoad(true);
     if (o.onSent) { try { o.onSent(r.data, { subject: st.subject }); } catch (e) {} }
@@ -9362,9 +9532,10 @@ function ddRemakesHTML(drId) {
   const list = [...items.values()].sort((a, b) => b.date - a.date), nFresh = list.filter(x => x.date >= fresh).length;
   const reasons = {}; list.forEach(x => { const k = x.reason || 'No reason given'; reasons[k] = (reasons[k] || 0) + x.qty; });
   const top = Object.entries(reasons).sort((a, b) => b[1] - a[1]).slice(0, 5);
-  const ids = pcaseOn();   // DL131: the case number, opening the case in Pilot (admins)
-  const row = x => `<tr${x.date >= fresh ? ' class="rm-fresh"' : ''}>${ids ? `<td>${pcaseCell(x.caseNo)}</td>` : ''}<td>${esc(fmtDateShort(x.date))}</td><td><b>${esc(x.product)}</b></td><td>${x.reason ? esc(x.reason) : '<span class="text-mut">No reason given</span>'}</td><td class="num">${fmtN(x.qty)}</td></tr>`;
-  const tbl = rows => `<div class="rm-wrap"><table class="rm-tbl"><thead><tr>${ids ? '<th>Pilot case #</th>' : ''}<th>Date</th><th>Product remade</th><th>Reason</th><th class="num">Units</th></tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`;
+  const ids = pcaseOn(), fu = rmtOn();   // DL131: the case number, opening the case in Pilot (admins); DL135: follow-up
+  const dd = (typeof docDir === 'function' && docDir().get(drId)) || {};
+  const row = x => `<tr${x.date >= fresh ? ' class="rm-fresh"' : ''}>${ids ? `<td>${pcaseCell(x.caseNo)}</td>` : ''}<td>${esc(fmtDateShort(x.date))}</td><td><b>${esc(x.product)}</b></td><td>${x.reason ? esc(x.reason) : '<span class="text-mut">No reason given</span>'}</td><td class="num">${fmtN(x.qty)}</td>${fu ? `<td class="rmt-td">${rmtCell(x.caseNo, { day: isoDate(x.date), dr: drId, name: dd.name || '', practice: dd.practice || '', product: x.product })}</td>` : ''}</tr>`;
+  const tbl = rows => `<div class="rm-wrap"><table class="rm-tbl"><thead><tr>${ids ? '<th>Pilot case #</th>' : ''}<th>Date</th><th>Product remade</th><th>Reason</th><th class="num">Units</th>${fu ? '<th class="rmt-th">Follow-up</th>' : ''}</tr></thead><tbody>${rows.map(row).join('')}</tbody></table></div>`;
   return `<div class="card mb20 rm-card">
     <div class="c30-h"><div class="chart-title" style="margin:0">Recent remakes — last 90 days</div>
       <small>${list.length ? `${fmtN(rUnits)} remade unit${rUnits === 1 ? '' : 's'} of ${fmtN(units)} (${units ? (rUnits / units * 100).toFixed(1) : '0.0'}%)` : ''}${nFresh ? ` <span class="rm-new">${nFresh} in the last 2 weeks</span>` : ''}</small></div>
@@ -10404,6 +10575,7 @@ function renderDoctorDetail() {
   document.getElementById('ddBack').addEventListener('click', () => switchTab('docgrid'));
   ddLiveStart(APP.selectedDoctorId);   // DL121: Pilot's live cases for this doctor
   pcaseFill(document.querySelector('#panel-docdetail .rm-card'));   // DL131: remade cases' Pilot numbers (admins)
+  rmtFill(document.querySelector('#panel-docdetail .rm-card'));    // DL135: notes, open / resolved, units remade
   { const box = document.getElementById('ddLive'); if (box) box.addEventListener('click', e => { if (e.target.closest('[data-ddl-retry]')) { DDL.id = null; ddLiveStart(APP.selectedDoctorId); } }); }
   ddBindCaseSort(cases);   // DL85: All Cases — newest first; click a heading to sort
 
@@ -16554,6 +16726,294 @@ function rmkTypesBind() {
     toast(`“${sel.dataset.k}” now counts as ${RMK_TYPE[sel.value].label} — ${settingsSaidHow(how)}`);
     RMK.typesOpen = true; rmkReapply(); }));
 }
+/* ══ DL135 (Dec 14): REMAKE FOLLOW-UP — notes, photos, Google Drive links, open / resolved, and the units remade ══════
+   "We are going to start taking notes and adding attachments to those remake cases within the dashboard."
+   • Admins and production logins open any remade case (the 📝 button on the Remakes tab's day list, in the follow-up
+     card above it, and in Doctor Detail → Recent remakes): write notes, add photos, link files kept in Google Drive,
+     and mark it open or resolved. A case opens by itself with its first note.
+   • PHOTOS are re-saved here as JPEG before they're sent — the camera's data (location, time, device) is dropped and
+     the file gets a random name. Rx forms, scans and anything that could show a patient go in Google Drive (the lab's
+     Google Workspace is covered for patient data; this database isn't) and are added as a link. The panel says so.
+   • UNITS REMADE ("it still looks like an entire case is remade at once vs the individual units", Dec 14): Pilot marks
+     remakes by product line, and a remake entered without ticking items counts every restoration on it — so a case
+     counted at 2+ units shows "Check units". The panel puts the remake beside its original case (Pilot's items, and the
+     invoices' lines with their teeth for admins and their credits), and whoever reviews it sets how many units were
+     really redone. That number replaces Pilot's count everywhere — rates, doctors, products, the emailed reports.
+   Everything goes through the database's own functions (remake_*), which check the login and log each change. */
+const rmtOn = () => typeof pgClient === 'function' && !!pgClient() && !!pgUser && !RMT.missing;
+const rmtMissingErr = e => /PGRST202|Could not find the function|does not exist/i.test(String((e && ((e.code || '') + ' ' + (e.message || ''))) || e));
+function rmtTake(data) {   // remake_tracking → RMT; true when the units changed
+  const u = new Map(); Object.entries((data && data.units) || {}).forEach(([k, v]) => { if (+v > 0) u.set(rmtKey(k), +v); });
+  const changed = u.size !== RMT.units.size || [...u].some(([k, v]) => RMT.units.get(k) !== v);
+  RMT.units = u; RMT.open = Array.isArray(data && data.open) ? data.open : []; RMT.loaded = true;
+  return changed;
+}
+async function rmtRefresh() {
+  if (!rmtOn()) return false;
+  try { const { data, error } = await pgClient().rpc('remake_tracking'); if (error) throw error; return rmtTake(data); }
+  catch (e) { if (rmtMissingErr(e)) RMT.missing = true; return false; }
+}
+const rmtWhen = iso => { const d = iso ? new Date(iso) : null; return d && !isNaN(d) ? d.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; };
+const rmtDay = s => { const d = s ? dlrD(String(s).slice(0, 10)) : null; return d ? fmtDateShort(d) : ''; };
+const rmtStCls = st => st === 'open' ? 'open' : st === 'resolved' ? 'resolved' : '';
+// the cell on a case's row: what's on it, open / resolved, and its units
+function rmtCell(key, ctx) {
+  if (!rmtOn() || !key) return '';
+  const k = rmtKey(key); if (ctx) RMT.ctx.set(k, ctx);
+  return `<span class="rmt-cell" data-rmt="${esc(k)}">${rmtCellInner(k)}</span>`;
+}
+function rmtCellInner(k) {
+  const s = RMT.sum.get(k), ov = rmtUnits(k), pu = RMT.caseU.get(k), bits = [];
+  if (s) { if (+s.n) bits.push(`📝 ${fmtN(+s.n)}`); if (+s.p) bits.push(`📷 ${fmtN(+s.p)}`); if (+s.l) bits.push(`🔗 ${fmtN(+s.l)}`); }
+  const sc = s ? rmtStCls(s.st) : '';
+  return `<button type="button" class="rmt-btn" data-rmt-open="${esc(k)}" title="Notes, photos and files on this remake">${bits.length ? bits.join(' · ') : '＋ Notes'}</button>`
+    + (sc ? `<span class="rmt-st ${sc}">${sc === 'open' ? 'Open' : 'Resolved'}</span>` : '')
+    + (ov != null ? `<span class="rmt-u ok" title="Units remade, confirmed at the lab">${fmtN(ov)}${pu ? ' of ' + fmtN(pu) : ''} unit${ov === 1 && !pu ? '' : 's'} ✓</span>`
+       : pu >= 2 ? `<span class="rmt-u chk" data-rmt-open="${esc(k)}" title="Pilot doesn’t say which of these units were redone — open the case and set the units remade">Check units</span>` : '');
+}
+function rmtRepaintCells(k) {
+  document.querySelectorAll('.rmt-cell[data-rmt]').forEach(el => { if (el.dataset.rmt === k) el.innerHTML = rmtCellInner(k); });
+}
+// what's on the cases now on screen (one call for all of them)
+async function rmtFill(root) {
+  if (!root || !rmtOn()) return;
+  const els = [...root.querySelectorAll('.rmt-cell[data-rmt]')]; if (!els.length) return;
+  const want = [...new Set(els.map(e => e.dataset.rmt))].filter(k => !RMT.sum.has(k));
+  for (let i = 0; i < want.length; i += 3000) {
+    const part = want.slice(i, i + 3000);
+    try { const { data, error } = await pgClient().rpc('remake_notes_summary', { p_keys: part }); if (error) throw error;
+          part.forEach(k => RMT.sum.set(k, (data && data[k]) || null)); }
+    catch (e) { if (rmtMissingErr(e)) { RMT.missing = true; document.querySelectorAll('.rmt-td, .rmt-card, .rmt-th').forEach(x => x.remove()); } return; }
+  }
+  els.forEach(el => { if (el.isConnected) el.innerHTML = rmtCellInner(el.dataset.rmt); });
+}
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest && e.target.closest('[data-rmt-open]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation(); rmtOpen(b.getAttribute('data-rmt-open'));
+});
+// ── the follow-up card on the Remakes tab: open cases, and multi-unit remakes still to check ──
+function rmtCardHTML() { return rmtOn() ? '<div class="card mb20 rmt-card" id="rmtCard"></div>' : ''; }
+function rmtCheckList() {
+  const R = RMK.R, out = []; if (!R) return out;
+  R.byDay.forEach((d, day) => d.cases.forEach(c => { const k = rmtKey(c.caseNo), pu = RMT.caseU.get(k);
+    if (pu >= 2 && rmtUnits(k) == null) out.push({ k, day, c, pu }); }));
+  return out.sort((a, b) => b.day.localeCompare(a.day) || b.pu - a.pu);
+}
+function rmtCtxOf(c, day) { return { day, dr: c.drId || '', name: c.name || '', practice: c.practice || '', product: [...new Set(c.items.map(i => i.product))].join(', ').slice(0, 150) }; }
+function rmtPaintCard() {
+  const host = document.getElementById('rmtCard'); if (!host) return;
+  if (!rmtOn()) { host.remove(); return; }
+  const chk = rmtCheckList(), open = RMT.open || [];
+  if (!RMT.tab) RMT.tab = open.length ? 'open' : 'check';
+  const tab = RMT.tab;
+  const td = s => `<td>${s}</td>`;
+  let body;
+  if (!RMT.loaded) body = '<div class="text-mut rmk-day-empty">Loading…</div>';
+  else if (tab === 'open') {
+    body = !open.length ? '<div class="text-mut rmk-day-empty">No open remake cases. A case opens when someone adds its first note — mark it resolved when it’s settled.</div>'
+      : `<div class="rmk-wrap"><table class="rmk-tbl rmt-tbl"><thead><tr><th>Entered</th><th>Doctor</th><th>Product</th><th>Latest note</th><th class="num">Items</th><th></th></tr></thead><tbody>
+        ${open.map(o => { const c = o.ctx || {}, k = rmtKey(o.key);
+          return `<tr class="rmt-row" data-rmt-open="${esc(k)}">${td(esc(rmtDay(c.day) || '—'))}${td(`<b>${esc(c.name || '—')}</b>${c.practice ? `<div class="rmk-sub">${esc(c.practice)}</div>` : ''}`)}
+            ${td(esc(c.product || '—'))}${td(o.last ? `${esc(o.last)}${o.last_at ? `<div class="rmk-sub">${esc(rmtWhen(o.last_at))}</div>` : ''}` : '<span class="text-mut">—</span>')}
+            <td class="num">${fmtN(+o.n || 0)}</td><td><button type="button" class="rmt-btn" data-rmt-open="${esc(k)}">Open</button></td></tr>`; }).join('')}
+        </tbody></table></div>`;
+  } else {
+    const shown = chk.slice(0, RMT.cap);
+    body = !chk.length ? '<div class="text-mut rmk-day-empty">Every remake counted at 2 or more units in these dates has its units set.</div>'
+      : `<div class="rmk-wrap"><table class="rmk-tbl rmt-tbl"><thead><tr><th>Entered</th><th>Doctor</th><th>Product remade</th><th class="num">Pilot counts</th><th></th></tr></thead><tbody>
+        ${shown.map(x => { RMT.ctx.set(x.k, rmtCtxOf(x.c, x.day));
+          return `<tr class="rmt-row" data-rmt-open="${esc(x.k)}">${td(esc(rmtDay(x.day)))}${td(`<b>${esc(x.c.name || '—')}</b>${x.c.practice ? `<div class="rmk-sub">${esc(x.c.practice)}</div>` : ''}`)}
+            ${td(x.c.items.map(i => `${esc(i.product)} <span class="text-mut">×${fmtN(i.qty)}</span>`).join('<br>'))}<td class="num"><b>${fmtN(x.pu)}</b> units</td>
+            <td><button type="button" class="rmt-btn" data-rmt-open="${esc(x.k)}">Set units</button></td></tr>`; }).join('')}
+        </tbody></table></div>${chk.length > shown.length ? `<button type="button" class="btn-text rmt-more" id="rmtMore">Show ${fmtN(Math.min(100, chk.length - shown.length))} more of ${fmtN(chk.length - shown.length)}</button>` : ''}`;
+  }
+  host.innerHTML = `<div class="rmt-head"><div class="chart-title" style="margin:0">Remake follow-up</div>
+      <div class="pill-group" id="rmtTabs"><button type="button" class="pill${tab === 'open' ? ' active' : ''}" data-t="open">Open cases <b>${fmtN(open.length)}</b></button>
+        <button type="button" class="pill${tab === 'check' ? ' active' : ''}" data-t="check">Check units <b>${fmtN(chk.length)}</b></button></div>
+      <small class="text-mut">${tab === 'open' ? 'Cases someone is following up — notes, photos and Drive links on each.' : 'Pilot doesn’t say which units of these were redone, so each counts every unit. Open one, compare it with the original case, and set the units remade — that number replaces Pilot’s count everywhere.'}</small></div>${body}`;
+  host.querySelectorAll('#rmtTabs .pill').forEach(b => b.onclick = () => { RMT.tab = b.dataset.t; rmtPaintCard(); });
+  const more = host.querySelector('#rmtMore'); if (more) more.onclick = () => { RMT.cap += 100; rmtPaintCard(); };
+}
+// ── photos: re-saved as JPEG here (no camera data), at most 2000 px ──
+async function rmtPhotoBlob(file) {
+  const nm = String(file && file.name || '');
+  if (/\.pdf$/i.test(nm) || /pdf/i.test(file.type || '')) throw new Error('PDFs (an Rx, say) can show a patient — put them in Google Drive and add the link instead.');
+  if (!/^image\//i.test(file.type || '') && !/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(nm)) throw new Error('Pick a photo (JPG or PNG). Scans and other files go in Google Drive — add the link instead.');
+  if (file.size > 40e6) throw new Error('That photo is over 40 MB.');
+  let bmp;
+  try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+  catch (e) { throw new Error('This picture can’t be read here (an iPhone HEIC photo, say) — save it as a JPG or take a screenshot of it, then add that.'); }
+  const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height)), w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(bmp, 0, 0, w, h); if (bmp.close) bmp.close();
+  const blob = await new Promise(res => cv.toBlob(res, 'image/jpeg', 0.85));
+  if (!blob) throw new Error('Couldn’t prepare the photo.');
+  if (blob.size > 6e6) throw new Error('That photo is still too big after shrinking it.');
+  return blob;
+}
+const RMT_DRIVE_RE = /^https:\/\/(drive|docs)\.google\.com\/[^\s<>"]{3,1500}$/i;
+// ── the case panel ──
+async function rmtOpen(key, ctx0) {
+  const k = rmtKey(key); if (!k || !rmtOn()) return;
+  const oc = (RMT.open || []).find(o => rmtKey(o.key) === k);
+  const ctx = ctx0 || RMT.ctx.get(k) || (oc && oc.ctx) || {};
+  document.getElementById('rmtModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'rmtModal'; ov.className = 'iss-ov';
+  const prevFocus = document.activeElement, urls = new Map();
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); urls.forEach(u => { try { URL.revokeObjectURL(u); } catch (e) {} });
+    const lb = document.getElementById('rmtLight'); if (lb) lb.remove(); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (e) {} };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); const lb = document.getElementById('rmtLight'); if (lb) lb.remove(); else close(); } };
+  document.addEventListener('keydown', onKey, true);
+  ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
+  document.body.appendChild(ov);
+  const db = pgClient(), admin = !secViewOnly(), masked = PCASE_RE.test(k);
+  const st = { c: null, L: undefined, err: '', busy: '', msg: null, edit: null, editText: '', del: null, link: false, url: '', label: '', draft: '' };
+  const pu = () => RMT.caseU.get(k);
+  const sumFrom = c => { const it = (c && c.items) || [];
+    RMT.sum.set(k, { st: c.status, n: it.filter(x => x.kind === 'note').length, p: it.filter(x => x.kind === 'photo').length, l: it.filter(x => x.kind === 'link').length, u: c.units, of: c.units_of });
+    rmtRepaintCells(k); };
+  const errText = e => { const m = String((e && e.message) || e || '').replace(/^.*?ERROR:\s*/i, ''); return rmtMissingErr(e) ? 'Remake notes aren’t set up in the database yet.' : m.slice(0, 220) || 'Something went wrong.'; };
+  const call = async (fn, args) => { const { data, error } = await db.rpc(fn, args); if (error) throw error; return data; };
+  const ctxArg = () => ({ day: ctx.day || null, dr: ctx.dr || null, name: ctx.name || null, practice: ctx.practice || null, product: ctx.product || null });
+  // photos: fetched with the login (no public link), shown from memory
+  const loadPhotos = async () => {
+    const paths = ((st.c && st.c.items) || []).filter(x => x.kind === 'photo' && x.path && !urls.has(x.path)).map(x => x.path);
+    for (const pth of paths) {
+      try { const { data, error } = await db.storage.from('remake-files').download(pth); if (error || !data) throw error || new Error('none');
+            urls.set(pth, URL.createObjectURL(data)); }
+      catch (e) { urls.set(pth, ''); }
+    }
+    if (paths.length && ov.isConnected) paint();
+  };
+  const linesHTML = () => {
+    const L = st.L;
+    if (L === undefined) return '<div class="text-mut rmt-small">Loading what Pilot and the invoices say…</div>';
+    if (!L || !L.found) return '<div class="text-mut rmt-small">Pilot’s details for this case aren’t in the dashboard (it’s from before Aug 2026, or from an uploaded file).</div>';
+    const inv = (rows, rem) => rows && rows.length ? `<table class="rmt-lt"><thead><tr><th>Invoice line</th>${admin ? '<th>Teeth</th>' : ''}<th class="num">Qty</th>${rem ? '<th></th>' : ''}</tr></thead><tbody>
+        ${rows.map(v => `<tr><td>${esc(v.p || '—')}</td>${admin ? `<td>${esc(v.teeth || '—')}</td>` : ''}<td class="num">${fmtN(+v.q || 0)}</td>${rem ? `<td>${v.credited ? '<span class="rmt-tag cr">credited</span>' : ''}${v.ticked ? '<span class="rmt-tag tk">marked remade</span>' : ''}${v.charged ? '<span class="rmt-tag ch">charged</span>' : ''}</td>` : ''}</tr>`).join('')}</tbody></table>`
+      : '<div class="text-mut rmt-small">Not invoiced yet.</div>';
+    const items = (rows, rem) => `<ul class="rmt-items">${(rows || []).map(i => `<li>${rem ? (i.r ? '<span class="rmt-tick" title="Marked remade in Pilot">✓</span>' : '<span class="rmt-tick no" title="Not marked remade in Pilot">·</span>') : ''}${esc(i.p || '—')} <span class="text-mut">×${fmtN(+i.q || 0)}</span>${rem && i.rr ? ` <span class="rmk-sub">— ${esc(i.rr)}</span>` : ''}</li>`).join('') || '<li class="text-mut">—</li>'}</ul>`;
+    const R = L.remake || {}, O = L.original;
+    return `<div class="rmt-cmp"><div class="rmt-side"><div class="rmt-sh">This remake <span>entered ${esc(rmtDay(R.entered) || '—')}${R.round > 1 ? ' · remake #' + fmtN(R.round) : ''}</span></div>
+        <div class="rmt-small text-mut">In Pilot (✓ = marked remade):</div>${items(R.items, true)}${inv(R.invoice, true)}</div>
+      <div class="rmt-side"><div class="rmt-sh">Original case ${O && O.key && admin && masked ? pcaseCell(O.key) : ''} <span>${O ? `entered ${esc(rmtDay(O.entered) || '—')}${O.shipped ? ' · shipped ' + esc(rmtDay(O.shipped)) : ''}` : ''}</span></div>
+        ${O ? `<div class="rmt-small text-mut">In Pilot:</div>${items(O.items, false)}${inv(O.invoice, false)}` : '<div class="text-mut rmt-small">Pilot doesn’t link this remake to an original case.</div>'}</div></div>`;
+  };
+  const itemHTML = x => {
+    const mine = !!x.mine, canDel = mine || admin, ed = st.edit === x.id;
+    const head = `<div class="rmt-nh"><b>${esc(x.by || 'Someone')}</b> <span>${esc(rmtWhen(x.at))}${x.edited ? ' · edited' : ''}</span>
+      ${!ed && (mine || canDel) ? `<span class="rmt-na">${mine && x.kind === 'note' ? `<button type="button" class="btn-text" data-ed="${x.id}">Edit</button>` : ''}${canDel ? (st.del === x.id
+        ? `<span class="rmt-conf">Remove it? <button type="button" class="btn-text danger" data-delok="${x.id}">Remove</button><button type="button" class="btn-text" data-delno="1">Keep</button></span>`
+        : `<button type="button" class="btn-text" data-del="${x.id}">Remove</button>`) : ''}</span>` : ''}</div>`;
+    let body;
+    if (x.kind === 'note') body = ed ? `<textarea class="rmt-ta" id="rmtEdit" rows="3" maxlength="4000">${esc(st.editText)}</textarea><div class="rmt-acts"><button type="button" class="btn-primary" data-edsave="${x.id}">Save</button><button type="button" class="btn-text" data-edno="1">Cancel</button></div>`
+      : `<div class="rmt-nt">${esc(x.body || '')}</div>`;
+    else if (x.kind === 'link') body = `<a class="rmt-link" href="${esc(RMT_DRIVE_RE.test(x.url || '') ? x.url : '#')}" target="_blank" rel="noopener noreferrer">🔗 ${esc(x.body || 'Google Drive file')}</a>`;
+    else { const u = urls.get(x.path);
+      body = `${u ? `<button type="button" class="rmt-ph" data-ph="${esc(x.path)}" title="See it full size"><img src="${esc(u)}" alt="Remake photo"></button>` : u === '' ? '<div class="text-mut rmt-small">The photo couldn’t be loaded.</div>' : '<div class="rmt-ph loading">Loading photo…</div>'}${x.body ? `<div class="rmt-cap">${esc(x.body)}</div>` : ''}`; }
+    return `<div class="rmt-item k-${x.kind}">${head}${body}</div>`;
+  };
+  const paint = () => {
+    if (!ov.isConnected) return;
+    const keepDraft = ov.querySelector('#rmtNote'); if (keepDraft) st.draft = keepDraft.value;
+    const keepEdit = ov.querySelector('#rmtEdit'); if (keepEdit) st.editText = keepEdit.value;
+    const ku = ov.querySelector('#rmtUrl'), kl = ov.querySelector('#rmtLabel'); if (ku) st.url = ku.value; if (kl) st.label = kl.value;
+    const c = st.c, items = (c && c.items) || [], P = pu(), U = c && c.units != null ? +c.units : null, sv = c ? rmtStCls(c.status) : '';
+    ov.innerHTML = `<div class="iss-box rmt-box" role="dialog" aria-modal="true" aria-labelledby="rmtT">
+      <div class="iss-head"><div><div class="iss-name" id="rmtT">Remade case ${admin && masked ? pcaseCell(k) : ''}</div>
+        <div class="iss-sub">${esc([ctx.name, ctx.practice].filter(Boolean).join(' · ') || 'Doctor not known')}${ctx.day ? ' · entered ' + esc(rmtDay(ctx.day)) : ''}${ctx.product ? ' · ' + esc(ctx.product) : ''}</div></div>
+        <button type="button" class="iss-x" id="rmtX" aria-label="Close">✕</button></div>
+      <div class="rmt-privacy">🔒 No patient information here — no names, and no photo that shows a patient, an Rx or a label. Rx forms, scans and PDFs go in Google Drive: add the link.</div>
+      ${st.err ? `<div class="iss-warn">${esc(st.err)}</div>` : ''}
+      <div class="rmt-sec"><div class="iss-q">What was remade</div>${linesHTML()}</div>
+      <div class="rmt-sec rmt-units"><div class="iss-q">Units remade</div>
+        <div class="rmt-small">${P ? `Pilot’s data counts <b>${fmtN(P)}</b> unit${P === 1 ? '' : 's'}${P >= 2 && U == null ? ' — it doesn’t say which of them were redone' : ''}.` : 'Pilot’s count for this case isn’t in the dates loaded.'}
+          ${U != null ? ` Set to <b>${fmtN(U)}</b>${c.units_by ? ' by ' + esc(c.units_by) : ''}${c.units_at ? ', ' + esc(rmtWhen(c.units_at)) : ''} — every count uses it.` : ''}</div>
+        <div class="rmt-acts"><label for="rmtU">Units actually redone</label><input type="number" id="rmtU" class="iss-psearch rmt-num" min="1" ${P ? `max="${P}"` : 'max="99"'} step="1" value="${U != null ? U : ''}" placeholder="${P || ''}">
+          ${P ? `<span class="text-mut">of ${fmtN(P)}</span>` : ''}<button type="button" class="btn-primary" id="rmtUSave" ${c ? '' : 'disabled'}>Save</button>
+          ${U != null ? '<button type="button" class="btn-text" id="rmtUClear">Use Pilot’s count</button>' : ''}</div></div>
+      <div class="rmt-sec"><div class="rmt-stbar"><span class="iss-q" style="margin:0">Follow-up</span>
+        <div class="pill-group"><button type="button" class="pill${sv === 'open' ? ' active' : ''}" data-st="open">Open</button><button type="button" class="pill${sv === 'resolved' ? ' active' : ''}" data-st="resolved">Resolved</button></div>
+        <small class="text-mut">${c && c.status ? `${sv === 'open' ? 'Opened' : 'Resolved'}${c.status_by ? ' by ' + esc(c.status_by) : ''}${c.status_at ? ', ' + esc(rmtWhen(c.status_at)) : ''}` : 'Not started — adding a note opens it.'}</small></div></div>
+      <div class="rmt-sec"><div class="iss-q">Notes, photos and files <span>${items.length ? fmtN(items.length) : ''}</span></div>
+        <div class="rmt-list">${!c ? '<div class="text-mut rmt-small">Loading…</div>' : items.length ? items.map(itemHTML).join('') : '<div class="text-mut rmt-small">Nothing yet.</div>'}</div>
+        <textarea id="rmtNote" class="rmt-ta" rows="3" maxlength="4000" placeholder="What happened, what the doctor said, what was done…">${esc(st.draft)}</textarea>
+        <div class="rmt-acts"><button type="button" class="btn-primary" id="rmtAdd" ${c ? '' : 'disabled'}>Add note</button>
+          ${masked ? `<label class="btn-text rmt-file${c ? '' : ' dis'}">📷 Add photos<input type="file" id="rmtFile" accept="image/*" multiple hidden ${c ? '' : 'disabled'}></label>` : '<span class="text-mut rmt-small">Photos can be added to Pilot’s cases only.</span>'}
+          <button type="button" class="btn-text" id="rmtLinkBtn" ${c ? '' : 'disabled'}>🔗 Add a Google Drive link</button></div>
+        ${st.link ? `<div class="rmt-linkf"><input id="rmtUrl" class="iss-psearch" placeholder="https://drive.google.com/…" value="${esc(st.url)}"><input id="rmtLabel" class="iss-psearch" maxlength="300" placeholder="What it is (e.g. Rx from the doctor)" value="${esc(st.label)}">
+          <button type="button" class="btn-primary" id="rmtLinkAdd">Add link</button><button type="button" class="btn-text" id="rmtLinkNo">Cancel</button></div>` : ''}</div>
+      <div class="iss-foot"><span class="iss-msg${st.msg && st.msg.err ? ' err' : ''}" id="rmtMsg">${st.busy ? esc(st.busy) : st.msg ? esc(st.msg.text) : ''}</span><button type="button" class="btn-text" id="rmtDone">Close</button></div></div>`;
+    bind();
+    if (admin && masked) pcaseFill(ov);
+  };
+  const run = async (busy, fn, ok) => {
+    if (st.busy) return; st.busy = busy; st.msg = null; paint();
+    try { const out = await fn(); st.busy = ''; st.msg = ok ? { text: ok } : null; return out; }
+    catch (e) { st.busy = ''; st.msg = { err: 1, text: errText(e) }; }
+    finally { paint(); }
+  };
+  const after = async c => { if (!c) return; st.c = c; sumFrom(c); await rmtRefresh(); rmtPaintCard(); loadPhotos(); };
+  const bind = () => {
+    const q = id => ov.querySelector('#' + id);
+    q('rmtX').onclick = close; q('rmtDone').onclick = close;
+    q('rmtAdd').onclick = () => { const t = (q('rmtNote').value || '').trim(); if (!t) { st.msg = { err: 1, text: 'Write a note first.' }; paint(); return; }
+      run('Saving…', async () => { await after(await call('remake_note_add', { p_key: k, p_kind: 'note', p_body: t, p_ctx: ctxArg() })); st.draft = ''; const n = ov.querySelector('#rmtNote'); if (n) n.value = ''; }, 'Note added.'); };
+    const f = q('rmtFile'); if (f) f.onchange = async () => {
+      const files = [...(f.files || [])].slice(0, 10); if (!files.length) return;
+      let added = 0, last = null;
+      await run(`Adding ${files.length === 1 ? 'the photo' : files.length + ' photos'}…`, async () => {
+        for (const file of files) {
+          const blob = await rmtPhotoBlob(file);
+          const path = k.slice(1) + '/' + (crypto.randomUUID ? crypto.randomUUID() : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16))) + '.jpg';
+          const up = await db.storage.from('remake-files').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+          if (up.error) throw up.error;
+          try { last = await call('remake_note_add', { p_key: k, p_kind: 'photo', p_path: path, p_ctx: ctxArg() }); added++; }
+          catch (e) { try { await db.storage.from('remake-files').remove([path]); } catch (x) {} throw e; }
+        }
+        await after(last);
+      }, `${files.length === 1 ? 'Photo' : files.length + ' photos'} added.`);
+      if (!added && last == null) { /* the message says why */ }
+    };
+    q('rmtLinkBtn').onclick = () => { st.link = true; paint(); const u = ov.querySelector('#rmtUrl'); if (u) u.focus(); };
+    const ln = q('rmtLinkNo'); if (ln) ln.onclick = () => { st.link = false; st.url = st.label = ''; paint(); };
+    const la = q('rmtLinkAdd'); if (la) la.onclick = () => { const u = (q('rmtUrl').value || '').trim(), lb = (q('rmtLabel').value || '').trim();
+      if (!RMT_DRIVE_RE.test(u)) { st.url = u; st.label = lb; st.msg = { err: 1, text: 'Paste a Google Drive link — it starts with https://drive.google.com or https://docs.google.com.' }; paint(); return; }
+      run('Adding the link…', async () => { await after(await call('remake_note_add', { p_key: k, p_kind: 'link', p_url: u, p_body: lb || null, p_ctx: ctxArg() })); st.link = false; st.url = st.label = ''; }, 'Link added.'); };
+    ov.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { const want = b.dataset.st === (st.c && st.c.status) ? null : b.dataset.st;
+      run('Saving…', async () => after(await call('remake_status_set', { p_key: k, p_status: want, p_ctx: ctxArg() })), want === 'resolved' ? 'Marked resolved.' : want === 'open' ? 'Marked open.' : 'Follow-up cleared.'); });
+    const saveUnits = (n, ok) => run('Saving…', async () => {
+      const c = await call('remake_units_set', { p_key: k, p_units: n, p_of: pu() || null, p_ctx: ctxArg() });
+      if (n == null) RMT.units.delete(k); else RMT.units.set(k, n);
+      st.c = c; sumFrom(c); rmkReapply(); await rmtRefresh(); rmtPaintCard(); }, ok);
+    q('rmtUSave').onclick = () => { const v = String(q('rmtU').value || '').trim(), n = Number(v), P = pu();
+      if (!/^\d+$/.test(v) || n < 1 || n > (P || 99)) { st.msg = { err: 1, text: `Units remade is a whole number from 1 to ${P || 99}.` }; paint(); return; }
+      saveUnits(n, `Units remade set to ${n} — the counts are updated.`); };
+    const uc = q('rmtUClear'); if (uc) uc.onclick = () => saveUnits(null, 'Back to Pilot’s count.');
+    ov.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => { const x = st.c.items.find(i => String(i.id) === b.dataset.ed); st.edit = x ? x.id : null; st.editText = x ? x.body || '' : ''; st.del = null; paint(); const t = ov.querySelector('#rmtEdit'); if (t) t.focus(); });
+    ov.querySelectorAll('[data-edno]').forEach(b => b.onclick = () => { st.edit = null; paint(); });
+    ov.querySelectorAll('[data-edsave]').forEach(b => b.onclick = () => { const t = (ov.querySelector('#rmtEdit').value || '').trim();
+      if (!t) { st.msg = { err: 1, text: 'A note can’t be empty — remove it instead.' }; paint(); return; }
+      run('Saving…', async () => { await after(await call('remake_note_edit', { p_id: Number(b.dataset.edsave), p_body: t })); st.edit = null; }, 'Note changed.'); });
+    ov.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { st.del = Number(b.dataset.del); paint(); });
+    ov.querySelectorAll('[data-delno]').forEach(b => b.onclick = () => { st.del = null; paint(); });
+    ov.querySelectorAll('[data-delok]').forEach(b => b.onclick = () => run('Removing…', async () => {
+      const out = await call('remake_note_delete', { p_id: Number(b.dataset.delok) }); st.del = null;
+      if (out && out.path) { try { await db.storage.from('remake-files').remove([out.path]); } catch (e) {} const u = urls.get(out.path); if (u) { try { URL.revokeObjectURL(u); } catch (e) {} } urls.delete(out.path); }
+      await after(out && out.case); }, 'Removed.'));
+    ov.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => { const u = urls.get(b.dataset.ph); if (!u) return;
+      document.getElementById('rmtLight')?.remove();
+      const lb = document.createElement('div'); lb.id = 'rmtLight'; lb.className = 'rmt-light'; lb.innerHTML = `<img src="${esc(u)}" alt="Remake photo, full size"><button type="button" class="iss-x" aria-label="Close">✕</button>`;
+      lb.addEventListener('click', () => lb.remove()); document.body.appendChild(lb); });
+  };
+  paint();
+  // the case's notes, and what Pilot and the invoices say about it
+  try { st.c = await call('remake_case_get', { p_key: k }); sumFrom(st.c); }
+  catch (e) { st.err = errText(e); if (rmtMissingErr(e)) RMT.missing = true; }
+  paint(); loadPhotos();
+  try { st.L = await call('remake_case_lines', { p_key: k }); } catch (e) { st.L = null; }
+  paint();
+}
 function renderRemakes() {
   const el = document.getElementById('panel-remakes');
   const rows = APP.filtered || [];
@@ -16573,13 +17033,15 @@ function renderRemakes() {
   const kpi = (label, value, sub) => `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub || ''}</div></div>`;
   // keep the calendar on a sensible day when the data or range changes
   const rk = isoDate(lo) + isoDate(hi) + R.remade;
-  if (RMK.rk !== rk) { RMK.rk = rk; const days = [...R.byDay.keys()].sort(); RMK.day = days.length ? days[days.length - 1] : null; RMK.month = (RMK.day || isoDate(hi)).slice(0, 7); RMK.limit = 24; }
+  if (RMK.rk !== rk) { RMK.rk = rk;
+    // DL135: a day still in the data stays chosen (setting a case's units remade changes the counts, not the day)
+    if (!(RMK.day && R.byDay.has(RMK.day))) { const days = [...R.byDay.keys()].sort(); RMK.day = days.length ? days[days.length - 1] : null; RMK.month = (RMK.day || isoDate(hi)).slice(0, 7); RMK.limit = 24; } }
   Object.assign(RMK, { R, S, lo, hi });
   el.innerHTML = `
     <div class="section-header">
       <div>
         <div class="section-title">Remakes</div>
-        <div class="section-sub"><b>Overall &amp; per doctor:</b> remade units ÷ units, one per restoration — on each case marked Remake, the items ticked “Product Remake”, or if none are ticked the case’s primary units (a crown + abutment + model remake = 1). <b>Per product:</b> read exactly as the data marks it — every line marked remade counts toward its own product, ÷ every unit of that product made · only the lab’s remakes count; doctor-side and adjustments are shown, not counted · <b>From Aug 2026, from Pilot:</b> each remake counts the day it was entered, at the items Pilot marks remade, ÷ the units entered — the invoices before that · ${lo ? esc(fmtDateShort(lo)) + ' – ' + esc(fmtDateShort(hi)) : ''} · “All” is the full dataset</div>
+        <div class="section-sub"><b>Overall &amp; per doctor:</b> remade units ÷ units, one per restoration — on each case marked Remake, the items ticked “Product Remake”, or if none are ticked the case’s primary units (a crown + abutment + model remake = 1). Where someone has set a case’s <b>units remade</b> (Remake follow-up), that number counts instead. <b>Per product:</b> read exactly as the data marks it — every line marked remade counts toward its own product, ÷ every unit of that product made · only the lab’s remakes count; doctor-side and adjustments are shown, not counted · <b>From Aug 2026, from Pilot:</b> each remake counts the day it was entered, at the items Pilot marks remade, ÷ the units entered — the invoices before that · ${lo ? esc(fmtDateShort(lo)) + ' – ' + esc(fmtDateShort(hi)) : ''} · “All” is the full dataset</div>
       </div>
       <div class="section-actions"><button class="btn-text" id="rmkXlsx">⬇ Excel report</button></div>
     </div>
@@ -16592,6 +17054,7 @@ function renderRemakes() {
       ${kpi('Top reason', topR ? esc(topR[0]) : '—', topR ? `${fmtN(topR[1].rem)} units · ${rmkPct(spec ? topR[1].rem / spec : 0)} of remakes with a reason` : '')}
     </div>
     ${rmkTypesHTML(rowsX)}
+    ${rmtCardHTML()}
     <div class="card mb20" id="rmkCalCard"></div>
     <div class="card mb20">
       <div class="rmk-viewbar">
@@ -16601,7 +17064,7 @@ function renderRemakes() {
       </div>
       <div id="rmkView"></div>
     </div>`;
-  rmkPaintCal(); rmkPaintView(); rmkTypesBind();
+  rmkPaintCal(); rmkPaintView(); rmkTypesBind(); rmtPaintCard();   // DL135: the follow-up card
   el.querySelectorAll('#rmkViews .pill').forEach(b => b.addEventListener('click', () => { RMK.view = b.dataset.v; el.querySelectorAll('#rmkViews .pill').forEach(x => x.classList.toggle('active', x === b)); rmkPaintView(); }));
   document.getElementById('rmkXlsx').addEventListener('click', ev => xlDownload(() => rmkWorkbook(R, S, lo, hi, { rate, pRate, caseRate }), 'remakes.xlsx', ev.currentTarget));
 }
@@ -16642,15 +17105,16 @@ function rmkPaintCal() {
   const box = document.getElementById('rmkDay'), d = RMK.day && RMK.day.startsWith(mKey) ? R.byDay.get(RMK.day) : null;
   if (!d) { box.innerHTML = '<div class="text-mut rmk-day-empty">No remakes this month.</div>'; return; }
   const cases = [...d.cases.values()].sort((a, b) => b.items.reduce((t, x) => t + x.qty, 0) - a.items.reduce((t, x) => t + x.qty, 0));
-  const dt = new Date(RMK.day + 'T12:00:00'), ids = pcaseOn();   // DL131: case numbers, each opening the case in Pilot (admins)
+  const dt = new Date(RMK.day + 'T12:00:00'), ids = pcaseOn(), fu = rmtOn();   // DL131: case numbers, each opening the case in Pilot (admins); DL135: follow-up
   box.innerHTML = `<div class="rmk-day-head">${dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })} — ${cases.length} remade case${cases.length === 1 ? '' : 's'}, ${fmtN(d.units)} units${ids ? `<span class="pcase-ctl">${pilotLinkCtl()}</span>` : ''}</div>
-    <div class="rmk-wrap"><table class="rmk-tbl rmk-daytbl"><thead><tr>${ids ? '<th>Pilot case #</th>' : ''}<th>Doctor</th><th>Practice</th><th>Product remade</th><th>Reason</th><th class="num">Units</th></tr></thead><tbody>
+    <div class="rmk-wrap"><table class="rmk-tbl rmk-daytbl"><thead><tr>${ids ? '<th>Pilot case #</th>' : ''}<th>Doctor</th><th>Practice</th><th>Product remade</th><th>Reason</th><th class="num">Units</th>${fu ? '<th class="rmt-th">Follow-up</th>' : ''}</tr></thead><tbody>
     ${cases.map(c => c.items.map((it, i) => `<tr>${i === 0 ? `${ids ? `<td rowspan="${c.items.length}">${pcaseCell(c.caseNo)}</td>` : ''}<td rowspan="${c.items.length}"><a href="#" class="rmk-dr" data-dr="${esc(c.drId || '')}">${goldMark(c.drId)}${esc(c.name || '—')}</a> ${quietMark(quietInfo().get(c.drId))}</td>
       <td rowspan="${c.items.length}" class="rmk-sub">${esc(c.practice || '—')}</td>` : ''}<td><b>${esc(it.product)}</b></td><td>${it.reason ? esc(it.reason) : '<span class="text-mut">—</span>'}</td>
-      <td class="num">${fmtN(it.qty)}</td></tr>`).join('')).join('')}
+      <td class="num">${fmtN(it.qty)}</td>${fu && i === 0 ? `<td rowspan="${c.items.length}" class="rmt-td">${rmtCell(c.caseNo, rmtCtxOf(c, RMK.day))}</td>` : ''}</tr>`).join('')).join('')}
     </tbody></table></div>`;
   box.querySelectorAll('.rmk-dr').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if (!a.dataset.dr) return; APP.selectedDoctorId = a.dataset.dr; switchTab('docdetail'); }));
   if (ids) pcaseFill(box);
+  if (fu) rmtFill(box);
 }
 // the pill panel: Doctors (cards) · Products · Product types · Reasons · Trend
 function rmkPaintView() {
