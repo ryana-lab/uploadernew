@@ -273,7 +273,10 @@ async function pullCases(today) {
   let liveOnly = 0;
   for (const c of live.rows) if (c && c.id && c.status === 'Live' && !byId.has(c.id)) { byId.set(c.id, c); liveOnly++; }
   const rows = [...byId.values()].map(caseRow).filter(r => r.case_id);
-  return { rows, recentPages: recent.pages, livePages: live.pages, liveOnly, sinceDay, fieldNames: caseFieldNames(recent.rows.concat(live.rows)) };
+  const raw = recent.rows.concat(live.rows);
+  for (const c of raw) if (c && c.isRemake) { REMAKE_SHAPE.cases++; remakeShape(c, REMAKE_SHAPE.list); }   // DL135: field names only
+  await remakeShapeSample(raw);
+  return { rows, recentPages: recent.pages, livePages: live.pages, liveOnly, sinceDay, fieldNames: caseFieldNames(raw) };
 }
 // Dec 11 (DL129): which of Pilot's fields could say a case is OUTSOURCED — field NAMES and how many of the cases read
 // (entered lately, or in production) have each one filled. Never a value (the one exception: the statuses, which are Pilot's own words).
@@ -292,6 +295,44 @@ function caseFieldNames(cases) {
   }
   const fmt = m => [...m.entries()].map(([k, n]) => `${k} (${n} filled)`).join(', ') || 'none';
   return `on cases: ${fmt(top)}; on their line items: ${fmt(item)}; statuses: ${[...statuses.entries()].map(([k, n]) => k + ' ' + n).join(', ') || '—'}`;
+}
+// Dec 14 (DL135): does Pilot say WHICH TEETH of a line were remade? The field NAMES on remake cases' line items (and
+// inside what they hold — teeth, say), with how many came back filled and how many are true. Never a value; nothing
+// under a patient, customer, doctor, office, note or instruction is even looked at.
+const REMAKE_SHAPE = { list: new Map(), detail: new Map(), cases: 0, detailCases: 0 };
+const REMAKE_SHAPE_SAMPLE = 8;   // recent multi-line remakes read one by one for the check (GET /cases/{id})
+function remakeShape(c, m) {
+  if (!c || typeof c !== 'object') return;
+  const skip = /patient|customer|doctor|office|address|contact|user|employee|note|comment|instruction|name$/i;
+  const add = (name, v) => { const e = m.get(name) || m.set(name, { n: 0, t: 0 }).get(name);
+    if (v != null && v !== '' && !(Array.isArray(v) && !v.length)) e.n++; if (v === true) e.t++; };
+  const walkObj = (o, pre, depth) => { if (!o || typeof o !== 'object' || depth > 4) return;
+    for (const k of Object.keys(o)) { if (skip.test(k)) continue; const name = pre + k, v = o[k]; add(name, v);
+      if (Array.isArray(v)) { for (const x of v.slice(0, 60)) if (x && typeof x === 'object') walkObj(x, name + '[].', depth + 1); }
+      else if (v && typeof v === 'object') walkObj(v, name + '.', depth + 1); } };
+  for (const k of Object.keys(c)) if (/remake|tooth|teeth/i.test(k) && !skip.test(k)) { add(k, c[k]); if (c[k] && typeof c[k] === 'object') walkObj(Array.isArray(c[k]) ? { '[]': c[k] } : c[k], k + '.', 1); }
+  for (const li of (Array.isArray(c.caseLineItems) ? c.caseLineItems : [])) walkObj(li, 'caseLineItems[].', 0);
+}
+function remakeShapeReport() {
+  const fmt = m => [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([k, e]) => `${k} (${e.n}${e.t ? `, ${e.t} true` : ''})`).join(', ') || 'none';
+  return `from ${REMAKE_SHAPE.cases} remake case${REMAKE_SHAPE.cases === 1 ? '' : 's'} in the lists: ${fmt(REMAKE_SHAPE.list)}` +
+         ` || from ${REMAKE_SHAPE.detailCases} read one by one: ${fmt(REMAKE_SHAPE.detail)}`;
+}
+// …and kept in the dashboard's settings (names and counts only), so the answer can be read without opening this log
+async function remakeShapeSave() {
+  if (!token || !REMAKE_SHAPE.cases) return;
+  try {
+    await fetch(`${env.SUPABASE_URL.replace(/\/+$/, '')}/rest/v1/app_settings?on_conflict=key`, {
+      method: 'POST', headers: { apikey: env.SUPABASE_KEY, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify([{ key: 'pilot_remake_fields', value: JSON.stringify({ at: new Date().toISOString(), report: remakeShapeReport() }) }]) });
+  } catch (e) { /* optional */ }
+}
+async function remakeShapeSample(raw) {
+  const pick = (raw || []).filter(c => c && c.isRemake && Array.isArray(c.caseLineItems) && c.caseLineItems.length >= 2).slice(0, REMAKE_SHAPE_SAMPLE);
+  for (const c of pick) {
+    try { const d = await http(`${PILOT}/cases/${encodeURIComponent(str(c.id))}`, { headers: pilotHeaders() }, 'reading a remake (field check)');
+          REMAKE_SHAPE.detailCases++; remakeShape(d, REMAKE_SHAPE.detail); } catch (e) { /* counts only — a miss is fine */ }
+  }
 }
 // counts only: how often each field came back filled (no values are ever printed)
 function caseFieldReport(rows) {
@@ -439,6 +480,7 @@ async function main() {
         const pc = await pullCases(days[days.length - 1]);
         log(`Cases (Daily Report): ${pc.rows.length} — entered since ${pc.sinceDay} (${pc.recentPages} pages) plus ${pc.liveOnly} older still in production (${pc.livePages} pages).`);
         log(`  Fields filled: ${caseFieldReport(pc.rows)}.`); log(`  Fields that could mark an outsourced case (names only): ${pc.fieldNames}.`);
+        log(`  Remake line-item fields (names only — which teeth were remade?): ${remakeShapeReport()}.`); await remakeShapeSave();
         status.cases = { fetched: pc.rows.length };
         log(`  Holds: ${pc.rows.filter(r => r.is_on_hold).length} on hold now; ${pc.rows.filter(r => r.put_on_hold_at).length} with a hold date, ${pc.rows.filter(r => r.put_off_hold_at).length} with an off-hold date.`);
         if (HOLD_EVENTS_ON) { const he = await pullHoldEvents(pc.sinceDay + 'T05:00:00Z');
@@ -503,6 +545,7 @@ async function loadCases(lastDay) {
       const pc = await pullCases(lastDay);
       log(`Cases (Daily Report): ${pc.rows.length} read — entered since ${pc.sinceDay} (${pc.recentPages} pages) plus ${pc.liveOnly} older still in production.`);
       log(`  Fields filled: ${caseFieldReport(pc.rows)}.`); log(`  Fields that could mark an outsourced case (names only): ${pc.fieldNames}.`);
+        log(`  Remake line-item fields (names only — which teeth were remade?): ${remakeShapeReport()}.`); await remakeShapeSave();
       const orig = await findOriginals(pc.rows, lastDay);
       if (orig.asked) log(`  Remakes: looked up ${orig.asked} original case${orig.asked === 1 ? '' : 's'} — ${orig.found} with a ship date${orig.failed ? `, ${orig.failed} could not be read` : ''}.`);
       let ins = 0, upd = 0;
