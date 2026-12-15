@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.15-DL142</title>
+<title>Lab Sales Dashboard v2026.12.15-DL143</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2187,13 +2187,16 @@ html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { o
 .mail-tpl { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 5px 4px 5px 11px; cursor: pointer; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mail-tplc.on .mail-tpl { color: var(--accent-ink); }
 .mail-tplx { font: inherit; font-size: 11px; color: var(--mut); background: none; border: 0; padding: 5px 9px 5px 5px; cursor: pointer; }
-.mail-tplx:hover, .mail-tplx:focus-visible { color: #b3402f; } .mail-tpl:focus-visible, .mail-tplx:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mail-tplx:hover, .mail-tplx:focus-visible { color: #b3402f; } .mail-tpl:focus-visible, .mail-tplx:focus-visible { outline: none; }
+.mail-tplc:has(.mail-tpl:focus-visible), .mail-tplc:has(.mail-tplx:focus-visible) { box-shadow: 0 0 0 2px var(--accent); }
 .mail-tplc.del { padding: 3px 4px 3px 11px; gap: 4px; border-color: #b3402f; background: rgba(179,64,47,.06); color: var(--ink); }
 .mail-tplc.del .mail-tpldel { color: #b3402f; font-weight: 700; }
 .mail-tplnone { font-size: 12.5px; color: var(--mut); }
 /* DL135: the composer — what we know about the doctor, and attachments */
 .mail-ins { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255,214,102,.13); border: 1px solid rgba(214,160,20,.28); }
-.mail-ins-h { display: flex; align-items: center; gap: 8px; font-size: 13px; } .mail-ins-h .btn-text { margin-left: auto; font-size: 12px; }
+.mail-ins-h { display: flex; align-items: center; gap: 8px; font-size: 13px; flex-wrap: wrap; } .mail-ins-h .btn-text { font-size: 12px; } .mail-ins-h > b { margin-right: auto; }
+.mail-sugask { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--ink); padding: 2px 4px 2px 10px; border: 1px solid rgba(214,160,20,.55); border-radius: 999px; background: var(--card); }
+.mail-sugask .mail-sugyes { font-weight: 700; color: var(--accent-ink); }
 .mail-ins ul { list-style: none; margin: 6px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
 .mail-ins li { display: grid; grid-template-columns: 20px 1fr auto; gap: 6px; align-items: start; font-size: 12.5px; line-height: 1.4; color: var(--dim); }
 .mail-ins-ic { text-align: center; } .mail-ins-add { white-space: nowrap; }
@@ -3257,7 +3260,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL142 · 2026-12-15';
+const BUILD_ID = 'DL143 · 2026-12-15';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7702,7 +7705,11 @@ async function mailCompose(o) {
         : `<input id="mailQ" class="iss-psearch" placeholder="Search a doctor, practice or city…" value="${esc(q)}" autocomplete="off">
            <div class="mail-hits">${hits.map(d => `<button type="button" class="mail-hit" data-id="${esc(d.id)}">${goldMark(d.id)}<b>${esc(d.name)}</b> <span>${esc([d.practice, d.state].filter(Boolean).join(' · '))}${d.email ? '' : ' · no email on file'}</span></button>`).join('')}</div>`}</div>
       ${(() => { if (!D) return ''; if (insFor !== D.id) { insFor = D.id; ins = mailInsights(D.id); } if (!ins.length) return '';
-        return `<div class="mail-ins"><div class="mail-ins-h"><b>💡 What we know about ${esc(D.name)}</b><button type="button" class="btn-text" id="mailInsT" aria-expanded="${st.insOpen}">${st.insOpen ? 'Hide' : 'Show'}</button></div>
+        // DL143: ✨ Suggested email here too — a draft already written is replaced only when asked
+        const sug = reply ? '' : st.sugAsk
+          ? `<span class="mail-sugask" role="group" aria-label="Replace your draft">Replace your subject and message? <button type="button" class="btn-text mail-sugyes" id="mailSugYes">Replace</button><button type="button" class="btn-text" id="mailSugNo">Keep mine</button></span>`
+          : `<button type="button" class="ins-sug" id="mailSug" title="An email written from their status and what we know — fills in the subject and message">✨ Suggested email</button>`;
+        return `<div class="mail-ins"><div class="mail-ins-h"><b>💡 What we know about ${esc(D.name)}</b>${sug}<button type="button" class="btn-text" id="mailInsT" aria-expanded="${st.insOpen}">${st.insOpen ? 'Hide' : 'Show'}</button></div>
           ${st.insOpen ? `<ul>${ins.map((x, i) => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span class="mail-ins-t">${esc(x.text)}</span>${x.say ? `<button type="button" class="d10-sm mail-ins-add" data-ins="${i}" title="${esc('Adds: “' + x.say + '”')}">＋ Add to email</button>` : ''}</li>`).join('')}</ul>
           <div class="mail-note">Only from ${esc(D.name)}’s own cases (remakes counted as on the Remakes tab). “Add to email” puts a sentence where your cursor is — edit it to sound like you.</div>` : ''}</div>`; })()}
       <div class="mail-f"><label for="mailTo">Email address</label><input id="mailTo" class="iss-psearch" value="${esc(st.to)}" placeholder="name@practice.com" ${reply ? 'readonly' : ''}></div>
@@ -7771,6 +7778,15 @@ async function mailCompose(o) {
       paint({ text: 'Template “' + data.name + '” saved.' + (swapped ? ` ${D.name}’s name is now a fill-in, so it fills in for whoever you email next.` : '')
         + (insT ? ' What we know about them became {insights} — each doctor gets their own.' : '') }); };
     const it = ov.querySelector('#mailInsT'); if (it) it.onclick = () => { keep(); st.insOpen = !st.insOpen; paint(); };
+    // DL143: ✨ Suggested email in the composer (as on Doctor Detail)
+    const sugApply = () => { const S = D && D.id ? mailSuggest(D.id) : null; st.sugAsk = false;
+      if (!S) return paint({ err: 1, text: 'No suggestion for this doctor.' });
+      st.subject = S.subject; st.body = S.body; st.note = S.note; st.insBlock = S.insBlock; st.sugBody = S.body; st.tpl = null; paint(); };
+    const sgb = ov.querySelector('#mailSug'); if (sgb) sgb.onclick = () => { keep();
+      const drafted = (st.subject.trim() || st.body.trim()) && st.body.trim() !== String(st.sugBody || '').trim();
+      if (drafted) { st.sugAsk = true; paint(); const y = ov.querySelector('#mailSugYes'); if (y) y.focus(); } else sugApply(); };
+    const sgy = ov.querySelector('#mailSugYes'); if (sgy) sgy.onclick = () => { keep(); sugApply(); };
+    const sgn = ov.querySelector('#mailSugNo'); if (sgn) sgn.onclick = () => { keep(); st.sugAsk = false; paint(); };
     ov.querySelectorAll('[data-ins]').forEach(b => b.onclick = () => { const x = ins[+b.dataset.ins]; if (!x || !x.say) return; keep();
       const ta = ov.querySelector('#mailBody'), pos = ta && document.activeElement === ta ? ta.selectionStart : null, t = st.body;
       if (!t.trim()) { const last = D ? String(D.name || '').replace(/^\s*dr\.?\s+/i, '').trim().split(/\s+/).pop() : ''; st.body = `Hi Dr. ${last},\n\n${x.say}\n\n`; }
