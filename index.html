@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.14-DL139</title>
+<title>Lab Sales Dashboard v2026.12.14-DL140</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2200,6 +2200,7 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabs
 .mkc-more { margin-top: 8px; font-size: 12px; }
 .mkc-kpis .kpi-value small { font-size: 13px; color: var(--mut); font-weight: 600; }
 .mkc-dd-add { max-width: 210px; font-size: 12px; padding: 2px 6px; }
+.mkc-sv { margin: 6px 0 10px; } .sv-day-head .mkc-sv-day { margin-left: 10px; vertical-align: middle; max-width: 300px; font-size: 12.5px; font-weight: 600; }   /* DL140 */
 @media (max-width: 640px) { .mkc-dates { grid-template-columns: 1fr; } .mkc-card-k { grid-template-columns: 1fr 1fr; } }
 /* DL138: marketing material */
 .mail-mkt { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; margin-top: 8px; font-size: 12.5px; }
@@ -3212,7 +3213,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL139 · 2026-12-14';
+const BUILD_ID = 'DL140 · 2026-12-14';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7663,6 +7664,7 @@ async function mkcLoad(force) {
 }
 function mkcRerender() {
   const p = document.getElementById('panel-marketing'); if (p && p.classList.contains('active')) renderMarketing();
+  const sv = document.getElementById('panel-svdetail'); if (sv && sv.classList.contains('active') && document.getElementById('svDayList') && typeof svDrawDetail === 'function') svDrawDetail();   // DL140
   const dd = document.getElementById('ddMkt'); if (dd && APP.selectedDoctorId) dd.innerHTML = mkcDDInner(APP.selectedDoctorId);
 }
 
@@ -7812,6 +7814,7 @@ function mkcDelta(now, before) {
   const p = (now - before) / Math.abs(before), cls = p > 0.05 ? 'up' : p < -0.05 ? 'down' : 'flat';
   return `<span class="chg ${cls}">${p > 0.005 ? '▲' : p < -0.005 ? '▼' : ''} ${Math.abs(Math.round(p * 100))}%</span>`;
 }
+const mkcSrcTxt = m => m.kind === 'doctor' ? 'tagged' : /^salesly:/.test(m.source || '') ? 'Sales Visit Detail' : (m.source || 'list');   // DL140
 const mkcPl = (n, w, ws) => fmtN(n) + ' ' + (n === 1 ? w : (ws || w + 's'));
 const mkcBadge = a => a.r.st === 'prospect' ? '<span class="mkc-st pro">Prospect</span>' : a.r.st === 'unclear' ? '<span class="mkc-st unc">Choose a practice</span>'
   : a.isNew ? '<span class="mkc-st new">New</span>' : a.back ? '<span class="mkc-st back">Returning</span>' : a.active ? '<span class="mkc-st act">Sent a case</span>' : '<span class="mkc-st none">No case yet</span>';
@@ -7903,7 +7906,7 @@ function mkcDetail(el, c, head) {
           <td>${up && a.ids.length ? '<span class="text-mut">not started</span>' : mkcBadge(a)}</td>
           <td>${a.last ? esc(fmtDateShort(a.last)) : '<span class="text-mut">—</span>'}</td>
           <td class="num">${a.ids.length ? (a.con == null && a.em == null ? '…' : `${fmtN((a.con || 0) + (a.em || 0))}`) : '<span class="text-mut">—</span>'}</td>
-          <td><span class="text-mut">${esc(a.m.kind === 'doctor' ? 'tagged' : (a.m.source || 'list'))}${a.m.added_by_name ? ' · ' + esc(a.m.added_by_name) : ''}</span></td>
+          <td><span class="text-mut">${esc(mkcSrcTxt(a.m))}${a.m.added_by_name ? ' · ' + esc(a.m.added_by_name) : ''}</span></td>
           <td>${MKTC.conf === 'm' + a.m.id ? `<button type="button" class="d10-sm mkc-del" data-mkc-rmok="${a.m.id}">Remove?</button>` : `<button type="button" class="d10-sm" data-mkc-rm="${a.m.id}" aria-label="${esc('Remove ' + accName(a))}">✕</button>`}</td></tr>`).join('')}
         </tbody></table></div>${acc.length > 400 ? `<div class="text-mut mkc-more">Showing 400 of ${fmtN(acc.length)} — search to find the rest, or export the CSV.</div>` : ''}`
       : `<div class="empty-state">${T.n ? 'Nothing in this view.' : 'No accounts yet — search above to tag doctors or practices, or upload a list.'}</div>`}
@@ -7921,7 +7924,7 @@ function mkcDetail(el, c, head) {
     Account: accName(a), Details: accSub(a), 'Matched to': a.r.st === 'prospect' ? 'Not a client yet' : a.r.st === 'unclear' ? 'To choose' : (a.r.st === 'practice' ? 'Practice: ' : 'Doctor: ') + (a.r.name || ''),
     Doctors: a.ids.map(id => (docDir().get(id) || {}).name || id).join('; '), 'Since the start': a.r.st === 'prospect' ? 'Prospect' : a.isNew ? 'New' : a.back ? 'Returning' : a.active ? 'Sent a case' : a.ids.length ? 'No case yet' : '',
     'Revenue before': Math.round(a.revP), 'Revenue since start': Math.round(a.rev), 'Cases before': a.casesP, 'Cases since start': a.cases,
-    'Last case': a.last ? isoDate(a.last) : '', 'Outreach since start': (a.con || 0) + (a.em || 0), Added: a.m.kind === 'doctor' ? 'tagged' : (a.m.source || 'list'), 'Added by': a.m.added_by_name || '' })));
+    'Last case': a.last ? isoDate(a.last) : '', 'Outreach since start': (a.con || 0) + (a.em || 0), Added: mkcSrcTxt(a.m), 'Added by': a.m.added_by_name || '' })));
   el.querySelectorAll('[data-mkf]').forEach(b => b.onclick = () => { MKTC.f = b.dataset.mkf; renderMarketing(); });
   const q = $('#mkcQ'); q.oninput = () => { MKTC.q = q.value; const pos = q.selectionStart; renderMarketing(); const n = document.getElementById('mkcQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
   const aq = $('#mkcAddQ'); aq.oninput = () => { MKTC.addQ = aq.value; mkcHits(c); }; if (MKTC.addQ) mkcHits(c);
@@ -7966,7 +7969,7 @@ async function mkcAddDoctor(cid, id) {
 }
 
 // ── a campaign: new, or change it ──
-function mkcEdit(c) {
+function mkcEdit(c, onSaved) {   // DL140: onSaved(campaign) — e.g. tag what the new campaign was made for
   document.getElementById('mkcModal')?.remove();
   const ov = document.createElement('div'); ov.id = 'mkcModal'; ov.className = 'iss-ov';
   const prevFocus = document.activeElement;
@@ -7997,8 +8000,9 @@ function mkcEdit(c) {
     say('Saving…');
     const db = pgClient(), r = c ? await db.from('mkt_campaigns').update(row).eq('id', c.id).select('*').single() : await db.from('mkt_campaigns').insert(row).select('*').single();
     if (r.error) return say(/duplicate|23505/.test(r.error.message + (r.error.code || '')) ? 'There’s already a campaign with that name.' : 'Couldn’t save it: ' + r.error.message, 1);
-    if (c) Object.assign(c, r.data); else { MKTC.camps.unshift(r.data); MKTC.sel = r.data.id; MKTC.f = 'all'; MKTC.q = ''; }
-    MKTC.ver++; close(); toast(c ? 'Campaign saved' : 'Campaign created — now add its accounts'); mkcRerender();
+    if (c) Object.assign(c, r.data); else { MKTC.camps.unshift(r.data); if (!onSaved) { MKTC.sel = r.data.id; MKTC.f = 'all'; MKTC.q = ''; } }
+    MKTC.ver++; close(); toast(c ? 'Campaign saved' : onSaved ? 'Campaign created' : 'Campaign created — now add its accounts');
+    if (onSaved && !c) { try { await onSaved(r.data); } catch (e) {} } mkcRerender();
   };
   ov.querySelector('#mkcName').focus();
 }
@@ -8107,11 +8111,78 @@ document.addEventListener('click', async ev => {
   MKTC.members = MKTC.members.filter(m => m.id !== mid); MKTC.ver++; toast('Taken off the campaign'); mkcRerender();
 });
 document.addEventListener('change', async ev => {
-  const s = ev.target; if (!s || !s.matches || !s.matches('.mkc-dd-add')) return;
+  const s = ev.target; if (!s || !s.matches || !s.matches('.mkc-dd-add') || s.matches('.mkc-sv-add')) return;
   const cid = +s.value, id = s.dataset.mkcTag; if (!cid || !id) return; s.disabled = true;
   const r = await mkcAddDoctor(cid, id), c = MKTC.camps.find(x => x.id === cid);
   if (r.err) { s.disabled = false; s.value = ''; return toast('Couldn’t add them: ' + r.err, 'err'); }
   toast(r.dup ? 'Already on the campaign' : 'Added to ' + (c ? c.name : 'the campaign')); mkcRerender();
+});
+
+/* ── DL140 (Dec 14): Sales Visit Detail — "the ability to tag to marketing campaigns in the sales visit dashboard … when the
+   user goes into the sales visit detail". The office picked under a day: its campaigns as chips and ＋ Add to campaign; the
+   day itself: every office visited that day to a campaign at once (a show, a conference). An office goes on as a list row with
+   its Salesly details (name, address, city, state, ZIP, email, phone, its doctor when Salesly names one) and source
+   "salesly:<office id>" — matched to the lab's clients like any list row, so offices with no lab cases yet are prospects
+   that are picked up by themselves once they send one. ── */
+const mkcSvSrc = o => 'salesly:' + o.id;
+function mkcOfficeRow(cid, o) {
+  const drs = String(o.drs || '').split(/\s*(?:[;,/&\n]|\band\b)\s*/i).map(x => x.trim()).filter(Boolean);
+  return { campaign_id: cid, kind: 'row', practice_name: mkcClip(o.name, 200) || 'Unnamed office', doctor_name: drs.length === 1 ? mkcClip(drs[0], 200) : null,
+    address: mkcClip(o.addr, 200), city: mkcClip(o.city, 100), state: mkcClip(o.state, 40), zip: mkcClip(o.zip, 20),
+    email: mkcClip(String(o.email || '').toLowerCase(), 200), phone: mkcClip(o.phone, 40), source: mkcSvSrc(o) };
+}
+// the campaigns an office is on: added from here (removable), or through its practice or its doctors
+function mkcOfficeCamps(o) {
+  const res = mkcResolved(), key = kaPracKey(o.name, o.city), src = mkcSvSrc(o), out = new Map();
+  const lab = new Set((o._docs || []).map(d => svDoctorId(d.dr, o.state)).filter(Boolean));
+  MKTC.members.forEach(m => {
+    let hit = false, direct = null;
+    if (m.source === src) { hit = true; direct = m.id; }
+    else if (m.kind === 'row' && (kaPracKey(m.practice_name, m.city) === key || (m.match_practice && kaPracKey(m.match_practice, m.match_city) === key))) hit = true;
+    else { const r = res.get(m.id); if (r && r.ids.some(id => lab.has(id))) hit = true; }
+    if (!hit) return; const x = out.get(m.campaign_id) || {}; if (direct) x.direct = direct; out.set(m.campaign_id, x);
+  });
+  return out;
+}
+function mkcSvOfficeHTML(o) {
+  if (secViewOnly()) return '';
+  if (!MKTC.loaded) { if (!MKTC.loading && !MKTC.err) mkcLoad().then(mkcRerender); return MKTC.err ? '' : '<div class="iss-dd mkc-sv"><span>📣 Campaigns: loading…</span></div>'; }
+  if (MKTC.missing) return '';
+  const inC = mkcOfficeCamps(o), camps = MKTC.camps.filter(c => !c.archived), mine = camps.filter(c => inC.has(c.id)), others = camps.filter(c => !inC.has(c.id));
+  return `<div class="iss-dd mkc-sv"><span>📣 Campaigns:</span>${mine.length ? mine.map(c => { const x = inC.get(c.id);
+      return `<span class="mkc-chip" style="${mkcChipStyle(c)}"><button type="button" class="mkc-chip-go" data-mkc-open="${c.id}" title="${esc('Open ' + c.name + ' on the Marketing tab')}">${esc(c.name)}</button>${x.direct
+        ? (MKTC.conf === 'dd' + x.direct ? `<button type="button" class="mkc-chip-x ok" data-mkc-untagok="${x.direct}">Take off?</button>` : `<button type="button" class="mkc-chip-x" data-mkc-untag="${x.direct}" aria-label="${esc('Take this office off ' + c.name)}">✕</button>`)
+        : '<small title="On the campaign through its practice or its doctors">via practice</small>'}</span>`; }).join('') : '<span>none</span>'}
+    <select class="gf-select mkc-dd-add mkc-sv-add" data-oid="${esc(o.id)}" aria-label="Add this office to a campaign"><option value="">＋ Add to campaign…</option>${others.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}<option value="new">＋ New campaign…</option></select></div>`;
+}
+// the day: every office visited, to one campaign
+function mkcSvDayHTML(visits) {
+  if (secViewOnly() || !MKTC.loaded || MKTC.missing || !visits.length) return '';
+  const n = new Set(visits.map(v => v.o.id)).size, camps = MKTC.camps.filter(c => !c.archived);
+  return `<select class="gf-select mkc-sv-day" aria-label="Add every office visited this day to a campaign"><option value="">📣 Add all ${fmtN(n)} office${n === 1 ? '' : 's'} to a campaign…</option>${camps.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}<option value="new">＋ New campaign…</option></select>`;
+}
+async function mkcAddOffices(c, offices) {
+  const have = new Set(MKTC.members.filter(m => m.campaign_id === c.id).map(m => m.source)), add = offices.filter(o => !have.has(mkcSvSrc(o)));
+  if (!add.length) { toast(offices.length === 1 ? 'Already on ' + c.name : 'They’re all on ' + c.name + ' already'); return; }
+  let done = 0;
+  for (let i = 0; i < add.length; i += 500) {
+    const { data, error } = await pgClient().from('mkt_campaign_members').insert(add.slice(i, i + 500).map(o => mkcOfficeRow(c.id, o))).select('*');
+    if (error) { if (done) { MKTC.ver++; mkcRerender(); } toast('Couldn’t add them: ' + error.message, 'err'); return; }
+    MKTC.members.push(...(data || [])); done += (data || []).length;
+  }
+  MKTC.ver++; mkcRerender();
+  toast(offices.length === 1 ? 'Added to ' + c.name : `Added ${fmtN(done)} office${done === 1 ? '' : 's'} to ${c.name}${offices.length > done ? ` (${fmtN(offices.length - done)} already on it)` : ''}`);
+}
+document.addEventListener('change', ev => {
+  const s = ev.target; if (!s || !s.matches || !s.matches('.mkc-sv-add, .mkc-sv-day')) return;
+  const v = s.value; s.value = ''; if (!v) return;
+  const ctx = SV._ctx; if (!ctx) return;
+  const offices = s.matches('.mkc-sv-day')
+    ? [...new Map(ctx.mine.filter(x => x.date === SV.day).map(x => [x.o.id, x.o])).values()]
+    : [(SV.offices.find(x => String(x.id) === String(s.dataset.oid)) || (ctx.mine.find(x => String(x.o.id) === String(s.dataset.oid)) || {}).o)].filter(Boolean);
+  if (!offices.length) return;
+  if (v === 'new') return mkcEdit(null, c => mkcAddOffices(c, offices));
+  const c = MKTC.camps.find(x => x.id === +v); if (c) mkcAddOffices(c, offices);
 });
 
 // ── the Inbox tab ──
@@ -13217,7 +13288,7 @@ function svDrawDay(mine, closedList, all) {
   const both = groups.length && closes.length;
   host.innerHTML = `<div class="sv-day-head">${esc(svDay(SV.day, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))}
       ${visits.length ? `<span class="text-mut">· ${visits.length} visit${visits.length === 1 ? '' : 's'} · ${byOffice.size} office${byOffice.size === 1 ? '' : 's'}</span>` : ''}
-      ${closes.length ? `<span class="sv-cl-text">· ★ ${closes.length} closed</span>` : ''}</div>` +
+      ${closes.length ? `<span class="sv-cl-text">· ★ ${closes.length} closed</span>` : ''}${mkcSvDayHTML(visits)}</div>` +
     (groups.length ? (both ? '<div class="sv-group-label">Visits</div>' : '') +
       `<div class="sv-tiles">${groups.map(vs => svOfficeTile(vs[0].o, vs, all, vs[0].o.id === SV.dayOffice)).join('')}</div>` : '') +
     (closes.length ? `<div class="sv-group-label">★ Closed this day · ${svUSD(closes.reduce((t, o) => t + o._life, 0))} lifetime</div>
@@ -13336,6 +13407,7 @@ function svOfficeCard(o, dayVisits, all) {
     ${dayVisits.map(v => `<div class="sv-visit"><i style="background:${(SV_OUTCOME[v.color] || {}).c || '#c5d3d8'}"></i>
         <b>${esc((SV_OUTCOME[v.color] || {}).label || 'Visit')}</b>${all || v.rep ? ' · ' + esc(v.rep || (SV.repInfo.get(v.key) || {}).name || '') : ''}
         ${v.note ? `<span class="sv-vnote">“${esc(v.note)}”</span>` : ''}</div>`).join('')}
+    ${mkcSvOfficeHTML(o)}
     ${!o._docs.length && !o.closed_at ? '<div class="sv-t-none" style="margin:6px 0 10px">No lab cases yet — revenue and doctors appear once the lab invoices this office.</div>' : `<div class="sv-money">
       <div><div class="sv-fl">Last 90 days</div><div class="sv-mv">${o._docs.length ? svUSD(o._rev90) : '—'}</div></div>
       <div><div class="sv-fl">Lifetime</div><div class="sv-mv">${o._docs.length ? svUSD(o._life) : '—'}</div></div>
