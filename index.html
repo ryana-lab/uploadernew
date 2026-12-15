@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.15-DL143</title>
+<title>Lab Sales Dashboard v2026.12.15-DL144</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2173,6 +2173,9 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabs
 .crm-side-notes .d10-notes { margin-top: 0; }
 @media (max-width: 760px) { .crm-cols { grid-template-columns: 1fr; gap: 10px; } .crm-side { order: -1; max-height: 34vh; margin-top: 6px; } }
 html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { order: -1; max-height: 34vh; margin-top: 6px; }
+/* DL144: two-step setup — the "add to my authenticator app" link */
+.sec-uri { display: inline-block; font-size: 13px; font-weight: 700; color: var(--accent-ink, #0b6b76); text-decoration: none; padding: 6px 12px; border: 1px solid var(--accent, #0f8b99); border-radius: 999px; }
+.sec-uri:focus-visible { outline: 2px solid var(--accent, #0f8b99); outline-offset: 2px; }
 /* DL142: ✨ Suggested email */
 .ins-h { justify-content: space-between; flex-wrap: wrap; }
 .ins-sug { font: inherit; font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(214,160,20,.55); background: var(--card); color: var(--ink); cursor: pointer; }
@@ -3260,7 +3263,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL143 · 2026-12-15';
+const BUILD_ID = 'DL144 · 2026-12-15';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -20479,7 +20482,7 @@ const secCodeOk = c => /^\d{6}$/.test(String(c || '').replace(/\s+/g, ''));
 function secMfaPrompt(db) {
   return new Promise(resolve => {
     const m = secModal(`<div style="font-size:17px;font-weight:800;margin-bottom:4px">Two-step login</div>
-      <div style="font-size:13px;color:var(--text-muted,#5c7179);margin-bottom:12px">Open your authenticator app (Microsoft or Google Authenticator), find <b>${SEC_ISSUER}</b>, and type the 6-digit code it shows.</div>
+      <div style="font-size:13px;color:var(--text-muted,#5c7179);margin-bottom:12px">Open the authenticator app you set this up in (Apple Passwords, Google or Microsoft Authenticator, or another), find <b>${SEC_ISSUER}</b>, and type the 6-digit code it shows.</div>
       <input id="secCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:10px;border:1px solid var(--line,#c5d3d8);border-radius:10px">
       <div id="secErr" style="color:#c2362f;font-size:12.5px;min-height:16px;margin:6px 0"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-text" id="secCancel">Cancel</button><button class="sb-btn-primary" id="secGo">Verify</button></div>
@@ -20508,15 +20511,16 @@ function secMfaEnroll(db, required) {
     const step = (n, title, body) => `<div style="display:flex;gap:12px;margin:12px 0"><div style="flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent,#0f8b99);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center">${n}</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;margin-bottom:2px">${title}</div><div style="font-size:12.5px;color:var(--text-muted,#5c7179);line-height:1.5">${body}</div></div></div>`;
     const m = secModal(`<div style="font-size:18px;font-weight:800;margin-bottom:4px">${required ? 'One-time setup: two-step login' : 'Set up two-step login'}</div>
       <div style="font-size:13px;color:var(--text-muted,#5c7179);line-height:1.5">${required ? 'The dashboard now asks for a code from your phone after your password. ' : 'After your password, the dashboard will also ask for a code from your phone. '}This takes about 2 minutes.</div>
-      ${step(1, 'Get the app on your phone', 'Install <b>Microsoft Authenticator</b> or <b>Google Authenticator</b> — free in the App Store or Google Play. Already have one? Skip to step 2.')}
-      ${step(2, 'Scan this QR code with the app', 'In the app tap <b>+</b> → <b>Scan a QR code</b> (Microsoft Authenticator: <b>+</b> → <b>Other account</b>), then point your phone at this code.')}
+      ${step(1, 'Pick an authenticator app — any one you like', 'iPhone and Mac have one built in: <b>Passwords</b>. Or use <b>Google Authenticator</b>, <b>Microsoft Authenticator</b>, Authy, 1Password — any app that shows 6-digit codes works, free in the App Store or Google Play. Already have one? Skip to step 2.')}
+      ${step(2, 'Add this QR code to the app', 'In your app, add a new code and scan this QR code. <b>iPhone:</b> just point the Camera at it and tap <b>Add Verification Code in Passwords</b>. Setting up on this same phone? Tap the link under the code instead.')}
       <div id="secQr" style="display:flex;justify-content:center;min-height:180px;align-items:center;color:var(--text-muted,#5c7179);font-size:13px">Preparing…</div>
+      <div id="secUriRow" style="text-align:center;margin:4px 0 2px"></div>
       <div id="secSecret" style="font-family:ui-monospace,monospace;font-size:11.5px;text-align:center;word-break:break-all;white-space:pre-line;color:var(--text-muted,#5c7179);margin:6px 0 4px"></div>
       ${step(3, 'Type the 6-digit code', `The app now shows <b>${SEC_ISSUER}</b> with a 6-digit number (it changes every 30 seconds). Type the one showing and click <b>Turn on</b>.`)}
       <input id="secCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:10px;border:1px solid var(--line,#c5d3d8);border-radius:10px">
       <div id="secErr" style="color:#c2362f;font-size:12.5px;min-height:16px;margin:6px 0"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-text" id="secCancel">${required ? 'Sign out' : 'Cancel'}</button><button class="sb-btn-primary" id="secGo" disabled>Turn on</button></div>
-      <div style="font-size:11.5px;color:var(--text-muted,#5c7179);margin-top:10px;line-height:1.5">From now on: password, then the code from the app. Tip: turn on backup in the app so a new phone doesn’t lock you out.</div>`, 470);
+      <div style="font-size:11.5px;color:var(--text-muted,#5c7179);margin-top:10px;line-height:1.5">From now on: password, then the code from the app. Tip: make sure the app backs up (Apple Passwords: iCloud Keychain) so a new phone doesn’t lock you out.</div>`, 470);
     const err = m.querySelector('#secErr'), go = m.querySelector('#secGo'), inp = m.querySelector('#secCode');
     const cancel = async () => { m.remove(); if (factorId) { try { await db.auth.mfa.unenroll({ factorId }); } catch (e) {} } resolve(false); };
     m.querySelector('#secCancel').onclick = cancel;
@@ -20528,7 +20532,9 @@ function secMfaEnroll(db, required) {
       factorId = data.id;
       const qr = data.totp && data.totp.qr_code;
       m.querySelector('#secQr').innerHTML = qr ? `<img alt="QR code for your authenticator app" style="width:180px;height:180px;background:#fff;padding:6px;border-radius:8px" src="${esc(qr)}">` : 'Use the key below.';
-      m.querySelector('#secSecret').textContent = data.totp && data.totp.secret ? 'Can’t scan? In the app choose “Enter a setup key” and type:\n' + data.totp.secret : '';
+      // DL144: setting up on the phone itself — the otpauth link opens the phone's authenticator app (Passwords, Google, Microsoft…)
+      const uri = data.totp && data.totp.uri; if (uri && /^otpauth:\/\//i.test(uri)) m.querySelector('#secUriRow').innerHTML = `<a class="sec-uri" href="${esc(uri)}">📱 On this phone? Tap to add it to your authenticator app</a>`;
+      m.querySelector('#secSecret').textContent = data.totp && data.totp.secret ? 'Can’t scan? In your app choose to enter a setup key, and type:\n' + data.totp.secret : '';
       go.disabled = false; inp.focus();
     } catch (e) { err.textContent = 'Could not start the setup: ' + (e.message || e) + (/disabled|not enabled/i.test(String(e.message)) ? ' — turn on "TOTP (App Authenticator)" in Supabase → Authentication → Multi-Factor.' : ''); }
     const submit = async () => {
@@ -20681,13 +20687,13 @@ if (document.body) secWatch(); else document.addEventListener('DOMContentLoaded'
 /* two-step login for the signed-in person: a step-by-step guide until it's on (DL94) */
 function secStepsHTML() {
   return `<ol class="sec-steps">
-    <li><b>Get an authenticator app on your phone.</b> Microsoft Authenticator or Google Authenticator — free in the App Store or Google Play. (1Password works too.)</li>
+    <li><b>Pick an authenticator app — any one you like.</b> iPhone and Mac have one built in (<b>Passwords</b>); Google Authenticator, Microsoft Authenticator, Authy and 1Password all work too — free in the App Store or Google Play.</li>
     <li><b>Click “Set up two-step login” below.</b> A QR code appears on this screen.</li>
-    <li><b>Scan the QR code with the app.</b> In the app tap <b>+</b> (Add account) → <b>Scan a QR code</b>, and point your phone at the screen. Can’t scan? Choose <b>Enter a setup key</b> and type the key shown under the QR code.</li>
+    <li><b>Add the QR code to your app.</b> In the app add a new code and scan it (iPhone: point the Camera at it and tap <b>Add Verification Code in Passwords</b>). Setting up on the phone itself? Tap the link under the code. Can’t scan? Choose to enter a setup key and type the key shown under the code.</li>
     <li><b>Type the 6-digit code</b> the app now shows for “${SEC_ISSUER}”, then click <b>Turn on</b>. The code changes every 30 seconds — use the one showing.</li>
     <li><b>Done.</b> From now on: sign in with your password, then open the app and type the code it shows.</li>
   </ol>
-  <div class="sec-tip">Turn on backup in the app (Microsoft Authenticator: Settings → Cloud backup; Google Authenticator: sign in with your Google account) so a new phone doesn’t lock you out. Lost your phone? Ask an admin to reset your two-step login, then set it up again.</div>`;
+  <div class="sec-tip">Make sure the app backs up, so a new phone doesn’t lock you out (Apple Passwords: iCloud Keychain on; Google Authenticator: sign in with your Google account; Microsoft Authenticator: Settings → Cloud backup). Lost your phone? Ask an admin to reset your two-step login, then set it up again.</div>`;
 }
 async function secPaintMfa(el) {
   if (!el) return; const db = PG; if (!db || !db.auth || !db.auth.mfa) { el.innerHTML = ''; return; }
@@ -20717,18 +20723,39 @@ async function secPaintAdmin(el) {
   if (!el) return; const db = PG; if (!db) return;
   const { data: rows, error } = await db.rpc('mfa_status');
   if (error) { el.innerHTML = /mfa_status|schema cache|function/i.test(error.message) ? '<div class="sb-hint">Security controls appear once the security database update is installed.</div>' : ''; return; }
-  const req = SEC.mfaRequired || (SEC.info && SEC.info.mfa_required);
+  // DL144: per person — the everyone switch and the list of people it's required for, read straight from the settings
+  let glob = !!(SEC.mfaRequired || (SEC.info && SEC.info.mfa_required)); const reqIds = new Set();
+  try { const { data: ks, error: ke } = await db.from('app_settings').select('key,value').in('key', ['dashboard_require_mfa', 'mfa_required_ids']);
+    if (!ke && Array.isArray(ks)) { const kv = {}; ks.forEach(x => { kv[x.key] = x.value; }); glob = kv.dashboard_require_mfa === 'true';
+      String(kv.mfa_required_ids || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => reqIds.add(x)); } } catch (e) {}
+  const req = glob, isReq = r => !r.exempt && (glob || reqIds.has(String(r.user_id)));
   const needs = (rows || []).filter(r => r.active && !r.exempt && !r.has_mfa && (r.role === 'admin' || r.role === 'production'));
+  const pending = (rows || []).filter(r => r.active && isReq(r) && !r.has_mfa), nReq = (rows || []).filter(r => r.active && !r.exempt && reqIds.has(String(r.user_id))).length;
+  const names = L => L.map(r => esc(r.name || r.email)).join(', ');
   el.innerHTML = `<div style="margin-top:10px;padding:12px;border:1px solid var(--line,#e0e9ec);border-radius:10px">
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><b>Two-step login for the dashboard</b>
-      <span style="font-size:12px;color:${req ? 'var(--ok,#1f9a55)' : '#9a5b00'}">${req ? 'Required' : 'Not required yet'}</span>
+      <span style="font-size:12px;color:${req || nReq ? 'var(--ok,#1f9a55)' : '#9a5b00'}">${req ? 'Required for everyone' : nReq ? `Required for ${nReq} ${nReq === 1 ? 'person' : 'people'}` : 'Not required yet'}</span>
       <button class="btn-text" id="secReq" style="margin-left:auto">${req ? 'Stop requiring it' : 'Require it for everyone'}</button></div>
-    <div style="font-size:12px;color:var(--text-muted,#5c7179);margin-bottom:6px">${needs.length ? needs.length + ' dashboard login' + (needs.length === 1 ? '' : 's') + ' still need to set it up: ' + needs.map(r => esc(r.name || r.email)).join(', ') + '. If you require it now, each of them gets the setup screen at their next sign-in.' : 'Everyone with dashboard access has set it up.'}</div>
-    <table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="text-align:left;color:var(--text-muted,#5c7179)"><th>Name</th><th>Role</th><th>Two-step</th><th>Last sign-in</th></tr></thead><tbody>
+    <div style="font-size:12px;color:var(--text-muted,#5c7179);margin-bottom:6px">${req
+      ? (needs.length ? needs.length + ' dashboard login' + (needs.length === 1 ? '' : 's') + ' still need to set it up: ' + names(needs) + '. Each of them gets the setup screen at their next sign-in.' : 'Everyone with dashboard access has set it up.')
+      : (pending.length ? pending.length + ' of the people it’s required for still need to set it up: ' + names(pending) + '. Each of them gets the setup screen at their next sign-in.'
+         : (nReq ? 'Everyone it’s required for has set it up. ' : '') + 'Tick <b>Required</b> for each person who must use it, or require it for everyone.' + (needs.length ? ' Not set up yet: ' + names(needs) + '.' : ''))}</div>
+    <table style="width:100%;font-size:12px;border-collapse:collapse"><thead><tr style="text-align:left;color:var(--text-muted,#5c7179)"><th>Name</th><th>Role</th><th>Required</th><th>Two-step</th><th>Last sign-in</th></tr></thead><tbody>
     ${(rows || []).map(r => `<tr style="border-top:1px solid var(--line,#e9f0f2)"><td>${esc(r.name || '')} <span style="color:var(--text-muted,#5c7179)">${esc(r.email || '')}</span></td><td>${esc(r.role || '')}${r.active ? '' : ' (off)'}</td>
+      <td>${r.exempt ? '—' : req ? '<span title="Required for everyone">✓ everyone</span>' : `<input type="checkbox" class="sec-req1" data-uid="${esc(r.user_id)}" aria-label="${esc('Require two-step login for ' + (r.name || r.email || ''))}" ${reqIds.has(String(r.user_id)) ? 'checked' : ''} ${r.active && r.user_id ? '' : 'disabled'}>`}</td>
       <td>${r.exempt ? 'exempt (automation)' : r.has_mfa ? '✓ on' + (r.user_id && (!pgUser || r.user_id !== pgUser.id) ? ` <button class="btn-text sec-reset" data-uid="${esc(r.user_id)}" data-who="${esc(r.name || r.email || '')}" style="font-size:11px;padding:1px 6px" title="Lost phone? Clears their two-step login so they can set it up again at their next sign-in">Reset</button>` : '') : '<span style="color:#9a5b00">not set up</span>'}</td><td>${r.last_sign_in ? esc(new Date(r.last_sign_in).toLocaleDateString()) : '—'}</td></tr>`).join('')}</tbody></table>
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-text" id="secLogBtn">Access log</button></div>
     <div id="secLogBox"></div></div>`;
+  // DL144: tick a person → required for them (the database enforces it at their next sign-in)
+  el.querySelectorAll('.sec-req1').forEach(cb => cb.onchange = async () => {
+    const ids = new Set(reqIds), on = cb.checked, r = (rows || []).find(x => String(x.user_id) === cb.dataset.uid) || {};
+    if (on) ids.add(cb.dataset.uid); else ids.delete(cb.dataset.uid); cb.disabled = true;
+    const { error: e6 } = await db.from('app_settings').upsert({ key: 'mfa_required_ids', value: [...ids].join(',') }, { onConflict: 'key' });
+    if (e6) { cb.checked = !on; cb.disabled = false; toast('Could not change it: ' + e6.message, 'err'); return; }
+    secLog(on ? 'mfa_required' : 'mfa_not_required', { user: r.email || r.name || '' });
+    toast(on ? `Two-step login required for ${r.name || r.email || 'them'}` + (r.has_mfa ? '' : ' — they get the setup screen at their next sign-in') : `Two-step login no longer required for ${r.name || r.email || 'them'}`, 'ok');
+    await secRefresh(db); secPaintAdmin(el);
+  });
   el.querySelector('#secReq').onclick = async () => {
     if (!req && needs.length && !confirm(needs.length + ' dashboard login(s) haven’t set up two-step login yet. They’ll get the setup screen (QR code + phone app) at their next sign-in and can’t see data until they finish it. Require it now?')) return;
     const { error: e2 } = await db.from('app_settings').upsert({ key: 'dashboard_require_mfa', value: req ? 'false' : 'true' }, { onConflict: 'key' });
