@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.14-DL140</title>
+<title>Lab Sales Dashboard v2026.12.15-DL141</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2147,6 +2147,19 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabs
 .mail-sig { font-size: 12px; color: var(--mut); margin-top: 6px; }
 .mail-note { font-size: 12px; color: var(--mut); margin-top: 6px; }
 
+/* DL141: insights on Doctor Detail and the Daily 10 */
+.ins-card { padding: 14px 18px; background: rgba(255,214,102,.10); border: 1px solid rgba(214,160,20,.28); }
+.ins-h { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.ins-list { list-style: none; margin: 8px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ins-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 8px; align-items: start; font-size: 13px; line-height: 1.45; color: var(--dim); }
+.ins-use { font-size: 12px; white-space: nowrap; padding: 0 2px; }
+.ins-foot { font-size: 11.5px; color: var(--mut); margin-top: 4px; }
+.d10-ins { margin: 8px 0 2px; padding: 7px 10px; border-radius: 10px; background: rgba(255,214,102,.11); border: 1px solid rgba(214,160,20,.22); }
+.d10-ins .ins-list { margin: 0; gap: 4px; } .d10-ins .ins-list li { font-size: 12.5px; }
+.d10-ins details summary { cursor: pointer; font-size: 12px; color: var(--mut); margin-top: 4px; } .d10-ins details[open] summary { margin-bottom: 4px; }
+.d10-notes { margin-top: 6px; font-size: 12px; color: var(--dim); display: flex; flex-direction: column; gap: 2px; } .d10-notes:empty { display: none; } .d10-notes small { color: var(--mut); }
+.d10-noterow { display: flex; gap: 6px; align-items: center; } .d10-noterow .d10-noteln { flex: 1; min-width: 0; } .d10-savenote { white-space: nowrap; }
+@media (max-width: 640px) { .ins-list li { grid-template-columns: 20px minmax(0, 1fr); } .ins-list li .ins-use { grid-column: 2; justify-self: start; } }
 /* DL135: the composer — what we know about the doctor, and attachments */
 .mail-ins { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255,214,102,.13); border: 1px solid rgba(214,160,20,.28); }
 .mail-ins-h { display: flex; align-items: center; gap: 8px; font-size: 13px; } .mail-ins-h .btn-text { margin-left: auto; font-size: 12px; }
@@ -3213,7 +3226,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL140 · 2026-12-14';
+const BUILD_ID = 'DL141 · 2026-12-15';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7067,7 +7080,7 @@ function renderDaily10() {
   if (!APP.raw || !APP.raw.length) { el.innerHTML = head('The accounts to reach today') + '<div class="empty-state">Load data first.</div>'; return; }
   if (!DLT.loaded) {
     el.innerHTML = head('The accounts to reach today') + `<div class="empty-state">${DLT.err ? esc(DLT.err) : 'Loading today’s list…'}</div>`; bind();
-    if (!DLT.err && !DLT.loading) Promise.all([dltLoad(), issLoad(), Promise.resolve(lcLoad()).catch(() => {})]).then(() => { if (document.getElementById('panel-daily10').classList.contains('active')) renderDaily10(); });
+    if (!DLT.err && !DLT.loading) Promise.all([dltLoad(), issLoad(), Promise.resolve(lcLoad()).catch(() => {}), Promise.resolve(funLoadMeta()).catch(() => {})]).then(() => { if (document.getElementById('panel-daily10').classList.contains('active')) renderDaily10(); });
     return;
   }
   const items = DLT.items, n = items.length, mine = owner && owner.me === owner.id;
@@ -7103,16 +7116,19 @@ function dltRowHTML(r, i) {
   const subj = encodeURIComponent('Checking in from Vitality Dental Arts');
   const act = r.status === 'todo'
     ? `<div class="d10-outs">${Object.entries(DLT_STATUS).map(([k, s]) => `<button type="button" class="d10-out${s[2] === 'done' ? ' reach' : ''}" data-st="${k}" title="Mark: ${esc(s[0])}">${s[1]} ${esc(s[0] === 'Left voicemail' ? 'Voicemail' : s[0])}</button>`).join('')}</div>
-       <input class="d10-noteln" maxlength="2000" placeholder="Note — what they said (optional)" aria-label="Note for ${esc(r.dr_name || 'this doctor')}">
+       <div class="d10-noterow"><input class="d10-noteln" maxlength="2000" placeholder="Note — what they said (optional)" aria-label="Note for ${esc(r.dr_name || 'this doctor')}"><button type="button" class="d10-sm d10-savenote" data-note="1" title="Save it on their notes now, without marking the call">📝 Save note</button></div>
        <div class="d10-row2"><button type="button" class="d10-sm" data-swap="1" title="Take this one off and pick the next account">⇄ Swap for another</button><button type="button" class="d10-sm" data-rmv="1" title="Take this one off today’s list">✕ Remove</button></div>`
     : `<div class="d10-st">${st[1]} ${esc(st[0])} <small>${r.done_at ? esc(new Date(r.done_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) : ''}${r.done_by_name ? ' · ' + esc(r.done_by_name) : ''}</small></div>
        ${r.note ? `<div class="d10-stnote">${esc(r.note)}</div>` : ''}
+       <div class="d10-noterow"><input class="d10-noteln" maxlength="2000" placeholder="Add a note…" aria-label="Another note for ${esc(r.dr_name || 'this doctor')}"><button type="button" class="d10-sm d10-savenote" data-note="1" title="Save it on their notes">📝 Save note</button></div>
        <div class="d10-row2"><button type="button" class="d10-sm" data-undo="1">Undo</button></div>`;
   return `<li class="d10-item ${cls}" data-id="${r.id}" data-dr="${esc(r.dr_id)}">
     <div class="d10-rank">${i + 1}</div>
     <div class="d10-main">
       <div><button type="button" class="d10-name" data-dd="${esc(r.dr_id)}" title="Open Doctor Detail">${goldMark(r.dr_id)}${esc(d.name || r.dr_name || '')}<span class="d10-go-ic" aria-hidden="true"> ↗</span></button><span class="d10-prac">${esc([d.practice || r.practice, [d.city, d.state || r.state].filter(Boolean).join(', '), (d.group || r.dental_group) && (d.group || r.dental_group) !== 'Independent' ? (d.group || r.dental_group) : ''].filter(Boolean).join(' · '))}</span></div>
       <div class="d10-why">${whyHTML}</div>
+      ${dltInsHTML(r.dr_id)}
+      <div class="d10-notes">${dltNotesHTML(r.dr_id)}</div>
       <div class="d10-meta">
         <a href="#" class="d10-ddl" data-dd2="${esc(r.dr_id)}">Doctor Detail ↗</a>
         ${q ? `<span>Last case ${esc(fmtDateShort(q.last))}</span>` : ''}${d.rev12 ? `<span>${fmtUSD(d.rev12)} in 12 months</span>` : ''}
@@ -7132,6 +7148,11 @@ function dltBindRow(li) {
     mailCompose({ drId: r.dr_id, onSent: (d, x) => { if (r.status === 'todo') dltMark(r, 'emailed', 'Email: ' + ((x && x.subject) || '')); } }); };
   const s = li.querySelector('[data-swap]'); if (s) s.onclick = () => dltSwap(r);
   const x = li.querySelector('[data-rmv]'); if (x) x.onclick = () => dltRemove(r);   // DL131
+  // DL141: a note now, without marking the call (Enter saves it too); an insight straight into an email (sent → Emailed)
+  const sn = li.querySelector('[data-note]'); if (sn) sn.onclick = () => dltSaveNote(r, li);
+  const ni = li.querySelector('.d10-noteln'); if (ni) ni.onkeydown = ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); dltSaveNote(r, li); } };
+  li.querySelectorAll('[data-d10-ins]').forEach(b => b.onclick = ev => { ev.preventDefault();
+    mailCompose({ drId: r.dr_id, body: insBody(r.dr_id, b.dataset.insSay || ''), onSent: (d, x) => { if (r.status === 'todo') dltMark(r, 'emailed', 'Email: ' + ((x && x.subject) || '')); } }); });
 }
 // DL131: take one off (not marked yet) — nobody takes its place
 async function dltRemove(r) {
@@ -7434,6 +7455,13 @@ const mailFileB64 = f => new Promise((res, rej) => { const r = new FileReader();
 const mailKB = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
 // what the dashboard knows about a doctor, strongest first: { ic, text, say? }
 function mailInsights(id) {
+  if (!id) return [];
+  const mk = id + '|' + ((APP.filters && APP.filters.state) || '') + '|' + ((APP.filters && APP.filters.group) || '') + '|' + (LIVE.at || '');   // DL141
+  const memo = APP.derived && (APP.derived._ins || (APP.derived._ins = new Map()));
+  if (memo && memo.has(mk)) return memo.get(mk);
+  const res = mailInsights0(id); if (memo) memo.set(mk, res); return res;
+}
+function mailInsights0(id) {
   const out = []; if (!id) return out;
   const day = d => d ? fmtDateShort(d) : '';
   // their rhythm, and the last case
@@ -7475,6 +7503,55 @@ function mailInsights(id) {
   const seen = new Set();
   return out.sort((x, y) => y.score - x.score).filter(x => { if (!x.say) return true; if (seen.has(x.say)) { x.say = ''; return true; } seen.add(x.say); return true; }).slice(0, 7);
 }
+/* ══ DL141 (Dec 15): 💡 INSIGHTS ON DOCTOR DETAIL AND THE DAILY 10 ═══════════════════════════════════════════════
+   "per client AI insights on the Dr. Detail page — right now some populate when going to the email tool … also can we have
+   those populate on the Daily 10 so our sales rep can see right away and log a note asap within that page".
+   The same insights as the email composer (mailInsights): their rhythm and last case; why they may have stopped (Churn);
+   what they stopped sending and could send (Cross Selling); revenue and remakes, 90 days vs the 90 before — each with
+   "✉ Use in an email" where there's something to say. On the Daily 10 each account shows its top three (the rest a click
+   away), its latest notes, and "📝 Save note": a note on the doctor without marking the call (public.client_notes). */
+const insLast = D => String((D && D.name) || '').replace(/^\s*dr\.?\s+/i, '').trim().split(/\s+/).pop();
+const insBody = (id, say) => say ? `Hi Dr. ${insLast(docDir().get(id))},\n\n${say}\n\n` : '';
+function insListHTML(id, list, attr) {
+  const vo = secViewOnly();
+  return `<ul class="ins-list">${list.map(x => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span>${esc(x.text)}</span>${x.say && !vo
+    ? `<button type="button" class="btn-text ins-use" ${attr}="${esc(id)}" data-ins-say="${esc(x.say)}" title="Start an email to them with this sentence">✉ Use in an email</button>` : '<span></span>'}</li>`).join('')}</ul>`;
+}
+function ddInsightsHTML(id) {
+  let list = []; try { list = mailInsights(id); } catch (e) {}
+  if (!list.length) return '';
+  const D = docDir().get(id) || {};
+  return `<div class="card mb20 ins-card" id="ddIns"><div class="ins-h"><b>💡 What we know about ${esc(D.name || 'this doctor')}</b></div>
+    ${insListHTML(id, list, 'data-ins-dr')}
+    <div class="ins-foot">From their cases, the Churn tab and Cross Selling — the same as in the email composer. “Use in an email” starts one with that sentence; edit it to sound like you.</div></div>`;
+}
+document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-ins-dr]'); if (!b) return;
+  ev.preventDefault(); mailCompose({ drId: b.dataset.insDr, body: insBody(b.dataset.insDr, b.dataset.insSay || '') }); });
+// the Daily 10: the top three, the rest a click away
+function dltInsHTML(id) {
+  let list = []; try { list = mailInsights(id); } catch (e) {}
+  if (!list.length) return '';
+  return `<div class="d10-ins">${insListHTML(id, list.slice(0, 3), 'data-d10-ins')}${list.length > 3 ? `<details><summary>${fmtN(list.length - 3)} more</summary>${insListHTML(id, list.slice(3), 'data-d10-ins')}</details>` : ''}</div>`;
+}
+// …and the doctor's latest notes
+function dltNotesHTML(id) {
+  if (typeof FUN === 'undefined' || !FUN.meta || !FUN.meta.loaded) return '';
+  const ns = funNotesOf(id); if (!ns.length) return '';
+  const when = n => new Date(n.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return ns.slice(0, 2).map(n => `<div title="${esc(n.note)}">📝 <small>${esc(when(n))}</small> ${esc(String(n.note).length > 180 ? String(n.note).slice(0, 177) + '…' : n.note)}</div>`).join('')
+    + (ns.length > 2 ? `<small>${fmtN(ns.length - 2)} older note${ns.length - 2 === 1 ? '' : 's'} on their notes</small>` : '');
+}
+async function dltSaveNote(r, li) {
+  const inp = li.querySelector('.d10-noteln'), txt = String((inp && inp.value) || '').trim(); if (!txt) { if (inp) inp.focus(); return; }
+  const b = li.querySelector('[data-note]'); if (b) b.disabled = true;
+  const { data, error } = await pgClient().from('client_notes').insert({ dr_id: r.dr_id, dr_name: r.dr_name, practice: r.practice || '', note: 'Daily 10 — ' + txt }).select('id,dr_id,note,created_at,created_by_email').single();
+  if (b) b.disabled = false;
+  if (error) return toast('Couldn’t save the note: ' + (pgIsAuthError(error) ? PG_SESSION_MSG : error.message), 'err');
+  if (typeof FUN !== 'undefined' && FUN.meta && FUN.meta.loaded) FUN.meta.notes.set(r.dr_id, [data].concat(funNotesOf(r.dr_id)));
+  inp.value = ''; const nb = li.querySelector('.d10-notes'); if (nb) nb.innerHTML = dltNotesHTML(r.dr_id);
+  toast('Note saved for ' + (r.dr_name || 'them'));
+}
+
 async function mailCompose(o) {
   o = o || {};
   if (!MAIL.loaded) await mailLoad();
@@ -11326,6 +11403,7 @@ function renderDoctorDetail() {
       <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${mailBtnHTML(APP.selectedDoctorId, '✉ Email', 'btn-primary')}<button class="btn-text" id="ddExport">⬇ Export Cases</button></div>
     </div>
 
+    ${ddInsightsHTML(APP.selectedDoctorId)}
     ${APP.ddPractice ? `<div class="dd-scope-note">Showing <b>${esc((ddPracticeTabs.find(t => t.key === APP.ddPractice) || {}).name || '')}</b> only — every figure, chart and table below covers this office. Click <b>All</b> to go back to the combined view.</div>` : ''}
 
     <div class="kpi-row cols-4">
