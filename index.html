@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.15-DL141</title>
+<title>Lab Sales Dashboard v2026.12.15-DL142</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2160,6 +2160,37 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabs
 .d10-notes { margin-top: 6px; font-size: 12px; color: var(--dim); display: flex; flex-direction: column; gap: 2px; } .d10-notes:empty { display: none; } .d10-notes small { color: var(--mut); }
 .d10-noterow { display: flex; gap: 6px; align-items: center; } .d10-noterow .d10-noteln { flex: 1; min-width: 0; } .d10-savenote { white-space: nowrap; }
 @media (max-width: 640px) { .ins-list li { grid-template-columns: 20px minmax(0, 1fr); } .ins-list li .ins-use { grid-column: 2; justify-self: start; } }
+/* DL142: 📝 Log at the top of Doctor Detail; the log form with what we know beside the note */
+.dd-logbtn { font: inherit; font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--accent); background: var(--accent-soft); color: var(--accent-ink); cursor: pointer; white-space: nowrap; }
+.dd-logbtn:hover { background: var(--accent); color: #fff; } .dd-logbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.crm-box.crm-wide { width: min(940px, 100%); }
+.crm-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+.crm-side { background: rgba(255,214,102,.10); border: 1px solid rgba(214,160,20,.28); border-radius: 12px; padding: 12px 14px; margin-top: 8px; max-height: 70vh; overflow: auto; }
+.crm-side-h { font-size: 13px; font-weight: 800; margin: 10px 0 4px; } .crm-side > .crm-side-h:first-of-type { margin-top: 8px; }
+.crm-tel { display: inline-block; font-weight: 700; font-size: 13.5px; color: var(--accent-ink); text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent); background: var(--card); margin-bottom: 8px; }
+.crm-last { font-size: 12.5px; color: var(--dim); line-height: 1.45; } .crm-last b { color: var(--ink); }
+.crm-ins { margin: 4px 0; } .crm-ins li { font-size: 12.5px; } .crm-addnote { font-size: 12px; white-space: nowrap; padding: 0 2px; }
+.crm-side-notes .d10-notes { margin-top: 0; }
+@media (max-width: 760px) { .crm-cols { grid-template-columns: 1fr; gap: 10px; } .crm-side { order: -1; max-height: 34vh; margin-top: 6px; } }
+html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { order: -1; max-height: 34vh; margin-top: 6px; }
+/* DL142: ✨ Suggested email */
+.ins-h { justify-content: space-between; flex-wrap: wrap; }
+.ins-sug { font: inherit; font-size: 12.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(214,160,20,.55); background: var(--card); color: var(--ink); cursor: pointer; }
+.ins-sug:hover { background: rgba(255,214,102,.25); } .ins-sug:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mail-sugnote { font-size: 12.5px; color: var(--dim); background: rgba(255,214,102,.14); border: 1px solid rgba(214,160,20,.3); border-radius: 10px; padding: 7px 11px; margin: 2px 0 8px; }
+.mail-tplins { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--dim); margin-top: 6px; cursor: pointer; } .mail-tplins input { margin: 0; }
+.mail-fillnote code { font-size: 11.5px; background: var(--card-2); padding: 0 4px; border-radius: 4px; }
+/* DL142: email templates — one button each, ✕ to delete */
+.mail-tpls { display: flex; flex-wrap: wrap; gap: 6px; }
+.mail-tplc { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 999px; background: var(--card); overflow: hidden; font-size: 12.5px; }
+.mail-tplc.on { border-color: var(--accent); background: var(--accent-soft); }
+.mail-tpl { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 5px 4px 5px 11px; cursor: pointer; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mail-tplc.on .mail-tpl { color: var(--accent-ink); }
+.mail-tplx { font: inherit; font-size: 11px; color: var(--mut); background: none; border: 0; padding: 5px 9px 5px 5px; cursor: pointer; }
+.mail-tplx:hover, .mail-tplx:focus-visible { color: #b3402f; } .mail-tpl:focus-visible, .mail-tplx:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mail-tplc.del { padding: 3px 4px 3px 11px; gap: 4px; border-color: #b3402f; background: rgba(179,64,47,.06); color: var(--ink); }
+.mail-tplc.del .mail-tpldel { color: #b3402f; font-weight: 700; }
+.mail-tplnone { font-size: 12.5px; color: var(--mut); }
 /* DL135: the composer — what we know about the doctor, and attachments */
 .mail-ins { margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(255,214,102,.13); border: 1px solid rgba(214,160,20,.28); }
 .mail-ins-h { display: flex; align-items: center; gap: 8px; font-size: 13px; } .mail-ins-h .btn-text { margin-left: auto; font-size: 12px; }
@@ -3226,7 +3257,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL141 · 2026-12-15';
+const BUILD_ID = 'DL142 · 2026-12-15';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7384,9 +7415,21 @@ function mailAfterReturn(p) {
 }
 
 const mailLast = n => { const p = String(n || '').trim().split(/\s+/); return p.length ? p[p.length - 1] : ''; };
-const mailFill = (s, d) => String(s || '').replace(/\{(first_name|last_name|doctor|practice|my_name)\}/g, (m, k) => ({
-  first_name: String(d.name || '').trim().split(/\s+/)[0] || '', last_name: mailLast(d.name), doctor: d.name || '', practice: d.practice || 'your practice',
-  my_name: MAIL.myName || '' }[k] || ''));
+const mailFill = (s, d) => { const t = String(s || ''), hasIns = /\{insights\}/.test(t);
+  const out = t.replace(/\{(first_name|last_name|doctor|practice|my_name|insights)\}/g, (m, k) => k === 'insights'   // DL142: what we know about them
+    ? (d.id && !d.noIns ? insSays(d.id).join('\n\n') : '')
+    : ({ first_name: String(d.name || '').trim().split(/\s+/)[0] || '', last_name: mailLast(d.name), doctor: d.name || '', practice: d.practice || 'your practice',
+         my_name: MAIL.myName || '' }[k] || ''));
+  return hasIns ? out.replace(/\n{3,}/g, '\n\n') : out; };
+// DL142: what we know about them, put into a template's message after the greeting ("Hi Dr. …,") — or first, if there's none
+function insInsert(body, block) {
+  const L = String(body).split('\n'), i = L.findIndex(l => l.trim());
+  if (i >= 0 && L[i].trim().length <= 60 && /^(hi|hello|dear|hey|good (morning|afternoon|evening))\b/i.test(L[i].trim())) {
+    const j = L[i + 1] !== undefined && !L[i + 1].trim() ? i + 2 : i + 1;
+    L.splice(j, 0, ...(j === i + 1 ? ['', block, ''] : [block, ''])); return L.join('\n');
+  }
+  return block + '\n\n' + String(body);
+}
 const mailWhen = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const today = new Date();
   return d.toDateString() === today.toDateString() ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 // the message, with the quoted history ("On … wrote:", "> …") folded away
@@ -7456,10 +7499,23 @@ const mailKB = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1
 // what the dashboard knows about a doctor, strongest first: { ic, text, say? }
 function mailInsights(id) {
   if (!id) return [];
-  const mk = id + '|' + ((APP.filters && APP.filters.state) || '') + '|' + ((APP.filters && APP.filters.group) || '') + '|' + (LIVE.at || '');   // DL141
+  const mk = id + '|' + ((APP.filters && APP.filters.state) || '') + '|' + ((APP.filters && APP.filters.group) || '') + '|' + (LIVE.at || '') + '|' + RMK_CHG.mode;   // DL141
   const memo = APP.derived && (APP.derived._ins || (APP.derived._ins = new Map()));
   if (memo && memo.has(mk)) return memo.get(mk);
   const res = mailInsights0(id); if (memo) memo.set(mk, res); return res;
+}
+/* DL142: one doctor's remakes in (from, end] — exactly what Doctor Detail's "Recent remakes" counts: their own lab remakes
+   (the Remakes tab's rule — by default not the ones they were charged for), units made as the base, the cases, by product */
+// one pass for two windows, (b, a] before and (a, end] now — with their revenue (invoiced lines only) on the way
+function drRemakeWins(drId, b, a, end) {
+  const mk = () => ({ units: 0, rUnits: 0, cases: new Set(), prod: new Map(), rev: 0 }), R = mk(), P = mk();
+  const visit = (r, inv) => { if (r.drId !== drId || !r.anchorDate || r.anchorDate <= b || r.anchorDate > end) return;
+    const W = r.anchorDate > a ? R : P; if (inv) W.rev += r.netCost || 0;
+    W.units += r.rmQty || 0; if (!r.remake) return;
+    W.rUnits += r.rmRem || 0; W.cases.add(r.caseNo || r.caseKey || ''); const p = r.product || '—'; W.prod.set(p, (W.prod.get(p) || 0) + (r.rmRem || 0)); };
+  for (const r of rawByGroupState()) visit(r, true);
+  for (const r of rmxGS()) visit(r, false);
+  return { R, P };
 }
 function mailInsights0(id) {
   const out = []; if (!id) return out;
@@ -7467,38 +7523,49 @@ function mailInsights0(id) {
   // their rhythm, and the last case
   try { const q = quietInfo().get(id);
     if (q) { const late = q.usual ? q.bd >= Math.max(8, 2.5 * q.usual) : q.bd >= 15;
-      out.push({ ic: late ? '⏳' : '🗓', score: late ? 90 : 5, text: `Last case ${day(q.last)} — ${fmtN(q.bd)} business day${q.bd === 1 ? '' : 's'} ago${q.usual ? `; they usually send every ${fmtN(q.usual)}` : ''}.`,
+      out.push({ ic: late ? '⏳' : '🗓', score: late ? 90 : 5, text: `Last case ${day(q.last)} — ${fmtN(q.bd)} business day${q.bd === 1 ? '' : 's'} ago${q.usual ? (q.usual === 1 ? '; they usually send a case every business day' : `; they usually send one every ${fmtN(q.usual)} business days`) : ''}.`,
         say: late ? 'It’s been a little while since we’ve seen a case from you, and I wanted to check in — is there anything we could be doing better for you?' : '' }); } } catch (e) {}
   // gone now: the Churn tab's most likely reasons
   try { const T = (typeof SH_STATE !== 'undefined' && SH_STATE.churnDays) || 30, { eps, idx } = chEpisodes(T, CH.min);
     const ep = eps.filter(e => e.id === id && !e.back).sort((a, b) => b.last - a.last)[0];
     if (ep) { const why = ep.why || (ep.why = chReasons(ep, idx));
-      const SAY = { remake: 'I know we had to remake some of your recent work, and I want to make sure we got it right — I’d love to hear how it went.',
+      const SAY = { remake: 'I know we had to remake some of your last cases with us, and I want to make sure we got it right — I’d love to hear how it went.',
         newprod: 'I know the first case you tried with us in a new product needed a remake — I’d love the chance to get it right for you.',
         tat: 'I know some of your recent cases took longer than they should have. We’ve been working hard on our turnaround and I’d love the chance to show you.',
         hold: 'I know a few of your recent cases got held up — I’d love to make the next ones smoother for you.',
         price: 'I wanted to make sure our pricing is still working for you — I’m happy to go over it together.' };
-      why.list.filter(w => w.k !== 'none').slice(0, 2).forEach(w => out.push({ ic: '🚪', score: 85, text: 'Why they may have stopped: ' + w.text, say: SAY[w.k] || '' })); } } catch (e) {}
+      // DL142: only about this doctor — "their last 90 days" there means the 90 days before THEY stopped, so it says so;
+      // the practice-wide reason (other doctors stopping too) stays on the Churn tab
+      why.list.filter(w => w.k !== 'none' && w.k !== 'practice').slice(0, 2).forEach(w => out.push({ ic: '🚪', score: 85,
+        text: `Before they stopped (last case ${day(ep.last)}): ` + String(w.text).replace(/in their last 90 days/g, 'in their final 90 days'), say: SAY[w.k] || '' })); } } catch (e) {}
   // Cross Selling: products they stopped sending, and what colleagues / similar doctors send
-  try { const C = csCompute();
-    C.opps.filter(o => o.d && o.d.id === id).sort((a, b) => b.value - a.value).slice(0, 3).forEach(o => {
+  try { const C = csCompute(), md0 = getMaxDate(), yr = new Date(md0.getFullYear() - 1, md0.getMonth(), md0.getDate() + 1);
+    // DL142: an idea only when they truly haven't sent it in a year — Cross Selling counts a product as sent only with revenue,
+    // so a $0 line (a no-charge remake, say) would otherwise read "doesn't send us …" for a product they sent last month
+    const sentLately = o => { const m = o.d.cats && o.d.cats.get(o.cat); return !!(m && m.last && m.last >= yr); };
+    C.opps.filter(o => o.d && o.d.id === id && (o.type === 'lapsed' || !sentLately(o))).sort((a, b) => b.value - a.value).slice(0, 3).forEach(o => {
       const ev = o.evidence || {}, c = String(o.cat || '');
       const say = o.type === 'lapsed' ? `I noticed it’s been a while since we’ve seen any ${c} from you — the last one was ${day(ev.last)}. Is there anything we could do better there?`
         : o.type === 'colleague' && ev.colleague ? `${csDr(ev.colleague)} at your practice already sends us ${c} — we’d love to take care of yours too.`
-        : o.type === 'similar' && ev.anchor ? `A lot of the doctors who send us ${ev.anchor} also trust us with their ${c} — I’d love to show you what we can do.` : '';
-      out.push({ ic: o.type === 'lapsed' ? '↩' : '➕', score: o.type === 'lapsed' ? 75 : 50, text: (o.type === 'lapsed' ? 'Stopped sending: ' : 'Could send us: ') + o.why, say }); }); } catch (e) {}
+        : o.type === 'similar' && ev.anchor ? `Since you already send us your ${ev.anchor} work, I’d love to show you what we can do with ${c} too.` : '';
+      // DL142: only about this doctor — no other doctors' figures ("66% of the 103 doctors who…" stays on Cross Selling)
+      const mine = o.d.cats && o.d.cats.get(c), none = mine && mine.last ? `No ${c} from them since ${day(mine.last)}` : `No ${c} from them yet`;
+      const text = o.type === 'lapsed' ? 'Stopped sending: ' + o.why
+        : o.type === 'colleague' ? `${none} — ${csDr(ev.colleague || '')} at ${ev.practice || 'their practice'} sends us ${c}.`
+        : `${none}${ev.anchor ? ` — they send us ${ev.anchor}` : ''}.`;
+      out.push({ ic: o.type === 'lapsed' ? '↩' : '➕', k: 'cs-' + o.type, score: o.type === 'lapsed' ? 75 : 50, text, say }); }); } catch (e) {}
   // revenue and remakes, the last 90 days vs the 90 before
   try { const md = getMaxDate(), end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), a = new Date(+end - 90 * 864e5), b = new Date(+end - 180 * 864e5);
-    let now = 0, before = 0; const rem = new Map(); let remN = 0;
-    for (const r of rawByGroupState()) { if (r.drId !== id || !r.anchorDate || r.anchorDate > end) continue;
-      if (r.anchorDate > a) now += r.netCost || 0; else if (r.anchorDate > b) before += r.netCost || 0;
-      if (r.anchorDate > a && r.remake) { remN += r.rmRem || 0; rem.set(r.product, (rem.get(r.product) || 0) + (r.rmRem || 0)); } }
-    for (const r of rmxGS()) if (r.drId === id && r.remake && r.anchorDate > a && r.anchorDate <= end) { remN += r.rmRem || 0; rem.set(r.product, (rem.get(r.product) || 0) + (r.rmRem || 0)); }
+    const { R, P } = drRemakeWins(id, b, a, end), now = R.rev, before = P.rev;
     if (now || before) { const ch = before ? (now - before) / before : null;
       out.push({ ic: ch != null && ch <= -0.25 ? '📉' : ch != null && ch >= 0.25 ? '📈' : '💵', score: ch != null && ch <= -0.25 ? 60 : 8,
         text: `${fmtUSD(now)} in the last 90 days vs ${fmtUSD(before)} the 90 before${ch != null ? ` (${ch >= 0 ? '▲' : '▼'} ${Math.abs(Math.round(ch * 100))}%)` : ''}.` }); }
-    if (remN) out.push({ ic: '🔁', score: 40, text: `${fmtN(remN)} remade unit${remN === 1 ? '' : 's'} in the last 90 days — ${[...rem.entries()].sort((x, y) => y[1] - x[1]).slice(0, 2).map(e => e[0]).join(', ')}.`,
-      say: 'I know we had to remake some of your recent work, and I want to make sure we got it right — I’d love to hear how it went.' });
+    if (R.rUnits) { const pct = R.units ? R.rUnits / R.units : null, pb = P.units ? P.rUnits / P.units : null, nc = R.cases.size;
+      const top = [...R.prod.entries()].sort((x, y) => y[1] - x[1]).slice(0, 2).map(([p, n]) => `${p} (${fmtN(n)})`).join(', ');
+      const unusual = pct != null && pct >= Math.max(0.05, pb != null ? 1.5 * pb : 0);
+      out.push({ ic: '🔁', score: unusual ? 65 : 30,
+        text: `Their remakes: ${fmtN(R.rUnits)} ${pct != null ? `of their ${fmtN(R.units)} units in the last 90 days (${(pct * 100).toFixed(1)}%${pb != null ? `; ${(pb * 100).toFixed(1)}% the 90 days before` : ''})` : `remade unit${R.rUnits === 1 ? '' : 's'} in the last 90 days`} — ${fmtN(nc)} case${nc === 1 ? '' : 's'}: ${top}.`,
+        say: 'I know we had to remake some of your recent work, and I want to make sure we got it right — I’d love to hear how it went.' }); }
   } catch (e) {}
   const seen = new Set();
   return out.sort((x, y) => y.score - x.score).filter(x => { if (!x.say) return true; if (seen.has(x.say)) { x.say = ''; return true; } seen.add(x.say); return true; }).slice(0, 7);
@@ -7517,13 +7584,51 @@ function insListHTML(id, list, attr) {
   return `<ul class="ins-list">${list.map(x => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span>${esc(x.text)}</span>${x.say && !vo
     ? `<button type="button" class="btn-text ins-use" ${attr}="${esc(id)}" data-ins-say="${esc(x.say)}" title="Start an email to them with this sentence">✉ Use in an email</button>` : '<span></span>'}</li>`).join('')}</ul>`;
 }
+/* DL142: ✨ SUGGESTED EMAIL — "when in the dr detail … it generates a recommended email based on the status of the account and those
+   AI insights". Rules, not a model: the opening fits their status (New, Active, Winback, Falloff, Inactive — or Active but slipping),
+   the middle is up to two of the insights' own sentences (why they may have stopped, a product they stopped sending, remakes when
+   unusual for them, one product idea), the close fits too. Opens in the composer to read over and make yours. */
+// the middle: up to two of the insights' own sentences — why they may have stopped, a product they stopped sending, remakes when
+// unusual for them, one product idea (never a colleague's work); gone altogether → why they stopped, not one product; remakes once
+function insPick(id, stt) {
+  let L = []; try { L = mailInsights(id); } catch (e) {}
+  const down = L.find(x => x.ic === '📉'), lapsed = L.find(x => x.ic === '↩' && x.say), quiet = L.find(x => x.ic === '⏳');
+  const churn = L.filter(x => x.ic === '🚪' && x.say), rem = L.find(x => x.ic === '🔁' && x.say && x.score >= 65), idea = L.find(x => x.ic === '➕' && x.say && x.k !== 'cs-colleague');
+  const mid = [], used = new Set();
+  const add = x => { if (x && x.say && mid.length < 2 && !used.has(x.say) && !/^It’s been a little while/.test(x.say)) { mid.push(x.say); used.add(x.say); } };
+  churn.forEach(add); if (stt !== 'inactive') add(lapsed); if (!mid.some(m => /remake/i.test(m))) add(rem); if (stt !== 'inactive') add(idea);
+  return { mid, down, lapsed, quiet };
+}
+function mailSuggest(id) {
+  const D = docDir().get(id); if (!D) return null;
+  const sd = getDoctorStatusMap()[id] || {}, stt = STATUS_META[sd.status] ? sd.status : 'current';
+  const { mid, down, lapsed, quiet } = insPick(id, stt);
+  const last = insLast(D); let subject, open;
+  if (stt === 'new') { subject = `Thank you for your first cases, Dr. ${last}`; open = 'Thank you for sending us your first cases — we’re really glad to be working with you.'; }
+  else if (stt === 'winback') { subject = `Great to be working together again, Dr. ${last}`; open = 'It’s great to be working on your cases again — thank you for coming back to us.'; }
+  else if (stt === 'inactive') { subject = `We miss working with you, Dr. ${last}`; open = 'It’s been a while since we’ve worked on a case together, and I wanted to reach out personally.'; }
+  else if (stt === 'falloff' || quiet) { subject = `Checking in, Dr. ${last}`; open = 'It’s been a little while since we’ve seen a case from you, and I wanted to check in.'; }
+  else if (down || lapsed) { subject = `Checking in, Dr. ${last}`; open = 'Thank you for the cases you’ve been sending — I wanted to check in and make sure everything is going well.'; }
+  else { subject = `Thank you, Dr. ${last}`; open = 'Thank you for trusting us with your cases — it means a lot to our whole team.'; }
+  const close = stt === 'inactive' || stt === 'falloff' ? 'Would you have a few minutes this week for a quick call? I’d love to hear how we can do better for you.'
+    : stt === 'new' ? 'If there’s anything you need as you get started — a price list, a pickup, a question on a case — just reply here or give me a call.'
+    : 'If there’s anything you need, or anything we could do better, just reply here or give me a call.';
+  const situation = stt === 'current' && (quiet || down || lapsed) ? 'Active, but slipping' : STATUS_META[stt].label;
+  return { subject, body: `Hi Dr. ${last},\n\n${[open, ...mid, close].join('\n\n')}\n\n`, status: stt, mid, insBlock: mid.join('\n\n'),
+    note: `✨ Suggested from their status (${situation})${mid.length ? ' and ' + mid.length + ' thing' + (mid.length === 1 ? '' : 's') + ' we know about them' : ''} — read it over and make it yours before you send.` };
+}
+document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-sug-dr]'); if (!b) return;
+  ev.preventDefault(); const S = mailSuggest(b.dataset.sugDr); if (S) mailCompose({ drId: b.dataset.sugDr, subject: S.subject, body: S.body, note: S.note, insBlock: S.insBlock }); });
+// up to two of the insights' own sentences — the same as the suggested email's middle (templates' {insights})
+// (gone = no case in 20+ business days, the Inactive rule — from the last-case cache, so the composer needn't work out every status)
+const insSays = id => { try { const q = quietInfo().get(id); return insPick(id, q && q.bd > BD_RULE.FALLOFF ? 'inactive' : 'current').mid; } catch (e) { return []; } };
 function ddInsightsHTML(id) {
   let list = []; try { list = mailInsights(id); } catch (e) {}
   if (!list.length) return '';
   const D = docDir().get(id) || {};
-  return `<div class="card mb20 ins-card" id="ddIns"><div class="ins-h"><b>💡 What we know about ${esc(D.name || 'this doctor')}</b></div>
+  return `<div class="card mb20 ins-card" id="ddIns"><div class="ins-h"><b>💡 What we know about ${esc(D.name || 'this doctor')}</b>${secViewOnly() ? '' : `<button type="button" class="ins-sug" data-sug-dr="${esc(id)}" title="An email written from their status and what we know — opens in the composer for you to read over">✨ Suggested email</button>`}</div>
     ${insListHTML(id, list, 'data-ins-dr')}
-    <div class="ins-foot">From their cases, the Churn tab and Cross Selling — the same as in the email composer. “Use in an email” starts one with that sentence; edit it to sound like you.</div></div>`;
+    <div class="ins-foot">Only from ${esc(D.name || 'this doctor')}’s own cases — remakes counted as on the Remakes tab${RMK_CHG.mode === 'free' ? ' (not the ones they were charged for)' : ''}; ➕ marks a product they don’t send us. The same as in the email composer. “Use in an email” starts one with that sentence; edit it to sound like you.</div></div>`;
 }
 document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-ins-dr]'); if (!b) return;
   ev.preventDefault(); mailCompose({ drId: b.dataset.insDr, body: insBody(b.dataset.insDr, b.dataset.insSay || '') }); });
@@ -7567,7 +7672,8 @@ async function mailCompose(o) {
   const reply = o.threadId ? MAIL.threads.find(t => t.id === o.threadId) : null;
   if (reply && !D && reply.dr_id) D = dir.get(reply.dr_id) || { id: reply.dr_id, name: reply.dr_name, practice: reply.practice, email: '' };
   let q = o.query || '', busy = false;
-  const st = { to: reply ? reply.to_email : (o.email || (D && D.email) || ''), subject: reply ? reply.subject : (o.subject || ''), body: o.body || '', att: [], insOpen: true, mktG: '' };
+  const st = { to: reply ? reply.to_email : (o.email || (D && D.email) || ''), subject: reply ? reply.subject : (o.subject || ''), body: o.body || '', att: [], insOpen: true, mktG: '', note: o.note || '', insBlock: o.insBlock || '',
+    tplIns: (() => { try { return localStorage.getItem('vda_tpl_ins') !== '0'; } catch (e) { return true; } })() };
   let insFor = null, ins = [];   // DL135: what we know about the doctor chosen
   // DL138: marketing material — pick a group, then its pieces (and its price list) appear as buttons
   const mktRowHTML = () => {
@@ -7598,9 +7704,17 @@ async function mailCompose(o) {
       ${(() => { if (!D) return ''; if (insFor !== D.id) { insFor = D.id; ins = mailInsights(D.id); } if (!ins.length) return '';
         return `<div class="mail-ins"><div class="mail-ins-h"><b>💡 What we know about ${esc(D.name)}</b><button type="button" class="btn-text" id="mailInsT" aria-expanded="${st.insOpen}">${st.insOpen ? 'Hide' : 'Show'}</button></div>
           ${st.insOpen ? `<ul>${ins.map((x, i) => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span class="mail-ins-t">${esc(x.text)}</span>${x.say ? `<button type="button" class="d10-sm mail-ins-add" data-ins="${i}" title="${esc('Adds: “' + x.say + '”')}">＋ Add to email</button>` : ''}</li>`).join('')}</ul>
-          <div class="mail-note">From Doctor Detail, Churn and Cross Selling. “Add to email” puts a sentence where your cursor is — edit it to sound like you.</div>` : ''}</div>`; })()}
+          <div class="mail-note">Only from ${esc(D.name)}’s own cases (remakes counted as on the Remakes tab). “Add to email” puts a sentence where your cursor is — edit it to sound like you.</div>` : ''}</div>`; })()}
       <div class="mail-f"><label for="mailTo">Email address</label><input id="mailTo" class="iss-psearch" value="${esc(st.to)}" placeholder="name@practice.com" ${reply ? 'readonly' : ''}></div>
-      ${reply ? '' : `<div class="mail-f"><label for="mailTpl">Template</label><select id="mailTpl" class="gf-select"><option value="">— none —</option>${MAIL.templates.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></div>`}
+      ${reply ? '' : `<div class="mail-f"><label id="mailTplL">Template</label><div class="mail-tpls" id="mailTpl" role="group" aria-labelledby="mailTplL">${MAIL.templates.length   // DL142: one button each, ✕ to delete
+        ? MAIL.templates.map(t => String(t.id) === String(st.tplDel || '')
+          ? `<span class="mail-tplc del">Delete “${esc(t.name)}” for everyone? <button type="button" class="btn-text mail-tpldel" data-tpldel="${esc(t.id)}">Delete</button><button type="button" class="btn-text" data-tplkeep="1">Keep</button></span>`
+          : `<span class="mail-tplc${String(st.tpl || '') === String(t.id) ? ' on' : ''}"><button type="button" class="mail-tpl" data-tpl="${esc(t.id)}" title="${esc('Use “' + t.name + '” — fills in the subject and message')}">${esc(t.name)}</button><button type="button" class="mail-tplx" data-tplx="${esc(t.id)}" aria-label="${esc('Delete the template ' + t.name)}" title="Delete this template">✕</button></span>`).join('')
+        : '<span class="mail-tplnone">No templates yet — “Save as template” below adds one.</span>'}</div>
+        ${(() => { if (!D || !D.id || !MAIL.templates.length) return ''; const n = insSays(D.id).length; if (!n) return '';
+          return `<label class="mail-tplins"><input type="checkbox" id="mailTplIns" ${st.tplIns ? 'checked' : ''}> With a template, add what we know about ${esc(D.name)} (${n} sentence${n === 1 ? '' : 's'}, after the greeting)</label>`; })()}
+        <div class="mail-note mail-fillnote">Names fill in by themselves: write to a doctor and “Save as template” — their name becomes <code>{last_name}</code> (also <code>{first_name}</code>, <code>{practice}</code>), so the template fills in for whoever you email next. <code>{insights}</code> puts what we know about each doctor in a set place.</div></div>`}
+      ${st.note && !reply ? `<div class="mail-sugnote">${esc(st.note)}</div>` : ''}
       <div class="mail-f"><label for="mailSubj">Subject</label><input id="mailSubj" class="iss-psearch" maxlength="300" value="${esc(st.subject)}" ${reply ? 'readonly' : ''}></div>
       <div class="mail-f"><label for="mailBody">Message</label><textarea id="mailBody" rows="9" maxlength="20000" placeholder="Write your message…">${esc(st.body)}</textarea></div>
       <div class="mail-f"><label>Attachments</label>
@@ -7620,13 +7734,42 @@ async function mailCompose(o) {
     const qi = ov.querySelector('#mailQ'); if (qi) { qi.oninput = () => { keep(); q = qi.value; const pos = qi.selectionStart; paint(); const n = ov.querySelector('#mailQ'); n.focus(); n.setSelectionRange(pos, pos); }; }
     ov.querySelectorAll('.mail-hit').forEach(b => b.onclick = () => { keep(); D = dir.get(b.dataset.id); st.to = st.to || (D && D.email) || ''; if (D && D.email) st.to = D.email; paint(); });
     const dx = ov.querySelector('#mailDrX'); if (dx) dx.onclick = () => { keep(); D = null; insFor = null; paint(); };
-    const tp = ov.querySelector('#mailTpl'); if (tp) tp.onchange = () => { keep(); const t = MAIL.templates.find(x => String(x.id) === tp.value); if (!t) return;
-      const d = D || { name: '', practice: '' }; st.subject = mailFill(t.subject, d); st.body = mailFill(t.body, d); paint(); const sel = ov.querySelector('#mailTpl'); if (sel) sel.value = String(t.id); };
+    // DL142: a template's button fills in the subject and message; ✕ → "Delete … for everyone?" (templates are shared) →
+    // hidden for everyone (active = false — nothing is erased, so one deleted by mistake can be brought back)
+    ov.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { keep(); const t = MAIL.templates.find(x => String(x.id) === b.dataset.tpl); if (!t) return;
+      const d = D || { name: '', practice: '' }, says = D && D.id && st.tplIns ? insSays(D.id) : [], block = says.join('\n\n');
+      // DL142: "include the ai insights with the template" — where the template says {insights}, else after the greeting
+      st.subject = mailFill(t.subject, { ...d, noIns: true }); st.body = mailFill(t.body, { ...d, noIns: !st.tplIns });
+      if (block && !/\{insights\}/.test(t.body)) st.body = insInsert(st.body, block);
+      st.insBlock = block; st.tpl = t.id; st.tplDel = null; paint(); });
+    const ti = ov.querySelector('#mailTplIns'); if (ti) ti.onchange = () => { st.tplIns = ti.checked; try { localStorage.setItem('vda_tpl_ins', ti.checked ? '1' : '0'); } catch (e) {} };
+    ov.querySelectorAll('[data-tplx]').forEach(b => b.onclick = () => { keep(); st.tplDel = b.dataset.tplx; paint(); const y = ov.querySelector('[data-tpldel]'); if (y) y.focus(); });
+    const tk = ov.querySelector('[data-tplkeep]'); if (tk) tk.onclick = () => { keep(); st.tplDel = null; paint(); };
+    const td = ov.querySelector('[data-tpldel]'); if (td) td.onclick = async () => { keep(); const id = td.dataset.tpldel, t = MAIL.templates.find(x => String(x.id) === id); td.disabled = true;
+      const { data, error } = await pgClient().from('outreach_templates').update({ active: false }).eq('id', id).select('id');
+      st.tplDel = null; if (!document.body.contains(ov)) return;
+      if (error) return paint({ err: 1, text: 'Couldn’t delete the template: ' + error.message });
+      if (!(data || []).length) return paint({ err: 1, text: 'Only admins can delete templates.' });
+      MAIL.templates = MAIL.templates.filter(x => String(x.id) !== id); if (String(st.tpl || '') === id) st.tpl = null;
+      paint({ text: 'Template “' + (t ? t.name : '') + '” deleted.' }); };
     const sv = ov.querySelector('#mailSaveTpl'); if (sv) sv.onclick = async () => { keep(); const name = window.prompt('Name this template (everyone will see it):', st.subject.slice(0, 60)); if (!name) return;
-      const generic = s => D ? String(s).split(D.name).join('{doctor}').split(D.practice || '\u0000').join('{practice}') : s;
-      const { data, error } = await pgClient().from('outreach_templates').insert({ name: name.trim().slice(0, 80), subject: generic(st.subject), body: generic(st.body) }).select('id,name,subject,body,created_by_name,updated_at').single();
+      // DL142: the doctor's names become fill-ins — full name {doctor}, "Dr. Guerra" / "Guerra" {last_name}, "Richard" {first_name} — so the
+      // template fills in for whoever is emailed next
+      const nm = D ? String(D.name || '').trim() : '', ln = nm ? mailLast(nm) : '', fn = nm.split(/\s+/)[0] || '';
+      const rx = w => new RegExp('(^|[^A-Za-z\'’-])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z\'’-])', 'g');
+      const generic = s => { if (!D) return s; let t = String(s);
+        if (st.insBlock && t.includes(st.insBlock)) t = t.split(st.insBlock).join('{insights}');   // what we know → each doctor's own
+        if (nm) t = t.split(nm).join('{doctor}');
+        if (D.practice) t = t.split(D.practice).join('{practice}');
+        if (ln.length >= 2) t = t.replace(rx(ln), '$1{last_name}');
+        if (fn.length >= 3 && fn !== ln) t = t.replace(rx(fn), '$1{first_name}');
+        return t; };
+      const gS = generic(st.subject), gB = generic(st.body), swapped = D && (gS + gB) !== (st.subject + st.body) && /\{(last_name|first_name|doctor)\}/.test(gS + gB), insT = /\{insights\}/.test(gB);
+      const { data, error } = await pgClient().from('outreach_templates').insert({ name: name.trim().slice(0, 80), subject: gS, body: gB }).select('id,name,subject,body,created_by_name,updated_at').single();
       if (error) return paint({ err: 1, text: 'Couldn’t save the template: ' + error.message });
-      MAIL.templates.push(data); MAIL.templates.sort((a, b) => a.name.localeCompare(b.name)); paint({ text: 'Template “' + data.name + '” saved.' }); };
+      MAIL.templates.push(data); MAIL.templates.sort((a, b) => a.name.localeCompare(b.name)); st.tpl = data.id;
+      paint({ text: 'Template “' + data.name + '” saved.' + (swapped ? ` ${D.name}’s name is now a fill-in, so it fills in for whoever you email next.` : '')
+        + (insT ? ' What we know about them became {insights} — each doctor gets their own.' : '') }); };
     const it = ov.querySelector('#mailInsT'); if (it) it.onclick = () => { keep(); st.insOpen = !st.insOpen; paint(); };
     ov.querySelectorAll('[data-ins]').forEach(b => b.onclick = () => { const x = ins[+b.dataset.ins]; if (!x || !x.say) return; keep();
       const ta = ov.querySelector('#mailBody'), pos = ta && document.activeElement === ta ? ta.selectionStart : null, t = st.body;
@@ -7661,7 +7804,7 @@ async function mailCompose(o) {
       paint(); };
     ov.querySelectorAll('[data-attx]').forEach(b => b.onclick = () => { keep(); st.att.splice(+b.dataset.attx, 1); paint(); });
     const sd = ov.querySelector('#mailSend'); if (sd) sd.onclick = send;
-    const f = ov.querySelector(D ? (reply ? '#mailBody' : (st.subject ? '#mailBody' : '#mailTpl')) : '#mailQ'); if (f && !msg) f.focus();
+    const f = ov.querySelector(D ? (reply ? '#mailBody' : (st.subject ? '#mailBody' : '#mailTpl .mail-tpl, #mailSubj')) : '#mailQ'); if (f && !msg && !st.tplDel) f.focus();
   };
   async function send() {
     if (busy) return;
@@ -7671,6 +7814,11 @@ async function mailCompose(o) {
     if (!st.to) return say('Add an email address.', 1);
     if (!st.subject) return say('Add a subject.', 1);
     if (!st.body.trim()) return say('Write a message.', 1);
+    // DL142: {last_name} {first_name} {doctor} {practice} {my_name} fill in for the doctor at send too — never sent as typed
+    const FILL = /\{(first_name|last_name|doctor|practice|my_name|insights)\}/;
+    if (D && D.name) { st.subject = mailFill(st.subject, D); st.body = mailFill(st.body, D); }
+    else if (FILL.test(st.subject + ' ' + st.body.replace(/\{my_name\}/g, ''))) return say('Pick the doctor first (search above) so the {last_name}-style fill-ins can be filled in — or take them out.', 1);
+    else { st.subject = mailFill(st.subject, {}); st.body = mailFill(st.body, {}); }
     busy = true; say('Sending…'); const btn = ov.querySelector('#mailSend'); if (btn) btn.disabled = true;
     const viaGmail = reply ? !mailLabThread(reply) : mailConnected();   // DL131: else the lab's email
     const r = await mailInvoke(viaGmail ? 'gmail-send' : 'outreach-send', { to: st.to, subject: st.subject, text: st.body, dr_id: D ? D.id : null, dr_name: D ? D.name : null, practice: D ? D.practice : null, thread_id: reply ? reply.id : null,
@@ -11400,7 +11548,7 @@ function renderDoctorDetail() {
           ${(ddContact.address || s.address) ? `<span>${esc(ddContact.address || s.address)}</span>` : ''}
         </div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${mailBtnHTML(APP.selectedDoctorId, '✉ Email', 'btn-primary')}<button class="btn-text" id="ddExport">⬇ Export Cases</button></div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${mailBtnHTML(APP.selectedDoctorId, '✉ Email', 'btn-primary')}${secViewOnly() ? '' : '<button type="button" class="dd-logbtn" id="ddLogTop" title="Log a call, email or visit in Salesly — with what we know about them beside the note">📝 Log call / email / visit</button>'}<button class="btn-text" id="ddExport">⬇ Export Cases</button></div>
     </div>
 
     ${ddInsightsHTML(APP.selectedDoctorId)}
@@ -11421,7 +11569,7 @@ function renderDoctorDetail() {
     ${cmp30HTML(trendOf(APP.selectedDoctorId))}
     ${ddRemakesHTML(APP.selectedDoctorId)}
     ${ddCreditsHTML(cases)}
-    <div class="card mb20 dd-crm" id="ddCrm">${ddCrmHead(0, false)}<div class="crm-nil">Loading visits and calls from Salesly…</div></div>
+    <div class="card mb20 dd-crm" id="ddCrm" data-ph="${esc(ddContact.phone || s.phone || '')}">${ddCrmHead(0, false)}<div class="crm-nil">Loading visits and calls from Salesly…</div></div>
 
     <div class="flex-row">
       <div class="flex-1">${onTimeCardHTML(ddOnTime, 'On-Time Delivery')}</div>
@@ -11600,6 +11748,7 @@ function renderDoctorDetail() {
     options: { ...co, plugins: { ...co.plugins, legend: { display: false } }, scales: { ...co.scales, y: { ...co.scales.y, ticks: { ...co.scales.y.ticks, callback: v => v.toFixed(1)+'%' } } } }
   });
   ddCrmLoad(s.drName, ddPracticeInfo.primary || s.practice || '', APP.selectedDoctorId);
+  { const lt = document.getElementById('ddLogTop'); if (lt) lt.onclick = () => ddLogTop(); }   // DL142
   makeChart('ddTat', {
     type: 'line',
     data: { labels: ddLabels, datasets: [{ label: 'Avg TAT', spanGaps: true, data: months.map(m => m.tatN ? +(m.tatSum / m.tatN).toFixed(1) : null), borderColor: BRAND.cat[3], backgroundColor: 'rgba(138,95,216,.1)', borderWidth: 2.5, tension: .3, fill: true, pointRadius: 2 }] },
@@ -26850,14 +26999,17 @@ const crmKind = note => { const n = String(note || '').trim(); return /^📞/.te
 const crmIcon = k => ({ call: '📞', email: '✉️', text: '💬', visit: '🚗' })[k] || '🚗';
 const crmToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
 const crmWhere = o => [o.name || 'Unnamed office', [o.addr, o.city].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
-function crmOpen(offices, onSaved, startKind) {   // DL109: startKind 'visit' | 'call' | 'email' (default call)
+function crmOpen(offices, onSaved, startKind, opts) {   // DL109: startKind 'visit' | 'call' | 'email' (default call)
   if (!offices || !offices.length) return;
   const k0 = CRM_KINDS.some(x => x[0] === startKind) ? startKind : 'call';
   document.querySelectorAll('.crm-ov').forEach(x => x.remove());
   const one = offices.length === 1, ov = document.createElement('div');
+  // DL142: from Doctor Detail, what we know about the doctor sits beside the form (opts.drId)
+  const drId = opts && opts.drId && docDir().has(opts.drId) ? opts.drId : '', side = drId ? crmSideHTML(drId, offices, opts) : null;
   ov.className = 'crm-ov';
-  ov.innerHTML = `<div class="crm-box" role="dialog" aria-modal="true" aria-labelledby="crmT">
-    <div class="crm-h"><h3 id="crmT">Log a contact</h3><button type="button" class="crm-x" aria-label="Close">✕</button></div>
+  ov.innerHTML = `<div class="crm-box${side ? ' crm-wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="crmT">
+    <div class="crm-h"><h3 id="crmT">Log a contact${drId ? ' — ' + esc(docDir().get(drId).name || '') : ''}</h3><button type="button" class="crm-x" aria-label="Close">✕</button></div>
+    ${side ? '<div class="crm-cols"><div class="crm-main">' : ''}
     ${one ? `<div class="crm-off">${esc(crmWhere(offices[0]))}</div>`
           : `<label class="coach-f"><span>Office</span><select class="gf-select" id="crmOff">${offices.map((o, i) => `<option value="${i}">${esc(crmWhere(o))}</option>`).join('')}</select></label>`}
     <div class="crm-lbl">What happened</div>
@@ -26868,8 +27020,10 @@ function crmOpen(offices, onSaved, startKind) {   // DL109: startKind 'visit' | 
     <label class="coach-f crm-note"><span>Note</span><textarea class="gf-select" id="crmNote" rows="3" placeholder="Who you spoke with, what they need, the next step…"></textarea></label>
     <div class="crm-msg" id="crmMsg" role="status"></div>
     <div class="crm-act"><button type="button" class="btn-text" id="crmCancel">Cancel</button><button type="button" class="crm-save" id="crmSave">Save to Salesly</button></div>
+    ${side ? '</div>' + side.html + '</div>' : ''}
   </div>`;
   document.body.appendChild(ov);
+  if (side) side.bind(ov);
   let kind = k0, color = '';
   const onKey = e => { if (e.key === 'Escape') close(); };
   const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
@@ -26896,6 +27050,59 @@ function crmOpen(offices, onSaved, startKind) {   // DL109: startKind 'visit' | 
     if (onSaved) onSaved(o, data);
   };
 }
+/* ══ DL142 (Dec 15): 📝 LOG FROM THE TOP OF DOCTOR DETAIL ═══════════════════════════════════════════════════════
+   "can we also have the log button at the top of the dr detail so the rep can see the ai notes and then make a call/log
+   an email with those notes visible?" The same form and the same save as Visits & calls (log_office_contact → Salesly),
+   opened from a button under ✉ Email; from Doctor Detail the form carries, beside the note: their phone (tap to call), the
+   last contact, what we know about them (the 💡 insights — "＋ Note" copies one into the note) and their latest notes.
+   No Salesly office linked to the doctor yet → find the office first, the practice name already typed in. */
+function ddCrmSaved(host) {
+  return o => { if (typeof PMAP !== 'undefined' && o && o.state) PMAP.cache.delete(pmAbbr(o.state));
+    if (host && document.body.contains(host) && host._offs) ddCrmPaint(host, host._dr); };
+}
+async function ddLogTop() {
+  const drId = APP.selectedDoctorId, host = document.getElementById('ddCrm'); if (!host || !drId) return;
+  let offs = host._offs, err = host._err;
+  if (!offs && !err) {   // Visits & calls hasn't finished reading Salesly yet
+    toast('Finding their office in Salesly…');
+    const r = await crmFindOffices(host._dr || (docDir().get(drId) || {}).name || '', host._prac || '');
+    if (APP.selectedDoctorId !== drId) return;
+    offs = r.offs; err = r.error;
+  }
+  if (err === 'signin') { toast('Sign in on the Salesly Bridge tab first — calls, emails and visits are saved to Salesly.'); return; }
+  if (err) { toast('Couldn’t read Salesly: ' + err); return; }
+  const opts = { drId, phone: host.dataset.ph || '' };
+  if (offs && offs.length) crmOpen(offs, ddCrmSaved(host), 'call', opts);
+  else crmLogAny(ddCrmSaved(host), { ...opts, kind: 'call', q: host._prac || '' });
+}
+function crmSideHTML(id, offices, opts) {
+  const D = docDir().get(id) || {};
+  let list = []; try { list = mailInsights(id); } catch (e) {}
+  const ph = String((opts && opts.phone) || D.phone || '').trim(), tel = ph.replace(/[^\d+]/g, '');
+  const vs = []; (offices || []).forEach(o => (o.visits || []).forEach(v => vs.push(v)));
+  const lv = vs.sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0)[0];
+  const day = d => { const x = new Date(d + 'T12:00:00'); return isNaN(x) ? d : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+  const lvTxt = lv ? (() => { const k = crmKind(lv.note), n = String(lv.note || '').replace(/^(📞|✉️?|🚗|💬)\s*(Call|Email|Visit|Text)?\s*(—\s*)?/, '').trim();
+    return `${crmIcon(k)} ${esc(day(lv.date))} · ${esc(lv.rep || 'Unknown rep')}${n ? ' — ' + esc(n.length > 120 ? n.slice(0, 117) + '…' : n) : ''}`; })() : '';
+  const notesHTML = () => { const h = dltNotesHTML(id); return h ? '<div class="crm-side-h">📝 Their latest notes</div><div class="d10-notes">' + h + '</div>' : ''; };
+  const html = `<aside class="crm-side" aria-label="What we know about ${esc(D.name || 'this doctor')}">
+    ${tel ? `<a class="crm-tel" href="tel:${esc(tel)}">📞 Call ${esc(ph)}</a>` : ''}
+    <div class="crm-last">${lv ? '<b>Last contact</b> ' + lvTxt : 'No visit, call or email logged in Salesly yet.'}</div>
+    <div class="crm-side-h">💡 What we know</div>
+    ${list.length ? `<ul class="ins-list crm-ins">${list.map((x, i) => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span>${esc(x.text)}</span><button type="button" class="btn-text crm-addnote" data-ix="${i}" title="Copy this into the note">＋ Note</button></li>`).join('')}</ul>`
+                  : '<div class="crm-nil">Nothing stands out in their cases right now.</div>'}
+    <div class="crm-side-notes">${notesHTML()}</div>
+  </aside>`;
+  const bind = ov => {
+    ov.querySelectorAll('.crm-addnote').forEach(b => b.onclick = () => { const x = list[+b.dataset.ix], ta = ov.querySelector('#crmNote'); if (!x || !ta) return;
+      // Salesly keeps , | ~ out of visit notes (log_office_contact turns them into spaces): "$1,464" → "$1464", other commas → ";"
+      const t = String(x.text).replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/\s*[,|~]\s*/g, '; ');
+      ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + t; b.textContent = '✓ Added'; b.disabled = true; ta.focus(); });
+    if (typeof FUN !== 'undefined' && FUN.meta && !FUN.meta.loaded) Promise.resolve(funLoadMeta()).catch(() => {}).then(() => {
+      const el = ov.querySelector('.crm-side-notes'); if (el && document.body.contains(ov)) el.innerHTML = notesHTML(); });
+  };
+  return { html, bind };
+}
 /* DL109: "＋ Log a visit" — find any Salesly office by name (or city) and log a visit, call or email to
    it, from Rep Progress. Same form and same save as everywhere else (log_office_contact). */
 async function crmSearchOffices(q) {
@@ -26907,11 +27114,13 @@ async function crmSearchOffices(q) {
   if (error) return { error: error.message };
   return { offs: (data || []).filter(r => !r.merged_into && r.active !== false).map(r => SLF.fromRow(r)) };
 }
-function crmLogAny(onSaved) {
+function crmLogAny(onSaved, opts) {   // DL142: opts { drId, kind, q, phone } from Doctor Detail when no office is linked
   document.querySelectorAll('.crm-ov').forEach(x => x.remove());
   const ov = document.createElement('div'); ov.className = 'crm-ov';
+  const dn = opts && opts.drId ? (docDir().get(opts.drId) || {}).name || '' : '';
   ov.innerHTML = `<div class="crm-box" role="dialog" aria-modal="true" aria-labelledby="crmAT">
-    <div class="crm-h"><h3 id="crmAT">Log a visit</h3><button type="button" class="crm-x" aria-label="Close">✕</button></div>
+    <div class="crm-h"><h3 id="crmAT">${dn ? 'Log a contact — ' + esc(dn) : 'Log a visit'}</h3><button type="button" class="crm-x" aria-label="Close">✕</button></div>
+    ${dn ? `<div class="crm-off">No Salesly office is linked to ${esc(dn)} yet. Find their office to log it there.</div>` : ''}
     <label class="coach-f crm-note"><span>Office</span><input class="gf-select" id="crmAQ" placeholder="Type the office or practice name, or a city" style="width:100%" autocomplete="off"></label>
     <div class="crm-msg" id="crmAM" role="status">Type at least 3 letters.</div>
     <div class="sl-list" id="crmAL"></div></div>`;
@@ -26935,8 +27144,9 @@ function crmLogAny(onSaved) {
     list.innerHTML = r.offs.map((o, i) => { const lv = SLF.lastVisit(o);
       return `<div class="sl-it"><div><b>${esc(o.name || 'Office')}</b><small>${esc([o.addr, o.city, o.state].filter(Boolean).join(', '))}${lv ? ' · last visit ' + esc(lv) : ' · not visited yet'}</small></div>
         <button type="button" class="crm-save" data-i="${i}">Log</button></div>`; }).join('');
-    list.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const o = r.offs[+b.dataset.i]; close(); crmOpen([o], onSaved, 'visit'); });
+    list.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { const o = r.offs[+b.dataset.i]; close(); crmOpen([o], onSaved, (opts && opts.kind) || 'visit', opts); });
   }, 300); };
+  if (opts && opts.q) { q.value = opts.q; q.oninput(); }
 }
 // any [data-crm] button (map popups, the List) opens the form for that office
 document.addEventListener('click', e => {
@@ -27019,8 +27229,10 @@ async function slFromTimeline(drName, practice) {
    the doctor's practice. */
 async function ddCrmLoad(drName, practice, drId) {
   const host = document.getElementById('ddCrm'); if (!host) return;
+  host._dr = drName; host._prac = practice; host._drId = drId;   // DL142: for the 📝 Log button at the top
   const r = await crmFindOffices(drName, practice);
   if (APP.selectedDoctorId !== drId) return;   // moved on to another doctor meanwhile
+  host._err = r.error || '';
   const lcEl = document.getElementById('ddLastContact');
   if (r.error && lcEl) lcEl.style.display = 'none';   // DL104: nothing to say without Salesly
   if (r.error === 'signin') { host.innerHTML = ddCrmHead(0, false) + '<div class="crm-nil">Sign in on the Salesly Bridge tab to see visits and calls here, and to log them.</div>'; return; }
@@ -27051,7 +27263,7 @@ function ddCrmPaint(host, drName) {
           <div class="crm-m">${r ? `<span class="crm-r" style="--c:${r[2]}"><i></i>${r[1]}</span> · ` : ''}${esc(v.rep || 'Unknown rep')}${offs.length > 1 ? ' · ' + esc(o.name || '') : ''}</div></div></div>`; }).join('')}</div>
       ${items.length > host._lim ? `<button type="button" class="btn-text crm-more" id="ddCrmMore">Show all ${items.length}</button>` : ''}` : '');
   const lb = host.querySelector('#ddCrmLog');
-  if (lb) lb.onclick = () => crmOpen(offs, o => { if (typeof PMAP !== 'undefined' && o.state) PMAP.cache.delete(pmAbbr(o.state)); ddCrmPaint(host, drName); });
+  if (lb) lb.onclick = () => crmOpen(offs, ddCrmSaved(host), 'call', { drId: host._drId || APP.selectedDoctorId, phone: host.dataset.ph || '' });
   const mb = host.querySelector('#ddCrmMore'); if (mb) mb.onclick = () => { host._lim = Infinity; ddCrmPaint(host, drName); };
   const sb = host.querySelector('#ddSlLog'); if (sb) sb.onclick = () => slOpen(offs, drName);
 }
