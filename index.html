@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.15-DL144</title>
+<title>Lab Sales Dashboard v2026.12.15-DL145</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2173,7 +2173,10 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabs
 .crm-side-notes .d10-notes { margin-top: 0; }
 @media (max-width: 760px) { .crm-cols { grid-template-columns: 1fr; gap: 10px; } .crm-side { order: -1; max-height: 34vh; margin-top: 6px; } }
 html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { order: -1; max-height: 34vh; margin-top: 6px; }
-/* DL144: two-step setup — the "add to my authenticator app" link */
+/* DL144: two-step setup — the per-app how-to and the "add to my authenticator app" link */
+.sec-how { margin: 2px 0 8px; font-size: 12.5px; color: var(--text-muted, #5c7179); border: 1px solid var(--line, #e0e9ec); border-radius: 10px; padding: 7px 10px; }
+.sec-how summary { cursor: pointer; font-weight: 700; color: var(--accent-ink, #0b6b76); }
+.sec-how ul { margin: 6px 0; padding-left: 18px; line-height: 1.5; } .sec-how li { margin: 3px 0; }
 .sec-uri { display: inline-block; font-size: 13px; font-weight: 700; color: var(--accent-ink, #0b6b76); text-decoration: none; padding: 6px 12px; border: 1px solid var(--accent, #0f8b99); border-radius: 999px; }
 .sec-uri:focus-visible { outline: 2px solid var(--accent, #0f8b99); outline-offset: 2px; }
 /* DL142: ✨ Suggested email */
@@ -3263,7 +3266,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL144 · 2026-12-15';
+const BUILD_ID = 'DL145 · 2026-12-15';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -20473,7 +20476,7 @@ function secModal(html, width) {
   const old = document.getElementById('secModal'); if (old) old.remove();
   const m = document.createElement('div'); m.id = 'secModal';
   m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(18,48,58,.55);display:flex;align-items:center;justify-content:center;padding:16px';
-  m.innerHTML = `<div role="dialog" aria-modal="true" style="background:var(--card,#fff);color:var(--ink,#12303a);border-radius:14px;max-width:${width || 420}px;width:100%;max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)">${html}</div>`;
+  m.innerHTML = `<div role="dialog" aria-modal="true" style="background:#fff;color:var(--ink,#12303a);border-radius:14px;max-width:${width || 420}px;width:100%;max-height:92vh;overflow:auto;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.25)">${html}</div>`;
   document.body.appendChild(m);
   return m;
 }
@@ -20509,19 +20512,31 @@ function secMfaEnroll(db, required) {
   return new Promise(async resolve => {
     let factorId = null;
     const step = (n, title, body) => `<div style="display:flex;gap:12px;margin:12px 0"><div style="flex:none;width:26px;height:26px;border-radius:50%;background:var(--accent,#0f8b99);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center">${n}</div><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px;margin-bottom:2px">${title}</div><div style="font-size:12.5px;color:var(--text-muted,#5c7179);line-height:1.5">${body}</div></div></div>`;
-    const m = secModal(`<div style="font-size:18px;font-weight:800;margin-bottom:4px">${required ? 'One-time setup: two-step login' : 'Set up two-step login'}</div>
-      <div style="font-size:13px;color:var(--text-muted,#5c7179);line-height:1.5">${required ? 'The dashboard now asks for a code from your phone after your password. ' : 'After your password, the dashboard will also ask for a code from your phone. '}This takes about 2 minutes.</div>
+    const m = secModal(`<div id="secHi" style="font-size:18px;font-weight:800;margin-bottom:4px">${required ? 'Set up two-step login today' : 'Set up two-step login'}</div>
+      <div style="font-size:12.5px;font-weight:700;color:var(--accent-ink,#0b6b76);margin-bottom:4px">${required ? 'One-time setup · about 2 minutes · you need your phone' : 'About 2 minutes · you need your phone'}</div>
+      <div style="font-size:13px;color:var(--text-muted,#5c7179);line-height:1.5">${required ? 'Two-step login is now required for the dashboard: after your password, it asks for a 6-digit code from your phone, so a stolen password alone can’t open it. Do it once now and you’re set.' : 'After your password, the dashboard will also ask for a code from your phone. This takes about 2 minutes.'}</div>
       ${step(1, 'Pick an authenticator app — any one you like', 'iPhone and Mac have one built in: <b>Passwords</b>. Or use <b>Google Authenticator</b>, <b>Microsoft Authenticator</b>, Authy, 1Password — any app that shows 6-digit codes works, free in the App Store or Google Play. Already have one? Skip to step 2.')}
       ${step(2, 'Add this QR code to the app', 'In your app, add a new code and scan this QR code. <b>iPhone:</b> just point the Camera at it and tap <b>Add Verification Code in Passwords</b>. Setting up on this same phone? Tap the link under the code instead.')}
       <div id="secQr" style="display:flex;justify-content:center;min-height:180px;align-items:center;color:var(--text-muted,#5c7179);font-size:13px">Preparing…</div>
+      <details class="sec-how"><summary>Show me how, step by step, for my app</summary>
+        <ul>
+          <li><b>iPhone (Passwords app):</b> open the iPhone <b>Camera</b>, point it at the QR code, tap <b>Add Verification Code in Passwords</b>, then <b>Save</b>.</li>
+          <li><b>Google Authenticator:</b> tap <b>+</b> → <b>Scan a QR code</b>, and point your phone at the code.</li>
+          <li><b>Microsoft Authenticator:</b> tap <b>+</b> → <b>Other account</b>, and scan the code.</li>
+          <li><b>Authy or 1Password:</b> add a new account (one-time password) and scan the code.</li>
+          <li><b>On the phone you’re signing in on:</b> tap the link under the code instead of scanning.</li>
+          <li><b>Can’t scan?</b> In your app choose to enter a setup key, and type the key shown under the code.</li>
+        </ul>
+        Then your app lists <b>${SEC_ISSUER}</b> with a 6-digit code — type it below.</details>
       <div id="secUriRow" style="text-align:center;margin:4px 0 2px"></div>
-      <div id="secSecret" style="font-family:ui-monospace,monospace;font-size:11.5px;text-align:center;word-break:break-all;white-space:pre-line;color:var(--text-muted,#5c7179);margin:6px 0 4px"></div>
+      <div id="secSecret" style="font-family:ui-monospace,monospace;font-size:11.5px;text-align:center;overflow-wrap:anywhere;white-space:pre-line;color:var(--text-muted,#5c7179);margin:6px 0 4px"></div>
       ${step(3, 'Type the 6-digit code', `The app now shows <b>${SEC_ISSUER}</b> with a 6-digit number (it changes every 30 seconds). Type the one showing and click <b>Turn on</b>.`)}
       <input id="secCode" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="123456" style="width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:10px;border:1px solid var(--line,#c5d3d8);border-radius:10px">
       <div id="secErr" style="color:#c2362f;font-size:12.5px;min-height:16px;margin:6px 0"></div>
       <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn-text" id="secCancel">${required ? 'Sign out' : 'Cancel'}</button><button class="sb-btn-primary" id="secGo" disabled>Turn on</button></div>
       <div style="font-size:11.5px;color:var(--text-muted,#5c7179);margin-top:10px;line-height:1.5">From now on: password, then the code from the app. Tip: make sure the app backs up (Apple Passwords: iCloud Keychain) so a new phone doesn’t lock you out.</div>`, 470);
     const err = m.querySelector('#secErr'), go = m.querySelector('#secGo'), inp = m.querySelector('#secCode');
+    if (required) secFirstName(db).then(fn => { const h = m.querySelector('#secHi'); if (fn && h) h.textContent = `Hi ${fn} — set up two-step login today`; });   // DL144
     const cancel = async () => { m.remove(); if (factorId) { try { await db.auth.mfa.unenroll({ factorId }); } catch (e) {} } resolve(false); };
     m.querySelector('#secCancel').onclick = cancel;
     try {
@@ -20559,6 +20574,12 @@ async function secStepUp(db) {
   const s = await secRefresh(db);
   if (s && s.mfa_required) { const ok = await secMfaEnroll(db, true); if (ok) await secRefresh(db); return ok; }
   return true;
+}
+// DL144: the person's first name for the welcome (their own row in reps; nothing if it can't be read)
+async function secFirstName(db) {
+  try { const uid = pgUser && pgUser.id; if (!uid) return '';
+    const r = await db.from('reps').select('name').eq('id', uid).maybeSingle(); const n = String((r && r.data && r.data.name) || '').trim();
+    return n && n.toLowerCase() !== 'automation' ? n.split(/\s+/)[0] : ''; } catch (e) { return ''; }
 }
 /* "Sign out": logged, the encrypted browser copy deleted, page reloaded so nothing stays on screen */
 async function secSignOut() {
