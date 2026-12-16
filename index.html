@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL162</title>
+<title>Lab Sales Dashboard v2026.12.16-DL163</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2285,6 +2285,9 @@ html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { o
 .mkc-flyer { width: 170px; flex: none; } .mkc-kp-auto { font-size: 12.5px; }
 .aud-sku { width: 220px; } .aud-since { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--dim); } .aud-since .iss-psearch { width: 150px; }
 /* DL160 */ .aud-mhint { font-size: 11.5px; font-weight: 500; color: var(--mut); } .aud-m { flex-wrap: wrap; }
+/* DL163: codes used */
+.mkc-codes { margin: 0 0 14px; display: flex; flex-direction: column; gap: 8px; } .mkc-codes-n { font-size: 12px; } .mkc-codes-tot td { border-top: 2px solid var(--border); }
+.mkc-code { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 6px; background: rgba(190,24,93,.08); color: #8a1450; white-space: nowrap; margin: 1px 0; font-variant-numeric: tabular-nums; }
 /* DL159: the campaign's material as the pieces themselves */
 .mkc-mt { margin: 0; width: 170px; flex: none; display: flex; flex-direction: column; gap: 6px; }
 .mkc-mt .mat-tile { font: inherit; color: inherit; width: 100%; cursor: zoom-in; text-align: left; }
@@ -2926,7 +2929,7 @@ const CHART_PALETTE = BRAND.cat;   // kept for older call sites — always index
    One entrance per page view: panels rise and come into focus in reading order, the
    headline numbers count up, and charts grow from their baseline a beat later.
    Re-drawing after a filter change only cross-fades. Reduced-motion turns it all off. */
-const UI = { revealAt: 0, reduced: false, pendingEnter: false, switching: false, watch: null, lite: false };
+const UI = { revealAt: 0, reduced: false, pendingEnter: false, switching: false, watch: null, lite: false, quiet: false };
 try { UI.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
 UI.lite = document.documentElement.classList.contains('ui-lite');                       // DL100
 if (document.documentElement.classList.contains('ui-safe')) UI.reduced = true;          // DL100: safe mode = no motion
@@ -3008,6 +3011,49 @@ function uiCountUp(root) {
     };
     requestAnimationFrame(step);
   });
+}
+/* ── DL163: "sometimes things will load then almost refresh / reload itself … I'd like to reduce all bugs glitches or any type of
+   timeouts". Data that arrives in the background (Pilot's live cases, the on-time figures, Salesly's visits, campaigns) used to
+   redraw the page you're on at once — with a fade and the charts growing again, and whatever was open or half-typed reset.
+   Now a background redraw waits until you're not busy (typing, a window open, clicking or scrolling in the last 1.5 s),
+   several arriving together become one, and it happens without motion, keeping your scroll and open sections. ── */
+const UIQ = { jobs: new Map(), t: null, lastType: 0, lastScroll: 0 };
+['keydown', 'input'].forEach(ev => document.addEventListener(ev, () => { UIQ.lastType = Date.now(); }, { capture: true, passive: true }));
+['wheel', 'touchmove'].forEach(ev => document.addEventListener(ev, () => { UIQ.lastScroll = Date.now(); }, { capture: true, passive: true }));
+window.addEventListener('scroll', () => { UIQ.lastScroll = Date.now(); }, { passive: true });
+// busy = typing (the last 2.5 s, in a box), a window open, text selected, or scrolling (the last 0.6 s)
+function uiBusy() {
+  const a = document.activeElement, now = Date.now();
+  if (a && a.matches && a.matches('input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, [contenteditable="true"]') && now - UIQ.lastType < 2500) return true;
+  if (document.querySelector('.iss-ov')) return true;
+  try { if (String(window.getSelection() || '').trim()) return true; } catch (e) {}
+  return now - UIQ.lastScroll < 600;
+}
+// run a redraw quietly: no fade, no chart growth; scroll, open sections and sideways-scrolled tables stay as they were
+function uiQuiet(fn) {
+  const panel = document.querySelector('.tab-panel.active'), y = window.scrollY;
+  const open = panel ? [...panel.querySelectorAll('details')].map(d => d.open) : [];
+  const xs = panel ? [...panel.querySelectorAll('.rmk-wrap, .grid-table-wrap, .table-wrap')].map(w => w.scrollLeft) : [];
+  const was = UI.quiet; UI.quiet = true;
+  try { fn(); } finally { UI.quiet = was; }
+  if (panel) {
+    const ds = panel.querySelectorAll('details'); if (ds.length === open.length) ds.forEach((d, i) => { if (open[i] && !d.open) d.open = true; });
+    const ws = panel.querySelectorAll('.rmk-wrap, .grid-table-wrap, .table-wrap'); if (ws.length === xs.length) ws.forEach((w, i) => { if (xs[i]) w.scrollLeft = xs[i]; });
+  }
+  if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+}
+// a redraw asked for in the background: a beat later (several arriving together become one), and not while you're busy
+function uiSoon(key, fn) {
+  UIQ.jobs.set(key, fn); clearTimeout(UIQ.t);
+  UIQ.t = setTimeout(function go() {
+    if (uiBusy()) { UIQ.t = setTimeout(go, 700); return; }
+    const jobs = [...UIQ.jobs.values()]; UIQ.jobs.clear();
+    jobs.forEach(f => { try { uiQuiet(f); } catch (e) { console.warn('[ui] quiet redraw', e); } });
+  }, 120);
+}
+// the page you're on, redrawn from the background
+function uiSoonTab(only) {
+  uiSoon('tab', () => { const a = document.querySelector('#tabsBar .tab-btn.active'), t = a && a.dataset.tab; if (t && (!only || only(t))) renderTab(t, true); });
 }
 function uiSoft(panel) {
   if (!panel || UI.reduced) return;
@@ -3471,7 +3517,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL162 · 2026-12-16';
+const BUILD_ID = 'DL163 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -4872,7 +4918,7 @@ function liveLoad(force) {
       if (sig !== LIVE.sig || LIVE.forRaw !== APP.raw) { liveBuild(data); LIVE.sig = sig;
         APP.derived = {}; APP.rendered = {};   // every status, churn and quiet-day figure is worked out again
         if (typeof BRIDGE !== 'undefined' && BRIDGE) BRIDGE.data = null;   // DL122: the Salesly Bridge's rows too
-        const a = document.querySelector('.tab-btn.active'), t = a && a.dataset.tab; if (t) renderTab(t, true); }
+        uiSoonTab(); }   // DL163: quietly, once you're not busy
       LIVE.err = '';
     } catch (e) { LIVE.err = String(e && e.message || e); }
     finally { LIVE.at = Date.now(); LIVE.p = null; }
@@ -4949,8 +4995,7 @@ async function otPilotFetch() {
       if (typeof BRIDGE !== 'undefined' && BRIDGE) BRIDGE.data = null;   // the Salesly lines carry turnaround
       if (typeof CS !== 'undefined' && CS) CS.cache = null;
       APP.rendered = {};
-      const a = document.querySelector('.tab-btn.active'), t = a && a.dataset.tab;
-      if (t && !['daily', 'holds'].includes(t)) renderTab(t, true);
+      uiSoonTab(t => !['daily', 'holds'].includes(t));   // DL163: quietly, once you're not busy
     }
   } catch (e) { /* the product-average rule stays */ }
   finally { PILOT_OT.loading = false; }
@@ -5419,6 +5464,7 @@ function commonChartOpts() {
 }
 
 function makeChart(canvasId, config) {
+  if (UI.quiet && config) config.options = Object.assign({}, config.options, { animation: false });   // DL163: no growth on a quiet redraw
   destroyChart(canvasId);
   const canvas = document.getElementById(canvasId);
   if (!canvas) return null;
@@ -6246,7 +6292,7 @@ function renderTab(tab, force) {
   if (!UI.switching) {   // DL99: first appearance gets the entrance; later re-draws a soft fade
     const panel = document.getElementById('panel-' + tab);
     if (UI.pendingEnter) { UI.pendingEnter = false; uiEnter(panel); uiMobileSync(); }
-    else if (panel && panel.classList.contains('active')) uiSoft(panel);
+    else if (panel && panel.classList.contains('active') && !UI.quiet) uiSoft(panel);   // DL163: a quiet redraw doesn't fade
   }
 }
 
@@ -7530,7 +7576,7 @@ async function dltAutoMark() {
   })();
   try { return await DLT_AUTO; } finally { DLT_AUTO = null; }
 }
-function dltRepaintIfOpen() { const pnl = document.getElementById('panel-daily10'); if (pnl && pnl.classList.contains('active')) renderDaily10(); }
+function dltRepaintIfOpen() { uiSoon('d10', () => { const pnl = document.getElementById('panel-daily10'); if (pnl && pnl.classList.contains('active')) renderDaily10(); }); }   // DL163
 // a dashboard email: the database has marked the row — show it now, without a reload
 function dltEmailedLocally(drId, subject) {
   if (typeof DLT === 'undefined' || !DLT.loaded || !drId) return;
@@ -8539,7 +8585,7 @@ async function mkcLoad(force) {
   try { await MKTC.loading; } finally { MKTC.loading = null; }
 }
 function mkcRerender() {
-  const p = document.getElementById('panel-marketing'); if (p && p.classList.contains('active')) renderMarketing();
+  uiSoon('mkc', () => { const p = document.getElementById('panel-marketing'); if (p && p.classList.contains('active')) renderMarketing(); });   // DL163
   if (typeof mresRerender === 'function') mresRerender();   // DL155
   const sv = document.getElementById('panel-svdetail'); if (sv && sv.classList.contains('active') && document.getElementById('svDayList') && typeof svDrawDetail === 'function') svDrawDetail();   // DL140
   const dd = document.getElementById('ddMkt'); if (dd && APP.selectedDoctorId) dd.innerHTML = mkcDDInner(APP.selectedDoctorId);
@@ -8622,7 +8668,7 @@ const mkcProdFilter = c => { const q = mkcSkuOf(c).toLowerCase(); return q ? r =
      Returning — quiet 43+ business days (no case of any kind), then back during the campaign
      Active    — already sending, and responded while staying active */
 function mkcPerDoctor(ids, W, F) {
-  const per = new Map(); ids.forEach(id => per.set(id, { rev: 0, revP: 0, cases: new Set(), casesP: new Set(), days: new Set(), all: new Set() }));
+  const per = new Map(); ids.forEach(id => per.set(id, { rev: 0, revP: 0, cases: new Set(), casesP: new Set(), days: new Set(), all: new Set(), codes: new Map() }));
   if (!per.size || W.status === 'upcoming') return per;
   const a = +W.from, b = +W.eTo + 864e5 - 1, pa = +W.pFrom, pb = +W.from - 1;
   for (const r of (APP.raw || [])) {
@@ -8631,7 +8677,10 @@ function mkcPerDoctor(ids, W, F) {
     if (dayT != null) p.all.add(dayT);   // DL162: every case, for who they were before
     if (F && !F(r)) continue;   // DL158: only the campaign's products
     const t = +r.anchorDate;
-    if (W.n > 0 && t >= a && t <= b) { p.rev += r.netCost || 0; if (r.caseKey) p.cases.add(r.caseKey); }
+    if (W.n > 0 && t >= a && t <= b) { p.rev += r.netCost || 0; if (r.caseKey) p.cases.add(r.caseKey);
+      if (F) { const k = (String(r.productId || '').trim() || String(r.product || '').trim() || '—').toUpperCase();   // DL163: the code each order used
+        const g = p.codes.get(k) || p.codes.set(k, { name: r.product || '', cases: new Set(), units: 0, rev: 0, last: 0 }).get(k);
+        if (r.caseKey) g.cases.add(r.caseKey); g.units += +r.qty || 0; g.rev += r.netCost || 0; if (t > g.last) g.last = t; } }
     else if (W.n > 0 && t >= pa && t <= pb) { p.revP += r.netCost || 0; if (r.caseKey) p.casesP.add(r.caseKey); }
     if (dayT != null) p.days.add(dayT);
   }
@@ -8690,6 +8739,22 @@ function mkcInGroups(id, G) {
     if (R && R.all.some(r => g.some(x => String(r.office_group || '').toLowerCase().includes(x)))) return true; }
   return false;
 }
+// DL163: an account's codes (its doctors together): [{ code, cases, units, rev }], most cases first
+function mkcCodesOf(P) {
+  const m = new Map(); P.forEach(p => p.codes && p.codes.forEach((g, k) => { const o = m.get(k) || m.set(k, { code: k, cases: new Set(), units: 0, rev: 0 }).get(k); g.cases.forEach(x => o.cases.add(x)); o.units += g.units; o.rev += g.rev; }));
+  return [...m.values()].map(o => ({ code: o.code, cases: o.cases.size, units: o.units, rev: o.rev })).sort((a, b) => b.cases - a.cases || b.rev - a.rev);
+}
+function mkcCodesCardHTML(T) {
+  const L = [...T.codes.entries()].map(([code, o]) => ({ code, ...o })).sort((a, b) => b.cases.size - a.cases.size || b.rev - a.rev);
+  if (!L.length) return `<div class="card mkc-codes"><div class="mres-ch-h">Codes used</div><div class="text-mut">No orders with these codes since the start yet.</div></div>`;
+  const tot = { docs: new Set(), cases: new Set(), units: 0, rev: 0 }; L.forEach(o => { o.docs.forEach(x => tot.docs.add(x)); o.cases.forEach(x => tot.cases.add(x)); tot.units += o.units; tot.rev += o.rev; });
+  return `<div class="card mkc-codes"><div class="mres-ch-h">Codes used <span class="text-mut">— which code, how often, by how many doctors (since the start)</span></div>
+    <div class="rmk-wrap"><table class="rmk-tbl"><thead><tr><th>Code</th><th>Product</th><th class="num">Doctors</th><th class="num">Cases</th><th class="num">Units</th><th class="num">Revenue</th><th>Last used</th></tr></thead><tbody>
+    ${L.map(o => `<tr><td><span class="mkc-code"><b>${esc(o.code)}</b></span></td><td>${esc(o.name || '')}</td><td class="num">${fmtN(o.docs.size)}</td><td class="num">${fmtN(o.cases.size)}</td><td class="num">${fmtN(o.units)}</td><td class="num">${fmtUSD(o.rev)}</td><td>${o.last ? esc(fmtDateShort(new Date(o.last))) : '—'}</td></tr>`).join('')}
+    ${L.length > 1 ? `<tr class="mkc-codes-tot"><td><b>All</b></td><td></td><td class="num"><b>${fmtN(tot.docs.size)}</b></td><td class="num"><b>${fmtN(tot.cases.size)}</b></td><td class="num"><b>${fmtN(tot.units)}</b></td><td class="num"><b>${fmtUSD(tot.rev)}</b></td><td></td></tr>` : ''}</tbody></table></div>
+    <div class="text-mut mkc-codes-n">Each doctor’s codes are in the “Codes used” column below (and the CSV).</div></div>`;
+}
+const mkcCodesTxt = L => (L || []).map(x => `${x.code} ×${fmtN(x.cases)}`).join(' · ');
 function mkcStats(c) {
   const res = mkcResolved(), W = mkcWindow(c), G = mkcGroupsOf(c);
   let mem = MKTC.members.filter(m => m.campaign_id === c.id), outside = 0, gOK = null;
@@ -8707,10 +8772,14 @@ function mkcStats(c) {
     const P = L.map(id => per.get(id)).filter(Boolean), lasts = P.map(p => p.last).filter(Boolean);
     return { m, r, ids: L, rev: sum(L, p => p.rev || 0), revP: sum(L, p => p.revP || 0), cases: sum(L, p => p.cases ? p.cases.size : 0), casesP: sum(L, p => p.casesP ? p.casesP.size : 0),
       active: P.some(p => p.active), isNew: P.some(p => p.isNew), back: P.some(p => p.back), steady: P.some(p => p.steady) && !P.some(p => p.isNew || p.back), last: lasts.length ? new Date(Math.max(...lasts)) : null,
-      con: con ? L.reduce((t, id) => t + ((con.get(id) || {}).n || 0), 0) : null, em: em ? L.reduce((t, id) => t + (em.get(id) || 0), 0) : null };
+      con: con ? L.reduce((t, id) => t + ((con.get(id) || {}).n || 0), 0) : null, em: em ? L.reduce((t, id) => t + (em.get(id) || 0), 0) : null,
+      codes: mkcCodesOf(P) };
   });
   const all = [...ids], P = all.map(id => per.get(id));
-  const T = { W, accounts, ids: all, n: mem.length, outside, groups: G, docs: all.length,
+  const codes = new Map(); all.forEach(id => { const p = per.get(id); if (!p || !p.codes) return; p.codes.forEach((g, k) => {   // DL163: every code, who used it
+    const o = codes.get(k) || codes.set(k, { name: g.name, docs: new Set(), cases: new Set(), units: 0, rev: 0, last: 0 }).get(k);
+    o.docs.add(id); g.cases.forEach(x => o.cases.add(x)); o.units += g.units; o.rev += g.rev; if (g.last > o.last) o.last = g.last; }); });
+  const T = { W, accounts, ids: all, n: mem.length, outside, groups: G, codes, docs: all.length,
     prospects: accounts.filter(a => a.r.st === 'prospect').length, unclear: accounts.filter(a => a.r.st === 'unclear').length,
     rev: P.reduce((t, p) => t + p.rev, 0), revP: P.reduce((t, p) => t + p.revP, 0),
     cases: P.reduce((t, p) => t + p.cases.size, 0), casesP: P.reduce((t, p) => t + p.casesP.size, 0),
@@ -8786,6 +8855,7 @@ function mkcDetail(el, c, head) {
       ${kpi('Reached', T.reached == null ? '…' : `${fmtN(T.reached)} <small>of ${fmtN(T.docs)}</small>`, outSub)}`}
     </div>
     ${up ? '' : `<div class="mkc-per text-mut">Revenue and cases: ${W.n < 1 ? '' : 'invoiced '}${esc(per)}. ${mkcSkuOf(c) ? `Only ${esc(mkcSkuOf(c))} orders are counted; New, Returning and Active look at everything they’ve sent.` : 'Doctors sending, new and returning also count cases entered in Pilot and not invoiced yet.'}</div>`}
+    ${mkcSkuOf(c) && !up ? mkcCodesCardHTML(T) : ''}
     <div class="card mkc-add">
       <div class="mkc-add-row"><label for="mkcAddQ" class="mkc-add-l">Add accounts</label>
         <input id="mkcAddQ" class="search-input" placeholder="Search a doctor or practice to tag…" value="${esc(MKTC.addQ)}" autocomplete="off">
@@ -8795,11 +8865,12 @@ function mkcDetail(el, c, head) {
     <div class="card">
       <div class="mkc-bar"><div class="pill-group">${MKC_FILTERS.filter(([k]) => k === 'all' || cnt(k)).map(([k, l]) => `<button class="pill${MKTC.f === k ? ' active' : ''}" data-mkf="${k}">${l} <small>${fmtN(cnt(k))}</small></button>`).join('')}</div>
         <input id="mkcQ" class="search-input" placeholder="Search these accounts…" value="${esc(MKTC.q)}" style="max-width:240px;margin-left:auto"></div>
-      ${acc.length ? `<div class="rmk-wrap"><table class="rmk-tbl mkc-tbl"><thead><tr><th>Account</th><th>Matched to</th><th class="num">Revenue before → since</th><th class="num">Cases</th><th>Since the start</th><th>Last case</th><th class="num">Outreach</th><th>Added</th><th></th></tr></thead><tbody>
+      ${acc.length ? `<div class="rmk-wrap"><table class="rmk-tbl mkc-tbl"><thead><tr><th>Account</th><th>Matched to</th><th class="num">Revenue before → since</th><th class="num">Cases</th>${mkcSkuOf(c) ? '<th>Codes used</th>' : ''}<th>Since the start</th><th>Last case</th><th class="num">Outreach</th><th>Added</th><th></th></tr></thead><tbody>
         ${acc.slice(0, 400).map(a => `<tr><td><b>${esc(accName(a))}</b>${accSub(a) ? `<div class="rmk-sub">${esc(accSub(a))}</div>` : ''}</td>
           <td>${matchCell(a)}</td>
           <td class="num">${a.ids.length && !up ? `${fmtUSD(a.revP)} → <b>${fmtUSD(a.rev)}</b>` : '<span class="text-mut">—</span>'}</td>
           <td class="num">${a.ids.length && !up ? `${fmtN(a.casesP)} → <b>${fmtN(a.cases)}</b>` : '<span class="text-mut">—</span>'}</td>
+          ${mkcSkuOf(c) ? `<td>${a.codes && a.codes.length ? a.codes.map(x => `<span class="mkc-code" title="${esc(x.code)}: ${fmtN(x.cases)} case${x.cases === 1 ? '' : 's'}, ${fmtN(x.units)} unit${x.units === 1 ? '' : 's'}, ${fmtUSD(x.rev)}">${esc(x.code)} <b>×${fmtN(x.cases)}</b></span>`).join(' ') : '<span class="text-mut">—</span>'}</td>` : ''}
           <td>${up && a.ids.length ? '<span class="text-mut">not started</span>' : mkcBadge(a)}</td>
           <td>${a.last ? esc(fmtDateShort(a.last)) : '<span class="text-mut">—</span>'}</td>
           <td class="num">${a.ids.length ? (a.con == null && a.em == null ? '…' : `${fmtN((a.con || 0) + (a.em || 0))}`) : '<span class="text-mut">—</span>'}</td>
@@ -8821,6 +8892,7 @@ function mkcDetail(el, c, head) {
     Account: accName(a), Details: accSub(a), 'Matched to': a.r.st === 'prospect' ? 'Not a client yet' : a.r.st === 'unclear' ? 'To choose' : (a.r.st === 'practice' ? 'Practice: ' : 'Doctor: ') + (a.r.name || ''),
     Doctors: a.ids.map(id => (docDir().get(id) || {}).name || id).join('; '), 'Since the start': a.r.st === 'prospect' ? 'Prospect' : a.isNew ? 'New' : a.back ? 'Returning' : a.active ? 'Sent a case' : a.ids.length ? 'No case yet' : '',
     'Revenue before': Math.round(a.revP), 'Revenue since start': Math.round(a.rev), 'Cases before': a.casesP, 'Cases since start': a.cases,
+    ...(mkcSkuOf(c) ? { 'Codes used': (a.codes || []).map(x => `${x.code} x${x.cases} (${x.units} units, $${Math.round(x.rev)})`).join('; ') } : {}),
     'Last case': a.last ? isoDate(a.last) : '', 'Outreach since start': (a.con || 0) + (a.em || 0), Added: mkcSrcTxt(a.m), 'Added by': a.m.added_by_name || '' })));
   el.querySelectorAll('[data-mkf]').forEach(b => b.onclick = () => { MKTC.f = b.dataset.mkf; renderMarketing(); });
   const q = $('#mkcQ'); q.oninput = () => { MKTC.q = q.value; const pos = q.selectionStart; renderMarketing(); const n = document.getElementById('mkcQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
@@ -9372,7 +9444,8 @@ function audOrdered(q, since) {
   for (const r of (APP.raw || [])) {
     if (!r || !r.drId || (since && (!r.anchorIso || r.anchorIso < since))) continue;
     if (!String(r.productId || '').toLowerCase().includes(q) && !String(r.product || '').toLowerCase().includes(q)) continue;
-    const g = got.get(r.drId) || got.set(r.drId, { n: 0, last: '' }).get(r.drId); g.n++; if (r.anchorIso > g.last) g.last = r.anchorIso;
+    const g = got.get(r.drId) || got.set(r.drId, { n: 0, last: '', codes: new Map() }).get(r.drId); g.n++; if (r.anchorIso > g.last) g.last = r.anchorIso;
+    const code = (String(r.productId || '').trim() || String(r.product || '').trim()).toUpperCase(); g.codes.set(code, (g.codes.get(code) || 0) + 1);   // DL163
   }
   if (APP.derived) APP.derived[k] = got; return got;
 }
@@ -9470,7 +9543,7 @@ function renderMktAud() {
       ${list.length ? `<div class="rmk-wrap"><table class="rmk-tbl aud-tbl"><thead><tr><th>Doctor</th><th>Group</th><th>Why</th><th class="num">12 months</th><th>Last case</th><th>Email</th></tr></thead><tbody>
         ${list.slice(0, AUD.show).map(x => `<tr><td><a href="#" class="mkc-dr" data-dr="${esc(x.id)}">${goldMark(x.id)}${esc(x.d.name)}</a><div class="rmk-sub">${esc([x.d.practice, x.d.state].filter(Boolean).join(' · '))}</div></td>
           <td>${esc(x.d.group || 'Independent')}</td>
-          <td>${x.ord ? `<span class="aud-why">🧾 ${esc(R.sku)} ×${fmtN(x.ord.n)} · last ${esc(fmtDateShort(new Date(x.ord.last + 'T12:00:00')))}</span> ` : ''}${x.hit ? R.tags.filter(k => x.hit[k]).map(k => `<span class="aud-why" title="${esc(x.hit[k][1])}">${DLT_T[k].icon} ${esc(DLT_T[k].label)}</span>`).join(' ') : x.ord ? '' : '<span class="text-mut">—</span>'}</td>
+          <td>${x.ord ? `<span class="aud-why" title="Last ${esc(fmtDateShort(new Date(x.ord.last + 'T12:00:00')))}">🧾 ${[...x.ord.codes.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => esc(k) + ' ×' + fmtN(n)).join(' · ')}</span> ` : ''}${x.hit ? R.tags.filter(k => x.hit[k]).map(k => `<span class="aud-why" title="${esc(x.hit[k][1])}">${DLT_T[k].icon} ${esc(DLT_T[k].label)}</span>`).join(' ') : x.ord ? '' : '<span class="text-mut">—</span>'}</td>
           <td class="num">${fmtUSD(x.d.rev12 || 0)}</td><td>${x.d.last ? esc(fmtDateShort(x.d.last)) : '—'}</td>
           <td>${ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e)) ? '✓' : '<span class="text-mut">—</span>'}</td></tr>`).join('')}</tbody></table></div>
         ${list.length > AUD.show ? `<button class="btn-text aud-more" id="audMore">Show ${fmtN(Math.min(200, list.length - AUD.show))} more of ${fmtN(list.length - AUD.show)}</button>` : ''}`
@@ -9509,6 +9582,7 @@ function renderMktAud() {
   $('#audCSV').onclick = () => downloadCSV('audience-' + (sel ? sel.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() : 'doctors') + '.csv', list.map(x => { const ad = drAddr(x.id) || {};
     return { Doctor: x.d.name, Practice: x.d.practice || '', 'Dental group': x.d.group || '', Address: ad.address || '', City: ad.city || x.d.city || '', State: ad.state || x.d.state || '',
       Email: ctcAddrs(x.d.email).find(e => CTC_EMAIL.test(e)) || '', Phone: x.d.phone || '', 'Revenue (12 months)': Math.round(x.d.rev12 || 0), 'Last case': x.d.last ? isoDate(x.d.last) : '',
+      'Codes ordered': x.ord ? [...x.ord.codes.entries()].map(([k, n]) => `${k} x${n}`).join('; ') : '',
       Why: [x.ord ? `Ordered ${R.sku} x${x.ord.n}, last ${x.ord.last}` : ''].concat(x.hit ? R.tags.filter(k => x.hit[k]).map(k => DLT_T[k].label) : []).filter(Boolean).join('; ') }; }));
   const mo = $('#audMore'); if (mo) mo.onclick = () => { AUD.show += 200; renderMktAud(); };
   el.querySelectorAll('.mkc-dr').forEach(a => a.onclick = e => { e.preventDefault(); APP.selectedDoctorId = a.dataset.dr; switchTab('docdetail'); });
@@ -9723,7 +9797,7 @@ function mkcPulseHTML() {
       ${box('Doctors targeted', fmtN(ids.size), `${fmtN(act.size)} sent a case since${ids.size ? ` (${Math.round(act.size / ids.size * 100)}%)` : ''}`)}
       ${box('Revenue from them since', fmtUSD(rev), `${mkcDelta(rev, revP)} vs the same days before`)}${box('New · returning', `${fmtN(R.reduce((t, r) => t + r.T.isNew, 0))} · ${fmtN(R.reduce((t, r) => t + r.T.back, 0))}`)}</div></div>`;
 }
-function mresRerender() { const p = document.getElementById('panel-mktres'); if (p && p.classList.contains('active')) renderMktRes(); }
+function mresRerender() { uiSoon('mres', () => { const p = document.getElementById('panel-mktres'); if (p && p.classList.contains('active')) renderMktRes(); }); }   // DL163
 // one campaign up close
 function mresDiveHTML(r) {
   const T = r.T, S = r.S, K = mkcKindOf(r.k), up = r.up;
@@ -12519,7 +12593,7 @@ async function lcLoad(force) {
 }
 function lcRedraw() {
   const a = document.querySelector('.tab-btn.active'), t = a && a.dataset.tab, grids = ['docgrid', 'golden', 'silver'];
-  if (grids.includes(t) && document.getElementById('dgGrid')) drawDGrid();
+  if (grids.includes(t) && document.getElementById('dgGrid')) uiSoon('dgrid', () => { if (document.getElementById('dgGrid')) drawDGrid(); });   // DL163
   grids.forEach(k => { if (k !== t && APP.rendered) APP.rendered[k] = false; });
 }
 const lcNameKey = s => String(s || '').toLowerCase().replace(/^dr\.?\s+/, '').replace(/\s+/g, ' ').trim();
@@ -21716,7 +21790,7 @@ function pgClient() {
   const c = sbCfg();
   const url = (c.url || '').trim(), key = (c.token || '').trim();
   if (!url || !key || !window.supabase) return null;
-  try { PG = window.supabase.createClient(url, key, { auth: { persistSession: true } }); }
+  try { PG = window.supabase.createClient(url, key, { auth: { persistSession: true }, global: { fetch: pgFetch } }); }   // DL163: pgFetch
   catch (e) { PG = null; }
   if (PG && !PG.__dl76) {   // DL76: a refresh that failed signs the client out — say so
     PG.__dl76 = true;
@@ -21731,6 +21805,23 @@ function pgClient() {
   return PG;
 }
 function pgReset() { PG = null; }
+/* DL163: a dropped connection or a busy moment (502/503/504) on a READ tries again, twice, after a short pause — instead of a
+   "couldn't load" or a page that never fills. Writes are never repeated (they might have gone through). */
+const PG_READ_RPC = /\/rest\/v1\/rpc\/(lab_summary|remake_tracking|lab_case_breakdown|dashboard_session|search_offices|rep_progress|remake_notes_summary|prospect_state_counts|mfa_status|marketing_files|lab_remake_ledger|lab_live_doctors|lab_holds|lab_doctor_cases|lab_day_counts|lab_daily_report_v2|lab_daily_report|lab_case_ship_verdicts|lab_case_links|lab_case_hold_days|daily10_owner|access_log_recent)(\?|$)/;
+async function pgFetch(input, init) {
+  const url = typeof input === 'string' ? input : (input && input.url) || '', method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+  const safe = method === 'GET' || method === 'HEAD' || (method === 'POST' && PG_READ_RPC.test(url));
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(input, init);
+      if (safe && i < 2 && (r.status === 502 || r.status === 503 || r.status === 504)) { await new Promise(res => setTimeout(res, 700 * (i + 1))); continue; }
+      return r;
+    } catch (e) {
+      if (!safe || i >= 2 || (init && init.signal && init.signal.aborted)) throw e;
+      await new Promise(res => setTimeout(res, 700 * (i + 1) + Math.random() * 300));
+    }
+  }
+}
 
 /* ══ DATABASE → DASHBOARD ═══════════════════════════════════════════════════
    Rebuilds the entire dataset from lab.invoices, so the dashboard works on a
