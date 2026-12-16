@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL148</title>
+<title>Lab Sales Dashboard v2026.12.16-DL149</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -3287,7 +3287,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL148 · 2026-12-16';
+const BUILD_ID = 'DL149 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7040,6 +7040,10 @@ function dltCandidates(P) {
 function dltRecent() {
   const since = dltAddDays(DLT.day, -14), m = new Map();
   DLT.hist.forEach(r => { if (r.day >= since && r.day < DLT.day && r.status !== 'todo' && r.status !== 'noanswer' && !m.has(r.dr_id)) m.set(r.dr_id, r); });
+  /* DL149 (Dec 16): a visit, call or email logged in Salesly counts too — "our rep forgot to lock those in, I do not want them
+     to keep populating" — by anyone, in the same 2 weeks (today's included), matched to doctors as the grids' "Last contact" */
+  const L = typeof lastContactMap === 'function' ? lastContactMap() : null;
+  if (L) L.forEach((c, id) => { if (c && c.date >= since && c.date <= DLT.day && !m.has(id)) m.set(id, { dr_id: id, day: c.date, status: 'salesly', kind: c.kind, rep: c.rep }); });
   return m;
 }
 // the last list before today: the ones not reached yet
@@ -7354,7 +7358,7 @@ function dltPaintPicker() {
       <label>State ${sel('d10State', [['', 'All states']].concat(states.map(s => [s, s])), P.state)}</label>
       <label>Dental group ${sel('d10Group', [['', 'All groups']].concat(groups.map(g => [g, g])), P.group)}</label>
       <label>How many ${sel('d10N', [[5, '5'], [10, '10'], [15, '15'], [20, '20']], P.n)}</label>
-      <label title="Called, emailed, visited, voicemail or skipped in the last 14 days"><input type="checkbox" id="d10Skip" ${P.skip ? 'checked' : ''}> Leave out anyone reached in the last 2 weeks</label>
+      <label title="Marked Called, Emailed, Visited, Voicemail or Skipped on a Daily 10 in the last 14 days — or a visit, call or email logged in Salesly (by anyone) in that time"><input type="checkbox" id="d10Skip" ${P.skip ? 'checked' : ''}> Leave out anyone reached in the last 2 weeks <small class="text-mut">(Daily 10 or Salesly)</small></label>
       ${carry.rows.length && !DLT.items.length ? `<label><input type="checkbox" id="d10Carry" ${P.carry ? 'checked' : ''}> Start with the ${carry.rows.length} not reached on ${esc(dltDayTxt(carry.day, { weekday: 'short', month: 'short', day: 'numeric' }))}</label>` : ''}
     </div>
     <div class="d10-prev">${picks.length ? `<div class="d10-topgo"><span><b>Today’s ${kept.length ? 'other ' : ''}${picks.length}</b>${kept.length ? ` (the ${kept.length} already marked stay)` : ''} — look them over, then lock them in to start your day.</span>
