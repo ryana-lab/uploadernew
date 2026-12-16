@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.15-DL145</title>
+<title>Lab Sales Dashboard v2026.12.16-DL146</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2422,6 +2422,27 @@ a.pilot-lnk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
 .d10-sg:hover .d10-sg-add { background: #1d6672; color: #fff; }
 .d10-tg.t-manual { background: rgba(43,138,154,.13); color: #1d6672; }
 .d10-go { display: flex; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
+/* DL146: the Lock button in view — at the top of the picker, and the bottom bar pinned to the bottom of the screen while picking */
+.d10-topgo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; padding: 10px 14px; margin: -4px 0 14px;
+  border-radius: 12px; background: var(--accent-soft, #e3f6f8); border: 1px solid rgba(15,139,153,.25); font-size: 13.5px; }
+.d10-go-pin { position: sticky; bottom: 12px; z-index: 6; padding: 10px 12px; border-radius: 14px; background: var(--card, #fff);
+  border: 1px solid rgba(15,139,153,.3); box-shadow: 0 10px 28px -12px rgba(14,70,82,.45); }
+.d10-go-pin .d10-go-t { margin-right: auto; font-size: 13px; color: var(--dim, #4d6770); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 62%; }
+@supports (backdrop-filter: blur(8px)) { .d10-go-pin { background: rgba(255,255,255,.88); backdrop-filter: blur(8px); } }
+#d10Pick { overflow: visible; }
+/* phones: cards scroll on their own there, so the bar is fixed to the bottom of the screen while the picker is open */
+html.m .d10-go-pin { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); margin: 0; }
+html.m .d10-go-pin .d10-go-t { display: none; }
+html.m #d10Pick { padding-bottom: 84px; }
+/* DL146: each account's email, ready to send */
+.d10-ready { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 2px; padding: 6px 10px; border-radius: 10px; background: rgba(15,139,153,.07);
+  border: 1px solid rgba(15,139,153,.18); font-size: 12.5px; }
+.d10-ready-k { font-weight: 800; color: var(--accent-ink, #0b6b76); white-space: nowrap; }
+.d10-ready-s { min-width: 0; flex: 1 1 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink, #12303a); }
+.d10-ready-b { font-weight: 700; white-space: nowrap; }
+.d10-ready.none { background: transparent; border-style: dashed; color: var(--mut, #6b8189); }
+.d10-qbtn { font-size: 12.5px; padding: 6px 12px; }
+.mail-queue { font-size: 12.5px; padding: 7px 11px; margin: 2px 0 8px; border-radius: 10px; background: var(--accent-soft, #e3f6f8); border: 1px solid rgba(15,139,153,.25); }
 .d10-go .btn-primary { padding: 9px 18px; }
 .d10-hist { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
 .d10-hd { padding: 8px 9px; border-radius: 11px; background: rgba(255,255,255,.6); border: 1px solid rgba(18,72,84,.08); font-size: 11.5px; color: var(--mut); }
@@ -3266,7 +3287,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL145 · 2026-12-15';
+const BUILD_ID = 'DL146 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7134,7 +7155,7 @@ function renderDaily10() {
   el.innerHTML = head(sub) + hero + (showPicker ? '<div class="card" id="d10Pick"></div>' : '') +
     (n ? `<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="chart-title" style="margin:0">Today’s list</div>
         <span class="text-mut" style="font-size:12px">Biggest stake first · reasons from the last 30 business days and 90 days</span>
-        <span style="margin-left:auto;display:flex;gap:6px">${!showPicker ? `<button class="btn-text" id="d10Add" aria-expanded="${!!DLT.adding}">${DLT.adding ? 'Close' : '＋ Add someone'}</button>` : ''}${!showPicker && open ? `<button class="btn-text" id="d10Redo" title="Pick again — only the ones not marked yet are replaced">↺ Pick again</button>` : ''}</span></div>
+        <span style="margin-left:auto;display:flex;gap:6px">${!showPicker && items.some(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email) ? `<button class="btn-primary d10-qbtn" id="d10EmailAll" title="Goes through each account not yet reached that has an email address: its email is written and ready — read it over, then Send & next">✉ Email them one by one (${items.filter(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email).length})</button>` : ''}${!showPicker ? `<button class="btn-text" id="d10Add" aria-expanded="${!!DLT.adding}">${DLT.adding ? 'Close' : '＋ Add someone'}</button>` : ''}${!showPicker && open ? `<button class="btn-text" id="d10Redo" title="Pick again — only the ones not marked yet are replaced">↺ Pick again</button>` : ''}</span></div>
       ${!showPicker && DLT.adding ? `<div id="d10AddWrap">${dltAddBoxHTML(dltSuggest(dltParams(), items.map(x => x.dr_id)), dltParams())}</div>` : ''}
       <ol class="d10-list">${items.map((r, i) => dltRowHTML(r, i)).join('')}</ol></div>` : '') +
     `<div class="card"><div class="chart-title">The last two weeks</div><div class="d10-hist">${dltHistHTML()}</div></div>`;
@@ -7143,6 +7164,7 @@ function renderDaily10() {
   const add = document.getElementById('d10Add'); if (add) add.onclick = () => { DLT.adding = !DLT.adding; DLT.suggK = null; renderDaily10(); if (DLT.adding) { const q = document.querySelector('#d10AddWrap .d10-sg'); if (q) q.focus(); } };
   const aw = document.getElementById('d10AddWrap'); if (aw) dltBindAddBox(aw, new Set(items.map(r => r.dr_id)), id => dltAddOne(id), () => { renderDaily10(); const q = document.querySelector('#d10AddWrap .d10-sf [aria-pressed="true"]'); if (q) q.focus(); });
   const redo = document.getElementById('d10Redo'); if (redo) redo.onclick = () => { DLT.editing = true; renderDaily10(); };
+  const ea = document.getElementById('d10EmailAll'); if (ea) ea.onclick = dltEmailQueue;   // DL146
   el.querySelectorAll('.d10-item').forEach(li => dltBindRow(li));
 }
 function dltRowHTML(r, i) {
@@ -7167,6 +7189,7 @@ function dltRowHTML(r, i) {
     <div class="d10-main">
       <div><button type="button" class="d10-name" data-dd="${esc(r.dr_id)}" title="Open Doctor Detail">${goldMark(r.dr_id)}${esc(d.name || r.dr_name || '')}<span class="d10-go-ic" aria-hidden="true"> ↗</span></button><span class="d10-prac">${esc([d.practice || r.practice, [d.city, d.state || r.state].filter(Boolean).join(', '), (d.group || r.dental_group) && (d.group || r.dental_group) !== 'Independent' ? (d.group || r.dental_group) : ''].filter(Boolean).join(' · '))}</span></div>
       <div class="d10-why">${whyHTML}</div>
+      ${dltReadyHTML(r, email)}
       ${dltInsHTML(r.dr_id)}
       <div class="d10-notes">${dltNotesHTML(r.dr_id)}</div>
       <div class="d10-meta">
@@ -7184,8 +7207,8 @@ function dltBindRow(li) {
   li.querySelectorAll('[data-dd], [data-dd2]').forEach(a => a.onclick = ev => { ev.preventDefault(); APP.selectedDoctorId = r.dr_id; switchTab('docdetail'); });
   li.querySelectorAll('[data-st]').forEach(b => b.onclick = () => dltMark(r, b.dataset.st, (li.querySelector('.d10-noteln') || {}).value || ''));
   const u = li.querySelector('[data-undo]'); if (u) u.onclick = () => dltMark(r, 'todo', null);
-  const ml = li.querySelector('.d10-mail'); if (ml) ml.onclick = ev => { ev.preventDefault();   // DL131: the dashboard's composer; sent → marked Emailed
-    mailCompose({ drId: r.dr_id, onSent: (d, x) => { if (r.status === 'todo') dltMark(r, 'emailed', 'Email: ' + ((x && x.subject) || '')); } }); };
+  // DL131: the dashboard's composer; sent → marked Emailed. DL146: it opens with their email ready (status + what we know)
+  li.querySelectorAll('.d10-mail, [data-d10-sug]').forEach(ml => ml.onclick = ev => { ev.preventDefault(); dltEmailOne(r); });
   const s = li.querySelector('[data-swap]'); if (s) s.onclick = () => dltSwap(r);
   const x = li.querySelector('[data-rmv]'); if (x) x.onclick = () => dltRemove(r);   // DL131
   // DL141: a note now, without marking the call (Enter saves it too); an insight straight into an email (sent → Emailed)
@@ -7193,6 +7216,41 @@ function dltBindRow(li) {
   const ni = li.querySelector('.d10-noteln'); if (ni) ni.onkeydown = ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); dltSaveNote(r, li); } };
   li.querySelectorAll('[data-d10-ins]').forEach(b => b.onclick = ev => { ev.preventDefault();
     mailCompose({ drId: r.dr_id, body: insBody(r.dr_id, b.dataset.insSay || ''), onSent: (d, x) => { if (r.status === 'todo') dltMark(r, 'emailed', 'Email: ' + ((x && x.subject) || '')); } }); });
+}
+/* ══ DL146 (Dec 16): DAILY 10 EMAILS READY TO SEND ═══════════════════════════════════════════════════════════
+   "for the daily 10 can we pre-populate Ai insight emails? that way if needed the rep can knockout those 10 each day with
+   ease & within minimal adjustment" — each account not yet reached shows its email, written from its status and what we
+   know (the ✨ Suggested email); ✉ opens it in the composer, and "✉ Email them one by one" goes through every account with
+   an email address: read it over, Send & next (marked Emailed), Skip →, or Stop. */
+const dltSug = r => { try { return mailSuggest(r.dr_id); } catch (e) { return null; } };
+function dltReadyHTML(r, email) {
+  if (r.status !== 'todo' || secViewOnly()) return '';
+  if (!email) return '<div class="d10-ready none">✉ No email address on file for them — call, or add one in Salesly.</div>';
+  const S = dltSug(r); if (!S) return '';
+  return `<div class="d10-ready"><span class="d10-ready-k">✉ Email ready</span><span class="d10-ready-s" title="${esc(S.body)}">${esc(S.subject)}</span>
+    <button type="button" class="btn-text d10-ready-b" data-d10-sug="1">Review &amp; send</button></div>`;
+}
+function dltEmailOne(r, q) {
+  const S = dltSug(r) || {};
+  mailCompose({ drId: r.dr_id, subject: S.subject || '', body: S.body || '', note: S.note || '', insBlock: S.insBlock || '', queue: q && q.at,
+    onSent: (d, x) => { if (r.status === 'todo') dltMark(r, 'emailed', 'Email: ' + ((x && x.subject) || '')); if (q) q.next(true); },
+    onSkip: q ? () => q.next(false) : null, onClose: q ? () => q.stop() : null });
+}
+function dltEmailQueue() {
+  const dir = docDir(), ids = DLT.items.filter(r => r.status === 'todo' && (dir.get(r.dr_id) || {}).email).map(r => r.id);
+  if (!ids.length) { toast('Nobody left to email today — everyone with an email address is reached or marked'); return; }
+  let k = -1, sent = 0, skipped = 0, stopped = false;
+  const done = () => toast(`Daily 10 emails: ${sent} sent${skipped ? ', ' + skipped + ' skipped' : ''}${stopped ? ' — stopped' : ''}`, 'ok');
+  const step = () => {
+    k++;
+    while (k < ids.length && !(DLT.items.find(x => x.id === ids[k]) || {}).status) k++;
+    const r = k < ids.length ? DLT.items.find(x => x.id === ids[k]) : null;
+    if (!r) { done(); return; }
+    if (r.status !== 'todo') { step(); return; }
+    dltEmailOne(r, { at: { i: k + 1, n: ids.length, from: 'today’s Daily 10' },
+      next: ok => { if (ok) sent++; else skipped++; setTimeout(step, 350); }, stop: () => { stopped = true; done(); } });
+  };
+  step();
 }
 // DL131: take one off (not marked yet) — nobody takes its place
 async function dltRemove(r) {
@@ -7287,7 +7345,10 @@ function dltPaintPicker() {
   const sugg = DLT.suggK && P.targets.has(DLT.suggK) ? dltSuggest(P, kept.map(r => r.dr_id).concat([...rm], picks.map(p => p.dr_id)))
     : { list: auto.slice(need), C: CP, k: null };
   const lw = dltListWord(P.list), sel = (id, opts, cur) => `<select class="gf-select" id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
-  host.innerHTML = `<div class="d10-q">What would you like to target today?</div>
+  const lockTxt = `🔒 Lock in today’s ${picks.length + kept.length}`;   // DL146: in view — at the top, and pinned at the bottom while picking
+  host.innerHTML = `<div class="d10-topgo">${picks.length ? `<span><b>Today’s ${picks.length + kept.length} are picked</b> — the list is below. Lock it in to start your day.</span>` : '<span>Pick a target to fill today’s list.</span>'}
+      <button type="button" class="btn-primary" id="d10LockTop" ${picks.length ? '' : 'disabled'}>${lockTxt}</button></div>
+    <div class="d10-q">What would you like to target today?</div>
     <div class="d10-seg" role="group" aria-label="Which list">${[['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Both lists'], ['all', 'All accounts ($2K+ a year)']].map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${P.list === k}">${l}</button>`).join('')}</div>
     ${DLT_GROUPS.map(([g, gl]) => `<div class="d10-tgh">${esc(gl)}</div><div class="d10-targets">${DLT_TARGETS.filter(t => t.g === g).map(t => `<button type="button" class="d10-t" data-t="${t.k}" aria-pressed="${P.targets.has(t.k)}" title="${esc(t.tip)}"><span class="ic" aria-hidden="true">${t.icon}</span><b>${esc(t.label)}</b><small>${fmtN(counts[t.k] || 0)} ${esc(lw)} account${counts[t.k] === 1 ? '' : 's'}${P.state || P.group ? ' here' : ''}</small></button>`).join('')}</div>`).join('')}
     <div class="d10-quick"><button type="button" class="btn-text" id="d10All">Select all</button><button type="button" class="btn-text" id="d10None">Clear</button><span class="text-mut">${P.targets.size} of ${DLT_TARGETS.length} targets on · picks take turns across them, the biggest stake first</span></div>
@@ -7300,7 +7361,8 @@ function dltPaintPicker() {
     </div>
     <div class="d10-prev"><div class="d10-prev-h">${picks.length ? `Today’s ${kept.length ? 'other ' : ''}${picks.length}${kept.length ? ` (the ${kept.length} already marked stay)` : ''}:` : P.targets.size ? 'No accounts match — try another target, state or group, or untick “leave out”.' : 'Pick at least one target.'}</div>
       ${picks.length ? `<ol>${picks.map(p => `<li>${goldMark(p.dr_id)}<button type="button" class="d10-plink" data-dd="${esc(p.dr_id)}" title="Open Doctor Detail">${esc(p.dr_name)}</button><small>${esc([p.practice, p.state].filter(Boolean).join(' · '))} — ${esc(p.targets.map(dltTargetTxt).join(', '))}</small><button type="button" class="d10-px" data-rm="${esc(p.dr_id)}" title="Take ${esc(p.dr_name)} off today’s list" aria-label="Remove ${esc(p.dr_name)}">✕</button></li>`).join('')}</ol>` : ''}${picks.length || sugg.list.length ? dltAddBoxHTML(sugg, P) : ''}</div>
-    <div class="d10-go">${DLT.editing ? '<button type="button" class="btn-text" id="d10Cancel">Keep today’s list</button>' : ''}<button type="button" class="btn-primary" id="d10Lock" ${picks.length ? '' : 'disabled'}>Lock in today’s ${picks.length + kept.length}</button></div>`;
+    <div class="d10-go d10-go-pin"><span class="d10-go-t">${picks.length ? `${picks.length + kept.length} accounts ready: ${esc(picks.slice(0, 3).map(p => p.dr_name).join(', '))}${picks.length > 3 ? ' and ' + (picks.length - 3) + ' more' : ''}` : ''}</span>
+      ${DLT.editing ? '<button type="button" class="btn-text" id="d10Cancel">Keep today’s list</button>' : ''}<button type="button" class="btn-primary" id="d10Lock" ${picks.length ? '' : 'disabled'}>${lockTxt}</button></div>`;
   host.querySelectorAll('[data-l]').forEach(b => b.onclick = () => { P.list = b.dataset.l; dltPaintPicker(); });
   host.querySelectorAll('.d10-plink').forEach(b => b.onclick = () => { APP.selectedDoctorId = b.dataset.dd; switchTab('docdetail'); });   // DL130
   host.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const id = b.dataset.rm;   // DL131: ✕ — the next account takes the place
@@ -7317,6 +7379,7 @@ function dltPaintPicker() {
   const cc = host.querySelector('#d10Carry'); if (cc) cc.onchange = e => { P.carry = e.target.checked; dltPaintPicker(); };
   const cn = host.querySelector('#d10Cancel'); if (cn) cn.onclick = () => { DLT.editing = false; renderDaily10(); };
   host.querySelector('#d10Lock').onclick = () => dltLock(picks, P);
+  host.querySelector('#d10LockTop').onclick = () => dltLock(picks, P);
 }
 function dltHistHTML() {
   const days = []; let d = DLT.day;
@@ -7672,7 +7735,9 @@ async function mailCompose(o) {
   document.getElementById('mailModal')?.remove();
   const ov = document.createElement('div'); ov.id = 'mailModal'; ov.className = 'iss-ov';
   const prevFocus = document.activeElement;
-  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (e) {} };
+  let ended = false;   // DL146: sent or skipped — closing then is not a "stop"
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (e) {}
+    if (!ended && o.onClose) { try { o.onClose(); } catch (e) {} } };
   const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
   ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
   document.body.appendChild(ov);
@@ -7727,6 +7792,7 @@ async function mailCompose(o) {
         ${(() => { if (!D || !D.id || !MAIL.templates.length) return ''; const n = insSays(D.id).length; if (!n) return '';
           return `<label class="mail-tplins"><input type="checkbox" id="mailTplIns" ${st.tplIns ? 'checked' : ''}> With a template, add what we know about ${esc(D.name)} (${n} sentence${n === 1 ? '' : 's'}, after the greeting)</label>`; })()}
         <div class="mail-note mail-fillnote">Names fill in by themselves: write to a doctor and “Save as template” — their name becomes <code>{last_name}</code> (also <code>{first_name}</code>, <code>{practice}</code>), so the template fills in for whoever you email next. <code>{insights}</code> puts what we know about each doctor in a set place.</div></div>`}
+      ${o.queue ? `<div class="mail-queue" role="status"><b>Email ${o.queue.i} of ${o.queue.n}</b> from ${esc(o.queue.from || 'today’s Daily 10')} — read it over, then <b>${o.queue.i < o.queue.n ? 'Send & next' : 'Send'}</b>. Sent ones are marked Emailed.</div>` : ''}
       ${st.note && !reply ? `<div class="mail-sugnote">${esc(st.note)}</div>` : ''}
       <div class="mail-f"><label for="mailSubj">Subject</label><input id="mailSubj" class="iss-psearch" maxlength="300" value="${esc(st.subject)}" ${reply ? 'readonly' : ''}></div>
       <div class="mail-f"><label for="mailBody">Message</label><textarea id="mailBody" rows="9" maxlength="20000" placeholder="Write your message…">${esc(st.body)}</textarea></div>
@@ -7740,9 +7806,11 @@ async function mailCompose(o) {
       <div class="iss-foot"><span class="iss-msg${msg && msg.err ? ' err' : ''}" id="mailMsg">${msg ? esc(msg.text) : ''}</span>
         ${!reply ? '<button type="button" class="btn-text" id="mailSaveTpl" title="Save this subject and message as a template everyone can use">Save as template</button>' : ''}
         ${st.to && !reply ? `<a class="btn-text" href="mailto:${esc(st.to)}?subject=${encodeURIComponent(st.subject || '')}" title="Write it in your own email program instead">Open in my email app</a>` : ''}
-        <button type="button" class="btn-text" id="mailCancel">Cancel</button><button type="button" class="btn-primary" id="mailSend" ${can && !MAIL.err ? '' : 'disabled'}>Send</button></div></div>`;
+        ${o.queue ? '<button type="button" class="btn-text" id="mailSkip" title="Leave this one for now and go to the next">Skip →</button>' : ''}
+        <button type="button" class="btn-text" id="mailCancel">${o.queue ? 'Stop' : 'Cancel'}</button><button type="button" class="btn-primary" id="mailSend" ${can && !MAIL.err ? '' : 'disabled'}>${o.queue && o.queue.i < o.queue.n ? 'Send & next' : 'Send'}</button></div></div>`;
     const keep = () => { const g = id => ov.querySelector('#' + id); if (g('mailTo')) st.to = g('mailTo').value; if (g('mailSubj')) st.subject = g('mailSubj').value; if (g('mailBody')) st.body = g('mailBody').value; };
     ov.querySelector('#mailX').onclick = close; ov.querySelector('#mailCancel').onclick = close;
+    const skp = ov.querySelector('#mailSkip'); if (skp) skp.onclick = () => { ended = true; close(); if (o.onSkip) { try { o.onSkip(); } catch (e) {} } };   // DL146
     const cn = ov.querySelector('#mailConn'); if (cn) cn.onclick = () => { keep(); mailConnect(); };
     const qi = ov.querySelector('#mailQ'); if (qi) { qi.oninput = () => { keep(); q = qi.value; const pos = qi.selectionStart; paint(); const n = ov.querySelector('#mailQ'); n.focus(); n.setSelectionRange(pos, pos); }; }
     ov.querySelectorAll('.mail-hit').forEach(b => b.onclick = () => { keep(); D = dir.get(b.dataset.id); st.to = st.to || (D && D.email) || ''; if (D && D.email) st.to = D.email; paint(); });
@@ -7849,7 +7917,7 @@ async function mailCompose(o) {
     busy = false;
     if (r.error) { if (btn) btn.disabled = false; return say(r.error === 'not_connected' ? 'Your Gmail isn’t connected — connect it first.' : 'Not sent: ' + r.error, 1); }
     const nAtt = st.att.length, gotAtt = r.data && r.data.attached, short = nAtt && (gotAtt == null || +gotAtt < nAtt);
-    close(); toast(nAtt && gotAtt == null ? 'Sent — but WITHOUT the attachments: the email service on the server still needs its update (DL135)'
+    ended = true; close(); toast(nAtt && gotAtt == null ? 'Sent — but WITHOUT the attachments: the email service on the server still needs its update (DL135)'
       : short ? `Sent — but only ${fmtN(+gotAtt)} of the ${fmtN(nAtt)} attachments went: the email service on the server still needs its update (DL138)`
       : viaGmail ? 'Sent from your Gmail' : 'Sent — replies will come to your email', short ? 9000 : 0);   // DL131; DL135: attachments; DL138: marketing
     if (D) mailLogSalesly(D, st.subject);
