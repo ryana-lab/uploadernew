@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL164</title>
+<title>Lab Sales Dashboard v2026.12.16-DL165</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2285,6 +2285,10 @@ html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { o
 .mkc-flyer { width: 170px; flex: none; } .mkc-kp-auto { font-size: 12.5px; }
 .aud-sku { width: 220px; } .aud-since { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--dim); } .aud-since .iss-psearch { width: 150px; }
 /* DL160 */ .aud-mhint { font-size: 11.5px; font-weight: 500; color: var(--mut); } .aud-m { flex-wrap: wrap; }
+/* DL165: a newer version is live */
+#dashStale { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 120; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; max-width: min(760px, calc(100vw - 24px));
+  padding: 12px 16px; border-radius: 14px; background: #12303a; color: #fff; box-shadow: 0 10px 30px rgba(16,44,52,.35); font-size: 13.5px; }
+#dashStale .ds-ic { font-size: 20px; } #dashStale .ds-t { flex: 1 1 320px; } #dashStale .btn-primary { white-space: nowrap; }
 /* DL164: who used which code */
 .mkc-code-tog { font-size: 12.5px; padding: 0; white-space: nowrap; } .mkc-code-f { font-size: 12px; white-space: nowrap; } .mkc-code-f.on { color: #8a1450; font-weight: 700; }
 .mkc-code-row.on td { background: rgba(190,24,93,.04); } .mkc-code-docs > td { padding: 0 0 8px 18px !important; background: rgba(190,24,93,.03); }
@@ -3522,7 +3526,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL164 · 2026-12-16';
+const BUILD_ID = 'DL165 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -21823,11 +21827,59 @@ function pgClient() {
   return PG;
 }
 function pgReset() { PG = null; }
+/* ── DL165: "I just want to ensure folks are not entering or editing data and it is not saving because they are on an older version
+   — data integrity and saving of data is beyond crucial". A page keeps the version it was opened with. Now it checks for a newer
+   one (every 5 minutes, and when you come back to it); when there is one it stops saving, says so, and updates itself as soon as
+   you're not in the middle of something. The database also refuses saves from versions older than its minimum. ── */
+const DASH_BUILD = String(BUILD_ID).split(/\s/)[0];   // "DL165"
+const DASH_NUM = +(DASH_BUILD.match(/\d+/) || [0])[0];
+const DASH_STALE_MSG = 'This dashboard page is out of date — click Update at the top (or refresh) to save. Nothing was saved.';
+const DASH_VER = { stale: false, remote: '', at: 0, busy: false, t: null };
+async function dashVersionCheck(force) {
+  if (DASH_VER.busy || (!force && Date.now() - DASH_VER.at < 60e3)) return;
+  DASH_VER.busy = true; DASH_VER.at = Date.now();
+  try {
+    const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const m = (await r.text()).match(/const BUILD_ID = 'DL(\d+)/); if (!m) return;
+    if (+m[1] > DASH_NUM) { DASH_VER.stale = true; DASH_VER.remote = 'DL' + m[1]; dashStaleBanner(); dashUpdateWhenFree(); }
+  } catch (e) { /* offline — try again later */ }
+  finally { DASH_VER.busy = false; }
+}
+function dashStaleBanner() {
+  if (document.getElementById('dashStale')) return;
+  const b = document.createElement('div'); b.id = 'dashStale'; b.setAttribute('role', 'alert');
+  b.innerHTML = `<span class="ds-ic" aria-hidden="true">⟳</span><span class="ds-t"><b>A newer version of the dashboard is live${DASH_VER.remote ? ' (' + esc(DASH_VER.remote) + ')' : ''}.</b> Saving is paused on this page so nothing is saved with old code — it updates itself when you’re not in the middle of something.</span><button type="button" class="btn-primary" id="dashStaleGo">Update now</button>`;
+  document.body.appendChild(b);
+  b.querySelector('#dashStaleGo').onclick = () => dashUpdateNow();
+}
+function dashUpdateNow() { try { if (window.uiBootOk) uiBootOk(); } catch (e) {} location.reload(); }
+// update by itself once nothing is open, nothing's being typed and nothing's selected (checked every 2 s)
+function dashUpdateWhenFree() {
+  clearTimeout(DASH_VER.t);
+  DASH_VER.t = setTimeout(function go() {
+    const typed = [...document.querySelectorAll('.iss-ov textarea, .iss-ov input:not([type="checkbox"]):not([type="radio"]):not([type="file"])')].some(x => String(x.value || '').trim());
+    if (document.hidden || uiBusy() || typed) { DASH_VER.t = setTimeout(go, 2000); return; }
+    dashUpdateNow();
+  }, 4000);
+}
+setInterval(() => dashVersionCheck(), 5 * 60e3);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dashVersionCheck(); });
+window.addEventListener('focus', () => dashVersionCheck());
+setTimeout(() => dashVersionCheck(true), 30e3);
 /* DL163: a dropped connection or a busy moment (502/503/504) on a READ tries again, twice, after a short pause — instead of a
    "couldn't load" or a page that never fills. Writes are never repeated (they might have gone through). */
 const PG_READ_RPC = /\/rest\/v1\/rpc\/(lab_summary|remake_tracking|lab_case_breakdown|dashboard_session|search_offices|rep_progress|remake_notes_summary|prospect_state_counts|mfa_status|marketing_files|lab_remake_ledger|lab_live_doctors|lab_holds|lab_doctor_cases|lab_day_counts|lab_daily_report_v2|lab_daily_report|lab_case_ship_verdicts|lab_case_links|lab_case_hold_days|daily10_owner|access_log_recent)(\?|$)/;
 async function pgFetch(input, init) {
   const url = typeof input === 'string' ? input : (input && input.url) || '', method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+  // DL165: say which version this is (the database refuses saves from pages older than its minimum)…
+  init = Object.assign({}, init); const hh = new Headers(init.headers || (typeof input !== 'string' && input && input.headers) || undefined);
+  hh.set('X-Client-Info', String(hh.get('X-Client-Info') || 'supabase-js-web').replace(/\s*dash\/DL\d+/g, '') + ' dash/' + DASH_BUILD); init.headers = hh;
+  // …and once a newer version is live, this page saves nothing (reading, signing in and the access log still work)
+  // (emails go through the server, which checks them itself — a half-written email still goes, it isn't lost to an update)
+  if (DASH_VER.stale && method !== 'GET' && method !== 'HEAD' && !PG_READ_RPC.test(url) && !/\/auth\/v1\/|\/functions\/v1\/|\/rpc\/(log_access|dash_hello)(\?|$)/.test(url)) {
+    dashStaleBanner();
+    return new Response(JSON.stringify({ message: DASH_STALE_MSG, error: DASH_STALE_MSG, code: 'DASH_STALE', hint: 'DASH_STALE' }), { status: 409, headers: { 'Content-Type': 'application/json' } });
+  }
   const safe = method === 'GET' || method === 'HEAD' || (method === 'POST' && PG_READ_RPC.test(url));
   for (let i = 0; ; i++) {
     try {
@@ -22577,6 +22629,7 @@ async function pgDashCheck() {
       if (left <= 5 * 60e3 && !PG_DASH.warned) { PG_DASH.warned = true; pgDashWarn(exp); }
     }
     if (Date.now() - (PG_DASH.mfaAt || 0) > 120e3) { PG_DASH.mfaAt = Date.now(); secMfaGate(db); }   // DL95
+    if (!PG_DASH.hello) { PG_DASH.hello = true; db.rpc('dash_hello').then(r => { if (r && r.data && r.data.ok === false) { DASH_VER.stale = true; dashStaleBanner(); dashUpdateWhenFree(); } }, () => {}); }   // DL165
   } catch (e) {}
   finally { PG_DASH.busy = false; }
 }
