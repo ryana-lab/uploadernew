@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL167</title>
+<title>Lab Sales Dashboard v2026.12.16-DL168</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2371,6 +2371,15 @@ button.mkc-mat { cursor: pointer; } button.mkc-mat:hover { border-color: var(--a
 .mkc-sendbox { width: min(700px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
 .mks-who { font-size: 13.5px; margin: 6px 0 8px; } .mks-list { margin-bottom: 10px; font-size: 12.5px; } .mks-list ul { margin: 6px 0 0; padding-left: 18px; max-height: 180px; overflow: auto; }
 .mks-chk { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--dim); margin: 2px 0 8px; } .mks-att { font-size: 12.5px; margin-bottom: 6px; }
+.mi-box .mi-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 10px; } .mi-box .mi-opts label { font-size: 12px; color: var(--dim); display: flex; flex-direction: column; gap: 3px; }
+.mi-box .mi-opts input { padding: 6px 8px; border: 1px solid rgba(18,72,84,.18); border-radius: 8px; font: inherit; font-size: 13px; width: 100%; box-sizing: border-box; }
+.mi-sum { font-size: 13.5px; margin: 4px 0 8px; } .mi-files { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .mi-prev { width: 100%; border-collapse: collapse; font-size: 11.5px; margin: 6px 0; }
+.mi-prev th, .mi-prev td { text-align: left; padding: 4px 6px; border-bottom: 1px solid rgba(18,72,84,.08); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; } .mi-prev th { color: var(--mut); font-weight: 650; }
+.mi-wrap { overflow-x: auto; max-height: 230px; }
+.mi-page { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .mi-page .card { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.mi-page h3 { margin: 0; font-size: 15px; } .mi-page p { margin: 0; font-size: 13px; color: var(--dim); } .mi-page .gf-select { width: 100%; } .mi-page .btn-primary { align-self: flex-start; margin-top: auto; }
+.mi-tpl { font-size: 12.5px; color: var(--dim); } .mi-tpl code { font-size: 11.5px; } .mi-tpl ol { margin: 6px 0 0; padding-left: 18px; } .mi-tpl li { margin: 2px 0; }
+@media (max-width: 900px) { .mi-page { grid-template-columns: 1fr; } } .mi-how { font-size: 12px; color: var(--mut); margin-top: 8px; }   /* DL168 */
 .mks-from { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--dim); margin: 6px 0 10px; } .mks-from .d10-seg { margin: 0; } .mks-from-note { font-size: 12.5px; margin: 0 0 10px; }   /* DL166 */
 .mks-prog { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; } .mks-prog[hidden] { display: none; }
 .mks-bar { height: 8px; border-radius: 999px; background: rgba(18,72,84,.1); overflow: hidden; } .mks-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
@@ -2718,12 +2727,13 @@ html.m #d10Pick { padding-bottom: 84px; }
         </div></div>
       </div>
       <div class="nav-sec" data-sec="marketing">
-        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-marketing"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Marketing</span><span class="nav-gn">4</span></button>
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-marketing"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Marketing</span><span class="nav-gn">5</span></button>
         <div class="nav-items" id="nav-marketing" role="group" aria-label="Marketing"><div class="nav-items-in">
           <button class="tab-btn" data-tab="marketing">Campaigns</button>
           <button class="tab-btn" data-tab="mktres">Results</button>
           <button class="tab-btn" data-tab="mktaud">Audiences</button>
           <button class="tab-btn" data-tab="mktmat">Material</button>
+          <button class="tab-btn" data-tab="mktmi">UPS Mail Innovations</button>
         </div></div>
       </div>
       <div class="nav-sec" data-sec="doctors">
@@ -2858,6 +2868,7 @@ html.m #d10Pick { padding-bottom: 84px; }
     <div class="tab-panel" id="panel-mktres"></div>
     <div class="tab-panel" id="panel-mktaud"></div>
     <div class="tab-panel" id="panel-mktmat"></div>
+    <div class="tab-panel" id="panel-mktmi"></div>
     <div class="tab-panel" id="panel-issues"></div>
   </div>
 </div>
@@ -3529,7 +3540,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL167 · 2026-12-16';
+const BUILD_ID = 'DL168 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -6260,7 +6271,7 @@ function switchTab(tab) {
 /* Detail tabs depend on the current selection, so they must re-render on every
    visit — never serve them from the rendered-cache. */
 const ALWAYS_RENDER = { docdetail: 1, proddetail: 1, bridge: 1, reports: 1, prospects: 1, queue: 1,
-                        empgrid: 1, empdetail: 1, svgrid: 1, svdetail: 1, repprog: 1, coach: 1, crosssell: 1, funnel: 1, daily: 1, holds: 1, daily10: 1, issues: 1, inbox: 1, marketing: 1, mktres: 1, mktaud: 1, mktmat: 1 };
+                        empgrid: 1, empdetail: 1, svgrid: 1, svdetail: 1, repprog: 1, coach: 1, crosssell: 1, funnel: 1, daily: 1, holds: 1, daily10: 1, issues: 1, inbox: 1, marketing: 1, mktres: 1, mktaud: 1, mktmat: 1, mktmi: 1 };
 
 function renderTab(tab, force) {
   if (!force && !ALWAYS_RENDER[tab] && APP.rendered[tab]) return;
@@ -6299,6 +6310,7 @@ function renderTab(tab, force) {
     case 'mktres': renderMktRes(); break;        // DL155
     case 'mktaud': renderMktAud(); break;        // DL153
     case 'mktmat': renderMktMat(); break;        // DL153
+    case 'mktmi': renderMktMI(); break;          // DL168
     case 'issues':    renderIssues(); break;     // DL129
   }
   if (!UI.switching) {   // DL99: first appearance gets the entrance; later re-draws a soft fade
@@ -7886,7 +7898,9 @@ async function pplLoad() {
     try {
       const rows = [], PAGE = 1000;
       for (let from = 0; from < 50000; from += PAGE) {
-        const { data, error } = await db.from('pilot_customers').select('customer_id,customer_number,doctor_name,office_name,office_group,state,price_list,status,synced_at').order('customer_id').range(from, from + PAGE - 1);
+        const cols = 'customer_id,customer_number,doctor_name,office_name,office_group,state,price_list,status,synced_at' + (PPL.noAddr ? '' : ',zip,ship_address');   // DL168: + the office's ZIP and shipping address
+        const { data, error } = await db.from('pilot_customers').select(cols).order('customer_id').range(from, from + PAGE - 1);
+        if (error && !PPL.noAddr && /zip|ship_address/i.test(error.message || '')) { PPL.noAddr = true; from -= PAGE; continue; }
         if (error) throw new Error(error.message);
         rows.push(...(data || [])); if (!data || data.length < PAGE) break;
       }
@@ -9201,7 +9215,7 @@ function mkcList(el, head) {
   const all = MKTC.camps.filter(c => MKTC.archived || !c.archived), nArch = MKTC.camps.filter(c => c.archived).length;
   const kf = MKTC.kind || 'all', cnt = k => all.filter(c => mkcKind(c) === k).length;
   el.innerHTML = head('Mailers, mass emails, rep outreach, conferences & events, and DSO marketing. Each is tracked from its date: revenue and cases from its doctors vs the same number of days before, who started or came back, and the outreach.',
-      `${nArch ? `<label class="mkc-arch"><input type="checkbox" id="mkcArch"${MKTC.archived ? ' checked' : ''}> Show archived (${fmtN(nArch)})</label>` : ''}<button class="btn-text" id="mkcOdoo" title="Bring in your Odoo mass mailings with their sent, opened and clicked numbers">⬆ Import from Odoo</button><button class="btn-primary" id="mkcNew">＋ New campaign</button>`)
+      `${nArch ? `<label class="mkc-arch"><input type="checkbox" id="mkcArch"${MKTC.archived ? ' checked' : ''}> Show archived (${fmtN(nArch)})</label>` : ''}<button class="btn-text" id="mkcMiFile" title="Turn any address list (CSV or Excel) into UPS Mail Innovations files of 250 — nothing is saved">📦 MI files from a list</button><button class="btn-text" id="mkcOdoo" title="Bring in your Odoo mass mailings with their sent, opened and clicked numbers">⬆ Import from Odoo</button><button class="btn-primary" id="mkcNew">＋ New campaign</button>`)
     + mkcPulseHTML()   // DL156: the headline results, here too
     + `<div class="pill-group mkc-kinds" role="group" aria-label="Show">${[['all', 'All']].concat(MKC_KINDS.map(k => [k[0], k[1] + ' ' + k[3]])).map(([k, l]) => `<button class="pill${kf === k ? ' active' : ''}" data-mkk="${k}">${esc(l)} <small>${fmtN(k === 'all' ? all.length : cnt(k))}</small></button>`).join('')}</div>`
     + MKC_KINDS.filter(k => kf === 'all' || kf === k[0]).map(k => {
@@ -9210,6 +9224,7 @@ function mkcList(el, head) {
           ${L.length ? `<div class="mkc-list">${L.map(({ c, T }) => mkcCardHTML(c, T)).join('')}</div>` : `<div class="text-mut mkc-sec-none">${esc(MKC_EMPTY[k[0]])}</div>`}</section>`; }).join('');
   el.querySelector('#mkcNew').onclick = () => mkcEdit(null, null, kf === 'all' ? 'rep' : kf);
   el.querySelector('#mkcOdoo').onclick = () => mkcOdoo();
+  const mif = el.querySelector('#mkcMiFile'); if (mif) mif.onclick = () => miFromFile();   // DL168
   const pr = el.querySelector('#mkcPulseGo'); if (pr) pr.onclick = () => switchTab('mktres');
   el.querySelectorAll('[data-mkc-new]').forEach(b => b.onclick = () => mkcEdit(null, null, b.dataset.mkcNew));
   el.querySelectorAll('[data-mkk]').forEach(b => b.onclick = () => { MKTC.kind = b.dataset.mkk; renderMarketing(); });
@@ -9227,7 +9242,7 @@ function mkcKindPanelHTML(c, T) {
   if (k === 'mailer') {
     tiles = tile('Dropped', esc(fmtDateShort(mkcD(c.start_date)))) + tile('Pieces mailed', mkcNum(S.pieces) == null ? '—' : fmtN(+S.pieces), mkcNum(S.pieces) == null ? '✎ Edit to add it' : '')
       + tile('Doctors on the list', fmtN(T.docs), T.n ? '' : 'add them below — tag, upload or an audience');
-    acts = `<button class="btn-text" id="mkcMailList" title="Name, practice and street address for each account — for the mail house">⬇ Mailing list (CSV)</button>`;
+    acts = `<button class="btn-primary" id="mkcMiB" title="Box labels: a file in your UPS Mail Innovations template, ready for WorldShip — 250 a file">📦 UPS Mail Innovations file</button><button class="btn-text" id="mkcMailList" title="Name, practice and street address with ZIP for each account — for the mail house">⬇ Mailing list (CSV)</button>`;
   } else if (k === 'email') {
     tiles = tile('Sent', mkcNum(S.sent) == null ? '—' : fmtN(+S.sent)) + tile('Opened', mkcPct(S.opened_pct)) + tile('Clicked', mkcPct(S.clicked_pct))
       + (mkcNum(S.replied_pct) != null ? tile('Replied', mkcPct(S.replied_pct)) : '') + (mkcNum(S.received_pct) != null ? tile('Delivered', mkcPct(S.received_pct)) : '')
@@ -9236,7 +9251,8 @@ function mkcKindPanelHTML(c, T) {
   } else if (k === 'dso') {   // DL161
     const emailed = MKTC.members.filter(m => m.campaign_id === c.id && m.emailed_at).length;
     if (emailed) tiles = tile('From the dashboard', fmtN(emailed), 'accounts emailed');
-    acts = `<button class="btn-primary" id="mkcSendB" title="Email the doctors on this campaign one at a time from the dashboard — up to 50 a run">✉ Send from the dashboard</button>`;
+    acts = `<button class="btn-primary" id="mkcSendB" title="Email the doctors on this campaign one at a time from the dashboard — up to 50 a run">✉ Send from the dashboard</button>`
+      + `<button class="btn-text" id="mkcMiB" title="Box labels: a file in your UPS Mail Innovations template, ready for WorldShip — 250 a file">📦 UPS Mail Innovations file</button><button class="btn-text" id="mkcMailList" title="Name, practice and street address with ZIP for each account">⬇ Mailing list (CSV)</button>`;   // DL168
   }
   const src = k === 'email' ? (S.source === 'odoo' ? `<span class="text-mut">Numbers from the Odoo export${S.imported_at ? ' · ' + esc(fmtDateShort(new Date(S.imported_at))) : ''}</span>` : `<span class="text-mut">${mkcNum(S.sent) == null ? 'No numbers yet — ⬆ Import from Odoo or ✎ Edit' : 'Numbers entered by hand'}</span>`) : '';
   return `<div class="card mkc-kp mkc-kp-${k}"><div class="mkc-kp-h">${K[1]} <b>${esc(K[2])}</b> ${src}</div>
@@ -9249,6 +9265,7 @@ function mkcKindPanelHTML(c, T) {
 }
 function mkcKindWire(el, c, T) {
   const ml = el.querySelector('#mkcMailList'); if (ml) ml.onclick = () => mkcMailingList(c, T);
+  const mi = el.querySelector('#mkcMiB'); if (mi) mi.onclick = () => mkcMiOpen(c, T);   // DL168
   const sb = el.querySelector('#mkcSendB'); if (sb) sb.onclick = () => mkcSend(c);
   const au = el.querySelector('#mkcAud'); if (au) au.onclick = () => mkcAudPick(c);
   const fb = el.querySelector('#mkcFlyerB'); if (fb) fb.onclick = () => mkcFlyerUpload(c);   // DL157
@@ -9258,18 +9275,211 @@ function mkcKindWire(el, c, T) {
   if (!AUD.loaded && mkcSt(c).auto_aud) audLoad().then(mkcRerender).catch(() => {});
   if (!MKT.list && (c.material || []).some(m => !/\/pl$/.test(m))) mktLoad().then(mkcRerender).catch(() => {});   // DL159: flyers need the list
 }
-function mkcMailingList(c, T) {
-  const dir = docDir(), rows = [];
+/* DL168 (Dec 16, "is there any type of tool we can use for when we build mailer campaigns to get it into a template / format so
+   that we can directly ship out of there or generate labels such as UPS Mail Innovations" … "Boxes through UPS Mail Innovations is
+   what we have used historically" + their MI template). Addresses: the office's shipping address from Pilot (the nightly sync
+   keeps it, with its ZIP) — else the latest invoice's street, city and state with Pilot's ZIP when the state agrees. The invoices
+   carry no ZIP. Business addresses only; nothing about a patient. */
+function shipParse(s) {   // "123 Main St, Suite 4, Chicago, IL 60601" → { lines, city, state, zip }
+  const t = String(s || '').replace(/\r/g, '').trim(); if (!t) return null;
+  const all = [...t.matchAll(/\b([A-Z]{2})\s+(\d{5})(?:-\d{4})?\b/g)], m = all[all.length - 1]; if (!m) return null;
+  let parts = t.slice(0, m.index).replace(/[\s,]+$/, '').split(/\n|,/).map(x => x.trim()).filter(Boolean);
+  // a name or "Attn" line before the street ("Smile Dental\n123 Main St…") — start at the first line that looks like a street
+  const st = parts.findIndex((x, i) => i < parts.length - 1 && (/\d/.test(x) || /\bp\.?\s*o\.?\s*box\b/i.test(x))); if (st > 0) parts = parts.slice(st);
+  if (parts.length < 2) return { lines: parts, city: '', state: m[1], zip: m[2], partial: true };
+  const city = parts.pop(); return { lines: parts, city, state: m[1], zip: m[2] };
+}
+function drMailAddr(id, practice) {
+  const inv = drAddr(id), R = PPL.loaded ? pplFor(id, practice) : null, P = R && R.main;
+  const sp = P && P.ship_address ? shipParse(P.ship_address) : null;
+  if (sp && !sp.partial && sp.lines.length && sp.city) return { a1: sp.lines[0], a2: sp.lines.slice(1).join(' '), city: sp.city, state: sp.state, zip: sp.zip, src: 'pilot' };
+  const zip = (sp && sp.zip) || (P && P.zip) || '', pst = String((sp && sp.state) || (P && P.state) || '').toUpperCase();
+  if (inv && inv.address) { const st = String(inv.state || '').toUpperCase(); return { a1: inv.address, a2: '', city: inv.city || '', state: st, zip: zip && (!pst || !st || pst === st) ? zip : '', src: 'invoice' }; }
+  return null;
+}
+// ZIPs: 5 digits (ZIP+4 cut; Excel drops New England's leading zero — "2134" is 02134); states: 2 letters ("Illinois" → IL)
+const miZip = z => { const d = String(z == null ? '' : z).replace(/\.0+$/, '').replace(/[^0-9]/g, ''); return d.length === 9 ? d.slice(0, 5) : d.length === 5 ? d : d.length === 3 || d.length === 4 ? d.padStart(5, '0') : ''; };
+const miState = v => { const t = String(v == null ? '' : v).trim(); return /^[A-Za-z]{2}$/.test(t) ? t.toUpperCase() : (STATE_NAME_TO_ABBR[t.toLowerCase()] || t.toUpperCase()); };
+// one doctor's mailing address as a row (audiences, campaigns)
+function docAddrRow(id) { const d = docDir().get(id) || {}, ad = drMailAddr(id, d.practice) || {};
+  return { key: id, dr: id, doctor: d.name || '', practice: d.practice || '', a1: ad.a1 || '', a2: ad.a2 || '', city: ad.city || d.city || '', state: miState(ad.state || d.state || ''), zip: miZip(ad.zip), src: ad.src || '' }; }
+// every address on the campaign: one per doctor (their office), or the row's own address when it was uploaded with one
+function mkcAddrRows(T) {
+  const out = [], seen = new Set();
   T.accounts.forEach(a => {
-    if (a.m.kind !== 'doctor' && (a.m.address || a.m.city || a.r.st === 'prospect')) {
-      rows.push({ Name: a.m.doctor_name || '', Practice: a.m.practice_name || a.r.name || '', Address: a.m.address || '', City: a.m.city || '', State: a.m.state || '', ZIP: a.m.zip || '' }); return; }
-    (a.ids.length ? a.ids : []).forEach(id => { const d = dir.get(id) || {}, ad = drAddr(id) || {};
-      rows.push({ Name: d.name ? 'Dr. ' + d.name : '', Practice: d.practice || '', Address: ad.address || '', City: ad.city || d.city || '', State: ad.state || d.state || '', ZIP: '' }); });
+    if (a.m.kind !== 'doctor' && a.m.address && (a.m.zip || !a.ids.length)) {   // DL168: an uploaded address goes as it is, matched to a client or not
+      out.push({ key: 'm' + a.m.id, dr: '', doctor: a.m.doctor_name || (a.r && a.r.st === 'doctor' ? a.r.name : '') || '', practice: a.m.practice_name || (a.r && a.r.practice) || (a.r && a.r.name) || '',
+        a1: a.m.address || '', a2: '', city: a.m.city || '', state: miState(a.m.state), zip: miZip(a.m.zip), src: 'list' });
+      a.ids.forEach(id => seen.add(id)); return; }
+    a.ids.forEach(id => { if (seen.has(id)) return; seen.add(id); out.push(docAddrRow(id)); });
   });
-  const seen = new Set(), out = rows.filter(r => { const k = (r.Name + '|' + r.Address).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
-  const noAddr = out.filter(r => !r.Address).length;
+  return out;
+}
+async function mkcMailingList(c, T) {
+  if (!PPL.loaded) await pplLoad().catch(() => {});
+  const seen = new Set(), out = mkcAddrRows(T).map(r => ({ Name: r.doctor ? (/^dr\.?\s/i.test(r.doctor) ? r.doctor : 'Dr. ' + r.doctor) : '', Practice: r.practice, Address: r.a1, 'Address 2': r.a2, City: r.city, State: r.state, ZIP: r.zip }))
+    .filter(r => { const k = (r.Name + '|' + r.Address).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+  const noAddr = out.filter(r => !r.Address).length, noZip = out.filter(r => r.Address && !r.ZIP).length;
   downloadCSV('mailing-list-' + String(c.name).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.csv', out);
-  if (out.length) toast(`${fmtN(out.length)} on the mailing list${noAddr ? ` — ${fmtN(noAddr)} with no street address on file` : ''}`, noAddr ? 9000 : 0);
+  if (out.length) toast(`${fmtN(out.length)} on the mailing list${noAddr ? ` — ${fmtN(noAddr)} with no street address on file` : ''}${noZip ? `${noAddr ? ',' : ' —'} ${fmtN(noZip)} with no ZIP yet` : ''}`, noAddr || noZip ? 9000 : 0);
+}
+
+// ── 📦 UPS Mail Innovations: the lab's MI template, for WorldShip's batch import (250 a file, package_id 1… in each) ──
+const MI_COLS = ['customer_name', 'address1', 'address2', 'country', 'postal', 'city', 'state', 'service', 'package_type', 'billing', 'package_wt', 'package_id'];
+const MI_DEF = { service: 'MID', package_type: 'IRR', billing: 'SHP', package_wt: '1', per: 'office' };
+const miTxt = (v, n) => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[‘’]/g, "'").replace(/[“”"]/g, '')
+  .replace(/[^\x20-\x7e]/g, ' ').replace(/,/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);   // WorldShip: plain Western text; no commas, so no quoting
+const miPractice = p => String(p || '').replace(/^\s*hl\s+/i, '').replace(/\s*:\s*[^:]*\b(dds|dmd|dr)\b.*$/i, '').trim();
+const miDoctor = n => { const t = String(n || '').trim(); return t ? (/^dr\.?\s/i.test(t) ? t : 'Dr. ' + t) : ''; };
+function miLoadDef() { try { return Object.assign({}, MI_DEF, JSON.parse(localStorage.getItem('vda_mi') || '{}')); } catch (e) { return Object.assign({}, MI_DEF); } }
+// the boxes: one per office address (the practice's name on it) or one per doctor; those with no ZIP or street are set aside
+function miBoxes(rows, per) {
+  const boxes = [], left = [], by = new Map();
+  rows.forEach(r => {
+    if (!r.a1 || !/^\d{5}$/.test(r.zip) || !/^[A-Z]{2}$/.test(r.state) || !r.city) { left.push(r); return; }
+    if (per === 'office') { const k = (r.a1 + '|' + r.zip).toLowerCase().replace(/[^a-z0-9|]+/g, ''); const b = by.get(k); if (b) { b.n++; return; }
+      const x = Object.assign({ n: 1, label: miPractice(r.practice) || miDoctor(r.doctor) }, r); by.set(k, x); boxes.push(x); }
+    else boxes.push(Object.assign({ n: 1, label: miDoctor(r.doctor) || miPractice(r.practice) }, r));
+  });
+  boxes.sort((a, b) => a.state.localeCompare(b.state) || a.zip.localeCompare(b.zip) || a.label.localeCompare(b.label));
+  return { boxes, left };
+}
+function miCSV(list, o) {
+  const line = (b, i) => [miTxt(b.label, 35), miTxt(b.a1, 35), miTxt(b.a2, 35), 'US', b.zip, miTxt(b.city, 30), b.state,
+    miTxt(o.service, 10), miTxt(o.package_type, 10), miTxt(o.billing, 10), miTxt(o.package_wt, 6), String(i + 1)].join(',');
+  return [MI_COLS.join(','), ...list.map(line)].join('\r\n') + '\r\n';
+}
+function miDownload(name, text, rows) {
+  if (!secExportGate(name)) return false;
+  secLog('export', { file: String(name).slice(0, 120), rows });
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=us-ascii' })), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); return true;
+}
+const mkcMiOpen = (c, T) => miOpen({ title: c.name, camp: c, rows: () => mkcAddrRows(T) });
+// o: { title, rows: () => [address rows], camp? (a campaign: offers to set its pieces mailed), from? (a line saying where they came from) }
+async function miOpen(o0) {
+  const c = o0.camp || null;
+  document.getElementById('mkcMiModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'mkcMiModal'; ov.className = 'iss-ov'; document.body.appendChild(ov);
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
+  ov.innerHTML = '<div class="iss-box mi-box" role="dialog" aria-modal="true"><div class="iss-sub">Getting the addresses from Pilot…</div></div>';
+  if (!PPL.loaded && !o0.noPilot) await pplLoad().catch(() => {});
+  const o = miLoadDef(), base = 'MI - ' + (miTxt(o0.title, 60).replace(/[^A-Za-z0-9 ._-]+/g, '').trim() || 'list');
+  const zips = PPL.rows.filter(r => r.zip).length, piecesSet = !c || mkcNum(mkcSt(c).pieces) != null, ROWS = o0.rows();
+  let done = new Set();
+  const paint = () => {
+    const { boxes, left } = miBoxes(ROWS, o.per), files = Math.ceil(boxes.length / 250);
+    const noZip = left.filter(r => r.a1).length, noAddr = left.length - noZip;
+    ov.innerHTML = `<div class="iss-box mi-box" role="dialog" aria-modal="true" aria-labelledby="miT">
+      <div class="iss-head"><div><div class="iss-name" id="miT">📦 UPS Mail Innovations — “${esc(o0.title)}”</div>${o0.from ? `<div class="iss-sub">${esc(o0.from)}</div>` : ''}
+        <div class="iss-sub">Your MI template (customer_name, address1 … package_id), ready for WorldShip’s Batch Import with your usual map. 250 boxes a file, package_id 1, 2, 3… in each. Practice addresses only — nothing about a patient.</div></div>
+        <button type="button" class="iss-x" id="miX" aria-label="Close">✕</button></div>
+      ${o0.noPilot ? '' : !PPL.loaded ? `<div class="iss-warn">Pilot’s addresses couldn’t be loaded${PPL.error && PPL.error !== 'signin' ? ': ' + esc(PPL.error) : ''} — only addresses with a ZIP can go.</div>`
+        : !zips ? '<div class="iss-warn">ZIP codes come from Pilot’s shipping addresses — the Pilot sync fills them in on its next run (5:20 and 12:17 UTC). Until then most boxes have no ZIP.</div>' : ''}
+      <div class="mks-from"><span>One box per</span><div class="d10-seg" role="group" aria-label="One box per">${[['office', 'Office address'], ['doctor', 'Doctor']].map(([k, l]) => `<button type="button" data-mi-per="${k}" aria-pressed="${o.per === k}">${l}</button>`).join('')}</div>
+        <span class="text-mut">${o.per === 'office' ? 'doctors at the same address share one box, with the practice’s name on it' : 'each doctor gets a box with their name on it'}</span></div>
+      <div class="mi-opts">${[['service', 'service', 10], ['package_type', 'package_type', 10], ['billing', 'billing', 10], ['package_wt', 'package_wt (lb)', 6]].map(([k, l, n]) => `<label>${esc(l)}<input data-mi-o="${k}" maxlength="${n}" value="${esc(o[k])}"></label>`).join('')}</div>
+      <div class="mi-sum"><b>${fmtN(boxes.length)}</b> box${boxes.length === 1 ? '' : 'es'}${files > 1 ? ` in ${files} files` : ''}${left.length ? ` · <span class="text-mut">${noZip ? `${fmtN(noZip)} with no ZIP yet` : ''}${noZip && noAddr ? ', ' : ''}${noAddr ? `${fmtN(noAddr)} with no address` : ''} — left out</span>` : ''}</div>
+      ${boxes.length ? `<div class="mi-wrap"><table class="mi-prev"><thead><tr>${['customer_name', 'address1', 'address2', 'postal', 'city', 'state'].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${boxes.slice(0, 8).map(b => `<tr><td>${esc(miTxt(b.label, 35))}${b.n > 1 ? ` <small class="text-mut">(${b.n} doctors)</small>` : ''}</td><td>${esc(miTxt(b.a1, 35))}</td><td>${esc(miTxt(b.a2, 35))}</td><td>${b.zip}</td><td>${esc(miTxt(b.city, 30))}</td><td>${b.state}</td></tr>`).join('')}</tbody></table></div>${boxes.length > 8 ? `<div class="text-mut" style="font-size:12px">…and ${fmtN(boxes.length - 8)} more, sorted by state and ZIP</div>` : ''}` : ''}
+      ${c && boxes.length && !piecesSet ? `<label class="mks-chk"><input type="checkbox" id="miPieces" checked> Set this campaign’s “Pieces mailed” to ${fmtN(boxes.length)}</label>` : ''}
+      <div class="mi-files">${Array.from({ length: files }, (_, i) => `<button type="button" class="${done.has(i) ? 'btn-text' : 'btn-primary'}" data-mi-file="${i}">${done.has(i) ? '✓ ' : '⬇ '}${files > 1 ? `File ${i + 1} of ${files} (.csv) · boxes ${fmtN(i * 250 + 1)}–${fmtN(Math.min(boxes.length, (i + 1) * 250))}` : `Download .csv · ${fmtN(boxes.length)} box${boxes.length === 1 ? '' : 'es'}`}</button>`).join('')}
+        ${left.length ? `<button type="button" class="btn-text" id="miLeft" title="The ones left out, with what's missing — fix them in Pilot or add them by hand">⬇ Left out (${fmtN(left.length)})</button>` : ''}</div>
+      <div class="mi-how">In WorldShip: Import-Export → Batch Import → your MI map → Process Shipments Automatically. ${o0.noPilot ? 'Addresses as they are in your file' : 'ZIPs and addresses come from each office’s shipping address in Pilot (or the latest invoice’s street with Pilot’s ZIP); an uploaded list’s own addresses go as they are'}; names over 35 letters are shortened.</div>
+      <div class="iss-foot"><span class="iss-msg" id="miMsg"></span><button type="button" class="btn-text" id="miClose">Close</button></div></div>`;
+    ov.querySelector('#miX').onclick = close; ov.querySelector('#miClose').onclick = close;
+    ov.querySelectorAll('[data-mi-per]').forEach(b => b.onclick = () => { o.per = b.dataset.miPer; done = new Set(); keep(); paint(); });
+    ov.querySelectorAll('[data-mi-o]').forEach(i => i.onchange = () => { o[i.dataset.miO] = i.value.trim() || MI_DEF[i.dataset.miO]; keep(); });
+    ov.querySelectorAll('[data-mi-file]').forEach(b => b.onclick = async () => {
+      ov.querySelectorAll('[data-mi-o]').forEach(i => { o[i.dataset.miO] = i.value.trim() || MI_DEF[i.dataset.miO]; }); keep();
+      const i = +b.dataset.miFile, list = boxes.slice(i * 250, (i + 1) * 250), name = `${base}${files > 1 ? ` - ${i + 1} of ${files}` : ''}.csv`;
+      if (!miDownload(name, miCSV(list, o), list.length)) return;
+      done.add(i);
+      const pc = ov.querySelector('#miPieces');
+      if (c && pc && pc.checked && !piecesSet) { const st = Object.assign({}, mkcSt(c), { pieces: boxes.length });
+        const { error } = await pgClient().from('mkt_campaigns').update({ stats: st }).eq('id', c.id);
+        if (!error) { c.stats = st; MKTC.ver++; } else toast('Couldn’t set the pieces mailed: ' + error.message, 'err'); }
+      paint(); const m = ov.querySelector('#miMsg'); if (m) m.textContent = `${name} — ${fmtN(list.length)} boxes.`;
+    });
+    const lb = ov.querySelector('#miLeft'); if (lb) lb.onclick = () => downloadCSV(`${base} - left out.csv`, left.map(r => ({ Doctor: r.doctor ? miDoctor(r.doctor) : '', Practice: r.practice, Address: r.a1, City: r.city, State: r.state, ZIP: r.zip,
+      Missing: [!r.a1 && 'street address', r.a1 && !/^\d{5}$/.test(r.zip) && 'ZIP', !r.city && 'city', !/^[A-Z]{2}$/.test(r.state) && 'state'].filter(Boolean).join(', ') })));
+  };
+  const keep = () => { try { localStorage.setItem('vda_mi', JSON.stringify({ service: o.service, package_type: o.package_type, billing: o.billing, package_wt: o.package_wt, per: o.per })); } catch (e) {} };
+  paint();
+}
+
+// DL168 ("we need an ability to upload entire lists then spares out"): any address list — CSV or Excel, your MI template too — split
+// into MI files of 250. Nothing is stored: the file is read here, in the browser, and turned into the .csv files.
+const MI_FIELDS = [['name', 'Name on the label', /customer.?name|company|practice|account|office|clinic|business|organi[sz]ation|^name$|ship.?to/i],
+  ['doctor', 'Doctor (optional)', /doctor|dentist|^dr\b|provider|attention|attn|contact/i], ['a1', 'Address 1', /address.?1|^address$|street|^addr/i],
+  ['a2', 'Address 2', /address.?2|suite|unit|apt|^addr.?2/i], ['city', 'City', /^city|town/i], ['state', 'State', /^state|^st$|province/i], ['zip', 'ZIP', /zip|postal/i]];
+function miGuessMap(heads) {
+  const map = {}, taken = new Set();
+  [['a2'], ['a1'], ['zip'], ['city'], ['state'], ['name'], ['doctor']].forEach(([f]) => { const re = MI_FIELDS.find(x => x[0] === f)[2];
+    const h = heads.find(x => !taken.has(x) && re.test(String(x).trim()) && !(f === 'name' && /doctor|dentist|^dr\b/i.test(x))); if (h != null) { map[f] = h; taken.add(h); } });
+  return map;
+}
+function miFromFile() {
+  document.getElementById('mkcMiModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'mkcMiModal'; ov.className = 'iss-ov'; document.body.appendChild(ov);
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
+  let file = null, raw = null, heads = [], map = {}, msg = '';
+  const rowsOf = () => (raw || []).map((r, i) => { const g = f => map[f] ? String(r[map[f]] == null ? '' : r[map[f]]).trim() : '';
+    return { key: 'f' + i, dr: '', doctor: g('doctor'), practice: g('name'), a1: g('a1'), a2: g('a2'), city: g('city'), state: miState(g('state')), zip: miZip(g('zip')), src: 'file' }; })
+    .filter(r => r.a1 || r.practice || r.doctor);
+  const paint = () => {
+    const R = rowsOf(), ok = R.filter(r => r.a1 && r.zip && r.city && /^[A-Z]{2}$/.test(r.state)).length;
+    ov.innerHTML = `<div class="iss-box mi-box" role="dialog" aria-modal="true" aria-labelledby="mifT">
+      <div class="iss-head"><div><div class="iss-name" id="mifT">📦 UPS Mail Innovations from a list</div>
+        <div class="iss-sub">Any address list — CSV or Excel, your MI template too — comes back as MI .csv files of 250. Nothing is saved: the file is read here and turned into the files.</div></div>
+        <button type="button" class="iss-x" id="mifX" aria-label="Close">✕</button></div>
+      <div class="mkc-up-pick"><label class="btn-text mkt-up">📄 ${file ? 'Choose another file' : 'Choose a file'}<input type="file" id="mifFile" hidden accept=".csv,.xlsx,.txt"></label>${file ? `<b>${esc(file.name)}</b> <span class="text-mut">· ${fmtN(raw.length)} row${raw.length === 1 ? '' : 's'}</span>` : '<span class="text-mut">CSV or Excel (.xlsx), with a header row</span>'}</div>
+      ${raw ? `<div class="iss-q">Match the columns</div><div class="mkc-map">${MI_FIELDS.map(([f, l]) => `<label class="mkc-map-f"><span>${esc(l)}</span><select class="gf-select" data-mif="${f}"><option value="">— none —</option>${heads.map(h => `<option value="${esc(h)}"${map[f] === h ? ' selected' : ''}>${esc(h)}</option>`).join('')}</select></label>`).join('')}</div>
+        <div class="mi-sum"><b>${fmtN(ok)}</b> with a full address (street, city, state, ZIP)${R.length - ok ? ` · <span class="text-mut">${fmtN(R.length - ok)} missing something — listed as left out</span>` : ''}</div>` : ''}
+      <div class="iss-foot"><span class="iss-msg${msg ? ' err' : ''}">${esc(msg)}</span><button type="button" class="btn-text" id="mifCancel">Cancel</button><button type="button" class="btn-primary" id="mifGo"${raw && R.length ? '' : ' disabled'}>Make the MI files</button></div></div>`;
+    ov.querySelector('#mifX').onclick = close; ov.querySelector('#mifCancel').onclick = close;
+    ov.querySelectorAll('[data-mif]').forEach(sel => sel.onchange = () => { map[sel.dataset.mif] = sel.value; paint(); });
+    ov.querySelector('#mifFile').onchange = async ev => { const f = ev.target.files && ev.target.files[0]; if (!f) return;
+      try { const rows = await kaReadFile(f); if (!rows.length) throw new Error('No rows under the header row.');
+        if (rows.length > 20000) throw new Error(`It has ${fmtN(rows.length)} rows — 20,000 at most.`);
+        file = f; raw = rows; heads = [...new Set(rows.flatMap(o => Object.keys(o)))].filter(h => h && h.trim()); map = miGuessMap(heads); msg = ''; }
+      catch (e) { msg = 'Couldn’t read it: ' + ((e && e.message) || e); }
+      paint(); };
+    const go = ov.querySelector('#mifGo'); if (go) go.onclick = () => { const rows = rowsOf(), name = String(file.name).replace(/\.[a-z0-9]+$/i, '');
+      document.removeEventListener('keydown', onKey, true); miOpen({ title: name, rows: () => rows, noPilot: true, from: `From ${file.name} · ${fmtN(rows.length)} rows` }); };
+  };
+  paint();
+}
+
+// DL168 ("make sure it is in the marketing tab drop down maybe under materials"): Marketing → UPS Mail Innovations —
+// the files from a list, a campaign or a saved audience, in one place
+function renderMktMI() {
+  const el = document.getElementById('panel-mktmi'); if (!el) return;
+  const head = `<div class="section-header"><div><div class="section-title">UPS Mail Innovations</div><div class="section-sub">Box labels in your MI template — .csv files of 250 boxes each, ready for WorldShip’s Batch Import. From a list you upload, a campaign or a saved audience.</div></div></div>`;
+  if (secViewOnly()) { el.innerHTML = head + '<div class="empty-state">Marketing is for admins.</div>'; return; }
+  const again = () => { if (document.getElementById('panel-mktmi').classList.contains('active')) renderMktMI(); };
+  if (!MKTC.loaded && !MKTC.loading) mkcLoad().then(again).catch(() => {});
+  if (!AUD.loaded && !AUD.loading) audLoad().then(again).catch(() => {});
+  if (!PPL.loaded && !PPL.loading && !PPL.error) pplLoad().then(again).catch(() => {});
+  const camps = MKTC.camps.filter(c => !c.archived).slice().sort((a, b) => (['mailer', 'dso'].includes(mkcKind(b)) - ['mailer', 'dso'].includes(mkcKind(a))) || String(b.start_date || '').localeCompare(String(a.start_date || '')));
+  const zips = PPL.rows.filter(r => r.zip).length, o = miLoadDef();
+  el.innerHTML = head + `<div class="mi-page">
+    <div class="card"><h3>📄 From a list</h3><p>Any address list — CSV or Excel, your MI template too, however long. It comes back split into files of 250. Nothing is saved.</p><button class="btn-primary" id="miPFile">Choose a list</button></div>
+    <div class="card"><h3>📬 From a campaign</h3><p>Everyone on a campaign — doctors’ offices from Pilot, and uploaded rows with their own addresses.</p>
+      <select id="miPCamp" class="gf-select" aria-label="A campaign">${MKTC.loaded ? (camps.length ? camps.map(c => `<option value="${c.id}">${esc(mkcKindOf(mkcKind(c))[1] + ' ' + c.name)}</option>`).join('') : '<option value="">No campaigns yet</option>') : '<option value="">Loading…</option>'}</select>
+      <button class="btn-primary" id="miPCampGo"${camps.length ? '' : ' disabled'}>Make the files</button></div>
+    <div class="card"><h3>👥 From an audience</h3><p>A saved audience from the Audiences page — or build one there and use its 📦 UPS MI file button.</p>
+      <select id="miPAud" class="gf-select" aria-label="A saved audience">${AUD.loaded ? (AUD.saved.length ? AUD.saved.map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('') : '<option value="">No saved audiences yet</option>') : '<option value="">Loading…</option>'}</select>
+      <button class="btn-primary" id="miPAudGo"${AUD.saved.length ? '' : ' disabled'}>Make the files</button></div>
+  </div>
+  <div class="card mi-tpl" style="margin-top:16px;padding:18px"><b>Your MI template</b> — <code>${MI_COLS.join(',')}</code>. country is US; service, package_type, billing and package_wt start as <b>${esc(o.service)} · ${esc(o.package_type)} · ${esc(o.billing)} · ${esc(o.package_wt)}</b> (change them in the window — it remembers); package_id runs 1, 2, 3… in each file.
+    <ol><li>Make the files here — one .csv for every 250 boxes.</li><li>In WorldShip: Import-Export → Batch Import → your MI map → Process Shipments Automatically, one file at a time.</li></ol>
+    <div class="text-mut" style="margin-top:8px">ZIP codes come from each office’s shipping address in Pilot, synced twice a day${PPL.loaded ? ` — ${fmtN(zips)} of ${fmtN(PPL.rows.length)} Pilot customers have one${zips ? '' : ' (the next sync fills them in)'}` : ''}. Practice addresses only — nothing about a patient.</div></div>`;
+  el.querySelector('#miPFile').onclick = () => miFromFile();
+  const cg = el.querySelector('#miPCampGo'); if (cg) cg.onclick = () => { const c = MKTC.camps.find(x => String(x.id) === el.querySelector('#miPCamp').value); if (c) mkcMiOpen(c, mkcStats(c)); };
+  const ag = el.querySelector('#miPAudGo'); if (ag) ag.onclick = () => { const a = AUD.saved.find(x => String(x.id) === el.querySelector('#miPAud').value); if (!a) return;
+    miOpen({ title: a.name, rows: () => audEval(a.rules || {}).map(x => docAddrRow(x.id)), from: `The saved audience “${a.name}”` }); };
 }
 
 // ── ✉ Send from the dashboard: one email per doctor, one at a time (the server's limit is 150 a day per rep) ──
@@ -9608,7 +9818,7 @@ function renderMktAud() {
           <select id="audCamp" class="gf-select" aria-label="Add them to a campaign"><option value="">＋ Add to a campaign…</option>${camps.map(c => `<option value="${c.id}">${esc(mkcKindOf(mkcKind(c))[1] + ' ' + c.name)}</option>`).join('')}<option value="new">＋ A new campaign…</option></select>
           ${AUD.conf === 'tag' ? `<input id="audTag" class="iss-psearch" list="audTagL" maxlength="40" placeholder="Tag" value="${esc(AUD.tagTo)}"><datalist id="audTagL">${(typeof funAllTags === 'function' ? funAllTags() : []).map(t => `<option value="${esc(t)}">`).join('')}</datalist><button class="btn-primary" id="audTagOk">Tag ${fmtN(list.length)}</button><button class="btn-text" id="audTagNo">Cancel</button>`
             : `<button class="btn-text" id="audTagB">🏷 Tag them</button>`}
-          <button class="btn-text" id="audCSV">⬇ CSV</button></div></div>
+          <button class="btn-text" id="audMI" title="Box labels for these doctors: your UPS Mail Innovations template, 250 a file">📦 UPS MI file</button><button class="btn-text" id="audCSV">⬇ CSV</button></div></div>
       ${list.length ? `<div class="rmk-wrap"><table class="rmk-tbl aud-tbl"><thead><tr><th>Doctor</th><th>Group</th><th>Why</th><th class="num">12 months</th><th>Last case</th><th>Email</th></tr></thead><tbody>
         ${list.slice(0, AUD.show).map(x => `<tr><td><a href="#" class="mkc-dr" data-dr="${esc(x.id)}">${goldMark(x.id)}${esc(x.d.name)}</a><div class="rmk-sub">${esc([x.d.practice, x.d.state].filter(Boolean).join(' · '))}</div></td>
           <td>${esc(x.d.group || 'Independent')}</td>
@@ -9648,6 +9858,7 @@ function renderMktAud() {
   const tb = $('#audTagB'); if (tb) tb.onclick = () => { AUD.conf = 'tag'; renderMktAud(); const t = $('#audTag'); if (t) t.focus(); };
   const tn = $('#audTagNo'); if (tn) tn.onclick = () => { AUD.conf = ''; renderMktAud(); };
   const tk = $('#audTagOk'); if (tk) { const t = $('#audTag'); t.onkeydown = e => { if (e.key === 'Enter') tk.click(); }; tk.onclick = () => { const tag = t.value.trim().replace(/\s+/g, ' ').slice(0, 40); if (!tag) return t.focus(); AUD.tagTo = tag; audTag(list, tag); }; }
+  const mib = $('#audMI'); if (mib) mib.onclick = () => miOpen({ title: sel ? sel.name : 'Audience', rows: () => list.map(x => docAddrRow(x.id)), from: `${fmtN(list.length)} doctors from the Audiences page${sel ? '' : ' — ' + audSummary(R)}` });   // DL168
   $('#audCSV').onclick = () => downloadCSV('audience-' + (sel ? sel.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() : 'doctors') + '.csv', list.map(x => { const ad = drAddr(x.id) || {};
     return { Doctor: x.d.name, Practice: x.d.practice || '', 'Dental group': x.d.group || '', Address: ad.address || '', City: ad.city || x.d.city || '', State: ad.state || x.d.state || '',
       Email: ctcAddrs(x.d.email).find(e => CTC_EMAIL.test(e)) || '', Phone: x.d.phone || '', 'Revenue (12 months)': Math.round(x.d.rev12 || 0), 'Last case': x.d.last ? isoDate(x.d.last) : '',

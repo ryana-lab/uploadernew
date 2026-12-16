@@ -544,13 +544,22 @@ async function main() {
 
 // ── DL151: price lists — which one each Pilot customer is on (GET /customers), for Doctor Detail and the email box.
 //    Only the customer's ids, doctor, office, state, price list and status are kept (a whitelist, like the cases).
-//    A problem here never stops the run; the log shows counts only.
+//    DL168 (Dec 16): and the office's shipping address and ZIP — the practice's address, for mailers and box labels
+//    (UPS Mail Innovations). Nothing about a patient. A problem here never stops the run; the log shows counts only.
 const stateOf = addr => { const m = String(addr || '').match(/\b([A-Z]{2})\s+\d{5}(?:-\d{4})?\b/); return m ? m[1] : ''; };
+const zipOf = addr => { const m = String(addr || '').match(/\b[A-Z]{2}\s+(\d{5})(?:-\d{4})?\b/g); return m ? m[m.length - 1].replace(/^[A-Z]{2}\s+/, '').slice(0, 5) : ''; };
+// Pilot's shippingAddress is text ("123 Main St, Chicago, IL 60601"); should one come as an object, its parts are joined the same way
+const addrStr = a => typeof a === 'string' ? a : a && typeof a === 'object'
+  ? [a.line1 || a.address1 || a.addressLine1 || a.street, a.line2 || a.address2 || a.addressLine2,
+     [a.city, [a.state || a.stateCode || a.region, a.zip || a.zipCode || a.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ')]
+      .map(x => (x == null ? '' : String(x)).trim()).filter(Boolean).join('\n') : '';
+const addrText = addr => addrStr(addr).replace(/\r/g, '').split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean).join('\n').slice(0, 300);
 function customerRow(c) {
   const d = c && c.doctor || {}, o = c && c.office || {}, pl = c && c.productPriceListLabel || {};
   return { customer_id: str(c && c.id), customer_number: str(c && c.customerNumber), name: str(c && c.name).slice(0, 300),
     doctor_id: str(c && (c.doctorId || d.id)), doctor_name: str(d.name), office_id: str(c && (c.officeId || o.id)), office_name: str(o.name),
-    office_group: str(o.group), state: stateOf(o.shippingAddress), price_list: str(pl.label), status: str(c && c.status) };
+    office_group: str(o.group), state: stateOf(addrStr(o.shippingAddress)), zip: zipOf(addrStr(o.shippingAddress)), ship_address: addrText(o.shippingAddress),
+    price_list: str(pl.label), status: str(c && c.status) };
 }
 async function readCustomers() {
   const rows = [], LIMIT = 100;
@@ -566,7 +575,7 @@ async function readCustomers() {
 async function loadPriceLists(dry) {
   try {
     const rows = await readCustomers();
-    const lists = new Set(rows.map(r => r.price_list).filter(Boolean)).size, none = rows.filter(r => !r.price_list).length;
+    const lists = new Set(rows.map(r => r.price_list).filter(Boolean)).size, none = rows.filter(r => !r.price_list).length, zips = rows.filter(r => r.zip).length;
     if (dry) { status.price_lists = { fetched: rows.length, lists }; log(`Price lists: ${rows.length} customers read — ${lists} different price lists, ${none} with none set (dry run, nothing stored).`); return; }
     if (!rows.length) { status.price_lists = { fetched: 0 }; log('Price lists: Pilot listed no customers — nothing changed.'); return; }
     const run = 'run-' + Date.now().toString(36);
@@ -576,7 +585,7 @@ async function loadPriceLists(dry) {
       loaded += Number((r && r.rows) || 0); removed += Number((r && r.removed) || 0);
     }
     status.price_lists = { fetched: rows.length, loaded, removed, lists };
-    log(`Price lists: ${rows.length} customers read — ${lists} different price lists, ${none} with none set; ${loaded} stored${removed ? `, ${removed} no longer in Pilot removed` : ''}.`);
+    log(`Price lists: ${rows.length} customers read — ${lists} different price lists, ${none} with none set; ${loaded} stored${removed ? `, ${removed} no longer in Pilot removed` : ''}. ${zips} with a shipping ZIP.`);
   } catch (e) {
     status.price_lists = { error: String(e.message).slice(0, 160) };
     log(`::warning::Price lists were not loaded: ${String(e.message).slice(0, 160)}${/HTTP 40[13]/.test(String(e.message)) ? ' — the Pilot service account may need read access to Customers' : ''}`);
