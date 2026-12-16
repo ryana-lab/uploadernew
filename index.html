@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL168</title>
+<title>Lab Sales Dashboard v2026.12.16-DL169</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2376,6 +2376,8 @@ button.mkc-mat { cursor: pointer; } button.mkc-mat:hover { border-color: var(--a
 .mi-sum { font-size: 13.5px; margin: 4px 0 8px; } .mi-files { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .mi-prev { width: 100%; border-collapse: collapse; font-size: 11.5px; margin: 6px 0; }
 .mi-prev th, .mi-prev td { text-align: left; padding: 4px 6px; border-bottom: 1px solid rgba(18,72,84,.08); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; } .mi-prev th { color: var(--mut); font-weight: 650; }
 .mi-wrap { overflow-x: auto; max-height: 230px; }
+.mi-name { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; margin: 8px 0 2px; } .mi-name label { font-weight: 650; color: var(--dim); }
+.mi-name input { width: 170px; padding: 6px 9px; border: 1px solid rgba(18,72,84,.22); border-radius: 8px; font: inherit; font-size: 14px; font-weight: 650; }
 .mi-page { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .mi-page .card { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
 .mi-page h3 { margin: 0; font-size: 15px; } .mi-page p { margin: 0; font-size: 13px; color: var(--dim); } .mi-page .gf-select { width: 100%; } .mi-page .btn-primary { align-self: flex-start; margin-top: auto; }
 .mi-tpl { font-size: 12.5px; color: var(--dim); } .mi-tpl code { font-size: 11.5px; } .mi-tpl ol { margin: 6px 0 0; padding-left: 18px; } .mi-tpl li { margin: 2px 0; }
@@ -3540,7 +3542,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL168 · 2026-12-16';
+const BUILD_ID = 'DL169 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -9365,7 +9367,12 @@ async function miOpen(o0) {
   const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
   ov.innerHTML = '<div class="iss-box mi-box" role="dialog" aria-modal="true"><div class="iss-sub">Getting the addresses from Pilot…</div></div>';
   if (!PPL.loaded && !o0.noPilot) await pplLoad().catch(() => {});
-  const o = miLoadDef(), base = 'MI - ' + (miTxt(o0.title, 60).replace(/[^A-Za-z0-9 ._-]+/g, '').trim() || 'list');
+  // DL169 ("can the exported file stay … one continuous word … the upsmi software will not ingest it" … "can we make the name like hdmi1
+  // or hdmi2 or maybe allow me to make the names prior to export"): you name the files — letters and numbers only — and each is
+  // numbered: hdmi1.csv, hdmi2.csv… It starts from the first letters of the name ("Heartland Dental" → hdmi).
+  const o = miLoadDef();
+  let fname = ((miTxt(o0.title, 80).match(/[A-Za-z0-9]+/g) || []).map(w => /^\d+$/.test(w) ? w : w[0]).join('').toLowerCase().slice(0, 8) || 'list') + 'mi';
+  const fileOf = i => `${fname || 'mi'}${i + 1}.csv`;
   const zips = PPL.rows.filter(r => r.zip).length, piecesSet = !c || mkcNum(mkcSt(c).pieces) != null, ROWS = o0.rows();
   let done = new Set();
   const paint = () => {
@@ -9383,16 +9390,22 @@ async function miOpen(o0) {
       <div class="mi-sum"><b>${fmtN(boxes.length)}</b> box${boxes.length === 1 ? '' : 'es'}${files > 1 ? ` in ${files} files` : ''}${left.length ? ` · <span class="text-mut">${noZip ? `${fmtN(noZip)} with no ZIP yet` : ''}${noZip && noAddr ? ', ' : ''}${noAddr ? `${fmtN(noAddr)} with no address` : ''} — left out</span>` : ''}</div>
       ${boxes.length ? `<div class="mi-wrap"><table class="mi-prev"><thead><tr>${['customer_name', 'address1', 'address2', 'postal', 'city', 'state'].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${boxes.slice(0, 8).map(b => `<tr><td>${esc(miTxt(b.label, 35))}${b.n > 1 ? ` <small class="text-mut">(${b.n} doctors)</small>` : ''}</td><td>${esc(miTxt(b.a1, 35))}</td><td>${esc(miTxt(b.a2, 35))}</td><td>${b.zip}</td><td>${esc(miTxt(b.city, 30))}</td><td>${b.state}</td></tr>`).join('')}</tbody></table></div>${boxes.length > 8 ? `<div class="text-mut" style="font-size:12px">…and ${fmtN(boxes.length - 8)} more, sorted by state and ZIP</div>` : ''}` : ''}
       ${c && boxes.length && !piecesSet ? `<label class="mks-chk"><input type="checkbox" id="miPieces" checked> Set this campaign’s “Pieces mailed” to ${fmtN(boxes.length)}</label>` : ''}
-      <div class="mi-files">${Array.from({ length: files }, (_, i) => `<button type="button" class="${done.has(i) ? 'btn-text' : 'btn-primary'}" data-mi-file="${i}">${done.has(i) ? '✓ ' : '⬇ '}${files > 1 ? `File ${i + 1} of ${files} (.csv) · boxes ${fmtN(i * 250 + 1)}–${fmtN(Math.min(boxes.length, (i + 1) * 250))}` : `Download .csv · ${fmtN(boxes.length)} box${boxes.length === 1 ? '' : 'es'}`}</button>`).join('')}
+      ${boxes.length ? `<div class="mi-name"><label for="miName">File name</label><input id="miName" maxlength="30" value="${esc(fname)}" autocomplete="off" spellcheck="false"><span class="text-mut">letters and numbers only — the files come out as <b class="mi-ex">${esc(fileOf(0))}</b>${files > 1 ? `, <b class="mi-ex2">${esc(fileOf(1))}</b>…` : ''}</span></div>` : ''}
+      <div class="mi-files">${Array.from({ length: files }, (_, i) => `<button type="button" class="${done.has(i) ? 'btn-text' : 'btn-primary'}" data-mi-file="${i}">${done.has(i) ? '✓ ' : '⬇ '}<span class="mi-fn">${esc(fileOf(i))}</span> · ${files > 1 ? `boxes ${fmtN(i * 250 + 1)}–${fmtN(Math.min(boxes.length, (i + 1) * 250))}` : `${fmtN(boxes.length)} box${boxes.length === 1 ? '' : 'es'}`}</button>`).join('')}
         ${left.length ? `<button type="button" class="btn-text" id="miLeft" title="The ones left out, with what's missing — fix them in Pilot or add them by hand">⬇ Left out (${fmtN(left.length)})</button>` : ''}</div>
       <div class="mi-how">In WorldShip: Import-Export → Batch Import → your MI map → Process Shipments Automatically. ${o0.noPilot ? 'Addresses as they are in your file' : 'ZIPs and addresses come from each office’s shipping address in Pilot (or the latest invoice’s street with Pilot’s ZIP); an uploaded list’s own addresses go as they are'}; names over 35 letters are shortened.</div>
       <div class="iss-foot"><span class="iss-msg" id="miMsg"></span><button type="button" class="btn-text" id="miClose">Close</button></div></div>`;
     ov.querySelector('#miX').onclick = close; ov.querySelector('#miClose').onclick = close;
     ov.querySelectorAll('[data-mi-per]').forEach(b => b.onclick = () => { o.per = b.dataset.miPer; done = new Set(); keep(); paint(); });
+    const nm = ov.querySelector('#miName'); if (nm) nm.oninput = () => { const v = nm.value.replace(/[^A-Za-z0-9]/g, '').slice(0, 30); if (v !== nm.value) { const p = Math.max(0, nm.selectionStart - (nm.value.length - v.length)); nm.value = v; nm.setSelectionRange(p, p); }
+      fname = v; done = new Set(); ov.querySelectorAll('[data-mi-file]').forEach(b => { b.className = 'btn-primary'; b.firstChild.textContent = '⬇ '; b.querySelector('.mi-fn').textContent = fileOf(+b.dataset.miFile); });
+      const e1 = ov.querySelector('.mi-ex'), e2 = ov.querySelector('.mi-ex2'); if (e1) e1.textContent = fileOf(0); if (e2) e2.textContent = fileOf(1);
+      const m = ov.querySelector('#miMsg'); if (m) { m.textContent = ''; m.classList.remove('err'); } };
     ov.querySelectorAll('[data-mi-o]').forEach(i => i.onchange = () => { o[i.dataset.miO] = i.value.trim() || MI_DEF[i.dataset.miO]; keep(); });
     ov.querySelectorAll('[data-mi-file]').forEach(b => b.onclick = async () => {
       ov.querySelectorAll('[data-mi-o]').forEach(i => { o[i.dataset.miO] = i.value.trim() || MI_DEF[i.dataset.miO]; }); keep();
-      const i = +b.dataset.miFile, list = boxes.slice(i * 250, (i + 1) * 250), name = `${base}${files > 1 ? ` - ${i + 1} of ${files}` : ''}.csv`;
+      if (!fname) { const m = ov.querySelector('#miMsg'); if (m) { m.textContent = 'Give the files a name first.'; m.classList.add('err'); } const n = ov.querySelector('#miName'); if (n) n.focus(); return; }
+      const i = +b.dataset.miFile, list = boxes.slice(i * 250, (i + 1) * 250), name = fileOf(i);
       if (!miDownload(name, miCSV(list, o), list.length)) return;
       done.add(i);
       const pc = ov.querySelector('#miPieces');
@@ -9401,7 +9414,7 @@ async function miOpen(o0) {
         if (!error) { c.stats = st; MKTC.ver++; } else toast('Couldn’t set the pieces mailed: ' + error.message, 'err'); }
       paint(); const m = ov.querySelector('#miMsg'); if (m) m.textContent = `${name} — ${fmtN(list.length)} boxes.`;
     });
-    const lb = ov.querySelector('#miLeft'); if (lb) lb.onclick = () => downloadCSV(`${base} - left out.csv`, left.map(r => ({ Doctor: r.doctor ? miDoctor(r.doctor) : '', Practice: r.practice, Address: r.a1, City: r.city, State: r.state, ZIP: r.zip,
+    const lb = ov.querySelector('#miLeft'); if (lb) lb.onclick = () => downloadCSV(`${fname || 'mi'}leftout.csv`, left.map(r => ({ Doctor: r.doctor ? miDoctor(r.doctor) : '', Practice: r.practice, Address: r.a1, City: r.city, State: r.state, ZIP: r.zip,
       Missing: [!r.a1 && 'street address', r.a1 && !/^\d{5}$/.test(r.zip) && 'ZIP', !r.city && 'city', !/^[A-Z]{2}$/.test(r.state) && 'state'].filter(Boolean).join(', ') })));
   };
   const keep = () => { try { localStorage.setItem('vda_mi', JSON.stringify({ service: o.service, package_type: o.package_type, billing: o.billing, package_wt: o.package_wt, per: o.per })); } catch (e) {} };
