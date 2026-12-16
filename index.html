@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL151</title>
+<title>Lab Sales Dashboard v2026.12.16-DL152</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2149,6 +2149,38 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabs
 .mail-dr .mail-tel:hover { background: var(--accent-soft); } .mail-dr .mail-tel:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .mail-dr .mail-tel.none { font-weight: 500; color: var(--mut); border-style: dashed; background: transparent; }
 .mail-dr .mail-lc { font-size: 12px; }
+/* DL152: saved emails & phones */
+.mail-dr .mail-tel.alt { font-weight: 600; font-size: 12px; border-style: dashed; }
+.mail-tel small, .ctc-tel small { font-weight: 500; color: var(--mut); }
+.mail-dr .ctc-edit { font-size: 12px; margin-left: auto; }
+.ctc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.ctc-chips:empty { display: none; }
+.ctc-chip { font: inherit; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(18,72,84,.22); background: var(--card, #fff); color: var(--dim); cursor: pointer; }
+.ctc-chip small { color: var(--mut); }
+.ctc-chip:hover { border-color: var(--accent); }
+.ctc-chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.ctc-chip:focus-visible, .ctc-save:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.ctc-save { font: inherit; font-size: 12.5px; font-weight: 600; padding: 3px 11px; border-radius: 999px; border: 1px solid #2e7d32; background: rgba(46,125,50,.10); color: #24572a; cursor: pointer; }
+.ctc-ov { z-index: 97; }
+.ctc-box { width: min(720px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
+.ctc-sec { margin-top: 14px; } .ctc-sec h4 { margin: 0 0 6px; font-size: 14px; }
+.ctc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ctc-row { display: grid; grid-template-columns: minmax(170px, 1.3fr) minmax(130px, 1fr) auto; grid-template-areas: "v lab acts" "src src src"; gap: 2px 10px; align-items: center;
+  padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(18,72,84,.12); background: rgba(255,255,255,.7); }
+.ctc-row.first { border-color: rgba(15,139,153,.45); background: var(--accent-soft); }
+.ctc-v { grid-area: v; font-weight: 600; overflow-wrap: anywhere; } .ctc-lab { grid-area: lab; font: inherit; font-size: 12.5px; padding: 4px 8px; border-radius: 8px; border: 1px solid rgba(18,72,84,.18); min-width: 0; }
+.ctc-src { grid-area: src; font-size: 11.5px; color: var(--mut); } .ctc-acts { grid-area: acts; display: flex; gap: 4px; white-space: nowrap; }
+.ctc-first { font-size: 11px; font-weight: 600; color: var(--accent-ink); background: #fff; border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+.ctc-tel { color: var(--accent-ink); text-decoration: none; } .ctc-x { color: #a3362b; }
+.ctc-add { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; } .ctc-add .iss-psearch { flex: 1 1 180px; min-width: 0; } .ctc-add .ctc-newlab { flex: 1 1 140px; }
+.ctc-chk { font-size: 12.5px; color: var(--dim); display: flex; gap: 4px; align-items: center; white-space: nowrap; }
+.ctc-gone { margin-top: 6px; font-size: 12px; color: var(--mut); } .ctc-gone span { text-decoration: line-through; } .ctc-gone button { text-decoration: none; }
+.ctc-none { font-size: 12.5px; }
+.ctc-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; }
+.ctc-dd { display: contents; } .ctc-more { color: var(--accent-ink); cursor: help; }
+.detail-meta .ctc-dd:empty + span::before { display: none; }
+.detail-meta .ctc-edit { font-size: 12px; padding: 0 4px; }
+@media (max-width: 640px) { .ctc-row { grid-template-columns: 1fr; grid-template-areas: "v" "lab" "acts" "src"; } }
 .mail-dr .mail-pl { font-size: 12px; font-weight: 600; color: #24572a; background: rgba(46,125,50,.10); padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
 .mail-dr .mail-pl b { color: #1b4220; } .mail-dr .mail-pl small { font-weight: 500; color: var(--dim); white-space: normal; }
 .mail-dr .mail-pl.pl-none, .mail-dr .mail-pl.pl-wait { color: var(--mut); font-weight: 500; background: transparent; border: 1px dashed rgba(18,72,84,.25); }
@@ -3299,7 +3331,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL151 · 2026-12-16';
+const BUILD_ID = 'DL152 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -6646,6 +6678,7 @@ function docDir() {
   }
   if (LIVE.byDr.size) m.forEach((d, id) => { const ds = liveDays(id); if (ds.length) { const l = new Date(ds[ds.length - 1]); if (!d.last || l > d.last) d.last = l; } });
   if (APP.derived) APP.derived._docDir = m;
+  if (typeof CTC !== 'undefined' && CTC.loaded) CTC.by.forEach((_, id) => ctcApply(m.get(id)));   // DL152: saved emails & phones
   return m;
 }
 // every product, the biggest sellers first
@@ -7157,7 +7190,8 @@ function renderDaily10() {
   if (!APP.raw || !APP.raw.length) { el.innerHTML = head('The accounts to reach today') + '<div class="empty-state">Load data first.</div>'; return; }
   if (!DLT.loaded) {
     el.innerHTML = head('The accounts to reach today') + `<div class="empty-state">${DLT.err ? esc(DLT.err) : 'Loading today’s list…'}</div>`; bind();
-    if (!DLT.err && !DLT.loading) Promise.all([dltLoad(), issLoad(), Promise.resolve(lcLoad()).catch(() => {}), Promise.resolve(funLoadMeta()).catch(() => {})]).then(() => { if (document.getElementById('panel-daily10').classList.contains('active')) renderDaily10(); });
+    if (!DLT.err && !DLT.loading) Promise.all([dltLoad(), issLoad(), Promise.resolve(lcLoad()).catch(() => {}), Promise.resolve(funLoadMeta()).catch(() => {})]).then(async () => { if (document.getElementById('panel-daily10').classList.contains('active')) renderDaily10();
+      if (await dltAutoMark().catch(() => 0)) dltRepaintIfOpen(); });   // DL152: Salesly touches count
     return;
   }
   const items = DLT.items, n = items.length, mine = owner && owner.me === owner.id;
@@ -7293,6 +7327,73 @@ async function dltMark(r, status, note) {
     }
   } finally { DLT.busy = false; }
   renderDaily10();
+}
+/* DL152 (Dec 16): "could we have each touch point that is made count toward the daily 10 it looks like jason email dr khan
+   who is in the daily 10 but I am not seeing that populate that the touch point was made". Every touch now counts, by
+   anyone, on the day it was made:
+   • an email sent from anywhere in the dashboard — the database marks the row Emailed as it's sent (DL152 migration);
+   • a call, visit, text or email logged in Salesly (by a rep in the field, or with 📝 Log here) — matched below, the
+     same way "Last contact" finds a doctor's offices, and saved on the row in the rep's name.
+   Only rows not yet reached change (to do, no answer, skipped); a row someone marked by hand is never changed. */
+const DLT_OPEN = new Set(['todo', 'noanswer', 'skipped']);
+const DLT_ORDER = ['visited', 'called', 'emailed', 'voicemail', 'noanswer'];
+function dltTouchStatus(v) {
+  const k = crmKind(v.note), n = String(v.note || '');
+  if (k === 'email') return 'emailed';
+  if (k === 'visit') return 'visited';
+  if (/voice ?mail|left (a )?(vm|message|msg)|\bvm\b|\blm\b/i.test(n)) return 'voicemail';
+  if (/no answer|didn.?t answer|did not answer|no response|unanswered/i.test(n)) return 'noanswer';
+  return 'called';   // a call or a text
+}
+// Salesly touches on the days asked for: want = Map(drId → Set(day)) → Map('drId|day' → the best touch that day)
+function lcTouchesOn(want) {
+  const out = new Map(); if (!LC.loaded || !want.size) return out;
+  const docs = aggByDoctor(), byName = new Map(), byPrac = new Map(), days = new Set();
+  want.forEach(ds => ds.forEach(d => days.add(d)));
+  const add = (m, k, id) => { if (k) (m.get(k) || m.set(k, []).get(k)).push(id); };
+  docs.forEach(d => { if (!want.has(d.drId)) return; add(byName, lcNameKey(d.name), d.drId); add(byPrac, String(d.practice || '').trim().toLowerCase(), d.drId); });
+  if (!byName.size && !byPrac.size) return out;
+  LC.offices.forEach(o => {
+    const vs = svParseVisits(o.visits).filter(v => days.has(v.date)); if (!vs.length) return;
+    const ids = new Set();
+    svLabFigures(o.notes).forEach(e => (byName.get(lcNameKey(e.dr)) || []).forEach(id => ids.add(id)));
+    (byPrac.get(String(o.name || '').trim().toLowerCase()) || []).forEach(id => ids.add(id));
+    ids.forEach(id => vs.forEach(v => {
+      if (!want.get(id).has(v.date)) return;
+      const k = id + '|' + v.date, st = dltTouchStatus(v), c = out.get(k);
+      if (!c || DLT_ORDER.indexOf(st) < DLT_ORDER.indexOf(c.st)) out.set(k, { st, note: v.note || '', rep: v.rep || '', office: o.name || '' });
+    }));
+  });
+  return out;
+}
+let DLT_AUTO = null;
+async function dltAutoMark() {
+  if (DLT_AUTO) return DLT_AUTO;
+  if (!DLT.loaded || !LC.loaded || !DLT.hist.length || !pgUser || secViewOnly()) return 0;
+  const want = new Map(); DLT.hist.forEach(r => { if (DLT_OPEN.has(r.status)) (want.get(r.dr_id) || want.set(r.dr_id, new Set()).get(r.dr_id)).add(r.day); });
+  const hits = lcTouchesOn(want); if (!hits.size) return 0;
+  DLT_AUTO = (async () => {
+    let n = 0; const db = pgClient();
+    for (const r of DLT.hist) {
+      const t = hits.get(r.dr_id + '|' + r.day); if (!t || !DLT_OPEN.has(r.status) || t.st === r.status) continue;
+      if (r.status !== 'todo' && !DLT_REACHED.has(t.st)) continue;   // "no answer" stays unless they were reached
+      const auto = ('Salesly: ' + (t.note || crmIcon(crmKind(t.note)) + ' ' + crmKind(t.note)) + (t.office ? ' (' + t.office + ')' : '')).slice(0, 300);
+      const { data, error } = await db.from('daily_touches').update({ status: t.st, note: r.note ? (r.note + ' · ' + auto).slice(0, 2000) : auto, done_by_name: t.rep || 'Salesly' })
+        .eq('id', r.id).in('status', [...DLT_OPEN]).select('id,day,rank,dr_id,dr_name,practice,state,dental_group,targets,why,status,note,done_at,done_by_name').maybeSingle();
+      if (!error && data) { Object.assign(r, data); n++; }
+    }
+    return n;
+  })();
+  try { return await DLT_AUTO; } finally { DLT_AUTO = null; }
+}
+function dltRepaintIfOpen() { const pnl = document.getElementById('panel-daily10'); if (pnl && pnl.classList.contains('active')) renderDaily10(); }
+// a dashboard email: the database has marked the row — show it now, without a reload
+function dltEmailedLocally(drId, subject) {
+  if (typeof DLT === 'undefined' || !DLT.loaded || !drId) return;
+  let hit = false;
+  DLT.hist.forEach(r => { if (r.dr_id === drId && r.day === DLT.day && DLT_OPEN.has(r.status)) { hit = true;
+    Object.assign(r, { status: 'emailed', note: r.note || ('Email: ' + (subject || '')).slice(0, 300), done_at: new Date().toISOString(), done_by_name: MAIL.myName || r.done_by_name || '' }); } });
+  if (hit) dltRepaintIfOpen();
 }
 // take one off (not marked yet) and put the next account in its place
 async function dltSwap(r) {
@@ -7610,12 +7711,202 @@ function pplPaint() {
 }
 function pplEnsure() { if (!PPL.loaded && !PPL.loading && !PPL.error && pgUser && !secViewOnly()) pplLoad().then(pplPaint).catch(() => {}); }
 
+/* ── DL152 (Dec 16): "can we have the ability to save an email for the future in here? so if we receive a new email and
+   or a new phone number and multiple if needed - that way we can then have a selection of what we need from here and it
+   saves going forward, right now some of the ingested data can use some adjusting" — saved emails and phones per doctor
+   (doctor_contacts, admins only), for everyone on the dashboard. The list for a doctor: the one marked "use first", then
+   the other saved ones (newest first), then what came in with the lab data — less any removed as wrong. The first of
+   each is the doctor's email and phone everywhere the dashboard uses them. ── */
+const CTC = { loaded: false, loading: null, error: '', rows: [], by: new Map() };
+const CTC_COLS = 'id,dr_id,kind,value,label,is_default,hidden,created_by_name,created_at';
+const CTC_EMAIL = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/i;
+const ctcKey = (kind, v) => kind === 'email' ? String(v || '').trim().toLowerCase() : String(v || '').replace(/[^0-9]/g, '');
+const ctcAddrs = s => String(s || '').split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+const ctcCan = () => !!pgUser && !secViewOnly();
+async function ctcLoad(force) {
+  if ((CTC.loaded && !force) || CTC.loading) return CTC.loading;
+  if (!ctcCan()) return;
+  CTC.loading = (async () => {
+    const db = typeof pgClient === 'function' ? pgClient() : null;
+    if (!db || !(await pgSession())) { CTC.error = 'signin'; return; }
+    try {
+      const rows = [], PAGE = 1000;
+      for (let from = 0; from < 50000; from += PAGE) {
+        const { data, error } = await db.from('doctor_contacts').select(CTC_COLS).order('id').range(from, from + PAGE - 1);
+        if (error) throw new Error(error.message);
+        rows.push(...(data || [])); if (!data || data.length < PAGE) break;
+      }
+      const before = [...CTC.by.keys()];
+      CTC.rows = rows; CTC.by = new Map(); rows.forEach(r => (CTC.by.get(r.dr_id) || CTC.by.set(r.dr_id, []).get(r.dr_id)).push(r));
+      CTC.loaded = true; CTC.error = '';
+      const m = APP.derived && APP.derived._docDir; if (m) new Set(before.concat([...CTC.by.keys()])).forEach(id => ctcApply(m.get(id)));
+    } catch (e) { CTC.error = /relation|does not exist|schema cache/i.test(e.message || '') ? 'notable' : (e.message || String(e)); }
+  })();
+  try { await CTC.loading; } finally { CTC.loading = null; }
+}
+// every email and phone that came in with the lab data, per doctor, newest first
+function ctcIngested() {
+  if (APP.derived && APP.derived._ctcIng) return APP.derived._ctcIng;
+  const m = new Map();
+  for (const r of (APP.raw || [])) {
+    if (!r || !r.drId || (!r.email && !r.phone)) continue;
+    let e = m.get(r.drId); if (!e) { e = { email: new Map(), phone: new Map() }; m.set(r.drId, e); }
+    const t = r.anchorDate ? +r.anchorDate : 0;
+    ctcAddrs(r.email).forEach(v => { v = v.toLowerCase(); if (CTC_EMAIL.test(v) && !(e.email.get(v) >= t)) e.email.set(v, t); });
+    const ph = String(r.phone || '').replace(/^['"\s]+/, '').trim(), k = ph.replace(/\D/g, '');
+    if (k.length >= 7) { const c = e.phone.get(k); if (!c || c.t < t) e.phone.set(k, { v: ph, t }); }
+  }
+  const out = new Map();
+  m.forEach((e, id) => out.set(id, { email: [...e.email.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]),
+                                      phone: [...e.phone.values()].sort((a, b) => b.t - a.t).map(x => x.v) }));
+  if (APP.derived) APP.derived._ctcIng = out;
+  return out;
+}
+// → [{ value, key, label, def, row (the saved row, if any), src: 'saved' | 'data' }], the one to use first at the top
+function ctcList(drId, kind) {
+  const saved = (CTC.by.get(drId) || []).filter(r => r.kind === kind), out = [], seen = new Set();
+  const gone = new Set(saved.filter(r => r.hidden).map(r => ctcKey(kind, r.value)));
+  saved.filter(r => !r.hidden).sort((a, b) => (b.is_default - a.is_default) || String(b.created_at).localeCompare(String(a.created_at)))
+    .forEach(r => { const k = ctcKey(kind, r.value); if (!k || seen.has(k)) return; seen.add(k); out.push({ value: r.value, key: k, label: r.label || '', def: !!r.is_default, row: r, src: 'saved' }); });
+  const ing = ctcIngested().get(drId);
+  (ing ? ing[kind] : []).forEach(v => { const k = ctcKey(kind, v); if (!k || seen.has(k) || gone.has(k)) return; seen.add(k); out.push({ value: v, key: k, label: '', def: false, row: null, src: 'data' }); });
+  return out;
+}
+// the doctor's email and phone (Doctor Grid, Daily 10, the email box …) become the first of each
+function ctcApply(d) {
+  if (!d) return;
+  if (!('_e0' in d)) { d._e0 = d.email; d._p0 = d.phone; }
+  if (!CTC.by.has(d.id)) { d.email = d._e0; d.phone = d._p0; return; }
+  const e = ctcList(d.id, 'email')[0], p = ctcList(d.id, 'phone')[0];
+  d.email = e ? e.value : ''; d.phone = p ? p.value : '';
+}
+async function ctcDo(q) { const { error } = await q; if (error) { toast('Not saved: ' + (/duplicate|23505/.test(error.message + error.code) ? 'it’s already on the list' : /check/i.test(error.message) ? 'check the email or phone number' : error.message), 'err'); return false; } return true; }
+// save one (or more); "first" puts the first of them at the top
+async function ctcSave(drId, kind, values, opt) {
+  opt = opt || {}; const db = pgClient(), have = CTC.by.get(drId) || [];
+  for (const v of values) {
+    const k = ctcKey(kind, v), ex = have.find(r => r.kind === kind && ctcKey(kind, r.value) === k);
+    if (ex) { if (ex.hidden && !(await ctcDo(db.from('doctor_contacts').update({ hidden: false }).eq('id', ex.id)))) return false; continue; }
+    if (!(await ctcDo(db.from('doctor_contacts').insert({ dr_id: drId, kind, value: String(v).trim(), label: opt.label || null })))) return false;
+  }
+  await ctcLoad(true);
+  if (opt.first && values.length) return ctcFirst(drId, kind, values[0]);
+  return true;
+}
+async function ctcFirst(drId, kind, value) {
+  const db = pgClient(), k = ctcKey(kind, value);
+  let row = (CTC.by.get(drId) || []).find(r => r.kind === kind && ctcKey(kind, r.value) === k);
+  if (!row) { if (!(await ctcSave(drId, kind, [value]))) return false; row = (CTC.by.get(drId) || []).find(r => r.kind === kind && ctcKey(kind, r.value) === k); if (!row) return false; }
+  if (!(await ctcDo(db.from('doctor_contacts').update({ is_default: false }).eq('dr_id', drId).eq('kind', kind).eq('is_default', true)))) return false;
+  const ok = await ctcDo(db.from('doctor_contacts').update({ is_default: true, hidden: false }).eq('id', row.id));
+  await ctcLoad(true); return ok;
+}
+// take one off the list: a saved one is deleted — unless it also came in with the data, then it's marked wrong (hidden)
+async function ctcRemove(drId, kind, value) {
+  const db = pgClient(), k = ctcKey(kind, value), row = (CTC.by.get(drId) || []).find(r => r.kind === kind && ctcKey(kind, r.value) === k);
+  const ing = ctcIngested().get(drId), inData = !!ing && ing[kind].some(v => ctcKey(kind, v) === k);
+  const ok = inData ? (row ? await ctcDo(db.from('doctor_contacts').update({ hidden: true, is_default: false }).eq('id', row.id))
+                           : await ctcDo(db.from('doctor_contacts').insert({ dr_id: drId, kind, value: String(value).trim(), hidden: true })))
+                    : row ? await ctcDo(db.from('doctor_contacts').delete().eq('id', row.id)) : true;
+  await ctcLoad(true); return ok;
+}
+async function ctcLabel(drId, kind, value, label) {
+  const k = ctcKey(kind, value), row = (CTC.by.get(drId) || []).find(r => r.kind === kind && ctcKey(kind, r.value) === k);
+  const ok = row ? await ctcDo(pgClient().from('doctor_contacts').update({ label: String(label || '').trim().slice(0, 60) || null }).eq('id', row.id))
+                 : await ctcSave(drId, kind, [value], { label: String(label || '').trim().slice(0, 60) });
+  if (row) await ctcLoad(true); return ok;
+}
+const ctcTel = (v, cls, label) => { const t = String(v || '').replace(/[^\d+]/g, ''); return t.length >= 7 ? `<a class="${cls}" href="tel:${esc(t)}" title="Call ${esc(v)}">📞 ${esc(v)}${label ? ` <small>${esc(label)}</small>` : ''}</a>` : ''; };
+// the email box: every address we know as a chip (tap to add or take off), and "Save" for one typed in
+function ctcChipsHTML(drId, to) {
+  if (!CTC.loaded || !drId) return '';
+  const L = ctcList(drId, 'email'), typed = ctcAddrs(to), on = new Set(typed.map(a => a.toLowerCase()));
+  const extra = typed.filter(a => CTC_EMAIL.test(a) && !L.some(x => x.key === a.toLowerCase()));
+  const chips = L.length > 1 || (L.length && !on.has(L[0].key)) ? L.map(x => { const sel = on.has(x.key);
+    return `<button type="button" class="ctc-chip${sel ? ' on' : ''}" data-ctc-to="${esc(x.value)}" aria-pressed="${sel}" title="${sel ? 'Take it off this email' : 'Add it to this email'}${x.src === 'saved' ? ' — saved' + (x.row && x.row.created_by_name ? ' by ' + x.row.created_by_name : '') : ' — from the lab data'}">${sel ? '✓' : '＋'} ${esc(x.value)}${x.label ? ` <small>${esc(x.label)}</small>` : ''}</button>`; }).join('') : '';
+  const save = extra.length ? `<button type="button" class="ctc-save" data-ctc-save="${esc(extra.join(','))}" title="Saved on ${esc((docDir().get(drId) || {}).name || 'the doctor')} for everyone — it comes up first next time">💾 Save ${extra.length > 1 ? 'these ' + extra.length : esc(extra[0])} for next time</button>` : '';
+  return chips || save ? chips + save : '';
+}
+// Doctor Detail's contact line
+function ctcDDMetaHTML(drId, email, phone) {
+  const use = ctcCan() && CTC.loaded, E = use ? ctcList(drId, 'email') : null, P = use ? ctcList(drId, 'phone') : null;
+  const e = E ? (E[0] ? E[0].value : '') : email, p = P ? (P[0] ? P[0].value : '') : phone;
+  const more = L => L && L.length > 1 ? ` <small class="ctc-more" title="${esc(L.slice(1).map(x => x.value + (x.label ? ' (' + x.label + ')' : '')).join('\n'))}">+${L.length - 1} more</small>` : '';
+  return (e ? `<span>${esc(e)}${more(E)}</span>` : '') + (p ? `<span>${esc(p)}${more(P)}</span>` : '');
+}
+function ctcPaintDD() { const h = document.getElementById('ddCtc'); if (h) h.innerHTML = ctcDDMetaHTML(h.dataset.dr, h.dataset.e0 || '', h.dataset.p0 || ''); }
+// ✎ Emails & phones — the list for one doctor: use first, label, remove, add
+function ctcManage(drId, onDone) {
+  const D = docDir().get(drId) || { id: drId, name: '', practice: '' };
+  document.getElementById('ctcModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'ctcModal'; ov.className = 'iss-ov ctc-ov';
+  const prevFocus = document.activeElement;
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (e) {} if (onDone) { try { onDone(); } catch (e) {} } };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
+  ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
+  document.body.appendChild(ov);
+  let busy = false;
+  const sec = (kind, title, ph) => {
+    const L = ctcList(drId, kind), gone = (CTC.by.get(drId) || []).filter(r => r.kind === kind && r.hidden);
+    return `<section class="ctc-sec"><h4>${title}</h4>
+      ${L.length ? `<ul class="ctc-list">${L.map((x, i) => `<li class="ctc-row${i === 0 ? ' first' : ''}">
+          <span class="ctc-v">${kind === 'phone' ? ctcTel(x.value, 'ctc-tel') || esc(x.value) : esc(x.value)}${i === 0 ? ' <span class="ctc-first">Used first</span>' : ''}</span>
+          <input class="ctc-lab" data-k="${kind}" data-v="${esc(x.value)}" value="${esc(x.label)}" maxlength="60" placeholder="Label (e.g. office manager)" aria-label="Label for ${esc(x.value)}">
+          <span class="ctc-src">${x.src === 'saved' ? 'Saved' + (x.row && x.row.created_by_name ? ' by ' + esc(x.row.created_by_name) : '') : 'From the lab data'}</span>
+          <span class="ctc-acts">${i === 0 ? '' : `<button type="button" class="btn-text" data-first="${kind}" data-v="${esc(x.value)}">★ Use first</button>`}<button type="button" class="btn-text ctc-x" data-rm="${kind}" data-v="${esc(x.value)}" title="${x.src === 'data' ? 'It’s wrong — take it off the list (it stays off, even when the data comes in again)' : 'Take it off the list'}">✕ Remove</button></span></li>`).join('')}</ul>`
+        : `<div class="text-mut ctc-none">None on file yet.</div>`}
+      <div class="ctc-add"><input class="iss-psearch" id="ctcNew_${kind}" ${kind === 'email' ? 'type="email"' : 'type="tel"'} placeholder="${ph}" aria-label="New ${kind}">
+        <input class="iss-psearch ctc-newlab" id="ctcNewL_${kind}" maxlength="60" placeholder="Label (optional)" aria-label="Label for the new ${kind}">
+        <label class="ctc-chk"><input type="checkbox" id="ctcNewF_${kind}" checked> Use first</label>
+        <button type="button" class="btn-primary" data-add="${kind}">Add</button></div>
+      ${gone.length ? `<div class="ctc-gone">Taken off as wrong: ${gone.map(r => `<span>${esc(r.value)} <button type="button" class="btn-text" data-back="${r.id}">↩ Put back</button></span>`).join(' ')}</div>` : ''}
+    </section>`;
+  };
+  const paint = (msg) => {
+    ov.innerHTML = `<div class="iss-box ctc-box" role="dialog" aria-modal="true" aria-labelledby="ctcT">
+      <div class="iss-head"><div><div class="iss-name" id="ctcT">Emails &amp; phones — ${esc(D.name || 'this doctor')}</div>
+        <div class="iss-sub">${esc(D.practice || '')}${D.practice ? ' · ' : ''}Saved for everyone on the dashboard. The first of each is used when you email or call.</div></div>
+        <button type="button" class="iss-x" id="ctcX" aria-label="Close">✕</button></div>
+      ${sec('email', 'Emails', 'name@practice.com')}
+      ${sec('phone', 'Phone numbers', '(555) 555-0100')}
+      <div class="ctc-foot"><span class="mail-msg${msg && msg[1] ? ' err' : ''}" id="ctcMsg" role="status">${msg ? esc(msg[0]) : ''}</span><button type="button" class="btn-primary" id="ctcDone">Done</button></div></div>`;
+    ov.querySelector('#ctcX').onclick = close; ov.querySelector('#ctcDone').onclick = close;
+  };
+  const run = async (fn, ok) => { if (busy) return; busy = true; ov.querySelectorAll('button,input').forEach(x => x.disabled = true);
+    let r = false; try { r = await fn(); } finally { busy = false; } paint(r ? [ok] : ['Not saved — try again.', 1]); };
+  ov.addEventListener('click', ev => {
+    const t = ev.target.closest('button'); if (!t || busy) return;
+    if (t.dataset.first) run(() => ctcFirst(drId, t.dataset.first, t.dataset.v), t.dataset.v + ' is used first now.');
+    else if (t.dataset.rm) run(() => ctcRemove(drId, t.dataset.rm, t.dataset.v), 'Taken off the list.');
+    else if (t.dataset.back) run(async () => { const ok = await ctcDo(pgClient().from('doctor_contacts').delete().eq('id', +t.dataset.back)); await ctcLoad(true); return ok; }, 'Put back on the list.');
+    else if (t.dataset.add) {
+      const k = t.dataset.add, v = (ov.querySelector('#ctcNew_' + k).value || '').trim(), lab = (ov.querySelector('#ctcNewL_' + k).value || '').trim(), first = ov.querySelector('#ctcNewF_' + k).checked;
+      const m = ov.querySelector('#ctcMsg');
+      if (k === 'email' && !CTC_EMAIL.test(v)) { m.textContent = 'That doesn’t look like an email address.'; m.classList.add('err'); return; }
+      if (k === 'phone' && !(ctcKey('phone', v).length >= 7 && ctcKey('phone', v).length <= 15)) { m.textContent = 'Enter a phone number with 7 to 15 digits.'; m.classList.add('err'); return; }
+      run(() => ctcSave(drId, k, [v], { label: lab, first }), `Saved ${v}${first ? ' — used first from now on' : ''}.`);
+    }
+  });
+  ov.addEventListener('change', ev => { const i = ev.target.closest('.ctc-lab'); if (i) run(() => ctcLabel(drId, i.dataset.k, i.dataset.v, i.value), 'Label saved.'); });
+  ov.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.id && /^ctcNew/.test(ev.target.id)) { const k = ev.target.id.split('_')[1]; const b = ov.querySelector(`[data-add="${k}"]`); if (b) b.click(); } });
+  paint(); const f = ov.querySelector('#ctcNew_email'); if (f) f.focus();
+}
+// ✎ from Doctor Detail (the email box handles its own)
+document.addEventListener('click', e => {
+  const b = e.target && e.target.closest && e.target.closest('[data-ctc-edit]'); if (!b || b.closest('#mailModal')) return;
+  e.preventDefault(); const go = () => ctcManage(b.dataset.ctcEdit, ctcPaintDD);
+  if (CTC.loaded) go(); else ctcLoad().then(() => { if (CTC.loaded) go(); else toast('Saved emails and phones couldn’t be loaded' + (CTC.error === 'notable' ? ' — they switch on with today’s database update' : ''), 'err'); });
+});
+
 /* DL150 (Dec 16): "for the daily 10 and anytime emailing out of the dashboard can we have the dr name, practice & phone number
    populate in the top of the email so we do not have to click out" — the phone (tap to call) and the last contact, beside the name */
 function mailDrExtraHTML(D) {
   const ph = String((D && D.phone) || '').replace(/^['"\s]+/, '').trim(), tel = ph.replace(/[^\d+]/g, '');
   const lc = D && D.id && typeof lcGet === 'function' ? lcGet(D.id) : null;
-  return (tel.length >= 7 ? `<a class="mail-tel" href="tel:${esc(tel)}" title="Call ${esc(D.name || '')}">📞 ${esc(ph)}</a>` : '<span class="mail-tel none">No phone on file</span>')
+  const P = D && D.id && CTC.loaded && ctcCan() ? ctcList(D.id, 'phone') : null;   // DL152: every number we have, the first one first
+  return (P ? (P.length ? P.slice(0, 4).map((x, i) => ctcTel(x.value, i ? 'mail-tel alt' : 'mail-tel', x.label)).join('') : '<span class="mail-tel none">No phone on file</span>')
+    : tel.length >= 7 ? `<a class="mail-tel" href="tel:${esc(tel)}" title="Call ${esc(D.name || '')}">📞 ${esc(ph)}</a>` : '<span class="mail-tel none">No phone on file</span>')
+    + (D && D.id && CTC.loaded && ctcCan() ? `<button type="button" class="btn-text ctc-edit" data-ctc-edit="${esc(D.id)}" title="Add, change or remove ${esc(D.name || 'their')} emails and phone numbers — saved for next time">✎ Emails &amp; phones</button>` : '')
     + (lc ? `<span class="mail-lc" title="${esc(lcTip(lc))}">Last contact ${esc(svDay(lc.date))} · ${esc(LC_KIND[lc.kind] || 'in person')}${lc.rep ? ' · ' + esc(lc.rep) : ''}</span>` : '')
     + (D && D.id ? (pplEnsure(), pplTagHTML(D.id, D.practice, 'mail-pl')) : '');   // DL151
 }
@@ -7832,6 +8123,7 @@ async function dltSaveNote(r, li) {
 async function mailCompose(o) {
   o = o || {};
   if (!MAIL.loaded) await mailLoad();
+  if (ctcCan() && !CTC.loaded && !CTC.error) await ctcLoad().catch(() => {});   // DL152: saved emails & phones
   document.getElementById('mailModal')?.remove();
   const ov = document.createElement('div'); ov.id = 'mailModal'; ov.className = 'iss-ov';
   const prevFocus = document.activeElement;
@@ -7883,7 +8175,8 @@ async function mailCompose(o) {
         return `<div class="mail-ins"><div class="mail-ins-h"><b>💡 What we know about ${esc(D.name)}</b>${sug}<button type="button" class="btn-text" id="mailInsT" aria-expanded="${st.insOpen}">${st.insOpen ? 'Hide' : 'Show'}</button></div>
           ${st.insOpen ? `<ul>${ins.map((x, i) => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span class="mail-ins-t">${esc(x.text)}</span>${x.say ? `<button type="button" class="d10-sm mail-ins-add" data-ins="${i}" title="${esc('Adds: “' + x.say + '”')}">＋ Add to email</button>` : ''}</li>`).join('')}</ul>
           <div class="mail-note">Only from ${esc(D.name)}’s own cases (remakes counted as on the Remakes tab). “Add to email” puts a sentence where your cursor is — edit it to sound like you.</div>` : ''}</div>`; })()}
-      <div class="mail-f"><label for="mailTo">Email address</label><input id="mailTo" class="iss-psearch" value="${esc(st.to)}" placeholder="name@practice.com" ${reply ? 'readonly' : ''}></div>
+      <div class="mail-f"><label for="mailTo">Email address</label><input id="mailTo" class="iss-psearch" value="${esc(st.to)}" placeholder="name@practice.com" ${reply ? 'readonly' : ''}>
+        ${D && !reply && CTC.loaded && ctcCan() ? `<div class="ctc-chips" id="ctcChips">${ctcChipsHTML(D.id, st.to)}</div>` : ''}</div>
       ${reply ? '' : `<div class="mail-f"><label id="mailTplL">Template</label><div class="mail-tpls" id="mailTpl" role="group" aria-labelledby="mailTplL">${MAIL.templates.length   // DL142: one button each, ✕ to delete
         ? MAIL.templates.map(t => String(t.id) === String(st.tplDel || '')
           ? `<span class="mail-tplc del">Delete “${esc(t.name)}” for everyone? <button type="button" class="btn-text mail-tpldel" data-tpldel="${esc(t.id)}">Delete</button><button type="button" class="btn-text" data-tplkeep="1">Keep</button></span>`
@@ -8023,8 +8316,29 @@ async function mailCompose(o) {
     if (D) mailLogSalesly(D, st.subject);
     await mailLoad(true);
     if (o.onSent) { try { o.onSent(r.data, { subject: st.subject }); } catch (e) {} }
+    if (D) dltEmailedLocally(D.id, st.subject);   // DL152: any email to a doctor on the Daily 10 counts
     mailRerender();
   }
+  // DL152: tap an address to add it or take it off; save a new one; ✎ the doctor's emails and phones
+  ov.addEventListener('input', ev => { if (ev.target && ev.target.id === 'mailTo' && D) { const c = ov.querySelector('#ctcChips'); if (c) c.innerHTML = ctcChipsHTML(D.id, ev.target.value); } });
+  ov.addEventListener('click', async ev => {
+    const t = ev.target.closest && ev.target.closest('[data-ctc-to], [data-ctc-save], [data-ctc-edit]'); if (!t || !D) return;
+    ev.preventDefault(); keepTo();
+    if (t.hasAttribute('data-ctc-to')) {
+      const a = t.getAttribute('data-ctc-to'), cur = ctcAddrs(st.to), i = cur.findIndex(x => x.toLowerCase() === a.toLowerCase());
+      if (i >= 0) cur.splice(i, 1); else if (cur.length >= 5) return toast('Up to 5 addresses on one email', 'err'); else cur.push(a);
+      st.to = cur.join(', '); return paint();
+    }
+    if (t.hasAttribute('data-ctc-save')) {
+      t.disabled = true; t.textContent = 'Saving…';
+      const ok = await ctcSave(D.id, 'email', t.getAttribute('data-ctc-save').split(','), { first: true });
+      if (ok) toast('Saved — it comes up first for ' + (D.name || 'them') + ' next time'); return paint();
+    }
+    const before = (ctcList(D.id, 'email')[0] || {}).value || '';
+    ctcManage(D.id, () => { if (!ov.isConnected) return; const now = (ctcList(D.id, 'email')[0] || {}).value || '';
+      if (st.to.trim().toLowerCase() === before.toLowerCase() && now) st.to = now; paint(); });
+  });
+  function keepTo() { const g = id => ov.querySelector('#' + id); if (g('mailTo')) st.to = g('mailTo').value; if (g('mailSubj')) st.subject = g('mailSubj').value; if (g('mailBody')) st.body = g('mailBody').value; }
   paint();
   // DL138: the marketing material there is — then the row redraws, keeping what's typed and where the cursor is
   if (!MKT.list) mktLoad().then(() => { if (!ov.isConnected) return; const g = id => ov.querySelector('#' + id);
@@ -11136,6 +11450,7 @@ async function lcLoad(force) {
   })();
   try { await LC.loading; } finally { LC.loading = null; }
   lcRedraw();
+  if (typeof DLT !== 'undefined' && DLT.loaded && LC.loaded) dltAutoMark().then(n => { if (n) dltRepaintIfOpen(); }).catch(() => {});   // DL152
 }
 function lcRedraw() {
   const a = document.querySelector('.tab-btn.active'), t = a && a.dataset.tab, grids = ['docgrid', 'golden', 'silver'];
@@ -11734,10 +12049,10 @@ function renderDoctorDetail() {
         ${mkcDDHTML(APP.selectedDoctorId)}
         <div class="iss-dd" id="ddMail">${mailDDKick(APP.selectedDoctorId)}</div>
         <div class="detail-meta">
-          ${(ddContact.email || s.email) ? `<span>${esc(ddContact.email || s.email)}</span>` : ''}
-          ${(ddContact.phone || s.phone) ? `<span>${esc(ddContact.phone || s.phone)}</span>` : ''}
+          <div id="ddCtc" class="ctc-dd" data-dr="${esc(APP.selectedDoctorId)}" data-e0="${esc(ddContact.email || s.email || '')}" data-p0="${esc(ddContact.phone || s.phone || '')}">${ctcDDMetaHTML(APP.selectedDoctorId, ddContact.email || s.email || '', ddContact.phone || s.phone || '')}</div>
           ${(ddContact.city || s.city || ddContact.state || s.state) ? `<span>${esc(ddContact.city || s.city)}${(ddContact.city || s.city) && (ddContact.state || s.state) ? ', ' : ''}${esc(ddContact.state || s.state)}</span>` : ''}
           ${(ddContact.address || s.address) ? `<span>${esc(ddContact.address || s.address)}</span>` : ''}
+          ${ctcCan() ? `<button type="button" class="btn-text ctc-edit" data-ctc-edit="${esc(APP.selectedDoctorId)}" title="Add, change or remove their emails and phone numbers — saved for next time">✎ Emails &amp; phones</button>` : ''}
         </div>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${mailBtnHTML(APP.selectedDoctorId, '✉ Email', 'btn-primary')}${secViewOnly() ? '' : '<button type="button" class="dd-logbtn" id="ddLogTop" title="Log a call, email or visit in Salesly — with what we know about them beside the note">📝 Log call / email / visit</button>'}<button class="btn-text" id="ddExport">⬇ Export Cases</button></div>
@@ -11840,6 +12155,7 @@ function renderDoctorDetail() {
     renderDoctorDetail(); }));
   document.getElementById('ddBack').addEventListener('click', () => switchTab('docgrid'));
   pplEnsure();   // DL151: the price list from Pilot fills the header tag once it loads
+  if (ctcCan() && !CTC.loaded && !CTC.loading && !CTC.error) ctcLoad().then(ctcPaintDD).catch(() => {});   // DL152
   ddLiveStart(APP.selectedDoctorId);   // DL121: Pilot's live cases for this doctor
   pcaseFill(document.querySelector('#panel-docdetail .rm-card'));   // DL131: remade cases' Pilot numbers (admins)
   rmtFill(document.querySelector('#panel-docdetail .rm-card'));    // DL135: notes, open / resolved, units remade
