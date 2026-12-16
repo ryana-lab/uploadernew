@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL159</title>
+<title>Lab Sales Dashboard v2026.12.16-DL160</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2284,6 +2284,7 @@ html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { o
 .mkc-kp-body { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; } .mkc-kp-side { display: flex; flex-direction: column; gap: 10px; flex: 1 1 260px; }
 .mkc-flyer { width: 170px; flex: none; } .mkc-kp-auto { font-size: 12.5px; }
 .aud-sku { width: 220px; } .aud-since { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--dim); } .aud-since .iss-psearch { width: 150px; }
+/* DL160 */ .aud-mhint { font-size: 11.5px; font-weight: 500; color: var(--mut); } .aud-m { flex-wrap: wrap; }
 /* DL159: the campaign's material as the pieces themselves */
 .mkc-mt { margin: 0; width: 170px; flex: none; display: flex; flex-direction: column; gap: 6px; }
 .mkc-mt .mat-tile { font: inherit; color: inherit; width: 100%; cursor: zoom-in; text-align: left; }
@@ -3470,7 +3471,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL159 · 2026-12-16';
+const BUILD_ID = 'DL160 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -9314,7 +9315,7 @@ async function mkcAudPick(c) {
 // ══ Audiences ══
 const AUD = { loaded: false, loading: null, err: '', saved: [], sel: null, rules: null, conf: '', name: '', show: 100, tagTo: '' };
 const AUD_LISTS = [['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Golden + Silver'], ['all', 'Active ($2K+ a year)'], ['every', 'Everyone (a case in 2 years)']];
-const audDefault = () => ({ list: 'both', groups: [], tags: [], match: 'any', ctags: [], cmatch: 'any', state: '', email: false, address: false, sku: '', since: '' });
+const audDefault = () => ({ list: 'both', groups: [], tags: [], match: 'rows', ctags: [], cmatch: 'any', state: '', email: false, address: false, sku: '', since: '' });
 // DL157: doctors with an invoice line whose SKU or product name has this text, since a day → Map(drId → { n, last })
 function audOrdered(q, since) {
   q = String(q || '').trim().toLowerCase(); if (!q) return null;
@@ -9359,12 +9360,20 @@ function audEval(R) {
   const hits = new Map();
   if (tags.length && ids.length) {
     const C = dltCandidates({ pool: ids, list: 'all' });
-    ids = ids.filter(id => { const c = C.get(id); if (!c) return false; const h = tags.filter(k => c.hit[k]); if (R.match === 'all' ? h.length !== tags.length : !h.length) return false; hits.set(id, c.hit); return true; });
+    /* DL160: "layer multiple tags on top of each other … audiences that have a revenue status quality tags not just one or the
+       other" — 'rows': one from each row picked from (any within a row, all across rows); 'any': any of them; 'all': every one */
+    const rows = [...new Set(tags.map(k => DLT_T[k].g))].map(g => tags.filter(k => DLT_T[k].g === g));
+    ids = ids.filter(id => { const c = C.get(id); if (!c) return false; const h = tags.filter(k => c.hit[k]);
+      const ok = R.match === 'all' ? h.length === tags.length : R.match === 'any' ? h.length > 0 : rows.every(L => L.some(k => c.hit[k]));
+      if (!ok) return false; hits.set(id, c.hit); return true; });
   }
   return ids.map(id => ({ id, d: dir.get(id), hit: hits.get(id) || null, ord: ord ? ord.get(id) : null })).sort((a, b) => (b.d.rev12 || 0) - (a.d.rev12 || 0));
 }
 const audSummary = R => { R = Object.assign(audDefault(), R || {}); const L = (AUD_LISTS.find(x => x[0] === R.list) || [])[1] || '';
-  return [L, R.groups.length ? R.groups.join(' / ') : '', R.tags.length ? R.tags.map(k => (DLT_T[k] || {}).label).filter(Boolean).join(R.match === 'all' ? ' + ' : ' or ') : '',
+  const tl = k => (DLT_T[k] || {}).label, tg = R.tags.filter(k => DLT_T[k]);
+  const tagTxt = !tg.length ? '' : R.match === 'all' ? tg.map(tl).join(' + ') : R.match === 'any' ? tg.map(tl).join(' or ')
+    : [...new Set(tg.map(k => DLT_T[k].g))].map(g => { const L = tg.filter(k => DLT_T[k].g === g).map(tl); return L.length > 1 ? '(' + L.join(' or ') + ')' : L[0]; }).join(' and ');   // DL160
+  return [L, R.groups.length ? R.groups.join(' / ') : '', tagTxt,
     R.ctags.length ? 'tagged ' + R.ctags.join(R.cmatch === 'all' ? ' + ' : ' or ') : '', R.sku ? `ordered “${R.sku}”${R.since ? ' since ' + fmtDateShort(new Date(R.since + 'T12:00:00')) : ''}` : '', R.state, R.email ? 'with an email' : '', R.address ? 'with an address' : ''].filter(Boolean).join(' · '); };
 function renderMktAud() {
   const el = document.getElementById('panel-mktaud'); if (!el) return;
@@ -9391,7 +9400,8 @@ function renderMktAud() {
     <div class="card aud-b">
       <div class="aud-row"><div class="aud-l">Who</div><div class="aud-chips">${AUD_LISTS.map(([k, l]) => chip(R.list === k, `data-aud-list="${k}"`, esc(l))).join('')}</div></div>
       <div class="aud-row"><div class="aud-l">Dental group</div><div class="aud-chips">${groups.map(G => chip(R.groups.includes(G), `data-aud-g="${esc(G)}"`, `${esc(G)} <small>${fmtN(gCount(G))}</small>`)).join('')}${R.groups.length ? '' : ' <span class="text-mut aud-any">any</span>'}</div></div>
-      <div class="aud-row"><div class="aud-l">What’s going on <span class="aud-m">${chip(R.match === 'any', 'data-aud-match="any"', 'any')}${chip(R.match === 'all', 'data-aud-match="all"', 'all')}</span></div>
+      <div class="aud-row"><div class="aud-l">What’s going on <span class="aud-m" role="group" aria-label="How the tags combine">${chip(R.match === 'rows', 'data-aud-match="rows"', 'each row', 'One from each row you picked from: any within a row, and every row — e.g. (trending down 30 or 60) and winback and recent remakes')}${chip(R.match === 'any', 'data-aud-match="any"', 'any', 'Any one of the tags')}${chip(R.match === 'all', 'data-aud-match="all"', 'all', 'Every tag picked')}</span>
+        <span class="aud-mhint">${R.match === 'rows' ? 'one from each row' : R.match === 'all' ? 'every tag' : 'any one tag'}</span></div>
         <div class="aud-tg">${DLT_GROUPS.map(([g, gl]) => `<div class="aud-tgg"><span class="text-mut">${esc(gl)}</span>${DLT_TARGETS.filter(t => t.g === g).map(t => chip(R.tags.includes(t.k), `data-aud-t="${t.k}"`, `${t.icon} ${esc(t.label)}`, t.tip)).join('')}</div>`).join('')}</div></div>
       ${ctags.length ? `<div class="aud-row"><div class="aud-l">Your tags <span class="aud-m">${chip(R.cmatch === 'any', 'data-aud-cmatch="any"', 'any')}${chip(R.cmatch === 'all', 'data-aud-cmatch="all"', 'all')}</span></div><div class="aud-chips">${ctags.map(t => chip(R.ctags.includes(t), `data-aud-c="${esc(t)}"`, '🏷 ' + esc(t))).join('')}</div></div>` : ''}
       <div class="aud-row"><div class="aud-l">Ordered</div><div class="aud-chips"><input id="audSku" class="iss-psearch aud-sku" maxlength="60" placeholder="SKU or product — e.g. PAW26" value="${esc(R.sku || '')}" aria-label="SKU or product ordered">
