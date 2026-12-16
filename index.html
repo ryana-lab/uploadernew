@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL149</title>
+<title>Lab Sales Dashboard v2026.12.16-DL150</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2140,6 +2140,11 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabs
 .mail-dr { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; padding: 8px 11px; border-radius: 10px; background: rgba(36,191,205,.08); border: 1px solid rgba(36,191,205,.25); }
 .mail-dr span { font-size: 12.5px; color: var(--mut); }
 .mail-dr .d10-sm { margin-left: auto; }
+/* DL150: the phone and the last contact at the top of the email */
+.mail-dr .mail-tel { font-size: 13px; font-weight: 700; color: var(--accent-ink); text-decoration: none; white-space: nowrap; padding: 1px 8px; border-radius: 999px; border: 1px solid rgba(15,139,153,.35); background: var(--card, #fff); }
+.mail-dr .mail-tel:hover { background: var(--accent-soft); } .mail-dr .mail-tel:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mail-dr .mail-tel.none { font-weight: 500; color: var(--mut); border-style: dashed; background: transparent; }
+.mail-dr .mail-lc { font-size: 12px; }
 .mail-hits { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
 .mail-hit { text-align: left; border: 0; background: rgba(255,255,255,.8); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; color: var(--ink); }
 .mail-hit:hover, .mail-hit:focus-visible { background: rgba(36,191,205,.12); outline: none; }
@@ -3287,7 +3292,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL149 · 2026-12-16';
+const BUILD_ID = 'DL150 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7523,6 +7528,14 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation();
   mailCompose(b.hasAttribute('data-mail-dr') ? { drId: b.getAttribute('data-mail-dr') } : { query: b.getAttribute('data-mail-any') || '' });
 });
+/* DL150 (Dec 16): "for the daily 10 and anytime emailing out of the dashboard can we have the dr name, practice & phone number
+   populate in the top of the email so we do not have to click out" — the phone (tap to call) and the last contact, beside the name */
+function mailDrExtraHTML(D) {
+  const ph = String((D && D.phone) || '').replace(/^['"\s]+/, '').trim(), tel = ph.replace(/[^\d+]/g, '');
+  const lc = D && D.id && typeof lcGet === 'function' ? lcGet(D.id) : null;
+  return (tel.length >= 7 ? `<a class="mail-tel" href="tel:${esc(tel)}" title="Call ${esc(D.name || '')}">📞 ${esc(ph)}</a>` : '<span class="mail-tel none">No phone on file</span>')
+    + (lc ? `<span class="mail-lc" title="${esc(lcTip(lc))}">Last contact ${esc(svDay(lc.date))} · ${esc(LC_KIND[lc.kind] || 'in person')}${lc.rep ? ' · ' + esc(lc.rep) : ''}</span>` : '');
+}
 const mailBtnHTML = (drId, label, cls) => secViewOnly() ? '' : `<button type="button" class="${cls || 'btn-text'} mail-btn" data-mail-dr="${esc(drId)}" title="Email this doctor from the dashboard">${esc(label || '✉ Email')}</button>`;
 /* ── DL135 (Dec 14): in the composer — what we know about the doctor, and attachments ──────────────────────────────
    "When selecting a dr through the email can we have those ai insights we have within the churn dashboard and the dr
@@ -7776,7 +7789,7 @@ async function mailCompose(o) {
           : `Sent by the dashboard as <b>${esc(MAIL.myName || 'you')}</b>${mailMyEmail() ? ' · ' + esc(mailMyEmail()) : ''} — replies come straight to your email, and you get a copy.`}</div></div>
         <button type="button" class="iss-x" id="mailX" aria-label="Close">✕</button></div>
       ${MAIL.err ? `<div class="iss-warn">${esc(MAIL.err)}</div>` : !can ? `<div class="iss-warn">Your Gmail needs connecting again. <button type="button" class="btn-primary" id="mailConn" style="margin-left:8px">Connect Gmail</button></div>` : ''}
-      <div class="mail-f"><label>To doctor</label>${D ? `<div class="mail-dr">${goldMark(D.id)}<b>${esc(D.name)}</b><span>${esc([D.practice, [D.city, D.state].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>${reply ? '' : '<button type="button" class="d10-sm" id="mailDrX">Change</button>'}</div>`
+      <div class="mail-f"><label>To doctor</label>${D ? `<div class="mail-dr">${goldMark(D.id)}<b>${esc(D.name)}</b><span>${esc([D.practice, [D.city, D.state].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>${mailDrExtraHTML(D)}${reply ? '' : '<button type="button" class="d10-sm" id="mailDrX">Change</button>'}</div>`
         : `<input id="mailQ" class="iss-psearch" placeholder="Search a doctor, practice or city…" value="${esc(q)}" autocomplete="off">
            <div class="mail-hits">${hits.map(d => `<button type="button" class="mail-hit" data-id="${esc(d.id)}">${goldMark(d.id)}<b>${esc(d.name)}</b> <span>${esc([d.practice, d.state].filter(Boolean).join(' · '))}${d.email ? '' : ' · no email on file'}</span></button>`).join('')}</div>`}</div>
       ${(() => { if (!D) return ''; if (insFor !== D.id) { insFor = D.id; ins = mailInsights(D.id); } if (!ins.length) return '';
