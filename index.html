@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL157</title>
+<title>Lab Sales Dashboard v2026.12.16-DL158</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2284,6 +2284,13 @@ html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { o
 .mkc-kp-body { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; } .mkc-kp-side { display: flex; flex-direction: column; gap: 10px; flex: 1 1 260px; }
 .mkc-flyer { width: 170px; flex: none; } .mkc-kp-auto { font-size: 12.5px; }
 .aud-sku { width: 220px; } .aud-since { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--dim); } .aud-since .iss-psearch { width: 150px; }
+/* DL158 */
+.mkc-flyer-add { width: 170px; aspect-ratio: 4 / 5; border: 2px dashed rgba(15,139,153,.45); background: rgba(36,191,205,.06); cursor: pointer; font: inherit; color: var(--accent-ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 12px; }
+.mkc-flyer-add:hover { background: rgba(36,191,205,.12); border-color: var(--accent); } .mkc-flyer-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mkc-fa-plus { font-size: 30px; line-height: 1; } .mkc-flyer-add small { color: var(--mut); }
+.mkc-edfly { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.mat-gh { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; } .mat-gh h3 { margin: 0; }
 /* DL156: the headline results on Campaigns */
 .mkc-pulse { margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
 .mkc-pulse-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; } .mkc-pulse-h .text-mut { font-size: 12px; } .mkc-pulse-h .btn-text { margin-left: auto; }
@@ -3457,7 +3464,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL157 · 2026-12-16';
+const BUILD_ID = 'DL158 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -8597,12 +8604,17 @@ function mkcStatusTxt(c, W) {
 const mkcChipStyle = c => { const col = /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : MKTC_COLORS[0]; return `--mkc:${col}`; };
 
 // ── what happened: per doctor, from the start date (and the same number of days before) ──
-function mkcPerDoctor(ids, W) {
+/* DL158: "it should only show the revenue and cases sent with those codes - not everything in their book of business" — a
+   campaign can count only orders of a SKU or product (stats.count_sku): its revenue, cases, who's sending, new and returning */
+const mkcSkuOf = c => String(mkcSt(c).count_sku || '').trim();
+const mkcProdFilter = c => { const q = mkcSkuOf(c).toLowerCase(); return q ? r => String(r.productId || '').toLowerCase().includes(q) || String(r.product || '').toLowerCase().includes(q) : null; };
+function mkcPerDoctor(ids, W, F) {
   const per = new Map(); ids.forEach(id => per.set(id, { rev: 0, revP: 0, cases: new Set(), casesP: new Set(), days: new Set() }));
   if (!per.size || W.status === 'upcoming') return per;
   const a = +W.from, b = +W.eTo + 864e5 - 1, pa = +W.pFrom, pb = +W.from - 1;
   for (const r of (APP.raw || [])) {
     const p = r && r.drId && per.get(r.drId); if (!p || !r.anchorDate) continue;
+    if (F && !F(r)) continue;   // DL158: only the campaign's products
     const t = +r.anchorDate;
     if (W.n > 0 && t >= a && t <= b) { p.rev += r.netCost || 0; if (r.caseKey) p.cases.add(r.caseKey); }
     else if (W.n > 0 && t >= pa && t <= pb) { p.revP += r.netCost || 0; if (r.caseKey) p.casesP.add(r.caseKey); }
@@ -8610,7 +8622,7 @@ function mkcPerDoctor(ids, W) {
   }
   const wEnd = +W.to + 864e5 - 1;
   per.forEach((p, id) => {
-    liveDays(id).forEach(t => p.days.add(t));   // Pilot: cases entered, not invoiced yet
+    if (!F) liveDays(id).forEach(t => p.days.add(t));   // Pilot: cases entered, not invoiced yet (their products aren't known — not with a product filter)
     const ds = [...p.days].sort((x, y) => x - y), inW = ds.filter(t => t >= a && t <= wEnd);
     p.last = ds.length ? new Date(ds[ds.length - 1]) : null; p.sent = inW.length;
     p.active = inW.length > 0; p.isNew = p.active && ds[0] >= a;
@@ -8650,7 +8662,7 @@ function mkcEmails(ids, fromIso, toIso) {
 function mkcStats(c) {
   const res = mkcResolved(), W = mkcWindow(c), mem = MKTC.members.filter(m => m.campaign_id === c.id);
   const ids = new Set(); mem.forEach(m => (res.get(m.id) || { ids: [] }).ids.forEach(id => ids.add(id)));
-  const per = mkcPerDoctor(ids, W), fI = mkcIso(W.from), tI = mkcIso(W.to);
+  const per = mkcPerDoctor(ids, W, mkcProdFilter(c)), fI = mkcIso(W.from), tI = mkcIso(W.to);
   const con = W.status === 'upcoming' ? new Map() : mkcContacts(ids, fI, tI), em = W.status === 'upcoming' ? new Map() : mkcEmails(ids, fI, tI);
   const sum = (list, f) => list.reduce((t, id) => t + f(per.get(id) || {}, id), 0);
   const accounts = mem.map(m => {
@@ -8728,13 +8740,13 @@ function mkcDetail(el, c, head) {
     <div class="rmk-kpis mkc-kpis">
       ${kpi('Accounts', fmtN(T.n), `${fmtN(T.docs)} doctor${T.docs === 1 ? '' : 's'} tracked${T.prospects ? ` · ${fmtN(T.prospects)} prospect${T.prospects === 1 ? '' : 's'}` : ''}${T.unclear ? ` · ${fmtN(T.unclear)} to choose` : ''}`)}
       ${up ? kpi('Tracking', 'Starts ' + esc(fmtDateShort(W.from)), 'revenue, cases and outreach are counted from the start date') : `
-      ${kpi('Revenue since the start', fmtUSD(T.rev), `${mkcDelta(T.rev, T.revP)} vs ${fmtUSD(T.revP)} the ${fmtN(W.n)} days before`)}
-      ${kpi('Cases', fmtN(T.cases), `${mkcDelta(T.cases, T.casesP)} vs ${fmtN(T.casesP)} before`)}
-      ${kpi('Doctors sending', `${fmtN(T.active)} <small>of ${fmtN(T.docs)}</small>`, 'sent a case since the start (with Pilot’s cases not invoiced yet)')}
-      ${kpi('New · Returning', `${fmtN(T.isNew)} · ${fmtN(T.back)}`, 'first case ever · back after 43+ business days')}
+      ${kpi(mkcSkuOf(c) ? esc(mkcSkuOf(c)) + ' revenue since the start' : 'Revenue since the start', fmtUSD(T.rev), `${mkcDelta(T.rev, T.revP)} vs ${fmtUSD(T.revP)} the ${fmtN(W.n)} days before`)}
+      ${kpi(mkcSkuOf(c) ? esc(mkcSkuOf(c)) + ' cases' : 'Cases', fmtN(T.cases), `${mkcDelta(T.cases, T.casesP)} vs ${fmtN(T.casesP)} before`)}
+      ${kpi('Doctors sending', `${fmtN(T.active)} <small>of ${fmtN(T.docs)}</small>`, mkcSkuOf(c) ? `sent a ${esc(mkcSkuOf(c))} case since the start` : 'sent a case since the start (with Pilot’s cases not invoiced yet)')}
+      ${kpi('New · Returning', `${fmtN(T.isNew)} · ${fmtN(T.back)}`, mkcSkuOf(c) ? `first ${esc(mkcSkuOf(c))} order ever · back after 43+ business days` : 'first case ever · back after 43+ business days')}
       ${kpi('Reached', T.reached == null ? '…' : `${fmtN(T.reached)} <small>of ${fmtN(T.docs)}</small>`, outSub)}`}
     </div>
-    ${up ? '' : `<div class="mkc-per text-mut">Revenue and cases: ${W.n < 1 ? '' : 'invoiced '}${esc(per)}. Doctors sending, new and returning also count cases entered in Pilot and not invoiced yet.</div>`}
+    ${up ? '' : `<div class="mkc-per text-mut">Revenue and cases: ${W.n < 1 ? '' : 'invoiced '}${esc(per)}. ${mkcSkuOf(c) ? `Only ${esc(mkcSkuOf(c))} orders are counted.` : 'Doctors sending, new and returning also count cases entered in Pilot and not invoiced yet.'}</div>`}
     <div class="card mkc-add">
       <div class="mkc-add-row"><label for="mkcAddQ" class="mkc-add-l">Add accounts</label>
         <input id="mkcAddQ" class="search-input" placeholder="Search a doctor or practice to tag…" value="${esc(MKTC.addQ)}" autocomplete="off">
@@ -8844,7 +8856,9 @@ function mkcEdit(c, onSaved, kind0) {   // DL140: onSaved(campaign) — e.g. tag
     <div class="mkc-dates"><div class="mail-f"><label for="mkcStart" id="mkcStartL">${esc(mkcKindOf(kind)[4])}</label><input type="date" id="mkcStart" class="iss-psearch" value="${esc(c ? String(c.start_date).slice(0, 10) : crmToday())}"></div>
       <div class="mail-f"><label for="mkcEnd">End date <span class="text-mut">(optional)</span></label><input type="date" id="mkcEnd" class="iss-psearch" value="${esc(c && c.end_date ? String(c.end_date).slice(0, 10) : '')}"></div></div>
     <div id="mkcKF">${kindFields(kind)}</div>
+    <div class="mail-f"><label for="mkcSku">Count only orders of <span class="text-mut">(optional — a SKU or product, e.g. PAW26; else everything they send)</span></label><input id="mkcSku" class="iss-psearch" maxlength="60" value="${esc(S0.count_sku || '')}" placeholder="Everything they send"></div>
     <div class="mail-f"><label for="mkcAuto">Keep adding doctors from an audience <span class="text-mut">(optional — as they qualify)</span></label><select id="mkcAuto" class="gf-select">${mkcAutoOpts(S0.auto_aud)}</select></div>
+    ${c ? `<div class="mail-f"><label>Flyer</label><div class="mkc-edfly">${(c.material || []).some(m => /^promo\//.test(m)) ? '<span class="text-mut">This campaign has its own flyer.</span>' : '<span class="text-mut">None yet.</span>'}<button type="button" class="btn-text" id="mkcEdFly">⬆ ${(c.material || []).some(m => /^promo\//.test(m)) ? 'Replace the flyer' : 'Add the campaign’s flyer'}</button></div></div>` : ''}
     <details class="mkc-matpick"${matSel.size ? ' open' : ''}><summary>Material it uses <span class="text-mut" id="mkcMatN">${matSel.size ? fmtN(matSel.size) + ' picked' : 'none yet'}</span></summary><div id="mkcMatBox">${matPickHTML()}</div></details>
     <div class="mail-f"><label for="mkcNotes">Notes <span class="text-mut">(optional)</span></label><textarea id="mkcNotes" rows="3" maxlength="1000" placeholder="What it is — the offer, the flyer, who it’s for…">${esc(c && c.notes ? c.notes : '')}</textarea></div>
     <div class="iss-foot"><span class="iss-msg" id="mkcMsg"></span><button type="button" class="btn-text" id="mkcCancel">Cancel</button><button type="button" class="btn-primary" id="mkcSave">${c ? 'Save' : 'Create campaign'}</button></div></div>`;
@@ -8863,9 +8877,10 @@ function mkcEdit(c, onSaved, kind0) {   // DL140: onSaved(campaign) — e.g. tag
     const v = id => { const x = ov.querySelector('#' + id); return x && x.value !== '' && isFinite(+x.value) ? +x.value : null; };
     const st = Object.assign({}, S0, kind === 'mailer' ? { pieces: v('mkcPieces') } : kind === 'email' ? { sent: v('mkcSent'), opened_pct: v('mkcOpen'), clicked_pct: v('mkcClick') } : {});
     const au = ov.querySelector('#mkcAuto'); if (au) { if (au.value) st.auto_aud = +au.value; else delete st.auto_aud; }   // DL157
+    const skIn = ov.querySelector('#mkcSku'); if (skIn) { const v = skIn.value.trim().slice(0, 60); if (v) st.count_sku = v; else delete st.count_sku; }   // DL158
     Object.keys(st).forEach(k => { if (st[k] == null) delete st[k]; });
     if (['opened_pct', 'clicked_pct'].some(k => st[k] != null && (st[k] < 0 || st[k] > 100))) return say('Percentages are 0 to 100.', 1);
-    Object.assign(row, { kind, stats: st, material: [...matSel].slice(0, 40) });
+    Object.assign(row, { kind, stats: st, material: [...new Set([...matSel].concat(((c && c.material) || []).filter(m => /^promo\//.test(m))))].slice(0, 40) });
     say('Saving…');
     const db = pgClient(), r = c ? await db.from('mkt_campaigns').update(row).eq('id', c.id).select('*').single() : await db.from('mkt_campaigns').insert(row).select('*').single();
     if (r.error) return say(/duplicate|23505/.test(r.error.message + (r.error.code || '')) ? 'There’s already a campaign with that name.' : 'Couldn’t save it: ' + r.error.message, 1);
@@ -8874,6 +8889,7 @@ function mkcEdit(c, onSaved, kind0) {   // DL140: onSaved(campaign) — e.g. tag
     if (row.stats && row.stats.auto_aud) mkcAutoSync(true).catch(() => {});   // DL157
     if (onSaved && !c) { try { await onSaved(r.data); } catch (e) {} } mkcRerender();
   };
+  const ef = ov.querySelector('#mkcEdFly'); if (ef) ef.onclick = () => mkcFlyerUpload(c, () => { const b = ov.querySelector('.mkc-edfly'); if (b) b.innerHTML = '<span class="text-mut">Flyer added ✓</span>'; });   // DL158
   // DL153: kind and material
   ov.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { kind = b.dataset.kind; ov.querySelectorAll('[data-kind]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
     ov.querySelector('#mkcStartL').textContent = mkcKindOf(kind)[4]; ov.querySelector('#mkcKF').innerHTML = kindFields(kind); });
@@ -8922,7 +8938,7 @@ const MKT_DATA_GROUP = { heartland: 'Heartland', mb2: 'MB2', dca: 'DCA', elite: 
    promo/<campaign name>.<pdf|png|jpg> in the marketing bucket, uploaded from the campaign's page */
 const MKT_PROMO_RE = /^promo\/([a-z0-9][a-z0-9-]{1,40})\.(pdf|png|jpg)$/;
 const mkcSlug = s => { let x = String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 41).replace(/-+$/, ''); return x.length >= 2 ? x : 'flyer-' + x; };
-function mkcFlyerUpload(c) {
+function mkcFlyerUpload(c, after) {
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.png,.jpg,.jpeg,.pdf';
   inp.onchange = async () => {
     const f = inp.files && inp.files[0]; if (!f) return;
@@ -8939,6 +8955,7 @@ function mkcFlyerUpload(c) {
     if (!r.error) Object.assign(c, r.data);
     [...MAT.urls.keys(), ...MAT.full.keys()].filter(k => k.includes('|promo/' + slug + '.')).forEach(k => { MAT.urls.delete(k); MAT.full.delete(k); });
     await mktLoad(true); MKTC.ver++; toast('Flyer added — it shows on the campaign and on Material'); mkcRerender();
+    if (after) { try { after(); } catch (e) {} } const mp = document.getElementById('panel-mktmat'); if (mp && mp.classList.contains('active')) renderMktMat();
   };
   inp.click();
 }
@@ -8987,7 +9004,7 @@ function mkcCardHTML(c, T) {
   const acc = box(fmtN(T.n), `account${T.n === 1 ? '' : 's'}${T.prospects ? ` · ${fmtN(T.prospects)} prospect${T.prospects === 1 ? '' : 's'}` : ''}`);
   const track = !T.n ? (k === 'rep' ? '' : box('—', 'add its doctors to track cases and revenue'))
     : up ? box('—', 'tracking starts then')
-    : box(fmtUSD(T.rev), 'since ' + mkcDelta(T.rev, T.revP)) + box(fmtN(T.active), `of ${fmtN(T.docs)} doctors sent a case`)
+    : box(fmtUSD(T.rev), (mkcSkuOf(c) ? esc(mkcSkuOf(c)) + ' since ' : 'since ') + mkcDelta(T.rev, T.revP)) + box(fmtN(T.active), `of ${fmtN(T.docs)} doctors sent a ${mkcSkuOf(c) ? esc(mkcSkuOf(c)) + ' ' : ''}case`)
       + (k === 'rep' ? box(`${fmtN(T.isNew)} · ${fmtN(T.back)}`, 'new · returning') + box(T.reached == null ? '…' : fmtN(T.reached), 'reached by outreach') : '');
   const mat = (c.material || []).filter(Boolean);
   return `<button type="button" class="card mkc-card mkc-k-${k}${c.archived ? ' arch' : ''}" data-mkc="${c.id}">
@@ -9037,7 +9054,8 @@ function mkcKindPanelHTML(c, T) {
   return `<div class="card mkc-kp mkc-kp-${k}"><div class="mkc-kp-h">${K[1]} <b>${esc(K[2])}</b> ${src}</div>
     ${tiles ? `<div class="mkc-kts">${tiles}</div>` : ''}
     ${autoA ? `<div class="mkc-kp-auto">🔁 Adds the doctors in <b>${esc(autoA.name)}</b> as they qualify <span class="text-mut">(${esc(audSummary(autoA.rules))})</span></div>` : ''}
-    <div class="mkc-kp-body">${promo.map(m => { const f = matFile(m); return `<div class="mat-tile mkc-flyer">${f ? `<button type="button" class="mat-th" data-mat-view="${esc(m)}" title="See the flyer full size">${f.ext === 'pdf' ? '<span class="mat-ph">📄 PDF</span>' : `<img alt="${esc(matLabel(m))}" data-thumb="${esc(f.bucket + '|' + f.path)}">`}</button>` : '<div class="mat-th"><span class="mat-ph">Flyer not found</span></div>'}</div>`; }).join('')}
+    ${mkcSkuOf(c) ? `<div class="mkc-kp-auto">🧾 Revenue, cases and who’s sending count <b>${esc(mkcSkuOf(c))}</b> orders only — not everything these doctors send</div>` : ''}
+    <div class="mkc-kp-body">${promo.length ? '' : '<button type="button" class="mat-tile mkc-flyer mkc-flyer-add" id="mkcFlyerAdd" title="Upload this campaign’s flyer"><span class="mkc-fa-plus" aria-hidden="true">＋</span><b>Add the campaign’s flyer</b><small>PNG, JPG or PDF</small></button>'}${promo.map(m => { const f = matFile(m); return `<div class="mat-tile mkc-flyer">${f ? `<button type="button" class="mat-th" data-mat-view="${esc(m)}" title="See the flyer full size">${f.ext === 'pdf' ? '<span class="mat-ph">📄 PDF</span>' : `<img alt="${esc(matLabel(m))}" data-thumb="${esc(f.bucket + '|' + f.path)}">`}</button>` : '<div class="mat-th"><span class="mat-ph">Flyer not found</span></div>'}</div>`; }).join('')}
       <div class="mkc-kp-side">${others.length ? `<div class="mkc-kp-mat"><span class="text-mut">Material:</span> ${others.map(m => `<button type="button" class="mkc-mat" data-mat-open="${esc(m)}" title="See it on the Material page">${esc(matLabel(m))}</button>`).join('')}</div>` : ''}
         <div class="mkc-kp-acts">${acts}<button class="btn-text" id="mkcFlyerB" title="This campaign’s own flyer (PNG, JPG or PDF) — it shows here and on Material">⬆ ${promo.length ? 'Replace the flyer' : 'Add the campaign’s flyer'}</button></div></div></div></div>`;
 }
@@ -9046,6 +9064,7 @@ function mkcKindWire(el, c, T) {
   const sb = el.querySelector('#mkcSendB'); if (sb) sb.onclick = () => mkcSend(c);
   const au = el.querySelector('#mkcAud'); if (au) au.onclick = () => mkcAudPick(c);
   const fb = el.querySelector('#mkcFlyerB'); if (fb) fb.onclick = () => mkcFlyerUpload(c);   // DL157
+  const fa = el.querySelector('#mkcFlyerAdd'); if (fa) fa.onclick = () => mkcFlyerUpload(c);   // DL158
   el.querySelectorAll('.mkc-kp [data-mat-view]').forEach(b => b.onclick = () => matView(b.dataset.matView));
   el.querySelectorAll('.mkc-kp img[data-thumb]').forEach(matThumb);
   if (!AUD.loaded && mkcSt(c).auto_aud) audLoad().then(mkcRerender).catch(() => {});
@@ -9494,7 +9513,9 @@ function renderMktMat() {
   const nLive = groups.reduce((t, g) => t + MAT_KINDS.filter(([k]) => (used.get(g + '/' + k) || []).some(mkcOpen)).length, 0);
   el.innerHTML = head + `${MKT.missing ? '<div class="empty-state">Flyers switch on with the database update (DL138).</div>' : ''}
     <div class="text-mut mat-sum">${fmtN((MKT.list || []).length)} flyer${(MKT.list || []).length === 1 ? '' : 's'} and ${fmtN(Object.keys(MKT_PL_FILES).length)} price lists · ${fmtN(nLive)} in a running campaign</div>
-    <div class="mat-groups">${(MKT.promos || []).length ? `<section class="card mat-g" id="mat-promo"><h3>Campaign flyers</h3><div class="mat-tiles">${MKT.promos.map(p => tile('promo', p.slug, matLabel('promo/' + p.slug).replace(/ · Flyer$/, ''))).join('')}</div></section>` : ''}${groups.map(g => `<section class="card mat-g" id="mat-${esc(g)}"><h3>${esc(mktGroupLabel(g))}</h3><div class="mat-tiles">${MAT_KINDS.filter(([k]) => k !== 'pl' || MKT_PL_FILES[g]).map(([k, l]) => tile(g, k, l)).join('')}</div></section>`).join('')}</div>`;
+    <div class="mat-groups"><section class="card mat-g" id="mat-promo"><div class="mat-gh"><h3>Campaign flyers</h3><select id="matAddFly" class="gf-select" aria-label="Add a flyer to a campaign"><option value="">⬆ Add a flyer to a campaign…</option>${MKTC.camps.filter(c => !c.archived).map(c => `<option value="${c.id}">${esc(mkcKindOf(mkcKind(c))[1] + ' ' + c.name)}${(c.material || []).some(m => /^promo\//.test(m)) ? ' (replace)' : ''}</option>`).join('')}</select></div>
+      ${(MKT.promos || []).length ? `<div class="mat-tiles">${MKT.promos.map(p => tile('promo', p.slug, matLabel('promo/' + p.slug).replace(/ · Flyer$/, ''))).join('')}</div>` : '<div class="text-mut">No campaign flyers yet — pick a campaign above, or use “Add the campaign’s flyer” on its page.</div>'}</section>${groups.map(g => `<section class="card mat-g" id="mat-${esc(g)}"><h3>${esc(mktGroupLabel(g))}</h3><div class="mat-tiles">${MAT_KINDS.filter(([k]) => k !== 'pl' || MKT_PL_FILES[g]).map(([k, l]) => tile(g, k, l)).join('')}</div></section>`).join('')}</div>`;
+  const af = el.querySelector('#matAddFly'); if (af) af.onchange = () => { const c = MKTC.camps.find(x => x.id === +af.value); af.value = ''; if (c) mkcFlyerUpload(c); };   // DL158
   el.querySelector('#matManage').onclick = () => mktManage().then(() => mktLoad(true)).then(() => renderMktMat()).catch(() => {});
   el.querySelectorAll('[data-mat-view]').forEach(b => b.onclick = () => matView(b.dataset.matView));
   el.querySelectorAll('[data-mat-dl]').forEach(b => b.onclick = () => matDownload(b.dataset.matDl));
@@ -9588,7 +9609,7 @@ function renderMktRes() {
     <div class="card mres-all"><div class="mres-ch-h">Every campaign <span class="text-mut">— click a column to sort, a row to look closer</span></div>
       <div class="rmk-wrap"><table class="rmk-tbl mres-tbl"><thead><tr>${MRES_COLS.map(th).join('')}</tr></thead><tbody>
       ${T.map(r => `<tr class="${sel && r.c.id === sel.c.id ? 'on' : ''}" data-mres-row="${r.c.id}" tabindex="0">
-        <td><span class="mres-k" title="${esc(mkcKindOf(r.k)[2])}">${mkcKindOf(r.k)[1]}</span> <span class="mkc-chip" style="${mkcChipStyle(r.c)}">${esc(r.c.name)}</span>${r.c.archived ? ' <small class="text-mut">archived</small>' : ''}</td>
+        <td><span class="mres-k" title="${esc(mkcKindOf(r.k)[2])}">${mkcKindOf(r.k)[1]}</span> <span class="mkc-chip" style="${mkcChipStyle(r.c)}">${esc(r.c.name)}</span>${mkcSkuOf(r.c) ? ` <small class="text-mut" title="Revenue and cases count only these orders">${esc(mkcSkuOf(r.c))} only</small>` : ''}${r.c.archived ? ' <small class="text-mut">archived</small>' : ''}</td>
         <td class="num">${esc(fmtDateShort(mkcD(r.c.start_date)))}</td>
         <td class="num">${r.out ? fmtN(r.out) : '<span class="text-mut">—</span>'}${r.k === 'mailer' && r.pieces ? ' <small class="text-mut">pieces</small>' : r.dash ? ` <small class="text-mut" title="from the dashboard">${fmtN(r.dash)} here</small>` : ''}</td>
         <td class="num">${pct(r.open)}</td><td class="num">${pct(r.click)}</td><td class="num">${pct(r.reply)}</td>
