@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL158</title>
+<title>Lab Sales Dashboard v2026.12.16-DL159</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2284,6 +2284,12 @@ html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { o
 .mkc-kp-body { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; } .mkc-kp-side { display: flex; flex-direction: column; gap: 10px; flex: 1 1 260px; }
 .mkc-flyer { width: 170px; flex: none; } .mkc-kp-auto { font-size: 12.5px; }
 .aud-sku { width: 220px; } .aud-since { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--dim); } .aud-since .iss-psearch { width: 150px; }
+/* DL159: the campaign's material as the pieces themselves */
+.mkc-mt { margin: 0; width: 170px; flex: none; display: flex; flex-direction: column; gap: 6px; }
+.mkc-mt .mat-tile { font: inherit; color: inherit; width: 100%; cursor: zoom-in; text-align: left; }
+.mkc-mt .mat-tile:disabled { cursor: default; } .mkc-mt .mat-tile:hover:not(:disabled) { border-color: var(--accent); } .mkc-mt .mat-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mkc-mt .mat-th { cursor: inherit; } .mkc-mt figcaption { display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }
+.mkc-mt-go { font-size: 12px; align-self: flex-start; padding: 0; }
 /* DL158 */
 .mkc-flyer-add { width: 170px; aspect-ratio: 4 / 5; border: 2px dashed rgba(15,139,153,.45); background: rgba(36,191,205,.06); cursor: pointer; font: inherit; color: var(--accent-ink);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 12px; }
@@ -3464,7 +3470,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL158 · 2026-12-16';
+const BUILD_ID = 'DL159 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -8959,6 +8965,15 @@ function mkcFlyerUpload(c, after) {
   };
   inp.click();
 }
+/* DL159: "can we populate next to the Add campaigns flyer the actual flyer in circulation vs. the little Material with the flyer
+   attached there" — each piece of a campaign's material as the piece itself (click: full size), not a chip */
+function mkcMatTileHTML(m, cap) {
+  const f = matFile(m), label = cap || matLabel(m);
+  return `<figure class="mkc-mt"><button type="button" class="mat-tile mkc-flyer" ${f ? `data-mat-view="${esc(m)}" title="See ${esc(matLabel(m))} full size"` : 'disabled'}><span class="mat-th">${f
+      ? (f.ext === 'pdf' ? '<span class="mat-ph">📄 PDF</span>' : `<img alt="${esc(matLabel(m))}" data-thumb="${esc(f.bucket + '|' + f.path)}">`)
+      : `<span class="mat-ph">${MKT.list || /\/pl$/.test(m) ? 'Not uploaded' : 'Loading…'}</span>`}</span></button>
+    <figcaption><b>${esc(label)}</b><button type="button" class="btn-text mkc-mt-go" data-mat-open="${esc(m)}" title="Its group on the Material page">Material →</button></figcaption></figure>`;
+}
 // DL157: "tag any invoices that had the SKU's … after oct 20th 2026 for a email campaign" — a campaign can keep adding the
 // doctors of a saved audience as they qualify (stats.auto_aud); checked when campaigns load, at most every 10 minutes
 const MKC_AUTO = { at: 0, running: false };
@@ -9055,9 +9070,8 @@ function mkcKindPanelHTML(c, T) {
     ${tiles ? `<div class="mkc-kts">${tiles}</div>` : ''}
     ${autoA ? `<div class="mkc-kp-auto">🔁 Adds the doctors in <b>${esc(autoA.name)}</b> as they qualify <span class="text-mut">(${esc(audSummary(autoA.rules))})</span></div>` : ''}
     ${mkcSkuOf(c) ? `<div class="mkc-kp-auto">🧾 Revenue, cases and who’s sending count <b>${esc(mkcSkuOf(c))}</b> orders only — not everything these doctors send</div>` : ''}
-    <div class="mkc-kp-body">${promo.length ? '' : '<button type="button" class="mat-tile mkc-flyer mkc-flyer-add" id="mkcFlyerAdd" title="Upload this campaign’s flyer"><span class="mkc-fa-plus" aria-hidden="true">＋</span><b>Add the campaign’s flyer</b><small>PNG, JPG or PDF</small></button>'}${promo.map(m => { const f = matFile(m); return `<div class="mat-tile mkc-flyer">${f ? `<button type="button" class="mat-th" data-mat-view="${esc(m)}" title="See the flyer full size">${f.ext === 'pdf' ? '<span class="mat-ph">📄 PDF</span>' : `<img alt="${esc(matLabel(m))}" data-thumb="${esc(f.bucket + '|' + f.path)}">`}</button>` : '<div class="mat-th"><span class="mat-ph">Flyer not found</span></div>'}</div>`; }).join('')}
-      <div class="mkc-kp-side">${others.length ? `<div class="mkc-kp-mat"><span class="text-mut">Material:</span> ${others.map(m => `<button type="button" class="mkc-mat" data-mat-open="${esc(m)}" title="See it on the Material page">${esc(matLabel(m))}</button>`).join('')}</div>` : ''}
-        <div class="mkc-kp-acts">${acts}<button class="btn-text" id="mkcFlyerB" title="This campaign’s own flyer (PNG, JPG or PDF) — it shows here and on Material">⬆ ${promo.length ? 'Replace the flyer' : 'Add the campaign’s flyer'}</button></div></div></div></div>`;
+    <div class="mkc-kp-body">${promo.length ? '' : '<button type="button" class="mat-tile mkc-flyer mkc-flyer-add" id="mkcFlyerAdd" title="Upload this campaign’s flyer"><span class="mkc-fa-plus" aria-hidden="true">＋</span><b>Add the campaign’s flyer</b><small>PNG, JPG or PDF</small></button>'}${promo.map(m => mkcMatTileHTML(m, 'Campaign flyer')).join('')}${others.map(m => mkcMatTileHTML(m)).join('')}
+      ${acts || promo.length ? `<div class="mkc-kp-side"><div class="mkc-kp-acts">${acts}${promo.length ? '<button class="btn-text" id="mkcFlyerB" title="Upload a new version of this campaign’s flyer">⬆ Replace the flyer</button>' : ''}</div></div>` : ''}</div></div>`;
 }
 function mkcKindWire(el, c, T) {
   const ml = el.querySelector('#mkcMailList'); if (ml) ml.onclick = () => mkcMailingList(c, T);
@@ -9068,7 +9082,7 @@ function mkcKindWire(el, c, T) {
   el.querySelectorAll('.mkc-kp [data-mat-view]').forEach(b => b.onclick = () => matView(b.dataset.matView));
   el.querySelectorAll('.mkc-kp img[data-thumb]').forEach(matThumb);
   if (!AUD.loaded && mkcSt(c).auto_aud) audLoad().then(mkcRerender).catch(() => {});
-  if (!MKT.list && (c.material || []).some(m => /^promo\//.test(m))) mktLoad().then(mkcRerender).catch(() => {});
+  if (!MKT.list && (c.material || []).some(m => !/\/pl$/.test(m))) mktLoad().then(mkcRerender).catch(() => {});   // DL159: flyers need the list
 }
 function mkcMailingList(c, T) {
   const dir = docDir(), rows = [];
