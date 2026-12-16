@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL160</title>
+<title>Lab Sales Dashboard v2026.12.16-DL161</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2336,7 +2336,7 @@ html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { o
 .mkc-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
 .mkc-sec-h h3 { margin: 0; font-size: 16px; } .mkc-sec-h h3 small { color: var(--mut); font-weight: 600; font-size: 12px; margin-left: 4px; }
 .mkc-sec-none { font-size: 13px; padding: 14px 16px; border: 1px dashed var(--border); border-radius: 12px; }
-.mkc-card.mkc-k-mailer { border-left: 3px solid #a16207; } .mkc-card.mkc-k-email { border-left: 3px solid #1d4ed8; } .mkc-card.mkc-k-rep { border-left: 3px solid #0f8b95; }
+.mkc-card.mkc-k-mailer { border-left: 3px solid #a16207; } .mkc-card.mkc-k-event { border-left: 3px solid #6a46c9; } .mkc-card.mkc-k-dso { border-left: 3px solid #be185d; } .mkc-card.mkc-k-email { border-left: 3px solid #1d4ed8; } .mkc-card.mkc-k-rep { border-left: 3px solid #0f8b95; }
 .mkc-card-m { display: flex; flex-wrap: wrap; gap: 4px; }
 .mkc-mat { font: inherit; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: rgba(18,72,84,.07); color: var(--dim); border: 1px solid transparent; }
 button.mkc-mat { cursor: pointer; } button.mkc-mat:hover { border-color: var(--accent); color: var(--accent-ink); }
@@ -3471,7 +3471,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL160 · 2026-12-16';
+const BUILD_ID = 'DL161 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7799,7 +7799,7 @@ async function pplLoad() {
     try {
       const rows = [], PAGE = 1000;
       for (let from = 0; from < 50000; from += PAGE) {
-        const { data, error } = await db.from('pilot_customers').select('customer_id,customer_number,doctor_name,office_name,state,price_list,status,synced_at').order('customer_id').range(from, from + PAGE - 1);
+        const { data, error } = await db.from('pilot_customers').select('customer_id,customer_number,doctor_name,office_name,office_group,state,price_list,status,synced_at').order('customer_id').range(from, from + PAGE - 1);
         if (error) throw new Error(error.message);
         rows.push(...(data || [])); if (!data || data.length < PAGE) break;
       }
@@ -8666,21 +8666,39 @@ function mkcEmails(ids, fromIso, toIso) {
   return out;
 }
 // everything for one campaign: its accounts (each with its numbers) and the totals (each doctor counted once)
+/* DL161: "within pilot there is the ability to select dental groups - is it possible to filter certain dental groups? like for the
+   PAW campaign it should only filter Heartland or NEW Heartland accounts" — a campaign can be for certain dental groups
+   (stats.groups): only their doctors are counted, listed and added. A doctor is in a group by the lab data's group (the "HL"
+   practices are Heartland) or, once the Pilot sync has run, by their Pilot office's group (new offices not named "HL" yet). */
+const mkcGroupsOf = c => Array.isArray(mkcSt(c).groups) ? mkcSt(c).groups.filter(Boolean) : [];
+function mkcInGroups(id, G) {
+  if (!G || !G.length) return true;
+  const d = docDir().get(id); if (d && G.includes(d.group || 'Independent')) return true;
+  if (typeof PPL !== 'undefined' && PPL.loaded) { const R = pplFor(id, d && d.practice); const g = G.map(x => x.toLowerCase());
+    if (R && R.all.some(r => g.some(x => String(r.office_group || '').toLowerCase().includes(x)))) return true; }
+  return false;
+}
 function mkcStats(c) {
-  const res = mkcResolved(), W = mkcWindow(c), mem = MKTC.members.filter(m => m.campaign_id === c.id);
-  const ids = new Set(); mem.forEach(m => (res.get(m.id) || { ids: [] }).ids.forEach(id => ids.add(id)));
+  const res = mkcResolved(), W = mkcWindow(c), G = mkcGroupsOf(c);
+  let mem = MKTC.members.filter(m => m.campaign_id === c.id), outside = 0, gOK = null;
+  if (G.length) {   // DL161: only the campaign's dental groups
+    gOK = new Map(); mem.forEach(m => (res.get(m.id) || { ids: [] }).ids.forEach(id => { if (!gOK.has(id)) gOK.set(id, mkcInGroups(id, G)); }));
+    mem = mem.filter(m => { const L = (res.get(m.id) || { ids: [] }).ids; if (!L.length || L.some(id => gOK.get(id))) return true; outside++; return false; });
+  }
+  const idsOf = m => { const L = (res.get(m.id) || { ids: [] }).ids; return gOK ? L.filter(id => gOK.get(id)) : L; };
+  const ids = new Set(); mem.forEach(m => idsOf(m).forEach(id => ids.add(id)));
   const per = mkcPerDoctor(ids, W, mkcProdFilter(c)), fI = mkcIso(W.from), tI = mkcIso(W.to);
   const con = W.status === 'upcoming' ? new Map() : mkcContacts(ids, fI, tI), em = W.status === 'upcoming' ? new Map() : mkcEmails(ids, fI, tI);
   const sum = (list, f) => list.reduce((t, id) => t + f(per.get(id) || {}, id), 0);
   const accounts = mem.map(m => {
-    const r = res.get(m.id) || { st: 'prospect', ids: [] }, L = r.ids;
+    const r = res.get(m.id) || { st: 'prospect', ids: [] }, L = idsOf(m);
     const P = L.map(id => per.get(id)).filter(Boolean), lasts = P.map(p => p.last).filter(Boolean);
     return { m, r, ids: L, rev: sum(L, p => p.rev || 0), revP: sum(L, p => p.revP || 0), cases: sum(L, p => p.cases ? p.cases.size : 0), casesP: sum(L, p => p.casesP ? p.casesP.size : 0),
       active: P.some(p => p.active), isNew: P.some(p => p.isNew), back: P.some(p => p.back), last: lasts.length ? new Date(Math.max(...lasts)) : null,
       con: con ? L.reduce((t, id) => t + ((con.get(id) || {}).n || 0), 0) : null, em: em ? L.reduce((t, id) => t + (em.get(id) || 0), 0) : null };
   });
   const all = [...ids], P = all.map(id => per.get(id));
-  const T = { W, accounts, ids: all, n: mem.length, docs: all.length,
+  const T = { W, accounts, ids: all, n: mem.length, outside, groups: G, docs: all.length,
     prospects: accounts.filter(a => a.r.st === 'prospect').length, unclear: accounts.filter(a => a.r.st === 'unclear').length,
     rev: P.reduce((t, p) => t + p.rev, 0), revP: P.reduce((t, p) => t + p.revP, 0),
     cases: P.reduce((t, p) => t + p.cases.size, 0), casesP: P.reduce((t, p) => t + p.casesP.size, 0),
@@ -8714,6 +8732,7 @@ function renderMarketing() {
   }
   if (MKTC.missing) { el.innerHTML = head('Campaigns') + '<div class="empty-state">The Marketing tab needs its database update (DL139) before campaigns can be saved.</div>'; return; }
   if (!LC.loaded && !LC.loading && !LC.error) lcLoad().then(mkcRerender);                  // outreach: Salesly's visit history
+  if (MKTC.camps.some(x => mkcGroupsOf(x).length) && !PPL.loaded && !PPL.loading && !PPL.error) pplLoad().then(() => { MKTC.ver++; mkcRerender(); }).catch(() => {});   // DL161: Pilot's groups
   if (!MAIL.loaded && !MAIL.loading && !MAIL.err) mailLoad().then(mkcRerender);           // outreach: the Inbox
   const c = MKTC.sel != null ? MKTC.camps.find(x => x.id === MKTC.sel) : null;
   if (c) mkcDetail(el, c, head); else { MKTC.sel = null; mkcList(el, head); }
@@ -8745,7 +8764,7 @@ function mkcDetail(el, c, head) {
     ${c.notes ? `<div class="mkc-notes">${esc(c.notes)}</div>` : ''}
     ${mkcKindPanelHTML(c, T)}
     <div class="rmk-kpis mkc-kpis">
-      ${kpi('Accounts', fmtN(T.n), `${fmtN(T.docs)} doctor${T.docs === 1 ? '' : 's'} tracked${T.prospects ? ` · ${fmtN(T.prospects)} prospect${T.prospects === 1 ? '' : 's'}` : ''}${T.unclear ? ` · ${fmtN(T.unclear)} to choose` : ''}`)}
+      ${kpi(T.groups && T.groups.length ? esc(T.groups.join(', ')) + ' accounts' : 'Accounts', fmtN(T.n), `${fmtN(T.docs)} doctor${T.docs === 1 ? '' : 's'} tracked${T.prospects ? ` · ${fmtN(T.prospects)} prospect${T.prospects === 1 ? '' : 's'}` : ''}${T.unclear ? ` · ${fmtN(T.unclear)} to choose` : ''}`)}
       ${up ? kpi('Tracking', 'Starts ' + esc(fmtDateShort(W.from)), 'revenue, cases and outreach are counted from the start date') : `
       ${kpi(mkcSkuOf(c) ? esc(mkcSkuOf(c)) + ' revenue since the start' : 'Revenue since the start', fmtUSD(T.rev), `${mkcDelta(T.rev, T.revP)} vs ${fmtUSD(T.revP)} the ${fmtN(W.n)} days before`)}
       ${kpi(mkcSkuOf(c) ? esc(mkcSkuOf(c)) + ' cases' : 'Cases', fmtN(T.cases), `${mkcDelta(T.cases, T.casesP)} vs ${fmtN(T.casesP)} before`)}
@@ -8863,6 +8882,8 @@ function mkcEdit(c, onSaved, kind0) {   // DL140: onSaved(campaign) — e.g. tag
     <div class="mkc-dates"><div class="mail-f"><label for="mkcStart" id="mkcStartL">${esc(mkcKindOf(kind)[4])}</label><input type="date" id="mkcStart" class="iss-psearch" value="${esc(c ? String(c.start_date).slice(0, 10) : crmToday())}"></div>
       <div class="mail-f"><label for="mkcEnd">End date <span class="text-mut">(optional)</span></label><input type="date" id="mkcEnd" class="iss-psearch" value="${esc(c && c.end_date ? String(c.end_date).slice(0, 10) : '')}"></div></div>
     <div id="mkcKF">${kindFields(kind)}</div>
+    <div class="mail-f"><label id="mkcGrpL">Dental groups <span class="text-mut">(optional — only these groups’ doctors are counted and added; none = everyone)</span></label>
+      <div class="aud-chips" role="group" aria-labelledby="mkcGrpL" id="mkcGrp">${[...new Set([...docDir().values()].map(d => d.group || 'Independent'))].sort().map(g => `<button type="button" class="aud-chip${mkcGroupsOf(c).includes(g) ? ' on' : ''}" data-grp="${esc(g)}" aria-pressed="${mkcGroupsOf(c).includes(g)}">${esc(g)}</button>`).join('')}</div></div>
     <div class="mail-f"><label for="mkcSku">Count only orders of <span class="text-mut">(optional — a SKU or product, e.g. PAW26; else everything they send)</span></label><input id="mkcSku" class="iss-psearch" maxlength="60" value="${esc(S0.count_sku || '')}" placeholder="Everything they send"></div>
     <div class="mail-f"><label for="mkcAuto">Keep adding doctors from an audience <span class="text-mut">(optional — as they qualify)</span></label><select id="mkcAuto" class="gf-select">${mkcAutoOpts(S0.auto_aud)}</select></div>
     ${c ? `<div class="mail-f"><label>Flyer</label><div class="mkc-edfly">${(c.material || []).some(m => /^promo\//.test(m)) ? '<span class="text-mut">This campaign has its own flyer.</span>' : '<span class="text-mut">None yet.</span>'}<button type="button" class="btn-text" id="mkcEdFly">⬆ ${(c.material || []).some(m => /^promo\//.test(m)) ? 'Replace the flyer' : 'Add the campaign’s flyer'}</button></div></div>` : ''}
@@ -8884,6 +8905,7 @@ function mkcEdit(c, onSaved, kind0) {   // DL140: onSaved(campaign) — e.g. tag
     const v = id => { const x = ov.querySelector('#' + id); return x && x.value !== '' && isFinite(+x.value) ? +x.value : null; };
     const st = Object.assign({}, S0, kind === 'mailer' ? { pieces: v('mkcPieces') } : kind === 'email' ? { sent: v('mkcSent'), opened_pct: v('mkcOpen'), clicked_pct: v('mkcClick') } : {});
     const au = ov.querySelector('#mkcAuto'); if (au) { if (au.value) st.auto_aud = +au.value; else delete st.auto_aud; }   // DL157
+    const grp = [...ov.querySelectorAll('#mkcGrp .aud-chip.on')].map(b => b.dataset.grp); if (grp.length) st.groups = grp; else delete st.groups;   // DL161
     const skIn = ov.querySelector('#mkcSku'); if (skIn) { const v = skIn.value.trim().slice(0, 60); if (v) st.count_sku = v; else delete st.count_sku; }   // DL158
     Object.keys(st).forEach(k => { if (st[k] == null) delete st[k]; });
     if (['opened_pct', 'clicked_pct'].some(k => st[k] != null && (st[k] < 0 || st[k] > 100))) return say('Percentages are 0 to 100.', 1);
@@ -8896,6 +8918,7 @@ function mkcEdit(c, onSaved, kind0) {   // DL140: onSaved(campaign) — e.g. tag
     if (row.stats && row.stats.auto_aud) mkcAutoSync(true).catch(() => {});   // DL157
     if (onSaved && !c) { try { await onSaved(r.data); } catch (e) {} } mkcRerender();
   };
+  ov.querySelectorAll('#mkcGrp .aud-chip').forEach(b => b.onclick = () => { b.classList.toggle('on'); b.setAttribute('aria-pressed', b.classList.contains('on')); });   // DL161
   const ef = ov.querySelector('#mkcEdFly'); if (ef) ef.onclick = () => mkcFlyerUpload(c, () => { const b = ov.querySelector('.mkc-edfly'); if (b) b.innerHTML = '<span class="text-mut">Flyer added ✓</span>'; });   // DL158
   // DL153: kind and material
   ov.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { kind = b.dataset.kind; ov.querySelectorAll('[data-kind]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
@@ -8918,10 +8941,16 @@ function mkcEdit(c, onSaved, kind0) {   // DL140: onSaved(campaign) — e.g. tag
    rules) · Material (the price lists and flyers, by group). Outreach only — no patient information anywhere here. ══ */
 const MKC_KINDS = [['mailer', '📬', 'Mailer', 'Mailer outreach', 'Drop date', 'Dropped', 'Drops'],
                    ['email', '✉️', 'Mass email', 'Mass email campaigns', 'Send date', 'Sent', 'Sends'],
-                   ['rep', '🤝', 'Rep outreach', 'Rep outreach', 'Start date', 'Running since', 'Starts']];
+                   ['rep', '🤝', 'Rep outreach', 'Rep outreach', 'Start date', 'Running since', 'Starts'],
+                   // DL161: "Can we also make a 4th & 5th category? … Conferences & Events … DSO Marketing"
+                   ['event', '🎤', 'Conference or event', 'Conferences & events', 'Event date', 'Held', 'Coming up'],
+                   ['dso', '🏢', 'DSO marketing', 'DSO marketing', 'Start date', 'Running since', 'Starts']];
+const mkcOutreachKind = k => k !== 'mailer' && k !== 'email';   // rep, event, dso: accounts and outreach, no send numbers
 const MKC_EMPTY = { mailer: 'No mailers yet — add one with its drop date and how many pieces went out, then the doctors it went to.',
   email: 'No mass emails yet — ⬆ Import from Odoo brings in your sends with their numbers, or start one here and send it from the dashboard.',
-  rep: 'No rep outreach yet.' };
+  rep: 'No rep outreach yet.',
+  event: 'No conferences or events yet — add one with its date, then the doctors you met or invited.',
+  dso: 'No DSO marketing yet — a group-wide offer like Patient Appreciation Week: pick its dental groups and what to count.' };
 const mkcKind = c => (c && MKC_KINDS.some(k => k[0] === c.kind)) ? c.kind : 'rep';
 const mkcKindOf = k => MKC_KINDS.find(x => x[0] === k) || MKC_KINDS[2];
 const mkcSt = c => (c && c.stats && typeof c.stats === 'object' && !Array.isArray(c.stats)) ? c.stats : {};
@@ -8997,7 +9026,7 @@ async function mkcAutoSync(force) {
   } finally { MKC_AUTO.running = false; }
 }
 const mkcOpen = c => { if (c.archived) return false; const W = mkcWindow(c), k = mkcKind(c); if (W.status === 'ended') return false;
-  if (k === 'rep' || c.end_date || mkcSt(c).auto_aud) return true;   // DL157: still adding doctors → still in circulation
+  if (mkcOutreachKind(k) || c.end_date || mkcSt(c).auto_aud) return true;   // DL157: still adding doctors → still in circulation
   return (W.today - W.from) / 864e5 <= (k === 'email' ? 30 : 60); };
 // the one group a subject names ("Heartland Implant Bundle!" → heartland), else null
 const mkcGuessGroup = t => { const n = ' ' + String(t || '').toLowerCase().replace(/[_\-.()!]+/g, ' ').replace(/\s+/g, ' ') + ' ', gs = MKT_GUESS.filter(([, re]) => re.test(n)).map(x => x[0]); return gs.length === 1 ? gs[0] : null; };
@@ -9018,27 +9047,27 @@ function mkcCardHTML(c, T) {
   if (k === 'mailer') first = box(mkcNum(S.pieces) == null ? '—' : fmtN(+S.pieces), 'pieces mailed');
   else if (k === 'email') first = box(mkcNum(S.sent) == null ? '—' : fmtN(+S.sent), 'sent') + box(`${mkcPct(S.opened_pct)} · ${mkcPct(S.clicked_pct)}`, 'opened · clicked');
   const acc = box(fmtN(T.n), `account${T.n === 1 ? '' : 's'}${T.prospects ? ` · ${fmtN(T.prospects)} prospect${T.prospects === 1 ? '' : 's'}` : ''}`);
-  const track = !T.n ? (k === 'rep' ? '' : box('—', 'add its doctors to track cases and revenue'))
+  const track = !T.n ? (mkcOutreachKind(k) ? '' : box('—', 'add its doctors to track cases and revenue'))
     : up ? box('—', 'tracking starts then')
     : box(fmtUSD(T.rev), (mkcSkuOf(c) ? esc(mkcSkuOf(c)) + ' since ' : 'since ') + mkcDelta(T.rev, T.revP)) + box(fmtN(T.active), `of ${fmtN(T.docs)} doctors sent a ${mkcSkuOf(c) ? esc(mkcSkuOf(c)) + ' ' : ''}case`)
-      + (k === 'rep' ? box(`${fmtN(T.isNew)} · ${fmtN(T.back)}`, 'new · returning') + box(T.reached == null ? '…' : fmtN(T.reached), 'reached by outreach') : '');
+      + (mkcOutreachKind(k) ? box(`${fmtN(T.isNew)} · ${fmtN(T.back)}`, 'new · returning') + box(T.reached == null ? '…' : fmtN(T.reached), 'reached by outreach') : '');
   const mat = (c.material || []).filter(Boolean);
   return `<button type="button" class="card mkc-card mkc-k-${k}${c.archived ? ' arch' : ''}" data-mkc="${c.id}">
     <div class="mkc-card-h"><span class="mkc-chip" style="${mkcChipStyle(c)}">${esc(c.name)}</span><small>${esc(mkcStatusTxt(c, T.W))}</small></div>
-    <div class="mkc-card-k">${first}${T.n || k === 'rep' ? acc : ''}${track}</div>
+    <div class="mkc-card-k">${first}${T.n || mkcOutreachKind(k) ? acc : ''}${track}</div>
     ${mat.length ? `<div class="mkc-card-m">${mat.slice(0, 4).map(m => `<span class="mkc-mat">${esc(matLabel(m))}</span>`).join('')}${mat.length > 4 ? ` <small>+${mat.length - 4}</small>` : ''}</div>` : ''}
     ${c.notes ? `<div class="mkc-card-n">${esc(c.notes)}</div>` : ''}</button>`;
 }
 function mkcList(el, head) {
   const all = MKTC.camps.filter(c => MKTC.archived || !c.archived), nArch = MKTC.camps.filter(c => c.archived).length;
   const kf = MKTC.kind || 'all', cnt = k => all.filter(c => mkcKind(c) === k).length;
-  el.innerHTML = head('Mailers, mass emails and rep outreach. Each is tracked from its date: revenue and cases from its doctors vs the same number of days before, who started or came back, and the outreach.',
+  el.innerHTML = head('Mailers, mass emails, rep outreach, conferences & events, and DSO marketing. Each is tracked from its date: revenue and cases from its doctors vs the same number of days before, who started or came back, and the outreach.',
       `${nArch ? `<label class="mkc-arch"><input type="checkbox" id="mkcArch"${MKTC.archived ? ' checked' : ''}> Show archived (${fmtN(nArch)})</label>` : ''}<button class="btn-text" id="mkcOdoo" title="Bring in your Odoo mass mailings with their sent, opened and clicked numbers">⬆ Import from Odoo</button><button class="btn-primary" id="mkcNew">＋ New campaign</button>`)
     + mkcPulseHTML()   // DL156: the headline results, here too
     + `<div class="pill-group mkc-kinds" role="group" aria-label="Show">${[['all', 'All']].concat(MKC_KINDS.map(k => [k[0], k[1] + ' ' + k[3]])).map(([k, l]) => `<button class="pill${kf === k ? ' active' : ''}" data-mkk="${k}">${esc(l)} <small>${fmtN(k === 'all' ? all.length : cnt(k))}</small></button>`).join('')}</div>`
     + MKC_KINDS.filter(k => kf === 'all' || kf === k[0]).map(k => {
         const L = all.filter(c => mkcKind(c) === k[0]).sort((a, b) => String(b.start_date).localeCompare(String(a.start_date)) || b.id - a.id).map(c => ({ c, T: mkcStats(c) }));
-        return `<section class="mkc-sec" aria-labelledby="mkcSec_${k[0]}"><div class="mkc-sec-h"><h3 id="mkcSec_${k[0]}">${k[1]} ${esc(k[3])} <small>${fmtN(L.length)}</small></h3><button class="btn-text" data-mkc-new="${k[0]}">＋ New ${esc(k[2].toLowerCase())}</button></div>
+        return `<section class="mkc-sec" aria-labelledby="mkcSec_${k[0]}"><div class="mkc-sec-h"><h3 id="mkcSec_${k[0]}">${k[1]} ${esc(k[3])} <small>${fmtN(L.length)}</small></h3><button class="btn-text" data-mkc-new="${k[0]}">＋ New ${k[0] === 'dso' ? 'DSO campaign' : esc(k[2].toLowerCase())}</button></div>
           ${L.length ? `<div class="mkc-list">${L.map(({ c, T }) => mkcCardHTML(c, T)).join('')}</div>` : `<div class="text-mut mkc-sec-none">${esc(MKC_EMPTY[k[0]])}</div>`}</section>`; }).join('');
   el.querySelector('#mkcNew').onclick = () => mkcEdit(null, null, kf === 'all' ? 'rep' : kf);
   el.querySelector('#mkcOdoo').onclick = () => mkcOdoo();
@@ -9065,11 +9094,16 @@ function mkcKindPanelHTML(c, T) {
       + (mkcNum(S.replied_pct) != null ? tile('Replied', mkcPct(S.replied_pct)) : '') + (mkcNum(S.received_pct) != null ? tile('Delivered', mkcPct(S.received_pct)) : '')
       + (emailed ? tile('From the dashboard', fmtN(emailed), 'accounts emailed') : '');
     acts = `<button class="btn-primary" id="mkcSendB" title="Email the doctors on this campaign one at a time from the dashboard — up to 50 a run">✉ Send from the dashboard</button>`;
+  } else if (k === 'dso') {   // DL161
+    const emailed = MKTC.members.filter(m => m.campaign_id === c.id && m.emailed_at).length;
+    if (emailed) tiles = tile('From the dashboard', fmtN(emailed), 'accounts emailed');
+    acts = `<button class="btn-primary" id="mkcSendB" title="Email the doctors on this campaign one at a time from the dashboard — up to 50 a run">✉ Send from the dashboard</button>`;
   }
   const src = k === 'email' ? (S.source === 'odoo' ? `<span class="text-mut">Numbers from the Odoo export${S.imported_at ? ' · ' + esc(fmtDateShort(new Date(S.imported_at))) : ''}</span>` : `<span class="text-mut">${mkcNum(S.sent) == null ? 'No numbers yet — ⬆ Import from Odoo or ✎ Edit' : 'Numbers entered by hand'}</span>`) : '';
   return `<div class="card mkc-kp mkc-kp-${k}"><div class="mkc-kp-h">${K[1]} <b>${esc(K[2])}</b> ${src}</div>
     ${tiles ? `<div class="mkc-kts">${tiles}</div>` : ''}
     ${autoA ? `<div class="mkc-kp-auto">🔁 Adds the doctors in <b>${esc(autoA.name)}</b> as they qualify <span class="text-mut">(${esc(audSummary(autoA.rules))})</span></div>` : ''}
+    ${mkcGroupsOf(c).length ? `<div class="mkc-kp-auto">🎯 For <b>${esc(mkcGroupsOf(c).join(', '))}</b> accounts only${T.outside ? ` <span class="text-mut">— ${fmtN(T.outside)} account${T.outside === 1 ? '' : 's'} on it from other groups ${T.outside === 1 ? 'is' : 'are'} left out</span>` : ''}</div>` : ''}
     ${mkcSkuOf(c) ? `<div class="mkc-kp-auto">🧾 Revenue, cases and who’s sending count <b>${esc(mkcSkuOf(c))}</b> orders only — not everything these doctors send</div>` : ''}
     <div class="mkc-kp-body">${promo.length ? '' : '<button type="button" class="mat-tile mkc-flyer mkc-flyer-add" id="mkcFlyerAdd" title="Upload this campaign’s flyer"><span class="mkc-fa-plus" aria-hidden="true">＋</span><b>Add the campaign’s flyer</b><small>PNG, JPG or PDF</small></button>'}${promo.map(m => mkcMatTileHTML(m, 'Campaign flyer')).join('')}${others.map(m => mkcMatTileHTML(m)).join('')}
       ${acts || promo.length ? `<div class="mkc-kp-side"><div class="mkc-kp-acts">${acts}${promo.length ? '<button class="btn-text" id="mkcFlyerB" title="Upload a new version of this campaign’s flyer">⬆ Replace the flyer</button>' : ''}</div></div>` : ''}</div></div>`;
@@ -9195,7 +9229,8 @@ function mkcAudOptions(sel) {
 const mkcAudIds = v => !v ? [] : v.startsWith('g:') ? mkcGroupDocs(v.slice(2)) : v.startsWith('a:') ? audEval((AUD.saved.find(a => String(a.id) === v.slice(2)) || {}).rules || {}).map(x => x.id) : [];
 // add doctors to a campaign (those already on it are skipped) — DL156: through the database, so two people adding at once can't collide
 async function mkcAddDoctors(cid, ids, source) {
-  const dir = docDir(), uniq = [...new Set(ids)].filter(Boolean), have = new Set(MKTC.members.filter(m => m.campaign_id === cid && m.kind === 'doctor').map(m => m.dr_id));
+  const camp = MKTC.camps.find(x => x.id === cid), G = camp ? mkcGroupsOf(camp) : [];   // DL161: only its dental groups
+  const dir = docDir(), uniq = [...new Set(ids)].filter(id => id && mkcInGroups(id, G)), have = new Set(MKTC.members.filter(m => m.campaign_id === cid && m.kind === 'doctor').map(m => m.dr_id));
   const rows = uniq.filter(id => !have.has(id)).map(id => { const d = dir.get(id) || {}; return { dr_id: id, dr_name: d.name || null, practice: d.practice || null }; });
   let n = 0; const db = pgClient();
   for (let i = 0; i < rows.length; i += 1000) {
@@ -9683,7 +9718,7 @@ function mresDiveHTML(r) {
   if (r.k === 'email') { if (r.sent) { steps.push(['Sent', r.sent]); if (r.recv != null) steps.push(['Delivered', r.sent * r.recv / 100]); if (r.open != null) steps.push(['Opened', r.sent * r.open / 100]); if (r.click != null) steps.push(['Clicked', r.sent * r.click / 100]); if (r.reply != null) steps.push(['Replied', r.sent * r.reply / 100]); }
     if (r.dash) steps.push(['Emailed from the dashboard', r.dash]); }
   if (r.k === 'mailer' && r.pieces) steps.push(['Pieces mailed', r.pieces]);
-  const back = [['Doctors on it', T.docs]]; if (r.k === 'rep' && T.reached != null) back.push(['Reached by outreach', T.reached]);
+  const back = [['Doctors on it', T.docs]]; if (mkcOutreachKind(r.k) && T.reached != null) back.push(['Reached by outreach', T.reached]);
   if (!up) back.push(['Sent a case since', T.active], ['New or returning', T.isNew + T.back]);
   const bars = (L, cls) => { const top = Math.max(1, L[0] ? L[0][1] : 1); return L.map(([l, v], i) => `<div class="mres-fs ${cls}"><span class="mres-fl">${esc(l)}</span><span class="mres-fb"><i style="width:${Math.max(1.5, Math.min(100, v / top * 100))}%"></i></span><b>${fmtN(Math.round(v))}</b><small>${i && L[i - 1][1] ? Math.round(v / L[i - 1][1] * 100) + '%' : ''}</small></div>`).join(''); };
   const top = T.accounts.filter(a => a.ids.length && (a.rev || a.revP)).sort((a, b) => (b.rev - b.revP) - (a.rev - a.revP));
