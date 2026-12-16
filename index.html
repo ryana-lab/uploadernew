@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL166</title>
+<title>Lab Sales Dashboard v2026.12.16-DL167</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2190,6 +2190,8 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .mail-hit:hover, .mail-hit:focus-visible { background: rgba(36,191,205,.12); outline: none; }
 .mail-hit span { color: var(--mut); font-size: 12px; }
 .mail-sig { font-size: 12px; color: var(--mut); margin-top: 6px; }
+.mail-sig-h { font-weight: 650; color: var(--dim); } .mail-sig-t { white-space: pre-wrap; background: rgba(18,72,84,.04); border: 1px solid rgba(18,72,84,.12); border-radius: 8px; padding: 7px 10px; margin: 4px 0; color: var(--text); font-size: 12.5px; line-height: 1.45; max-height: 140px; overflow: auto; }
+.mail-sig-dup { color: var(--accent-ink); font-weight: 600; margin: 2px 0 4px; } .mb-reply .mail-sig { margin: 6px 0 8px; }   /* DL167 */
 .mail-note { font-size: 12px; color: var(--mut); margin-top: 6px; }
 
 /* DL141: insights on Doctor Detail and the Daily 10 */
@@ -3527,7 +3529,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL166 · 2026-12-16';
+const BUILD_ID = 'DL167 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7819,6 +7821,35 @@ function insInsert(body, block) {
   }
   return block + '\n\n' + String(body);
 }
+/* DL167 (Dec 16, "lets make sure there is no double up and can we have the signature display when jason is going to send an email"):
+   every email ends with your signature — or, with none of your own, your name and the lab's (the lab's email adds that itself;
+   a Gmail send gets it from the page). It's shown under the message before you send, and a closing like "Thanks," at the end
+   of the message is left off when the signature already starts with one. */
+const MAIL_SIGNOFF = /^(thanks|thank you|thanks again|thanks so much|many thanks|best|best regards|all the best|regards|kind regards|warm regards|warmly|sincerely|cheers|take care)\s*[,.!]*$/i;
+const MAIL_SIGNOFF_START = /^(thanks|thank you|many thanks|best|all the best|regards|kind regards|warm regards|warmly|sincerely|cheers|take care)\b/i;
+function mailSig() { const s = MAIL.me ? String(MAIL.me.signature || '').trim() : ''; return { text: s || [MAIL.myName, 'Vitality Dental Arts'].filter(Boolean).join('\n'), own: !!s }; }
+function mailTrimSignoff(body, sig) {
+  const t = String(body || '').replace(/\s+$/, ''), first = (String(sig || '').trim().split('\n')[0] || '').trim();
+  if (!MAIL_SIGNOFF_START.test(first)) return { body: t, cut: '' };
+  const L = t.split('\n'), nm = String(MAIL.myName || '').trim().toLowerCase(), names = ['{my_name}', nm, nm.split(/\s+/)[0]].filter(Boolean);
+  const last = (L[L.length - 1] || '').trim(), prev = (L[L.length - 2] || '').trim();
+  let n = 0;
+  if (L.length >= 2 && names.includes(last.toLowerCase()) && MAIL_SIGNOFF.test(prev)) n = 2; else if (MAIL_SIGNOFF.test(last)) n = 1;
+  const rest = n ? L.slice(0, L.length - n).join('\n').replace(/\s+$/, '') : t;
+  return rest.trim() ? { body: rest, cut: n ? L.slice(L.length - n).map(x => x.trim()).join('\n') : '' } : { body: t, cut: '' };
+}
+// the message as it goes out: the closing left off when the signature has one; from Gmail with no signature of your own, your name and the lab's added
+function mailOutText(body, viaGmail) { const S = mailSig(), r = mailTrimSignoff(body, S.text); return r.body + (viaGmail && !S.own ? '\n\n' + S.text : ''); }
+const mailDupText = cut => `Your “${cut.split('\n')[0]}” at the end is left off — your signature already starts with one.`;
+function mailSigHTML(body) {
+  const S = mailSig(), tr = mailTrimSignoff(body, S.text);
+  return `<div class="mail-sig"><div class="mail-sig-h">Added at the end — ${S.own ? 'your signature' : 'your name and the lab’s'}${!S.own && mailConnected() ? ' <span class="text-mut">(set your own with ✎ Signature on the Inbox)</span>' : ''}</div>
+    <div class="mail-sig-t">${esc(S.text)}</div><div class="mail-sig-dup" data-sig-dup${tr.cut ? '' : ' hidden'}>${tr.cut ? esc(mailDupText(tr.cut)) : ''}</div></div>`;
+}
+// keep "left off" right as they type
+document.addEventListener('input', ev => { const ta = ev.target; if (!ta || !ta.matches || !ta.matches('#mailBody, #mbReplyT, #mksBody')) return;
+  const box = ta.closest('.iss-box, .mb-reply'), n = box && box.querySelector('[data-sig-dup]'); if (!n) return;
+  const tr = mailTrimSignoff(ta.value, mailSig().text); n.hidden = !tr.cut; n.textContent = tr.cut ? mailDupText(tr.cut) : ''; });
 const mailWhen = iso => { const d = new Date(iso); if (isNaN(d)) return ''; const today = new Date();
   return d.toDateString() === today.toDateString() ? d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 // the message, with the quoted history ("On … wrote:", "> …") folded away
@@ -8389,14 +8420,14 @@ async function mailCompose(o) {
       ${o.queue ? `<div class="mail-queue" role="status"><b>Email ${o.queue.i} of ${o.queue.n}</b> from ${esc(o.queue.from || 'today’s Daily 10')} — read it over, then <b>${o.queue.i < o.queue.n ? 'Send & next' : 'Send'}</b>. Sent ones are marked Emailed.</div>` : ''}
       ${st.note && !reply ? `<div class="mail-sugnote">${esc(st.note)}</div>` : ''}
       <div class="mail-f"><label for="mailSubj">Subject</label><input id="mailSubj" class="iss-psearch" maxlength="300" value="${esc(st.subject)}" ${reply ? 'readonly' : ''}></div>
-      <div class="mail-f"><label for="mailBody">Message</label><textarea id="mailBody" rows="9" maxlength="20000" placeholder="Write your message…">${esc(st.body)}</textarea></div>
+      <div class="mail-f"><label for="mailBody">Message</label><textarea id="mailBody" rows="9" maxlength="20000" placeholder="Write your message…">${esc(st.body)}</textarea>${mailSigHTML(st.body)}</div>
       <div class="mail-f"><label>Attachments</label>
         <div class="mail-att">${st.att.map((a, i) => `<span class="mail-chip">${a.pl ? '💲' : a.mkt ? '📣' : '📎'} ${esc(a.name)}${a.size ? ` <small>${esc(mailKB(a.size))}</small>` : ''}<button type="button" data-attx="${i}" aria-label="${esc('Remove ' + a.name)}">✕</button></span>`).join('')}
           <select id="mailPl" class="gf-select" aria-label="Attach a price list"><option value="">＋ Price list…</option>${MAIL_PL.map(([k, l]) => `<option value="${k}"${st.att.some(a => a.pl === k) ? ' disabled' : ''}>${esc(l)}${/@mydentalmail\.com\s*$/i.test(st.to) && k === 'heartland' ? ' — Heartland doctor' : ''}</option>`).join('')}</select>
           <label class="btn-text mail-file">📎 Attach a file<input type="file" id="mailFile" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt"></label></div>
         ${mktRowHTML()}
         <div class="mail-note">Price lists and marketing material come from the database. Files: PDFs, pictures, Word, Excel or PowerPoint — up to 5, 6 MB together, and nothing that shows a patient. Everything attached: 15 MB at most.</div></div>
-      <div class="mail-sig">${MAIL.me && MAIL.me.signature ? 'Your signature is added at the end.' : gm ? 'No signature yet — add one on the Inbox tab.' : `“${esc(MAIL.myName || 'Your name')}” and “Vitality Dental Arts” are added at the end.`} Outreach only: no patient names or health details.</div>
+      <div class="mail-sig">Outreach only: no patient names or health details.</div>
       <div class="iss-foot"><span class="iss-msg${msg && msg.err ? ' err' : ''}" id="mailMsg">${msg ? esc(msg.text) : ''}</span>
         ${!reply ? '<button type="button" class="btn-text" id="mailSaveTpl" title="Save this subject and message as a template everyone can use">Save as template</button>' : ''}
         ${st.to && !reply ? `<a class="btn-text" href="mailto:${esc(st.to)}?subject=${encodeURIComponent(st.subject || '')}" title="Write it in your own email program instead">Open in my email app</a>` : ''}
@@ -8505,7 +8536,7 @@ async function mailCompose(o) {
     else { st.subject = mailFill(st.subject, {}); st.body = mailFill(st.body, {}); }
     busy = true; say('Sending…'); const btn = ov.querySelector('#mailSend'); if (btn) btn.disabled = true;
     const viaGmail = reply ? !mailLabThread(reply) : mailConnected();   // DL131: else the lab's email
-    const r = await mailInvoke(viaGmail ? 'gmail-send' : 'outreach-send', { to: st.to, subject: st.subject, text: st.body, dr_id: D ? D.id : null, dr_name: D ? D.name : null, practice: D ? D.practice : null, thread_id: reply ? reply.id : null,
+    const r = await mailInvoke(viaGmail ? 'gmail-send' : 'outreach-send', { to: st.to, subject: st.subject, text: mailOutText(st.body, viaGmail), dr_id: D ? D.id : null,   // DL167 dr_name: D ? D.name : null, practice: D ? D.practice : null, thread_id: reply ? reply.id : null,
       pricelists: st.att.filter(a => a.pl).map(a => a.pl), marketing: st.att.filter(a => a.mkt).map(a => a.mkt),   // DL138: marketing material
       files: st.att.filter(a => a.file).map(a => ({ name: a.name, type: a.type, b64: a.b64 })) });   // DL135: attachments
     busy = false;
@@ -9281,7 +9312,7 @@ async function mkcSend(c) {
     ${tpls.length ? `<div class="mail-f"><label for="mksTpl">Start from a template</label><select id="mksTpl" class="gf-select"><option value="">—</option>${tpls.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></div>` : ''}
     <div class="mail-f"><label for="mksSubj">Subject</label><input id="mksSubj" class="iss-psearch" maxlength="300" value="${esc(c.name)}"></div>
     <div class="mail-f"><label for="mksBody">Message</label><textarea id="mksBody" rows="9" maxlength="20000" placeholder="Hi Dr. {last_name}, …"></textarea>
-      <div class="mail-note">Fill-ins work here: <code>{last_name}</code>, <code>{first_name}</code>, <code>{practice}</code>, <code>{my_name}</code> — each doctor gets their own. ${MAIL.me && String(MAIL.me.signature || '').trim() ? 'Your signature is added.' : `“${esc(MAIL.myName || 'Your name')}” and “Vitality Dental Arts” are added at the end${canG ? ' — set your own with ✎ Signature on the Inbox' : ''}.`}</div></div>
+      <div class="mail-note">Fill-ins work here: <code>{last_name}</code>, <code>{first_name}</code>, <code>{practice}</code>, <code>{my_name}</code> — each doctor gets their own.</div>${mailSigHTML('')}</div>
     <label class="mks-chk"><input type="checkbox" id="mksOpt" checked> End with: “${esc(MKC_OPTOUT)}”</label>
     ${pls.length || fly.length ? `<div class="mks-att">📎 Attached: ${pls.map(g => esc(mktGroupLabel(g) + ' price list')).concat(fly.map(p => esc(matLabel(p.replace(/\.[a-z]+$/, ''))))).join(', ')} <span class="text-mut">(the campaign’s material)</span></div>` : ''}
     <div class="mks-prog" id="mksProg" hidden><div class="mks-bar"><i id="mksBar"></i></div><span id="mksTxt" role="status"></span></div>
@@ -9290,14 +9321,14 @@ async function mkcSend(c) {
   $('#mksX').onclick = close; $('#mksCancel').onclick = close;
   ov.querySelectorAll('[data-via]').forEach(b => b.onclick = () => { if (running) return; via = b.dataset.via;   // DL166
     ov.querySelectorAll('[data-via]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.via === via))); $('#mksSub').innerHTML = subFor(via); });
-  const tp = $('#mksTpl'); if (tp) tp.onchange = () => { const t = tpls.find(x => String(x.id) === tp.value); if (t) { if (t.subject) $('#mksSubj').value = t.subject; $('#mksBody').value = String(t.body || '').replace(/\{insights\}\n*/g, ''); } };
+  const tp = $('#mksTpl'); if (tp) tp.onchange = () => { const t = tpls.find(x => String(x.id) === tp.value); if (t) { if (t.subject) $('#mksSubj').value = t.subject; $('#mksBody').value = String(t.body || '').replace(/\{insights\}\n*/g, ''); $('#mksBody').dispatchEvent(new Event('input', { bubbles: true })); } };
   $('#mksGo').onclick = async () => {
     const subj = $('#mksSubj').value.trim(), body0 = $('#mksBody').value.replace(/\{insights\}\n*/g, '');
     if (!subj) return say('Add a subject.', 1); if (!body0.trim()) return say('Write a message.', 1);
     const useG = via === 'gmail' && canG;   // DL166
     // the lab's email signs off with your name and the lab's when you have no signature — Gmail sends add the same
-    const tail = useG && !gSig ? '\n\n' + [MAIL.myName, 'Vitality Dental Arts'].filter(Boolean).join('\n') : '';
-    const body = body0.trimEnd() + ($('#mksOpt').checked ? '\n\n' + MKC_OPTOUT : '') + tail;
+    const tail = useG && !gSig ? '\n\n' + mailSig().text : '';
+    const body = mailTrimSignoff(body0, mailSig().text).body + ($('#mksOpt').checked ? '\n\n' + MKC_OPTOUT : '') + tail;   // DL167: no doubled closing
     running = true; stop = false; say(''); $('#mksGo').disabled = true; $('#mksCancel').textContent = 'Stop'; $('#mksProg').hidden = false;
     ov.querySelectorAll('input, textarea, select, [data-via]').forEach(x => x.disabled = true);
     let ok = 0, bad = 0, why = '';
@@ -10284,7 +10315,7 @@ async function mailPaintThread() {
       <div class="mb-who">${t.dr_id ? `<a href="#" class="mb-dd" data-dd="${esc(t.dr_id)}">${goldMark(t.dr_id)}${esc(t.dr_name || '')} ↗</a>` : esc(t.dr_name || '')}${t.practice ? ' · ' + esc(t.practice) : ''} · ${esc(t.to_email || '')}</div></div>
       <button class="btn-text" id="mbDone">${t.status === 'done' ? '↺ Reopen' : '✓ Mark done'}</button></div>
     <div class="mb-msgs">${ms.map(m => `<div class="mb-msg ${m.direction}"><div class="mb-mh"><b>${esc(m.direction === 'out' ? 'You' : (m.from_name || m.from_email || ''))}</b>${m.direction === 'in' && m.from_name ? ' <small>' + esc(m.from_email) + '</small>' : ''}<small class="mb-mt">${esc(new Date(m.sent_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }))}</small></div>${mailBodyHTML(m.body_text)}</div>`).join('') || '<div class="mb-empty">No messages yet.</div>'}</div>
-    ${mine ? `<div class="mb-reply"><textarea id="mbReplyT" rows="4" maxlength="20000" placeholder="${lab ? 'Write a follow-up…' : 'Write a reply…'}"></textarea><div class="mb-ra"><span class="iss-msg" id="mbReplyMsg"></span><button class="btn-primary" id="mbReplyS">${lab ? 'Send follow-up' : 'Send reply'}</button></div></div>`
+    ${mine ? `<div class="mb-reply"><textarea id="mbReplyT" rows="4" maxlength="20000" placeholder="${lab ? 'Write a follow-up…' : 'Write a reply…'}"></textarea>${mailSigHTML('')}<div class="mb-ra"><span class="iss-msg" id="mbReplyMsg"></span><button class="btn-primary" id="mbReplyS">${lab ? 'Send follow-up' : 'Send reply'}</button></div></div>`
           : `<div class="mb-note">${own ? 'Connect your Gmail to reply from here.' : lab ? 'Sent by another admin from the dashboard — the replies go to that person’s email.' : 'This conversation is in ' + esc((MAIL.accts.find(a => a.owner_id === t.owner_id) || {}).email || 'another rep’s') + ' Gmail — only they can reply.'}</div>`}
     ${lab ? '<div class="mb-note">Sent by the dashboard: the doctor’s reply goes to the sender’s own email, not here. Click ✓ Mark done once it’s handled.</div>' : ''}`;
   const dd = host.querySelector('.mb-dd'); if (dd) dd.onclick = e => { e.preventDefault(); APP.selectedDoctorId = dd.dataset.dd; switchTab('docdetail'); };
@@ -10295,7 +10326,7 @@ async function mailPaintThread() {
     const txt = host.querySelector('#mbReplyT').value, say = (m, e) => { const x = host.querySelector('#mbReplyMsg'); x.textContent = m; x.classList.toggle('err', !!e); };
     if (!txt.trim()) return say('Write a reply first.', 1);
     rs.disabled = true; say('Sending…');
-    const r = await mailInvoke(lab ? 'outreach-send' : 'gmail-send', { to: t.to_email, subject: t.subject, text: txt, dr_id: t.dr_id, dr_name: t.dr_name, practice: t.practice, thread_id: t.id });
+    const r = await mailInvoke(lab ? 'outreach-send' : 'gmail-send', { to: t.to_email, subject: t.subject, text: mailOutText(txt, !lab), dr_id: t.dr_id, dr_name: t.dr_name, practice: t.practice, thread_id: t.id });   // DL167
     rs.disabled = false;
     if (r.error) return say('Not sent: ' + r.error, 1);
     toast('Reply sent'); MAIL.msgs.delete(t.id); await mailLoad(true); renderInbox();
