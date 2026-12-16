@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL156</title>
+<title>Lab Sales Dashboard v2026.12.16-DL157</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2280,6 +2280,10 @@ html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { o
 :where(a) { color: var(--accent-ink); text-decoration: none; }
 :where(a:not([class*="btn"]):hover) { text-decoration: underline; }
 :where(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+/* DL157: campaign flyers, auto-add, ordered */
+.mkc-kp-body { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; } .mkc-kp-side { display: flex; flex-direction: column; gap: 10px; flex: 1 1 260px; }
+.mkc-flyer { width: 170px; flex: none; } .mkc-kp-auto { font-size: 12.5px; }
+.aud-sku { width: 220px; } .aud-since { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--dim); } .aud-since .iss-psearch { width: 150px; }
 /* DL156: the headline results on Campaigns */
 .mkc-pulse { margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
 .mkc-pulse-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; } .mkc-pulse-h .text-mut { font-size: 12px; } .mkc-pulse-h .btn-text { margin-left: auto; }
@@ -3453,7 +3457,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL156 · 2026-12-16';
+const BUILD_ID = 'DL157 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -8066,6 +8070,7 @@ function mktLoad(force) {
       if (error) { if (mktMissingErr(error)) MKT.missing = true; else MKT.err = error.message || 'error'; MKT.list = []; return MKT.list; }
       MKT.missing = false; MKT.err = '';
       MKT.list = (Array.isArray(data) ? data : []).map(o => { const m = String(o.name || '').match(MKT_RE); return m ? { path: m[0], g: m[1], k: m[2], ext: m[3], size: +o.size || 0, at: o.at } : null; }).filter(Boolean);
+      MKT.promos = (Array.isArray(data) ? data : []).map(o => { const m = String(o.name || '').match(MKT_PROMO_RE); return m ? { path: m[0], slug: m[1], ext: m[2], size: +o.size || 0, at: o.at } : null; }).filter(Boolean);   // DL157
     } catch (e) { MKT.err = String((e && e.message) || e); MKT.list = []; }
     finally { MKT.loading = null; }
     return MKT.list;
@@ -8514,6 +8519,7 @@ async function mkcLoad(force) {
       }
       MKTC.camps = c.data || []; MKTC.members = mem; MKTC.loaded = true; MKTC.missing = false; MKTC.err = ''; MKTC.ver++;
       if (LC.loaded) setTimeout(() => mkcD10CatchUp().catch(() => {}), 0);   // DL156
+      setTimeout(() => mkcAutoSync().catch(() => {}), 0);   // DL157
     } catch (e) { if (mkcMissingErr(e)) { MKTC.missing = true; MKTC.loaded = true; } else MKTC.err = (e && e.message) || String(e); }
   })();
   try { await MKTC.loading; } finally { MKTC.loading = null; }
@@ -8823,6 +8829,7 @@ function mkcEdit(c, onSaved, kind0) {   // DL140: onSaved(campaign) — e.g. tag
   let kind = c ? mkcKind(c) : (MKC_KINDS.some(k => k[0] === kind0) ? kind0 : 'rep');
   const S0 = mkcSt(c), matSel = new Set((c && c.material) || []);
   if (!MKT.list) mktLoad().then(() => { const d = ov.querySelector('#mkcMatBox'); if (d) d.innerHTML = matPickHTML(); }).catch(() => {});
+  if (!AUD.loaded) audLoad().then(() => { const a = ov.querySelector('#mkcAuto'); if (a) a.innerHTML = mkcAutoOpts(a.value || S0.auto_aud); }).catch(() => {});   // DL157
   const numIn = (id, label, v, pct) => `<div class="mail-f"><label for="${id}">${label}</label><input type="number" min="0"${pct ? ' max="100" step="0.01"' : ' step="1"'} id="${id}" class="iss-psearch" value="${mkcNum(v) == null ? '' : esc(String(v))}"></div>`;
   const kindFields = k => k === 'mailer' ? `<div class="mkc-dates">${numIn('mkcPieces', 'Pieces mailed', S0.pieces)}</div>`
     : k === 'email' ? `<div class="mkc-dates mkc-3">${numIn('mkcSent', 'Sent', S0.sent)}${numIn('mkcOpen', 'Opened %', S0.opened_pct, 1)}${numIn('mkcClick', 'Clicked %', S0.clicked_pct, 1)}</div>${S0.source === 'odoo' ? '<div class="text-mut mkc-odoonote">From the Odoo export — importing again updates these.</div>' : ''}` : '';
@@ -8837,6 +8844,7 @@ function mkcEdit(c, onSaved, kind0) {   // DL140: onSaved(campaign) — e.g. tag
     <div class="mkc-dates"><div class="mail-f"><label for="mkcStart" id="mkcStartL">${esc(mkcKindOf(kind)[4])}</label><input type="date" id="mkcStart" class="iss-psearch" value="${esc(c ? String(c.start_date).slice(0, 10) : crmToday())}"></div>
       <div class="mail-f"><label for="mkcEnd">End date <span class="text-mut">(optional)</span></label><input type="date" id="mkcEnd" class="iss-psearch" value="${esc(c && c.end_date ? String(c.end_date).slice(0, 10) : '')}"></div></div>
     <div id="mkcKF">${kindFields(kind)}</div>
+    <div class="mail-f"><label for="mkcAuto">Keep adding doctors from an audience <span class="text-mut">(optional — as they qualify)</span></label><select id="mkcAuto" class="gf-select">${mkcAutoOpts(S0.auto_aud)}</select></div>
     <details class="mkc-matpick"${matSel.size ? ' open' : ''}><summary>Material it uses <span class="text-mut" id="mkcMatN">${matSel.size ? fmtN(matSel.size) + ' picked' : 'none yet'}</span></summary><div id="mkcMatBox">${matPickHTML()}</div></details>
     <div class="mail-f"><label for="mkcNotes">Notes <span class="text-mut">(optional)</span></label><textarea id="mkcNotes" rows="3" maxlength="1000" placeholder="What it is — the offer, the flyer, who it’s for…">${esc(c && c.notes ? c.notes : '')}</textarea></div>
     <div class="iss-foot"><span class="iss-msg" id="mkcMsg"></span><button type="button" class="btn-text" id="mkcCancel">Cancel</button><button type="button" class="btn-primary" id="mkcSave">${c ? 'Save' : 'Create campaign'}</button></div></div>`;
@@ -8854,6 +8862,7 @@ function mkcEdit(c, onSaved, kind0) {   // DL140: onSaved(campaign) — e.g. tag
     // DL153
     const v = id => { const x = ov.querySelector('#' + id); return x && x.value !== '' && isFinite(+x.value) ? +x.value : null; };
     const st = Object.assign({}, S0, kind === 'mailer' ? { pieces: v('mkcPieces') } : kind === 'email' ? { sent: v('mkcSent'), opened_pct: v('mkcOpen'), clicked_pct: v('mkcClick') } : {});
+    const au = ov.querySelector('#mkcAuto'); if (au) { if (au.value) st.auto_aud = +au.value; else delete st.auto_aud; }   // DL157
     Object.keys(st).forEach(k => { if (st[k] == null) delete st[k]; });
     if (['opened_pct', 'clicked_pct'].some(k => st[k] != null && (st[k] < 0 || st[k] > 100))) return say('Percentages are 0 to 100.', 1);
     Object.assign(row, { kind, stats: st, material: [...matSel].slice(0, 40) });
@@ -8862,6 +8871,7 @@ function mkcEdit(c, onSaved, kind0) {   // DL140: onSaved(campaign) — e.g. tag
     if (r.error) return say(/duplicate|23505/.test(r.error.message + (r.error.code || '')) ? 'There’s already a campaign with that name.' : 'Couldn’t save it: ' + r.error.message, 1);
     if (c) Object.assign(c, r.data); else { MKTC.camps.unshift(r.data); if (!onSaved) { MKTC.sel = r.data.id; MKTC.f = 'all'; MKTC.q = ''; } }
     MKTC.ver++; close(); toast(c ? 'Campaign saved' : onSaved ? 'Campaign created' : 'Campaign created — now add its accounts');
+    if (row.stats && row.stats.auto_aud) mkcAutoSync(true).catch(() => {});   // DL157
     if (onSaved && !c) { try { await onSaved(r.data); } catch (e) {} } mkcRerender();
   };
   // DL153: kind and material
@@ -8898,14 +8908,64 @@ const mkcPct = v => mkcNum(v) == null ? '—' : (+v).toFixed(+v < 10 ? 1 : 0).re
 const MKT_PL_FILES = { heartland: 'HDVDA26.png', corporate: 'CORPVDA26.png', volume: 'VDVDA26.png', mb2: 'MB2VDA26.png', elite: 'EDAVDA26.png', udp: 'UDPVDA26.png',
   adi: 'ADIVDA26.png', smilebrands: 'SBVDA.png', dca: 'DCAVDA.png', retail: 'RetailVDAPL.png' };
 const MAT_KINDS = [['pl', 'Price list']].concat(MKT_KINDS);
-const matLabel = id => { const [g, k] = String(id).split('/'); return mktGroupLabel(g) + ' · ' + ((MAT_KINDS.find(x => x[0] === k) || [])[1] || k); };
-const matFile = id => { const [g, k] = String(id).split('/'); if (k === 'pl') return MKT_PL_FILES[g] ? { bucket: 'pricelists', path: MKT_PL_FILES[g], ext: 'png' } : null;
+const matLabel = id => { const [g, k] = String(id).split('/');
+  if (g === 'promo') { const c = MKTC.camps.find(x => (x.material || []).includes(id)); return (c ? c.name : k.replace(/-/g, ' ')) + ' · Flyer'; }   // DL157
+  return mktGroupLabel(g) + ' · ' + ((MAT_KINDS.find(x => x[0] === k) || [])[1] || k); };
+const matFile = id => { const [g, k] = String(id).split('/');
+  if (g === 'promo') { const f = (MKT.promos || []).find(x => x.slug === k); return f ? { bucket: 'marketing', path: f.path, ext: f.ext } : null; }   // DL157
+  if (k === 'pl') return MKT_PL_FILES[g] ? { bucket: 'pricelists', path: MKT_PL_FILES[g], ext: 'png' } : null;
   const f = (MKT.list || []).find(x => x.g === g && x.k === k); return f ? { bucket: 'marketing', path: f.path, ext: f.ext } : null; };
 // the data's dental group for a material group (Heartland doctors for the Heartland flyer…)
 const MKT_DATA_GROUP = { heartland: 'Heartland', mb2: 'MB2', dca: 'DCA', elite: 'Elite' };
 // "in circulation": not archived or ended — and a mass email for 30 days after it's sent, a mailer for 60 (unless it has an end date)
+/* DL157: "patient appreciation week - could we have the flyer show this as the material" — a campaign's own flyer:
+   promo/<campaign name>.<pdf|png|jpg> in the marketing bucket, uploaded from the campaign's page */
+const MKT_PROMO_RE = /^promo\/([a-z0-9][a-z0-9-]{1,40})\.(pdf|png|jpg)$/;
+const mkcSlug = s => { let x = String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 41).replace(/-+$/, ''); return x.length >= 2 ? x : 'flyer-' + x; };
+function mkcFlyerUpload(c) {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.png,.jpg,.jpeg,.pdf';
+  inp.onchange = async () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    let ext = (f.name.split('.').pop() || '').toLowerCase(); if (ext === 'jpeg') ext = 'jpg';
+    if (!['png', 'jpg', 'pdf'].includes(ext)) return toast('A flyer is a PNG, JPG or PDF', 'err');
+    if (f.size > MKT_MAX) return toast('That file is over 10 MB — save a smaller copy', 'err');
+    const slug = mkcSlug(c.name), path = `promo/${slug}.${ext}`, st = pgClient().storage.from('marketing');
+    toast('Uploading the flyer…');
+    const up = await st.upload(path, f, { upsert: true, contentType: ext === 'pdf' ? 'application/pdf' : ext === 'png' ? 'image/png' : 'image/jpeg' });
+    if (up.error) return toast('Couldn’t upload it: ' + up.error.message, 'err');
+    const old = (MKT.promos || []).filter(x => x.slug === slug && x.ext !== ext).map(x => x.path); if (old.length) await st.remove(old);
+    const id = 'promo/' + slug, mat = [...new Set([id].concat(c.material || []))].slice(0, 40);
+    const r = await pgClient().from('mkt_campaigns').update({ material: mat }).eq('id', c.id).select('*').single();
+    if (!r.error) Object.assign(c, r.data);
+    [...MAT.urls.keys(), ...MAT.full.keys()].filter(k => k.includes('|promo/' + slug + '.')).forEach(k => { MAT.urls.delete(k); MAT.full.delete(k); });
+    await mktLoad(true); MKTC.ver++; toast('Flyer added — it shows on the campaign and on Material'); mkcRerender();
+  };
+  inp.click();
+}
+// DL157: "tag any invoices that had the SKU's … after oct 20th 2026 for a email campaign" — a campaign can keep adding the
+// doctors of a saved audience as they qualify (stats.auto_aud); checked when campaigns load, at most every 10 minutes
+const MKC_AUTO = { at: 0, running: false };
+const mkcAutoOpts = sel => `<option value="">—</option>` + AUD.saved.map(a => `<option value="${a.id}"${+sel === a.id ? ' selected' : ''}>${esc(a.name)}</option>`).join('');
+async function mkcAutoSync(force) {
+  if (MKC_AUTO.running || !ctcCan() || !MKTC.loaded || MKTC.missing || !(APP.raw && APP.raw.length)) return;
+  if (!force && Date.now() - MKC_AUTO.at < 10 * 60e3) return;
+  const L = MKTC.camps.filter(c => !c.archived && mkcSt(c).auto_aud); if (!L.length) return;
+  MKC_AUTO.running = true; MKC_AUTO.at = Date.now();
+  try {
+    if (!AUD.loaded) await audLoad();
+    let tot = 0;
+    for (const c of L) {
+      const a = AUD.saved.find(x => x.id === +mkcSt(c).auto_aud); if (!a) continue;
+      const have = new Set(MKTC.members.filter(m => m.campaign_id === c.id && m.kind === 'doctor').map(m => m.dr_id));
+      const add = audEval(a.rules).map(x => x.id).filter(id => !have.has(id));
+      if (add.length) tot += (await mkcAddDoctors(c.id, add, 'Audience · ' + a.name)).added;
+    }
+    if (tot) mkcRerender();
+  } finally { MKC_AUTO.running = false; }
+}
 const mkcOpen = c => { if (c.archived) return false; const W = mkcWindow(c), k = mkcKind(c); if (W.status === 'ended') return false;
-  if (k === 'rep' || c.end_date) return true; return (W.today - W.from) / 864e5 <= (k === 'email' ? 30 : 60); };
+  if (k === 'rep' || c.end_date || mkcSt(c).auto_aud) return true;   // DL157: still adding doctors → still in circulation
+  return (W.today - W.from) / 864e5 <= (k === 'email' ? 30 : 60); };
 // the one group a subject names ("Heartland Implant Bundle!" → heartland), else null
 const mkcGuessGroup = t => { const n = ' ' + String(t || '').toLowerCase().replace(/[_\-.()!]+/g, ' ').replace(/\s+/g, ' ') + ' ', gs = MKT_GUESS.filter(([, re]) => re.test(n)).map(x => x[0]); return gs.length === 1 ? gs[0] : null; };
 
@@ -8959,7 +9019,7 @@ function mkcList(el, head) {
 // ── a campaign's own panel: the mailer's or the email's numbers, its material, and what can be done ──
 function mkcKindPanelHTML(c, T) {
   const k = mkcKind(c), S = mkcSt(c), K = mkcKindOf(k), mat = (c.material || []).filter(Boolean);
-  if (k === 'rep' && !mat.length) return '';
+  const promo = mat.filter(m => /^promo\//.test(m)), others = mat.filter(m => !/^promo\//.test(m)), autoA = mkcSt(c).auto_aud ? AUD.saved.find(a => a.id === +mkcSt(c).auto_aud) : null;   // DL157
   const tile = (l, v, s) => `<div class="mkc-kt"><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
   const emailed = MKTC.members.filter(m => m.campaign_id === c.id && m.emailed_at).length;
   let tiles = '', acts = '';
@@ -8976,13 +9036,20 @@ function mkcKindPanelHTML(c, T) {
   const src = k === 'email' ? (S.source === 'odoo' ? `<span class="text-mut">Numbers from the Odoo export${S.imported_at ? ' · ' + esc(fmtDateShort(new Date(S.imported_at))) : ''}</span>` : `<span class="text-mut">${mkcNum(S.sent) == null ? 'No numbers yet — ⬆ Import from Odoo or ✎ Edit' : 'Numbers entered by hand'}</span>`) : '';
   return `<div class="card mkc-kp mkc-kp-${k}"><div class="mkc-kp-h">${K[1]} <b>${esc(K[2])}</b> ${src}</div>
     ${tiles ? `<div class="mkc-kts">${tiles}</div>` : ''}
-    ${mat.length ? `<div class="mkc-kp-mat"><span class="text-mut">Material:</span> ${mat.map(m => `<button type="button" class="mkc-mat" data-mat-open="${esc(m)}" title="See it on the Material page">${esc(matLabel(m))}</button>`).join('')}</div>` : ''}
-    ${acts ? `<div class="mkc-kp-acts">${acts}</div>` : ''}</div>`;
+    ${autoA ? `<div class="mkc-kp-auto">🔁 Adds the doctors in <b>${esc(autoA.name)}</b> as they qualify <span class="text-mut">(${esc(audSummary(autoA.rules))})</span></div>` : ''}
+    <div class="mkc-kp-body">${promo.map(m => { const f = matFile(m); return `<div class="mat-tile mkc-flyer">${f ? `<button type="button" class="mat-th" data-mat-view="${esc(m)}" title="See the flyer full size">${f.ext === 'pdf' ? '<span class="mat-ph">📄 PDF</span>' : `<img alt="${esc(matLabel(m))}" data-thumb="${esc(f.bucket + '|' + f.path)}">`}</button>` : '<div class="mat-th"><span class="mat-ph">Flyer not found</span></div>'}</div>`; }).join('')}
+      <div class="mkc-kp-side">${others.length ? `<div class="mkc-kp-mat"><span class="text-mut">Material:</span> ${others.map(m => `<button type="button" class="mkc-mat" data-mat-open="${esc(m)}" title="See it on the Material page">${esc(matLabel(m))}</button>`).join('')}</div>` : ''}
+        <div class="mkc-kp-acts">${acts}<button class="btn-text" id="mkcFlyerB" title="This campaign’s own flyer (PNG, JPG or PDF) — it shows here and on Material">⬆ ${promo.length ? 'Replace the flyer' : 'Add the campaign’s flyer'}</button></div></div></div></div>`;
 }
 function mkcKindWire(el, c, T) {
   const ml = el.querySelector('#mkcMailList'); if (ml) ml.onclick = () => mkcMailingList(c, T);
   const sb = el.querySelector('#mkcSendB'); if (sb) sb.onclick = () => mkcSend(c);
   const au = el.querySelector('#mkcAud'); if (au) au.onclick = () => mkcAudPick(c);
+  const fb = el.querySelector('#mkcFlyerB'); if (fb) fb.onclick = () => mkcFlyerUpload(c);   // DL157
+  el.querySelectorAll('.mkc-kp [data-mat-view]').forEach(b => b.onclick = () => matView(b.dataset.matView));
+  el.querySelectorAll('.mkc-kp img[data-thumb]').forEach(matThumb);
+  if (!AUD.loaded && mkcSt(c).auto_aud) audLoad().then(mkcRerender).catch(() => {});
+  if (!MKT.list && (c.material || []).some(m => /^promo\//.test(m))) mktLoad().then(mkcRerender).catch(() => {});
 }
 function mkcMailingList(c, T) {
   const dir = docDir(), rows = [];
@@ -9012,7 +9079,7 @@ async function mkcSend(c) {
     if (r.ids.length) r.ids.forEach(id => { if (seen.has(id)) return; seen.add(id); const d = dir.get(id); const to = d && first(d.email); if (!to) { noEmail++; return; } rec.push({ m, id, d, to }); });
     else { const to = first(m.email); if (!to || seen.has(to)) { if (!to) noEmail++; return; } seen.add(to); rec.push({ m, id: null, d: { name: m.doctor_name || '', practice: m.practice_name || '', noIns: true }, to }); } });
   const mat = (c.material || []).filter(Boolean), pls = mat.filter(x => /\/pl$/.test(x) && MKT_PL_FILES[x.split('/')[0]]).map(x => x.split('/')[0]).slice(0, 3);
-  const fly = mat.filter(x => !/\/pl$/.test(x)).map(x => (matFile(x) || {}).path).filter(Boolean).slice(0, 6);
+  const fly = mat.filter(x => !/\/pl$/.test(x) && !/^promo\//.test(x)).map(x => (matFile(x) || {}).path).filter(Boolean).slice(0, 6);   // DL157: campaign flyers aren't attached by the email service yet
   document.getElementById('mkcSendModal')?.remove();
   const ov = document.createElement('div'); ov.id = 'mkcSendModal'; ov.className = 'iss-ov';
   let running = false, stop = false;
@@ -9214,7 +9281,19 @@ async function mkcAudPick(c) {
 // ══ Audiences ══
 const AUD = { loaded: false, loading: null, err: '', saved: [], sel: null, rules: null, conf: '', name: '', show: 100, tagTo: '' };
 const AUD_LISTS = [['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Golden + Silver'], ['all', 'Active ($2K+ a year)'], ['every', 'Everyone (a case in 2 years)']];
-const audDefault = () => ({ list: 'both', groups: [], tags: [], match: 'any', ctags: [], cmatch: 'any', state: '', email: false, address: false });
+const audDefault = () => ({ list: 'both', groups: [], tags: [], match: 'any', ctags: [], cmatch: 'any', state: '', email: false, address: false, sku: '', since: '' });
+// DL157: doctors with an invoice line whose SKU or product name has this text, since a day → Map(drId → { n, last })
+function audOrdered(q, since) {
+  q = String(q || '').trim().toLowerCase(); if (!q) return null;
+  const k = '_audOrd:' + q + '|' + (since || '') + '|' + (APP.raw || []).length; if (APP.derived && APP.derived[k]) return APP.derived[k];
+  const got = new Map();
+  for (const r of (APP.raw || [])) {
+    if (!r || !r.drId || (since && (!r.anchorIso || r.anchorIso < since))) continue;
+    if (!String(r.productId || '').toLowerCase().includes(q) && !String(r.product || '').toLowerCase().includes(q)) continue;
+    const g = got.get(r.drId) || got.set(r.drId, { n: 0, last: '' }).get(r.drId); g.n++; if (r.anchorIso > g.last) g.last = r.anchorIso;
+  }
+  if (APP.derived) APP.derived[k] = got; return got;
+}
 async function audLoad(force) {
   if ((AUD.loaded && !force) || AUD.loading) return AUD.loading;
   AUD.loading = (async () => {
@@ -9243,16 +9322,17 @@ function audEval(R) {
     if (R.address && !drAddr(id)) return false;
     if (ctags.length) { const t = funTagsOf(id); if (R.cmatch === 'all' ? !ctags.every(x => t.includes(x)) : !ctags.some(x => t.includes(x))) return false; }
     return true; });
+  const ord = audOrdered(R.sku, R.since); if (ord) ids = ids.filter(id => ord.has(id));   // DL157
   const hits = new Map();
   if (tags.length && ids.length) {
     const C = dltCandidates({ pool: ids, list: 'all' });
     ids = ids.filter(id => { const c = C.get(id); if (!c) return false; const h = tags.filter(k => c.hit[k]); if (R.match === 'all' ? h.length !== tags.length : !h.length) return false; hits.set(id, c.hit); return true; });
   }
-  return ids.map(id => ({ id, d: dir.get(id), hit: hits.get(id) || null })).sort((a, b) => (b.d.rev12 || 0) - (a.d.rev12 || 0));
+  return ids.map(id => ({ id, d: dir.get(id), hit: hits.get(id) || null, ord: ord ? ord.get(id) : null })).sort((a, b) => (b.d.rev12 || 0) - (a.d.rev12 || 0));
 }
 const audSummary = R => { R = Object.assign(audDefault(), R || {}); const L = (AUD_LISTS.find(x => x[0] === R.list) || [])[1] || '';
   return [L, R.groups.length ? R.groups.join(' / ') : '', R.tags.length ? R.tags.map(k => (DLT_T[k] || {}).label).filter(Boolean).join(R.match === 'all' ? ' + ' : ' or ') : '',
-    R.ctags.length ? 'tagged ' + R.ctags.join(R.cmatch === 'all' ? ' + ' : ' or ') : '', R.state, R.email ? 'with an email' : '', R.address ? 'with an address' : ''].filter(Boolean).join(' · '); };
+    R.ctags.length ? 'tagged ' + R.ctags.join(R.cmatch === 'all' ? ' + ' : ' or ') : '', R.sku ? `ordered “${R.sku}”${R.since ? ' since ' + fmtDateShort(new Date(R.since + 'T12:00:00')) : ''}` : '', R.state, R.email ? 'with an email' : '', R.address ? 'with an address' : ''].filter(Boolean).join(' · '); };
 function renderMktAud() {
   const el = document.getElementById('panel-mktaud'); if (!el) return;
   const head = (acts) => `<div class="section-header"><div><div class="section-title">Audiences</div><div class="section-sub">Pick doctors by list, dental group and what’s going on with them. Save the group, add it to a campaign, tag them, or export it — for a mailer, a mass email or the reps.</div></div><div class="section-actions">${acts || ''}</div></div>`;
@@ -9281,6 +9361,8 @@ function renderMktAud() {
       <div class="aud-row"><div class="aud-l">What’s going on <span class="aud-m">${chip(R.match === 'any', 'data-aud-match="any"', 'any')}${chip(R.match === 'all', 'data-aud-match="all"', 'all')}</span></div>
         <div class="aud-tg">${DLT_GROUPS.map(([g, gl]) => `<div class="aud-tgg"><span class="text-mut">${esc(gl)}</span>${DLT_TARGETS.filter(t => t.g === g).map(t => chip(R.tags.includes(t.k), `data-aud-t="${t.k}"`, `${t.icon} ${esc(t.label)}`, t.tip)).join('')}</div>`).join('')}</div></div>
       ${ctags.length ? `<div class="aud-row"><div class="aud-l">Your tags <span class="aud-m">${chip(R.cmatch === 'any', 'data-aud-cmatch="any"', 'any')}${chip(R.cmatch === 'all', 'data-aud-cmatch="all"', 'all')}</span></div><div class="aud-chips">${ctags.map(t => chip(R.ctags.includes(t), `data-aud-c="${esc(t)}"`, '🏷 ' + esc(t))).join('')}</div></div>` : ''}
+      <div class="aud-row"><div class="aud-l">Ordered</div><div class="aud-chips"><input id="audSku" class="iss-psearch aud-sku" maxlength="60" placeholder="SKU or product — e.g. PAW26" value="${esc(R.sku || '')}" aria-label="SKU or product ordered">
+        <label class="aud-since">since <input type="date" id="audSince" class="iss-psearch" value="${esc(R.since || '')}" aria-label="Ordered since"></label>${R.sku ? `<button type="button" class="btn-text" id="audSkuX">✕ Clear</button>` : '<span class="text-mut aud-any">any</span>'}</div></div>
       <div class="aud-row"><div class="aud-l">Also</div><div class="aud-chips"><select id="audState" class="gf-select" aria-label="State"><option value="">Any state</option>${states.map(s => `<option${R.state === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
         ${chip(R.email, 'data-aud-f="email"', '✉ Has an email')}${chip(R.address, 'data-aud-f="address"', '📬 Has a street address')}</div></div>
     </div>
@@ -9297,7 +9379,7 @@ function renderMktAud() {
       ${list.length ? `<div class="rmk-wrap"><table class="rmk-tbl aud-tbl"><thead><tr><th>Doctor</th><th>Group</th><th>Why</th><th class="num">12 months</th><th>Last case</th><th>Email</th></tr></thead><tbody>
         ${list.slice(0, AUD.show).map(x => `<tr><td><a href="#" class="mkc-dr" data-dr="${esc(x.id)}">${goldMark(x.id)}${esc(x.d.name)}</a><div class="rmk-sub">${esc([x.d.practice, x.d.state].filter(Boolean).join(' · '))}</div></td>
           <td>${esc(x.d.group || 'Independent')}</td>
-          <td>${x.hit ? R.tags.filter(k => x.hit[k]).map(k => `<span class="aud-why" title="${esc(x.hit[k][1])}">${DLT_T[k].icon} ${esc(DLT_T[k].label)}</span>`).join(' ') : '<span class="text-mut">—</span>'}</td>
+          <td>${x.ord ? `<span class="aud-why">🧾 ${esc(R.sku)} ×${fmtN(x.ord.n)} · last ${esc(fmtDateShort(new Date(x.ord.last + 'T12:00:00')))}</span> ` : ''}${x.hit ? R.tags.filter(k => x.hit[k]).map(k => `<span class="aud-why" title="${esc(x.hit[k][1])}">${DLT_T[k].icon} ${esc(DLT_T[k].label)}</span>`).join(' ') : x.ord ? '' : '<span class="text-mut">—</span>'}</td>
           <td class="num">${fmtUSD(x.d.rev12 || 0)}</td><td>${x.d.last ? esc(fmtDateShort(x.d.last)) : '—'}</td>
           <td>${ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e)) ? '✓' : '<span class="text-mut">—</span>'}</td></tr>`).join('')}</tbody></table></div>
         ${list.length > AUD.show ? `<button class="btn-text aud-more" id="audMore">Show ${fmtN(Math.min(200, list.length - AUD.show))} more of ${fmtN(list.length - AUD.show)}</button>` : ''}`
@@ -9313,6 +9395,9 @@ function renderMktAud() {
   el.querySelectorAll('[data-aud-cmatch]').forEach(b => b.onclick = () => set(r => { r.cmatch = b.dataset.audCmatch; }));
   el.querySelectorAll('[data-aud-f]').forEach(b => b.onclick = () => set(r => { r[b.dataset.audF] = !r[b.dataset.audF]; }));
   $('#audState').onchange = e => set(r => { r.state = e.target.value; });
+  const skuIn = $('#audSku'); skuIn.onchange = () => set(r => { r.sku = skuIn.value.trim(); }); skuIn.onkeydown = e => { if (e.key === 'Enter') skuIn.blur(); };   // DL157
+  $('#audSince').onchange = e => set(r => { r.since = e.target.value; });
+  const skx = $('#audSkuX'); if (skx) skx.onclick = () => set(r => { r.sku = ''; r.since = ''; });
   $('#audReset').onclick = () => { AUD.rules = audDefault(); AUD.sel = null; AUD.conf = ''; renderMktAud(); };
   el.querySelectorAll('[data-aud-open]').forEach(b => b.onclick = () => { const a = AUD.saved.find(x => x.id === +b.dataset.audOpen); if (!a) return; AUD.sel = a.id; AUD.rules = Object.assign(audDefault(), JSON.parse(JSON.stringify(a.rules || {}))); AUD.conf = ''; renderMktAud(); });
   el.querySelectorAll('[data-aud-del]').forEach(b => b.onclick = () => { AUD.conf = 'd' + b.dataset.audDel; renderMktAud(); });
@@ -9333,7 +9418,7 @@ function renderMktAud() {
   $('#audCSV').onclick = () => downloadCSV('audience-' + (sel ? sel.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() : 'doctors') + '.csv', list.map(x => { const ad = drAddr(x.id) || {};
     return { Doctor: x.d.name, Practice: x.d.practice || '', 'Dental group': x.d.group || '', Address: ad.address || '', City: ad.city || x.d.city || '', State: ad.state || x.d.state || '',
       Email: ctcAddrs(x.d.email).find(e => CTC_EMAIL.test(e)) || '', Phone: x.d.phone || '', 'Revenue (12 months)': Math.round(x.d.rev12 || 0), 'Last case': x.d.last ? isoDate(x.d.last) : '',
-      Why: x.hit ? R.tags.filter(k => x.hit[k]).map(k => DLT_T[k].label).join('; ') : '' }; }));
+      Why: [x.ord ? `Ordered ${R.sku} x${x.ord.n}, last ${x.ord.last}` : ''].concat(x.hit ? R.tags.filter(k => x.hit[k]).map(k => DLT_T[k].label) : []).filter(Boolean).join('; ') }; }));
   const mo = $('#audMore'); if (mo) mo.onclick = () => { AUD.show += 200; renderMktAud(); };
   el.querySelectorAll('.mkc-dr').forEach(a => a.onclick = e => { e.preventDefault(); APP.selectedDoctorId = a.dataset.dr; switchTab('docdetail'); });
 }
@@ -9409,7 +9494,7 @@ function renderMktMat() {
   const nLive = groups.reduce((t, g) => t + MAT_KINDS.filter(([k]) => (used.get(g + '/' + k) || []).some(mkcOpen)).length, 0);
   el.innerHTML = head + `${MKT.missing ? '<div class="empty-state">Flyers switch on with the database update (DL138).</div>' : ''}
     <div class="text-mut mat-sum">${fmtN((MKT.list || []).length)} flyer${(MKT.list || []).length === 1 ? '' : 's'} and ${fmtN(Object.keys(MKT_PL_FILES).length)} price lists · ${fmtN(nLive)} in a running campaign</div>
-    <div class="mat-groups">${groups.map(g => `<section class="card mat-g" id="mat-${esc(g)}"><h3>${esc(mktGroupLabel(g))}</h3><div class="mat-tiles">${MAT_KINDS.filter(([k]) => k !== 'pl' || MKT_PL_FILES[g]).map(([k, l]) => tile(g, k, l)).join('')}</div></section>`).join('')}</div>`;
+    <div class="mat-groups">${(MKT.promos || []).length ? `<section class="card mat-g" id="mat-promo"><h3>Campaign flyers</h3><div class="mat-tiles">${MKT.promos.map(p => tile('promo', p.slug, matLabel('promo/' + p.slug).replace(/ · Flyer$/, ''))).join('')}</div></section>` : ''}${groups.map(g => `<section class="card mat-g" id="mat-${esc(g)}"><h3>${esc(mktGroupLabel(g))}</h3><div class="mat-tiles">${MAT_KINDS.filter(([k]) => k !== 'pl' || MKT_PL_FILES[g]).map(([k, l]) => tile(g, k, l)).join('')}</div></section>`).join('')}</div>`;
   el.querySelector('#matManage').onclick = () => mktManage().then(() => mktLoad(true)).then(() => renderMktMat()).catch(() => {});
   el.querySelectorAll('[data-mat-view]').forEach(b => b.onclick = () => matView(b.dataset.matView));
   el.querySelectorAll('[data-mat-dl]').forEach(b => b.onclick = () => matDownload(b.dataset.matDl));
