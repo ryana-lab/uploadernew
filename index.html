@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL165</title>
+<title>Lab Sales Dashboard v2026.12.16-DL166</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2369,6 +2369,7 @@ button.mkc-mat { cursor: pointer; } button.mkc-mat:hover { border-color: var(--a
 .mkc-sendbox { width: min(700px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
 .mks-who { font-size: 13.5px; margin: 6px 0 8px; } .mks-list { margin-bottom: 10px; font-size: 12.5px; } .mks-list ul { margin: 6px 0 0; padding-left: 18px; max-height: 180px; overflow: auto; }
 .mks-chk { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--dim); margin: 2px 0 8px; } .mks-att { font-size: 12.5px; margin-bottom: 6px; }
+.mks-from { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--dim); margin: 6px 0 10px; } .mks-from .d10-seg { margin: 0; } .mks-from-note { font-size: 12.5px; margin: 0 0 10px; }   /* DL166 */
 .mks-prog { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; } .mks-prog[hidden] { display: none; }
 .mks-bar { height: 8px; border-radius: 999px; background: rgba(18,72,84,.1); overflow: hidden; } .mks-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
 .mkc-odoo { width: min(920px, 100%); max-height: calc(100vh - 40px); overflow: auto; } .mko-help { font-size: 12.5px; margin: 10px 0 6px; }
@@ -3526,7 +3527,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL165 · 2026-12-16';
+const BUILD_ID = 'DL166 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -9262,44 +9263,59 @@ async function mkcSend(c) {
   const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
   document.body.appendChild(ov);
   const N = Math.min(50, rec.length), tpls = MAIL.templates || [];
+  // DL166 (Dec 16, "if we could do so from my email that would be great"): with your Gmail connected, a campaign goes out
+  // from it — each email in your Sent folder, and the doctors' replies come back to the Inbox. Else (or by choice) the lab's email.
+  const canG = mailConnected(), gEmail = canG ? String(MAIL.me.email || '') : '', gSig = canG && !!String(MAIL.me.signature || '').trim();
+  let via = canG ? 'gmail' : 'lab';
+  const subFor = v => v === 'gmail'
+    ? `One email to each doctor, one at a time, from your Gmail${gEmail ? ' (' + esc(gEmail) + ')' : ''} — each one is in your Sent folder, and the doctors’ replies come back to the Inbox here. Up to 50 a run; 150 a day per person. Outreach only: no patient information.`
+    : `One email to each doctor, one at a time, from the lab’s email as you — replies come to your email${canG ? ', not back to the dashboard' : ''}. Up to 50 a run; 150 a day per person. Outreach only: no patient information.`;
   ov.innerHTML = `<div class="iss-box mail-box mkc-sendbox" role="dialog" aria-modal="true" aria-labelledby="mksT">
     <div class="iss-head"><div><div class="iss-name" id="mksT">Send “${esc(c.name)}” from the dashboard</div>
-      <div class="iss-sub">One email to each doctor, one at a time, from the lab’s email as you — replies come to your email. Up to 50 a run; the server allows 150 a day per person. Outreach only: no patient information.</div></div>
+      <div class="iss-sub" id="mksSub">${subFor(via)}</div></div>
       <button type="button" class="iss-x" id="mksX" aria-label="Close">✕</button></div>
+    ${canG ? `<div class="mks-from"><span>Send from</span><div class="d10-seg" role="group" aria-label="Send from">${[['gmail', 'Your Gmail'], ['lab', 'The lab’s email']].map(([k, l]) => `<button type="button" data-via="${k}" aria-pressed="${via === k}">${l}</button>`).join('')}</div></div>`
+      : `<div class="mks-from-note text-mut">Connect your Gmail on the Inbox to send these from it — then the doctors’ replies come back here.</div>`}
     <div class="mks-who"><b>${fmtN(rec.length)}</b> doctor${rec.length === 1 ? '' : 's'} to email${done ? ` · ${fmtN(done)} account${done === 1 ? '' : 's'} already emailed` : ''}${noEmail ? ` · ${fmtN(noEmail)} with no email on file` : ''}${rec.length > 50 ? ` — this run sends to the first 50; run it again for the rest` : ''}</div>
     ${rec.length ? `<details class="mks-list"><summary>Who gets it</summary><ul>${rec.slice(0, 50).map(x => `<li>${esc(x.d.name || x.to)} <span class="text-mut">· ${esc(x.d.practice || '')} · ${esc(x.to)}</span></li>`).join('')}</ul></details>` : ''}
     ${tpls.length ? `<div class="mail-f"><label for="mksTpl">Start from a template</label><select id="mksTpl" class="gf-select"><option value="">—</option>${tpls.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></div>` : ''}
     <div class="mail-f"><label for="mksSubj">Subject</label><input id="mksSubj" class="iss-psearch" maxlength="300" value="${esc(c.name)}"></div>
     <div class="mail-f"><label for="mksBody">Message</label><textarea id="mksBody" rows="9" maxlength="20000" placeholder="Hi Dr. {last_name}, …"></textarea>
-      <div class="mail-note">Fill-ins work here: <code>{last_name}</code>, <code>{first_name}</code>, <code>{practice}</code>, <code>{my_name}</code> — each doctor gets their own. Your signature is added.</div></div>
+      <div class="mail-note">Fill-ins work here: <code>{last_name}</code>, <code>{first_name}</code>, <code>{practice}</code>, <code>{my_name}</code> — each doctor gets their own. ${MAIL.me && String(MAIL.me.signature || '').trim() ? 'Your signature is added.' : `“${esc(MAIL.myName || 'Your name')}” and “Vitality Dental Arts” are added at the end${canG ? ' — set your own with ✎ Signature on the Inbox' : ''}.`}</div></div>
     <label class="mks-chk"><input type="checkbox" id="mksOpt" checked> End with: “${esc(MKC_OPTOUT)}”</label>
     ${pls.length || fly.length ? `<div class="mks-att">📎 Attached: ${pls.map(g => esc(mktGroupLabel(g) + ' price list')).concat(fly.map(p => esc(matLabel(p.replace(/\.[a-z]+$/, ''))))).join(', ')} <span class="text-mut">(the campaign’s material)</span></div>` : ''}
     <div class="mks-prog" id="mksProg" hidden><div class="mks-bar"><i id="mksBar"></i></div><span id="mksTxt" role="status"></span></div>
     <div class="iss-foot"><span class="iss-msg" id="mksMsg"></span><button type="button" class="btn-text" id="mksCancel">Cancel</button><button type="button" class="btn-primary" id="mksGo"${N ? '' : ' disabled'}>Send to ${fmtN(N)}</button></div></div>`;
   const $ = s => ov.querySelector(s), say = (t, e) => { const m = $('#mksMsg'); m.textContent = t; m.classList.toggle('err', !!e); };
   $('#mksX').onclick = close; $('#mksCancel').onclick = close;
+  ov.querySelectorAll('[data-via]').forEach(b => b.onclick = () => { if (running) return; via = b.dataset.via;   // DL166
+    ov.querySelectorAll('[data-via]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.via === via))); $('#mksSub').innerHTML = subFor(via); });
   const tp = $('#mksTpl'); if (tp) tp.onchange = () => { const t = tpls.find(x => String(x.id) === tp.value); if (t) { if (t.subject) $('#mksSubj').value = t.subject; $('#mksBody').value = String(t.body || '').replace(/\{insights\}\n*/g, ''); } };
   $('#mksGo').onclick = async () => {
     const subj = $('#mksSubj').value.trim(), body0 = $('#mksBody').value.replace(/\{insights\}\n*/g, '');
     if (!subj) return say('Add a subject.', 1); if (!body0.trim()) return say('Write a message.', 1);
-    const body = body0.trimEnd() + ($('#mksOpt').checked ? '\n\n' + MKC_OPTOUT : '');
+    const useG = via === 'gmail' && canG;   // DL166
+    // the lab's email signs off with your name and the lab's when you have no signature — Gmail sends add the same
+    const tail = useG && !gSig ? '\n\n' + [MAIL.myName, 'Vitality Dental Arts'].filter(Boolean).join('\n') : '';
+    const body = body0.trimEnd() + ($('#mksOpt').checked ? '\n\n' + MKC_OPTOUT : '') + tail;
     running = true; stop = false; say(''); $('#mksGo').disabled = true; $('#mksCancel').textContent = 'Stop'; $('#mksProg').hidden = false;
-    ov.querySelectorAll('input, textarea, select').forEach(x => x.disabled = true);
+    ov.querySelectorAll('input, textarea, select, [data-via]').forEach(x => x.disabled = true);
     let ok = 0, bad = 0, why = '';
     const list = rec.slice(0, 50), db = pgClient();
     for (let i = 0; i < list.length && !stop; i++) {
       const x = list[i]; $('#mksTxt').textContent = `Sending ${i + 1} of ${list.length} — ${x.d.name || x.to}`; $('#mksBar').style.width = Math.round(i / list.length * 100) + '%';
       const d = x.id ? Object.assign({ noIns: true }, x.d, { id: x.id }) : x.d;
-      const r = await mailInvoke('outreach-send', { to: x.to, subject: mailFill(subj, d), text: mailFill(body, d), dr_id: x.id, dr_name: x.id ? x.d.name : null, practice: x.id ? x.d.practice : null,
+      const r = await mailInvoke(useG ? 'gmail-send' : 'outreach-send', { to: x.to, subject: mailFill(subj, d), text: mailFill(body, d), dr_id: x.id, dr_name: x.id ? x.d.name : null, practice: x.id ? x.d.practice : null,
         thread_id: null, pricelists: pls, marketing: fly, files: [] });
-      if (r.error) { bad++; why = r.error; if (/150 emails|limit|Admins only|sign in/i.test(r.error)) break; }
+      if (r.error) { bad++; why = r.error === 'not_connected' ? 'your Gmail isn’t connected — connect it on the Inbox' : r.error;
+        if (/150 emails|limit|Admins only|sign in|not_connected|connecting again/i.test(r.error)) break; }
       else { ok++; const at = new Date().toISOString(); x.m.emailed_at = at; await db.from('mkt_campaign_members').update({ emailed_at: at }).eq('id', x.m.id); }
       if (i < list.length - 1 && !stop) await new Promise(rs => setTimeout(rs, 1200));
     }
     running = false; $('#mksBar').style.width = '100%';
     $('#mksTxt').textContent = `Sent ${fmtN(ok)}${bad ? ` · ${fmtN(bad)} not sent (${why})` : ''}${stop ? ' · stopped' : ''}.`;
     $('#mksCancel').textContent = 'Close'; MKTC.ver++;
-    if (ok) { toast(`Sent ${fmtN(ok)} email${ok === 1 ? '' : 's'} — they’re in the Inbox`); mailLoad(true).catch(() => {}); }
+    if (ok) { toast(`Sent ${fmtN(ok)} email${ok === 1 ? '' : 's'}${useG ? ' from your Gmail — replies will show in the Inbox' : ' — they’re in the Inbox'}`); mailLoad(true).catch(() => {}); }
   };
 }
 
