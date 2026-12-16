@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL146</title>
+<title>Lab Sales Dashboard v2026.12.16-DL147</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2423,7 +2423,7 @@ a.pilot-lnk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
 .d10-tg.t-manual { background: rgba(43,138,154,.13); color: #1d6672; }
 .d10-go { display: flex; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
 /* DL146: the Lock button in view — at the top of the picker, and the bottom bar pinned to the bottom of the screen while picking */
-.d10-topgo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; padding: 10px 14px; margin: -4px 0 14px;
+.d10-topgo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; padding: 10px 14px; margin: 0 0 10px;
   border-radius: 12px; background: var(--accent-soft, #e3f6f8); border: 1px solid rgba(15,139,153,.25); font-size: 13.5px; }
 .d10-go-pin { position: sticky; bottom: 12px; z-index: 6; padding: 10px 12px; border-radius: 14px; background: var(--card, #fff);
   border: 1px solid rgba(15,139,153,.3); box-shadow: 0 10px 28px -12px rgba(14,70,82,.45); }
@@ -3287,7 +3287,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL146 · 2026-12-16';
+const BUILD_ID = 'DL147 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7346,9 +7346,7 @@ function dltPaintPicker() {
     : { list: auto.slice(need), C: CP, k: null };
   const lw = dltListWord(P.list), sel = (id, opts, cur) => `<select class="gf-select" id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   const lockTxt = `🔒 Lock in today’s ${picks.length + kept.length}`;   // DL146: in view — at the top, and pinned at the bottom while picking
-  host.innerHTML = `<div class="d10-topgo">${picks.length ? `<span><b>Today’s ${picks.length + kept.length} are picked</b> — the list is below. Lock it in to start your day.</span>` : '<span>Pick a target to fill today’s list.</span>'}
-      <button type="button" class="btn-primary" id="d10LockTop" ${picks.length ? '' : 'disabled'}>${lockTxt}</button></div>
-    <div class="d10-q">What would you like to target today?</div>
+  host.innerHTML = `<div class="d10-q">What would you like to target today?</div>
     <div class="d10-seg" role="group" aria-label="Which list">${[['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Both lists'], ['all', 'All accounts ($2K+ a year)']].map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${P.list === k}">${l}</button>`).join('')}</div>
     ${DLT_GROUPS.map(([g, gl]) => `<div class="d10-tgh">${esc(gl)}</div><div class="d10-targets">${DLT_TARGETS.filter(t => t.g === g).map(t => `<button type="button" class="d10-t" data-t="${t.k}" aria-pressed="${P.targets.has(t.k)}" title="${esc(t.tip)}"><span class="ic" aria-hidden="true">${t.icon}</span><b>${esc(t.label)}</b><small>${fmtN(counts[t.k] || 0)} ${esc(lw)} account${counts[t.k] === 1 ? '' : 's'}${P.state || P.group ? ' here' : ''}</small></button>`).join('')}</div>`).join('')}
     <div class="d10-quick"><button type="button" class="btn-text" id="d10All">Select all</button><button type="button" class="btn-text" id="d10None">Clear</button><span class="text-mut">${P.targets.size} of ${DLT_TARGETS.length} targets on · picks take turns across them, the biggest stake first</span></div>
@@ -7359,7 +7357,9 @@ function dltPaintPicker() {
       <label title="Called, emailed, visited, voicemail or skipped in the last 14 days"><input type="checkbox" id="d10Skip" ${P.skip ? 'checked' : ''}> Leave out anyone reached in the last 2 weeks</label>
       ${carry.rows.length && !DLT.items.length ? `<label><input type="checkbox" id="d10Carry" ${P.carry ? 'checked' : ''}> Start with the ${carry.rows.length} not reached on ${esc(dltDayTxt(carry.day, { weekday: 'short', month: 'short', day: 'numeric' }))}</label>` : ''}
     </div>
-    <div class="d10-prev"><div class="d10-prev-h">${picks.length ? `Today’s ${kept.length ? 'other ' : ''}${picks.length}${kept.length ? ` (the ${kept.length} already marked stay)` : ''}:` : P.targets.size ? 'No accounts match — try another target, state or group, or untick “leave out”.' : 'Pick at least one target.'}</div>
+    <div class="d10-prev">${picks.length ? `<div class="d10-topgo"><span><b>Today’s ${kept.length ? 'other ' : ''}${picks.length}</b>${kept.length ? ` (the ${kept.length} already marked stay)` : ''} — look them over, then lock them in to start your day.</span>
+        <button type="button" class="btn-primary" id="d10LockTop">${lockTxt}</button></div>`
+      : `<div class="d10-prev-h">${P.targets.size ? 'No accounts match — try another target, state or group, or untick “leave out”.' : 'Pick at least one target.'}</div>`}
       ${picks.length ? `<ol>${picks.map(p => `<li>${goldMark(p.dr_id)}<button type="button" class="d10-plink" data-dd="${esc(p.dr_id)}" title="Open Doctor Detail">${esc(p.dr_name)}</button><small>${esc([p.practice, p.state].filter(Boolean).join(' · '))} — ${esc(p.targets.map(dltTargetTxt).join(', '))}</small><button type="button" class="d10-px" data-rm="${esc(p.dr_id)}" title="Take ${esc(p.dr_name)} off today’s list" aria-label="Remove ${esc(p.dr_name)}">✕</button></li>`).join('')}</ol>` : ''}${picks.length || sugg.list.length ? dltAddBoxHTML(sugg, P) : ''}</div>
     <div class="d10-go d10-go-pin"><span class="d10-go-t">${picks.length ? `${picks.length + kept.length} accounts ready: ${esc(picks.slice(0, 3).map(p => p.dr_name).join(', '))}${picks.length > 3 ? ' and ' + (picks.length - 3) + ' more' : ''}` : ''}</span>
       ${DLT.editing ? '<button type="button" class="btn-text" id="d10Cancel">Keep today’s list</button>' : ''}<button type="button" class="btn-primary" id="d10Lock" ${picks.length ? '' : 'disabled'}>${lockTxt}</button></div>`;
@@ -7379,7 +7379,7 @@ function dltPaintPicker() {
   const cc = host.querySelector('#d10Carry'); if (cc) cc.onchange = e => { P.carry = e.target.checked; dltPaintPicker(); };
   const cn = host.querySelector('#d10Cancel'); if (cn) cn.onclick = () => { DLT.editing = false; renderDaily10(); };
   host.querySelector('#d10Lock').onclick = () => dltLock(picks, P);
-  host.querySelector('#d10LockTop').onclick = () => dltLock(picks, P);
+  const lt = host.querySelector('#d10LockTop'); if (lt) lt.onclick = () => dltLock(picks, P);   // DL147: right above Today's list
 }
 function dltHistHTML() {
   const days = []; let d = DLT.day;
