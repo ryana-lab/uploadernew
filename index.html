@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL161</title>
+<title>Lab Sales Dashboard v2026.12.16-DL162</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -3471,7 +3471,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL161 · 2026-12-16';
+const BUILD_ID = 'DL162 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -8615,25 +8615,37 @@ const mkcChipStyle = c => { const col = /^#[0-9a-f]{6}$/i.test(c.color || '') ? 
    campaign can count only orders of a SKU or product (stats.count_sku): its revenue, cases, who's sending, new and returning */
 const mkcSkuOf = c => String(mkcSt(c).count_sku || '').trim();
 const mkcProdFilter = c => { const q = mkcSkuOf(c).toLowerCase(); return q ? r => String(r.productId || '').toLowerCase().includes(q) || String(r.product || '').toLowerCase().includes(q) : null; };
+/* DL162: "should new be first time sending ever & returning maybe a "winback" that can be attributed to the campaign specifically,
+   and active is anyone that is active that utilized the coupon while still maintaining their active status". The campaign's
+   orders (its products, when it counts only some) decide WHETHER a doctor responded; their whole history decides HOW:
+     New       — their first case with the lab ever came during the campaign
+     Returning — quiet 43+ business days (no case of any kind), then back during the campaign
+     Active    — already sending, and responded while staying active */
 function mkcPerDoctor(ids, W, F) {
-  const per = new Map(); ids.forEach(id => per.set(id, { rev: 0, revP: 0, cases: new Set(), casesP: new Set(), days: new Set() }));
+  const per = new Map(); ids.forEach(id => per.set(id, { rev: 0, revP: 0, cases: new Set(), casesP: new Set(), days: new Set(), all: new Set() }));
   if (!per.size || W.status === 'upcoming') return per;
   const a = +W.from, b = +W.eTo + 864e5 - 1, pa = +W.pFrom, pb = +W.from - 1;
   for (const r of (APP.raw || [])) {
     const p = r && r.drId && per.get(r.drId); if (!p || !r.anchorDate) continue;
+    const dayT = r.caseKey && !liveSkips(r) ? new Date(r.anchorDate.getFullYear(), r.anchorDate.getMonth(), r.anchorDate.getDate()).getTime() : null;
+    if (dayT != null) p.all.add(dayT);   // DL162: every case, for who they were before
     if (F && !F(r)) continue;   // DL158: only the campaign's products
     const t = +r.anchorDate;
     if (W.n > 0 && t >= a && t <= b) { p.rev += r.netCost || 0; if (r.caseKey) p.cases.add(r.caseKey); }
     else if (W.n > 0 && t >= pa && t <= pb) { p.revP += r.netCost || 0; if (r.caseKey) p.casesP.add(r.caseKey); }
-    if (r.caseKey && !liveSkips(r)) p.days.add(new Date(r.anchorDate.getFullYear(), r.anchorDate.getMonth(), r.anchorDate.getDate()).getTime());
+    if (dayT != null) p.days.add(dayT);
   }
   const wEnd = +W.to + 864e5 - 1;
   per.forEach((p, id) => {
-    if (!F) liveDays(id).forEach(t => p.days.add(t));   // Pilot: cases entered, not invoiced yet (their products aren't known — not with a product filter)
-    const ds = [...p.days].sort((x, y) => x - y), inW = ds.filter(t => t >= a && t <= wEnd);
+    liveDays(id).forEach(t => { p.all.add(t); if (!F) p.days.add(t); });   // Pilot: cases entered, not invoiced yet (their products aren't known — not with a product filter)
+    const ds = [...p.days].sort((x, y) => x - y), inW = ds.filter(t => t >= a && t <= wEnd), all = [...p.all].sort((x, y) => x - y);
     p.last = ds.length ? new Date(ds[ds.length - 1]) : null; p.sent = inW.length;
-    p.active = inW.length > 0; p.isNew = p.active && ds[0] >= a;
-    p.back = false; if (p.active && !p.isNew) { const f = inW[0], prev = ds.filter(t => t < f).pop(); p.back = prev != null && bdBetween(new Date(prev), new Date(f)) >= BD_RULE.WINBACK_GAP; }
+    p.active = inW.length > 0;                                   // responded: a campaign order during the campaign
+    p.isNew = p.active && all[0] >= a;                           // their first case ever came during the campaign
+    p.back = false;
+    if (p.active && !p.isNew) { const f = all.find(t => t >= a), prev = all.filter(t => t < f).pop();   // back after a quiet spell
+      p.back = prev != null && bdBetween(new Date(prev), new Date(f)) >= BD_RULE.WINBACK_GAP; }
+    p.steady = p.active && !p.isNew && !p.back;                  // already sending, and responded
   });
   return per;
 }
@@ -8694,7 +8706,7 @@ function mkcStats(c) {
     const r = res.get(m.id) || { st: 'prospect', ids: [] }, L = idsOf(m);
     const P = L.map(id => per.get(id)).filter(Boolean), lasts = P.map(p => p.last).filter(Boolean);
     return { m, r, ids: L, rev: sum(L, p => p.rev || 0), revP: sum(L, p => p.revP || 0), cases: sum(L, p => p.cases ? p.cases.size : 0), casesP: sum(L, p => p.casesP ? p.casesP.size : 0),
-      active: P.some(p => p.active), isNew: P.some(p => p.isNew), back: P.some(p => p.back), last: lasts.length ? new Date(Math.max(...lasts)) : null,
+      active: P.some(p => p.active), isNew: P.some(p => p.isNew), back: P.some(p => p.back), steady: P.some(p => p.steady) && !P.some(p => p.isNew || p.back), last: lasts.length ? new Date(Math.max(...lasts)) : null,
       con: con ? L.reduce((t, id) => t + ((con.get(id) || {}).n || 0), 0) : null, em: em ? L.reduce((t, id) => t + (em.get(id) || 0), 0) : null };
   });
   const all = [...ids], P = all.map(id => per.get(id));
@@ -8702,7 +8714,7 @@ function mkcStats(c) {
     prospects: accounts.filter(a => a.r.st === 'prospect').length, unclear: accounts.filter(a => a.r.st === 'unclear').length,
     rev: P.reduce((t, p) => t + p.rev, 0), revP: P.reduce((t, p) => t + p.revP, 0),
     cases: P.reduce((t, p) => t + p.cases.size, 0), casesP: P.reduce((t, p) => t + p.casesP.size, 0),
-    active: P.filter(p => p.active).length, isNew: P.filter(p => p.isNew).length, back: P.filter(p => p.back).length,
+    active: P.filter(p => p.active).length, isNew: P.filter(p => p.isNew).length, back: P.filter(p => p.back).length, steady: P.filter(p => p.steady).length,
     con, em, reached: null, kinds: { visit: 0, call: 0, email: 0, text: 0 }, emails: 0 };
   if (con || em) { T.reached = all.filter(id => (con && con.get(id)) || (em && em.get(id))).length;
     if (con) con.forEach(c => ['visit', 'call', 'email', 'text'].forEach(k => { T.kinds[k] += c[k] || 0; }));
@@ -8718,7 +8730,8 @@ function mkcDelta(now, before) {
 const mkcSrcTxt = m => m.kind === 'doctor' ? 'tagged' : /^salesly:/.test(m.source || '') ? 'Sales Visit Detail' : (m.source || 'list');   // DL140
 const mkcPl = (n, w, ws) => fmtN(n) + ' ' + (n === 1 ? w : (ws || w + 's'));
 const mkcBadge = a => a.r.st === 'prospect' ? '<span class="mkc-st pro">Prospect</span>' : a.r.st === 'unclear' ? '<span class="mkc-st unc">Choose a practice</span>'
-  : a.isNew ? '<span class="mkc-st new">New</span>' : a.back ? '<span class="mkc-st back">Returning</span>' : a.active ? '<span class="mkc-st act">Sent a case</span>' : '<span class="mkc-st none">No case yet</span>';
+  : a.isNew ? '<span class="mkc-st new" title="Their first case ever came during the campaign">New</span>' : a.back ? '<span class="mkc-st back" title="Quiet 43+ business days, then back during the campaign">Returning</span>'
+  : a.active ? '<span class="mkc-st act" title="Already sending, and responded while staying active">Active</span>' : '<span class="mkc-st none">No case yet</span>';
 
 // ── the tab ──
 function renderMarketing() {
@@ -8737,8 +8750,8 @@ function renderMarketing() {
   const c = MKTC.sel != null ? MKTC.camps.find(x => x.id === MKTC.sel) : null;
   if (c) mkcDetail(el, c, head); else { MKTC.sel = null; mkcList(el, head); }
 }
-const MKC_FILTERS = [['all', 'All'], ['active', 'Sent a case'], ['new', 'New'], ['back', 'Returning'], ['none', 'No case yet'], ['pro', 'Prospects'], ['unc', 'To choose']];
-const mkcPass = (a, f) => f === 'all' || (f === 'active' ? a.active : f === 'new' ? a.isNew : f === 'back' ? a.back : f === 'none' ? (a.r.st === 'doctor' || a.r.st === 'practice') && !a.active : f === 'pro' ? a.r.st === 'prospect' : a.r.st === 'unclear');
+const MKC_FILTERS = [['all', 'All'], ['active', 'Responded'], ['new', 'New'], ['back', 'Returning'], ['steady', 'Active'], ['none', 'No case yet'], ['pro', 'Prospects'], ['unc', 'To choose']];
+const mkcPass = (a, f) => f === 'all' || (f === 'active' ? a.active : f === 'new' ? a.isNew : f === 'back' ? a.back : f === 'steady' ? a.active && !a.isNew && !a.back : f === 'none' ? (a.r.st === 'doctor' || a.r.st === 'practice') && !a.active : f === 'pro' ? a.r.st === 'prospect' : a.r.st === 'unclear');
 function mkcDetail(el, c, head) {
   const T = mkcStats(c), W = T.W, up = W.status === 'upcoming';
   const qq = MKTC.q.trim().toLowerCase();
@@ -8769,10 +8782,10 @@ function mkcDetail(el, c, head) {
       ${kpi(mkcSkuOf(c) ? esc(mkcSkuOf(c)) + ' revenue since the start' : 'Revenue since the start', fmtUSD(T.rev), `${mkcDelta(T.rev, T.revP)} vs ${fmtUSD(T.revP)} the ${fmtN(W.n)} days before`)}
       ${kpi(mkcSkuOf(c) ? esc(mkcSkuOf(c)) + ' cases' : 'Cases', fmtN(T.cases), `${mkcDelta(T.cases, T.casesP)} vs ${fmtN(T.casesP)} before`)}
       ${kpi('Doctors sending', `${fmtN(T.active)} <small>of ${fmtN(T.docs)}</small>`, mkcSkuOf(c) ? `sent a ${esc(mkcSkuOf(c))} case since the start` : 'sent a case since the start (with Pilot’s cases not invoiced yet)')}
-      ${kpi('New · Returning', `${fmtN(T.isNew)} · ${fmtN(T.back)}`, mkcSkuOf(c) ? `first ${esc(mkcSkuOf(c))} order ever · back after 43+ business days` : 'first case ever · back after 43+ business days')}
+      ${kpi('New · Returning · Active', `${fmtN(T.isNew)} · ${fmtN(T.back)} · ${fmtN(T.steady)}`, `of those who ${mkcSkuOf(c) ? 'used ' + esc(mkcSkuOf(c)) : 'sent a case'}: first case ever · back after 43+ quiet business days · already sending`)}
       ${kpi('Reached', T.reached == null ? '…' : `${fmtN(T.reached)} <small>of ${fmtN(T.docs)}</small>`, outSub)}`}
     </div>
-    ${up ? '' : `<div class="mkc-per text-mut">Revenue and cases: ${W.n < 1 ? '' : 'invoiced '}${esc(per)}. ${mkcSkuOf(c) ? `Only ${esc(mkcSkuOf(c))} orders are counted.` : 'Doctors sending, new and returning also count cases entered in Pilot and not invoiced yet.'}</div>`}
+    ${up ? '' : `<div class="mkc-per text-mut">Revenue and cases: ${W.n < 1 ? '' : 'invoiced '}${esc(per)}. ${mkcSkuOf(c) ? `Only ${esc(mkcSkuOf(c))} orders are counted; New, Returning and Active look at everything they’ve sent.` : 'Doctors sending, new and returning also count cases entered in Pilot and not invoiced yet.'}</div>`}
     <div class="card mkc-add">
       <div class="mkc-add-row"><label for="mkcAddQ" class="mkc-add-l">Add accounts</label>
         <input id="mkcAddQ" class="search-input" placeholder="Search a doctor or practice to tag…" value="${esc(MKTC.addQ)}" autocomplete="off">
@@ -9050,7 +9063,7 @@ function mkcCardHTML(c, T) {
   const track = !T.n ? (mkcOutreachKind(k) ? '' : box('—', 'add its doctors to track cases and revenue'))
     : up ? box('—', 'tracking starts then')
     : box(fmtUSD(T.rev), (mkcSkuOf(c) ? esc(mkcSkuOf(c)) + ' since ' : 'since ') + mkcDelta(T.rev, T.revP)) + box(fmtN(T.active), `of ${fmtN(T.docs)} doctors sent a ${mkcSkuOf(c) ? esc(mkcSkuOf(c)) + ' ' : ''}case`)
-      + (mkcOutreachKind(k) ? box(`${fmtN(T.isNew)} · ${fmtN(T.back)}`, 'new · returning') + box(T.reached == null ? '…' : fmtN(T.reached), 'reached by outreach') : '');
+      + (mkcOutreachKind(k) ? box(`${fmtN(T.isNew)} · ${fmtN(T.back)} · ${fmtN(T.steady)}`, 'new · returning · active') + box(T.reached == null ? '…' : fmtN(T.reached), 'reached by outreach') : '');
   const mat = (c.material || []).filter(Boolean);
   return `<button type="button" class="card mkc-card mkc-k-${k}${c.archived ? ' arch' : ''}" data-mkc="${c.id}">
     <div class="mkc-card-h"><span class="mkc-chip" style="${mkcChipStyle(c)}">${esc(c.name)}</span><small>${esc(mkcStatusTxt(c, T.W))}</small></div>
