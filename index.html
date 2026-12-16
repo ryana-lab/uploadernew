@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL154</title>
+<title>Lab Sales Dashboard v2026.12.16-DL155</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2275,6 +2275,38 @@ html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { o
 /* DL154: doctor names in the campaign and audience tables look like the rest of the dashboard's (Remakes, Retention) */
 .mkc-dr { color: var(--ink); font-weight: 600; text-decoration: none; } .mkc-dr:hover { text-decoration: underline; color: var(--accent-ink); }
 .mkc-dr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+/* DL155: "no blue with underline like that should be anywhere in the dashboard" — every link without its own look gets the
+   dashboard's: teal text, no underline (underlined on hover only). :where() keeps this weaker than any styled link. */
+:where(a) { color: var(--accent-ink); text-decoration: none; }
+:where(a:not([class*="btn"]):hover) { text-decoration: underline; }
+:where(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+/* DL155: Marketing → Results */
+.mres-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+.mres-kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.mres-note { font-size: 12px; margin: 8px 0 16px; }
+.mres-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.mres-ch { display: flex; flex-direction: column; gap: 8px; min-width: 0; } .mres-wide { grid-column: 1 / -1; }
+.mres-ch-h { font-weight: 700; font-size: 14px; } .mres-ch-h .text-mut { font-weight: 500; font-size: 12px; }
+.mres-cv { position: relative; height: 300px; } .mres-cv.sm { height: 220px; } .mres-cv.md { height: 240px; }
+.mres-kind, .mres-all { margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
+.mres-tbl th { white-space: nowrap; } .mres-tbl td { white-space: nowrap; } .mres-tbl td:first-child { white-space: normal; min-width: 240px; }
+.mres-sort { font: inherit; font-size: inherit; font-weight: inherit; text-transform: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.mres-sort.on { color: var(--accent-ink); } .mres-sort:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mres-tbl tbody tr { cursor: pointer; } .mres-tbl tbody tr:hover td { background: rgba(36,191,205,.06); } .mres-tbl tbody tr.on td { background: rgba(36,191,205,.12); }
+.mres-tbl tbody tr:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mres-k { font-size: 14px; } .mres-lift.up { color: #15803d; font-weight: 700; } .mres-lift.down { color: #b4232a; font-weight: 700; }
+.mres-dive { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; scroll-margin-top: 90px; }
+.mres-dive-h { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; } .mres-dive-h select { margin-left: 8px; max-width: 420px; }
+.mres-funnels { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.mres-fh { font-size: 12px; font-weight: 700; color: var(--mut); margin-bottom: 6px; }
+.mres-fs { display: grid; grid-template-columns: 150px 1fr 70px 40px; gap: 8px; align-items: center; font-size: 12.5px; padding: 3px 0; }
+.mres-fs b { text-align: right; font-variant-numeric: tabular-nums; } .mres-fs small { color: var(--mut); text-align: right; }
+.mres-fb { height: 12px; background: rgba(18,72,84,.06); border-radius: 4px; overflow: hidden; } .mres-fb i { display: block; height: 100%; border-radius: 4px; }
+.mres-fs.out .mres-fb i { background: #4a5fd0; } .mres-fs.back .mres-fb i { background: #1ba8b6; }
+.mres-sub { margin-top: 4px; }
+.mres-resp { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; } .mres-resp td.num { white-space: nowrap; }
+.mres-tbl td:first-child .mres-k { margin-right: 2px; }
+@media (max-width: 900px) { .mres-charts { grid-template-columns: 1fr; } .mres-fs { grid-template-columns: 110px 1fr 60px 36px; } }
 .mkc-kinds { margin: 0 0 18px; display: inline-flex; flex-wrap: wrap; }
 .mkc-sec { margin-bottom: 26px; }
 .mkc-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
@@ -2647,9 +2679,10 @@ html.m #d10Pick { padding-bottom: 84px; }
         </div></div>
       </div>
       <div class="nav-sec" data-sec="marketing">
-        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-marketing"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Marketing</span><span class="nav-gn">3</span></button>
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-marketing"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Marketing</span><span class="nav-gn">4</span></button>
         <div class="nav-items" id="nav-marketing" role="group" aria-label="Marketing"><div class="nav-items-in">
           <button class="tab-btn" data-tab="marketing">Campaigns</button>
+          <button class="tab-btn" data-tab="mktres">Results</button>
           <button class="tab-btn" data-tab="mktaud">Audiences</button>
           <button class="tab-btn" data-tab="mktmat">Material</button>
         </div></div>
@@ -2783,6 +2816,7 @@ html.m #d10Pick { padding-bottom: 84px; }
     <div class="tab-panel" id="panel-daily10"></div>
     <div class="tab-panel" id="panel-inbox"></div>
     <div class="tab-panel" id="panel-marketing"></div>
+    <div class="tab-panel" id="panel-mktres"></div>
     <div class="tab-panel" id="panel-mktaud"></div>
     <div class="tab-panel" id="panel-mktmat"></div>
     <div class="tab-panel" id="panel-issues"></div>
@@ -3413,7 +3447,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL154 · 2026-12-16';
+const BUILD_ID = 'DL155 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -6144,7 +6178,7 @@ function switchTab(tab) {
 /* Detail tabs depend on the current selection, so they must re-render on every
    visit — never serve them from the rendered-cache. */
 const ALWAYS_RENDER = { docdetail: 1, proddetail: 1, bridge: 1, reports: 1, prospects: 1, queue: 1,
-                        empgrid: 1, empdetail: 1, svgrid: 1, svdetail: 1, repprog: 1, coach: 1, crosssell: 1, funnel: 1, daily: 1, holds: 1, daily10: 1, issues: 1, inbox: 1, marketing: 1, mktaud: 1, mktmat: 1 };
+                        empgrid: 1, empdetail: 1, svgrid: 1, svdetail: 1, repprog: 1, coach: 1, crosssell: 1, funnel: 1, daily: 1, holds: 1, daily10: 1, issues: 1, inbox: 1, marketing: 1, mktres: 1, mktaud: 1, mktmat: 1 };
 
 function renderTab(tab, force) {
   if (!force && !ALWAYS_RENDER[tab] && APP.rendered[tab]) return;
@@ -6180,6 +6214,7 @@ function renderTab(tab, force) {
     case 'daily10':   renderDaily10(); break;    // DL129
     case 'inbox':     renderInbox(); break;      // DL131
     case 'marketing': renderMarketing(); break;  // DL139
+    case 'mktres': renderMktRes(); break;        // DL155
     case 'mktaud': renderMktAud(); break;        // DL153
     case 'mktmat': renderMktMat(); break;        // DL153
     case 'issues':    renderIssues(); break;     // DL129
@@ -8478,6 +8513,7 @@ async function mkcLoad(force) {
 }
 function mkcRerender() {
   const p = document.getElementById('panel-marketing'); if (p && p.classList.contains('active')) renderMarketing();
+  if (typeof mresRerender === 'function') mresRerender();   // DL155
   const sv = document.getElementById('panel-svdetail'); if (sv && sv.classList.contains('active') && document.getElementById('svDayList') && typeof svDrawDetail === 'function') svDrawDetail();   // DL140
   const dd = document.getElementById('ddMkt'); if (dd && APP.selectedDoctorId) dd.innerHTML = mkcDDInner(APP.selectedDoctorId);
 }
@@ -9341,6 +9377,194 @@ function renderMktMat() {
   else imgs.forEach(matThumb);
   if (MAT.focus) { const s = document.getElementById('mat-' + MAT.focus); MAT.focus = null; if (s) { s.scrollIntoView({ block: 'start' }); s.classList.add('mat-flash'); setTimeout(() => s.classList.remove('mat-flash'), 1600); } }
 }
+/* ══ DL155 (Dec 16): Marketing → Results ═══════════════════════════════════════════════════════════════════════════
+   "Can we also have a pure statistics break down of the results of the marketing almost like a "breakdown" tab under
+   marketing that will show the granular results of each campaign … almost a "google analytics"". Every campaign side by
+   side: what went out (sent, pieces, from the dashboard), how it was received (delivered, opened, clicked, replied — from
+   Odoo), and what came back (its doctors' cases and revenue since its date vs the same number of days before, who started
+   or came back). Then one campaign up close: its funnel, its doctors' cases day by day around its date, who responded. ══ */
+const MRES = { range: 'all', kind: 'all', arch: false, sort: 'date', dir: -1, sel: null };
+const MRES_RANGES = [['30', '30 days'], ['90', '90 days'], ['180', '6 months'], ['365', '1 year'], ['all', 'All time']];
+const MRES_MEMO = new Map();
+function mresStats(c) {
+  const k = [c.id, MKTC.ver, LIVE.at || '', LC.loaded, MAIL.loaded, (APP.raw || []).length, c.start_date, c.end_date].join('|');
+  if (MRES_MEMO.has(k)) return MRES_MEMO.get(k);
+  const T = mkcStats(c); MRES_MEMO.set(k, T); if (MRES_MEMO.size > 400) MRES_MEMO.delete(MRES_MEMO.keys().next().value); return T;
+}
+function mresRows() {
+  const today = mkcD(crmToday());
+  return MKTC.camps.filter(c => (MRES.arch || !c.archived) && (MRES.kind === 'all' || mkcKind(c) === MRES.kind)
+      && (MRES.range === 'all' || (today - mkcD(c.start_date)) / 864e5 <= +MRES.range))
+    .map(c => { const T = mresStats(c), S = mkcSt(c), sent = mkcNum(S.sent), pieces = mkcNum(S.pieces);
+      const dash = MKTC.members.filter(m => m.campaign_id === c.id && m.emailed_at).length, out = (sent || 0) + dash + (pieces || 0);
+      return { c, T, S, k: mkcKind(c), up: T.W.status === 'upcoming', sent, pieces, dash, out,
+        recv: mkcNum(S.received_pct), open: mkcNum(S.opened_pct), click: mkcNum(S.clicked_pct), reply: mkcNum(S.replied_pct),
+        lift: T.docs && T.revP ? (T.rev - T.revP) / T.revP : null, sendPct: T.docs ? T.active / T.docs : null,
+        perDoc: T.docs ? T.rev / T.docs : null, per1k: T.docs && out ? T.rev / (out / 1000) : null }; });
+}
+const MRES_COLS = [
+  ['name', 'Campaign', r => r.c.name.toLowerCase()], ['date', 'Date', r => String(r.c.start_date)], ['out', 'Sent', r => r.out],
+  ['open', 'Opened', r => r.open], ['click', 'Clicked', r => r.click], ['reply', 'Replied', r => r.reply], ['docs', 'Doctors', r => r.T.docs],
+  ['sending', 'Sending', r => r.sendPct], ['nb', 'New · back', r => r.T.isNew + r.T.back], ['cases', 'Cases', r => r.T.cases],
+  ['rev', 'Revenue', r => r.T.rev], ['lift', 'Lift', r => r.lift], ['perdoc', 'Per doctor', r => r.perDoc], ['per1k', 'Per 1,000 sent', r => r.per1k], ['reach', 'Reached', r => r.T.reached]];
+const mresPctTxt = v => v == null || !isFinite(v) ? '—' : (v >= 0 ? '▲ ' : '▼ ') + Math.abs(Math.round(v * 100)) + '%';
+function renderMktRes() {
+  const el = document.getElementById('panel-mktres'); if (!el) return;
+  const head = acts => `<div class="section-header"><div><div class="section-title">Results</div><div class="section-sub">Every campaign side by side — what went out, how it was received, and what came back from its doctors: cases and revenue since its date vs the same number of days before.</div></div><div class="section-actions">${acts || ''}</div></div>`;
+  if (secViewOnly()) { el.innerHTML = head() + '<div class="empty-state">Marketing is for admins.</div>'; return; }
+  if (!MKTC.loaded) { el.innerHTML = head() + `<div class="empty-state">${MKTC.err ? esc(MKTC.err) : 'Loading campaigns…'}</div>`; if (!MKTC.loading && !MKTC.err) mkcLoad().then(mresRerender); return; }
+  if (!LC.loaded && !LC.loading && !LC.error) lcLoad().then(mresRerender);
+  if (!MAIL.loaded && !MAIL.loading && !MAIL.err) mailLoad().then(mresRerender);
+  const R = mresRows(), em = R.filter(r => r.k === 'email' && r.sent), wavg = f => { const L = em.filter(r => r[f] != null), w = L.reduce((t, r) => t + r.sent, 0); return w ? L.reduce((t, r) => t + r[f] * r.sent, 0) / w : null; };
+  const ids = new Set(), act = new Set(); R.forEach(r => { r.T.ids.forEach(id => ids.add(id)); r.T.accounts.forEach(a => { if (a.active) a.ids.forEach(id => act.add(id)); }); });
+  const sum = f => R.reduce((t, r) => t + (f(r) || 0), 0), rev = sum(r => r.T.rev), revP = sum(r => r.T.revP);
+  const sentAll = sum(r => r.sent) + sum(r => r.dash), pieces = sum(r => r.pieces);
+  const kpi = (l, v, s) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div><div class="kpi-sub">${s || ''}</div></div>`;
+  const md = getMaxDate();
+  // sorted table
+  const col = MRES_COLS.find(x => x[0] === MRES.sort) || MRES_COLS[1], key = col[2];
+  const T = R.slice().sort((a, b) => { const x = key(a), y = key(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * MRES.dir; });
+  const pct = v => v == null ? '<span class="text-mut">—</span>' : mkcPct(v);
+  const th = ([k, l]) => `<th class="${k === 'name' ? '' : 'num'}"><button type="button" class="mres-sort${MRES.sort === k ? ' on' : ''}" data-mres-sort="${k}" aria-sort="${MRES.sort === k ? (MRES.dir > 0 ? 'ascending' : 'descending') : 'none'}">${l}${MRES.sort === k ? (MRES.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
+  // by kind
+  const byKind = MKC_KINDS.map(K => { const L = R.filter(r => r.k === K[0]); if (!L.length) return null; const E = L.filter(r => r.sent), w = E.reduce((t, r) => t + r.sent, 0);
+    const d = new Set(), a = new Set(); L.forEach(r => { r.T.ids.forEach(id => d.add(id)); r.T.accounts.forEach(x => { if (x.active) x.ids.forEach(id => a.add(id)); }); });
+    const rv = L.reduce((t, r) => t + r.T.rev, 0), rp = L.reduce((t, r) => t + r.T.revP, 0);
+    return { K, n: L.length, out: L.reduce((t, r) => t + r.out, 0), open: w ? E.filter(r => r.open != null).reduce((t, r) => t + r.open * r.sent, 0) / w : null,
+      click: w ? E.filter(r => r.click != null).reduce((t, r) => t + r.click * r.sent, 0) / w : null, docs: d.size, act: a.size, rev: rv, lift: rp ? (rv - rp) / rp : null }; }).filter(Boolean);
+  // the deep dive
+  const withDocs = R.filter(r => r.T.docs), sel = R.find(r => r.c.id === MRES.sel) || withDocs.slice().sort((a, b) => String(b.c.start_date).localeCompare(String(a.c.start_date)))[0] || R[0] || null;
+  el.innerHTML = head(`<button class="btn-text" id="mresCSV">⬇ Export CSV</button>`) + `
+    <div class="mres-bar">
+      <div class="pill-group" role="group" aria-label="Campaigns from">${MRES_RANGES.map(([k, l]) => `<button class="pill${MRES.range === k ? ' active' : ''}" data-mres-range="${k}">${l}</button>`).join('')}</div>
+      <div class="pill-group" role="group" aria-label="Kind">${[['all', 'All kinds']].concat(MKC_KINDS.map(k => [k[0], k[1] + ' ' + k[2]])).map(([k, l]) => `<button class="pill${MRES.kind === k ? ' active' : ''}" data-mres-kind="${k}">${esc(l)}</button>`).join('')}</div>
+      <label class="mkc-arch"><input type="checkbox" id="mresArch"${MRES.arch ? ' checked' : ''}> Include archived</label></div>
+    ${!R.length ? '<div class="empty-state">No campaigns in this view.</div>' : `
+    <div class="rmk-kpis mres-kpis">
+      ${kpi('Campaigns', fmtN(R.length), MKC_KINDS.map(K => { const n = R.filter(r => r.k === K[0]).length; return n ? `${n} ${K[2].toLowerCase()}` : ''; }).filter(Boolean).join(' · '))}
+      ${kpi('Emails sent', fmtN(sentAll), `${fmtN(sum(r => r.sent))} from Odoo · ${fmtN(sum(r => r.dash))} from the dashboard`)}
+      ${kpi('Opened · clicked', `${mkcPct(wavg('open'))} · ${mkcPct(wavg('click'))}`, 'mass emails, weighted by how many went out')}
+      ${kpi('Pieces mailed', fmtN(pieces), `${fmtN(R.filter(r => r.k === 'mailer').length)} mailer${R.filter(r => r.k === 'mailer').length === 1 ? '' : 's'}`)}
+      ${kpi('Doctors targeted', fmtN(ids.size), `${fmtN(act.size)} sent a case since (${ids.size ? Math.round(act.size / ids.size * 100) : 0}%)`)}
+      ${kpi('Revenue from them since', fmtUSD(rev), `${mkcDelta(rev, revP)} vs ${fmtUSD(revP)} the same days before`)}
+      ${kpi('New · returning', `${fmtN(sum(r => r.T.isNew))} · ${fmtN(sum(r => r.T.back))}`, 'first case ever · back after 43+ business days')}
+    </div>
+    <div class="text-mut mres-note">Revenue and cases are invoiced${md ? ' (loaded through ' + esc(fmtDateShort(md)) + ')' : ''}, from each campaign’s date; a doctor on two campaigns counts in both. Opened and clicked come from the Odoo export.</div>
+    <div class="mres-charts">
+      <div class="card mres-ch"><div class="mres-ch-h">Opened and clicked, by send date</div>${em.length >= 2 ? '<div class="mres-cv"><canvas id="mresOpen" aria-label="Open and click rates of each mass email by send date" role="img"></canvas></div>' : '<div class="empty-state">Import mass emails from Odoo to see their rates here.</div>'}</div>
+      <div class="card mres-ch"><div class="mres-ch-h">Revenue from its doctors: before → since</div>${withDocs.length ? '<div class="mres-cv"><canvas id="mresLift" aria-label="Revenue from each campaign’s doctors before and since its date" role="img"></canvas></div>' : '<div class="empty-state">Add doctors to a campaign to see what came back.</div>'}</div>
+      <div class="card mres-ch mres-wide"><div class="mres-ch-h">What went out, by month</div><div class="mres-cv sm"><canvas id="mresVol" aria-label="Emails and mailer pieces sent each month" role="img"></canvas></div></div>
+    </div>
+    ${byKind.length > 1 ? `<div class="card mres-kind"><div class="mres-ch-h">By kind</div><div class="rmk-wrap"><table class="rmk-tbl"><thead><tr><th>Kind</th><th class="num">Campaigns</th><th class="num">Sent</th><th class="num">Opened</th><th class="num">Clicked</th><th class="num">Doctors</th><th class="num">Sending</th><th class="num">Revenue since</th><th class="num">Lift</th></tr></thead><tbody>
+      ${byKind.map(x => `<tr><td>${x.K[1]} <b>${esc(x.K[2])}</b></td><td class="num">${fmtN(x.n)}</td><td class="num">${fmtN(x.out)}</td><td class="num">${pct(x.open)}</td><td class="num">${pct(x.click)}</td><td class="num">${fmtN(x.docs)}</td>
+        <td class="num">${x.docs ? Math.round(x.act / x.docs * 100) + '%' : '—'}</td><td class="num">${fmtUSD(x.rev)}</td><td class="num mres-lift ${x.lift == null ? '' : x.lift >= 0 ? 'up' : 'down'}">${mresPctTxt(x.lift)}</td></tr>`).join('')}</tbody></table></div></div>` : ''}
+    <div class="card mres-all"><div class="mres-ch-h">Every campaign <span class="text-mut">— click a column to sort, a row to look closer</span></div>
+      <div class="rmk-wrap"><table class="rmk-tbl mres-tbl"><thead><tr>${MRES_COLS.map(th).join('')}</tr></thead><tbody>
+      ${T.map(r => `<tr class="${sel && r.c.id === sel.c.id ? 'on' : ''}" data-mres-row="${r.c.id}" tabindex="0">
+        <td><span class="mres-k" title="${esc(mkcKindOf(r.k)[2])}">${mkcKindOf(r.k)[1]}</span> <span class="mkc-chip" style="${mkcChipStyle(r.c)}">${esc(r.c.name)}</span>${r.c.archived ? ' <small class="text-mut">archived</small>' : ''}</td>
+        <td class="num">${esc(fmtDateShort(mkcD(r.c.start_date)))}</td>
+        <td class="num">${r.out ? fmtN(r.out) : '<span class="text-mut">—</span>'}${r.k === 'mailer' && r.pieces ? ' <small class="text-mut">pieces</small>' : r.dash ? ` <small class="text-mut" title="from the dashboard">${fmtN(r.dash)} here</small>` : ''}</td>
+        <td class="num">${pct(r.open)}</td><td class="num">${pct(r.click)}</td><td class="num">${pct(r.reply)}</td>
+        <td class="num">${r.T.docs ? fmtN(r.T.docs) : '<span class="text-mut">—</span>'}</td>
+        <td class="num">${r.T.docs ? `${fmtN(r.T.active)} <small class="text-mut">${Math.round(r.sendPct * 100)}%</small>` : '—'}</td>
+        <td class="num">${r.T.docs ? `${fmtN(r.T.isNew)} · ${fmtN(r.T.back)}` : '—'}</td>
+        <td class="num">${r.T.docs && !r.up ? `${fmtN(r.T.casesP)} → <b>${fmtN(r.T.cases)}</b>` : '—'}</td>
+        <td class="num">${r.T.docs && !r.up ? `${fmtUSD(r.T.revP)} → <b>${fmtUSD(r.T.rev)}</b>` : '—'}</td>
+        <td class="num mres-lift ${r.lift == null ? '' : r.lift >= 0 ? 'up' : 'down'}">${mresPctTxt(r.lift)}</td>
+        <td class="num">${r.perDoc == null || r.up ? '—' : fmtUSD(r.perDoc)}</td><td class="num">${r.per1k == null || r.up ? '—' : fmtUSD(r.per1k)}</td>
+        <td class="num">${r.T.docs ? (r.T.reached == null ? '…' : fmtN(r.T.reached)) : '—'}</td></tr>`).join('')}</tbody></table></div></div>
+    ${sel ? mresDiveHTML(sel) : ''}`}`;
+  const $ = s => el.querySelector(s);
+  el.querySelectorAll('[data-mres-range]').forEach(b => b.onclick = () => { MRES.range = b.dataset.mresRange; renderMktRes(); });
+  el.querySelectorAll('[data-mres-kind]').forEach(b => b.onclick = () => { MRES.kind = b.dataset.mresKind; renderMktRes(); });
+  $('#mresArch').onchange = e => { MRES.arch = e.target.checked; renderMktRes(); };
+  el.querySelectorAll('[data-mres-sort]').forEach(b => b.onclick = () => { const k = b.dataset.mresSort; if (MRES.sort === k) MRES.dir = -MRES.dir; else { MRES.sort = k; MRES.dir = k === 'name' ? 1 : -1; } renderMktRes(); });
+  el.querySelectorAll('[data-mres-row]').forEach(tr => { const go = () => { MRES.sel = +tr.dataset.mresRow; renderMktRes(); const d = document.getElementById('mresDive'); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+    tr.onclick = go; tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
+  $('#mresCSV').onclick = () => downloadCSV('marketing-results.csv', T.map(r => ({ Kind: mkcKindOf(r.k)[2], Campaign: r.c.name, Date: String(r.c.start_date).slice(0, 10),
+    'Emails sent (Odoo)': r.sent ?? '', 'Emailed from the dashboard': r.dash, 'Pieces mailed': r.pieces ?? '', 'Delivered %': r.recv ?? '', 'Opened %': r.open ?? '', 'Clicked %': r.click ?? '', 'Replied %': r.reply ?? '',
+    Doctors: r.T.docs, 'Sent a case since': r.T.active, New: r.T.isNew, Returning: r.T.back, 'Cases before': r.T.casesP, 'Cases since': r.T.cases,
+    'Revenue before': Math.round(r.T.revP), 'Revenue since': Math.round(r.T.rev), 'Lift %': r.lift == null ? '' : Math.round(r.lift * 100), 'Revenue per doctor': r.perDoc == null ? '' : Math.round(r.perDoc),
+    'Revenue per 1,000 sent': r.per1k == null ? '' : Math.round(r.per1k), 'Reached by outreach': r.T.reached ?? '' })));
+  const ds = $('#mresSel'); if (ds) ds.onchange = () => { MRES.sel = +ds.value; renderMktRes(); const d = document.getElementById('mresDive'); if (d) d.scrollIntoView({ block: 'start' }); };
+  const op = $('#mresOpenC'); if (op) op.onclick = () => { MKTC.sel = sel.c.id; MKTC.f = 'all'; MKTC.q = ''; MKTC.conf = ''; switchTab('marketing'); };
+  el.querySelectorAll('.mkc-dr').forEach(a => a.onclick = e => { e.preventDefault(); APP.selectedDoctorId = a.dataset.dr; switchTab('docdetail'); });
+  if (R.length) mresCharts(R, em, sel);
+}
+function mresRerender() { const p = document.getElementById('panel-mktres'); if (p && p.classList.contains('active')) renderMktRes(); }
+// one campaign up close
+function mresDiveHTML(r) {
+  const T = r.T, S = r.S, K = mkcKindOf(r.k), up = r.up;
+  const steps = [];
+  if (r.k === 'email') { if (r.sent) { steps.push(['Sent', r.sent]); if (r.recv != null) steps.push(['Delivered', r.sent * r.recv / 100]); if (r.open != null) steps.push(['Opened', r.sent * r.open / 100]); if (r.click != null) steps.push(['Clicked', r.sent * r.click / 100]); if (r.reply != null) steps.push(['Replied', r.sent * r.reply / 100]); }
+    if (r.dash) steps.push(['Emailed from the dashboard', r.dash]); }
+  if (r.k === 'mailer' && r.pieces) steps.push(['Pieces mailed', r.pieces]);
+  const back = [['Doctors on it', T.docs]]; if (r.k === 'rep' && T.reached != null) back.push(['Reached by outreach', T.reached]);
+  if (!up) back.push(['Sent a case since', T.active], ['New or returning', T.isNew + T.back]);
+  const bars = (L, cls) => { const top = Math.max(1, L[0] ? L[0][1] : 1); return L.map(([l, v], i) => `<div class="mres-fs ${cls}"><span class="mres-fl">${esc(l)}</span><span class="mres-fb"><i style="width:${Math.max(1.5, Math.min(100, v / top * 100))}%"></i></span><b>${fmtN(Math.round(v))}</b><small>${i && L[i - 1][1] ? Math.round(v / L[i - 1][1] * 100) + '%' : ''}</small></div>`).join(''); };
+  const top = T.accounts.filter(a => a.ids.length && (a.rev || a.revP)).sort((a, b) => (b.rev - b.revP) - (a.rev - a.revP));
+  const ups = top.slice(0, 8), downs = top.filter(a => a.rev < a.revP).sort((a, b) => (a.rev - a.revP) - (b.rev - b.revP)).slice(0, 5);
+  const accTxt = a => { const id = a.ids[0], d = docDir().get(id) || {}; return a.m.kind === 'doctor' || a.ids.length === 1 ? `<a href="#" class="mkc-dr" data-dr="${esc(id)}">${esc(d.name || a.r.name || id)}</a> <span class="text-mut">· ${esc(d.practice || '')}</span>` : `🏢 ${esc(a.r.name || a.m.practice_name || '')} <span class="text-mut">· ${fmtN(a.ids.length)} doctors</span>`; };
+  const rowsOf = L => L.map(a => `<tr><td>${accTxt(a)}</td><td class="num">${fmtUSD(a.revP)} → <b>${fmtUSD(a.rev)}</b></td><td class="num mres-lift ${a.rev >= a.revP ? 'up' : 'down'}">${a.rev >= a.revP ? '+' : '−'}${fmtUSD(Math.abs(a.rev - a.revP))}</td><td class="num">${fmtN(a.casesP)} → ${fmtN(a.cases)}</td></tr>`).join('');
+  return `<div class="card mres-dive" id="mresDive">
+    <div class="mres-dive-h"><div><span class="mres-ch-h">Up close</span> <select id="mresSel" class="gf-select" aria-label="Campaign">${MKTC.camps.filter(c => MRES.arch || !c.archived).sort((a, b) => String(b.start_date).localeCompare(String(a.start_date))).map(c => `<option value="${c.id}"${c.id === r.c.id ? ' selected' : ''}>${esc(mkcKindOf(mkcKind(c))[1] + ' ' + c.name)}</option>`).join('')}</select></div>
+      <span class="text-mut">${K[1]} ${esc(K[2])} · ${esc(mkcStatusTxt(r.c, T.W))}</span><button class="btn-text" id="mresOpenC">Open the campaign →</button></div>
+    <div class="mres-funnels">
+      ${steps.length ? `<div><div class="mres-fh">What went out</div>${bars(steps, 'out')}</div>` : ''}
+      <div><div class="mres-fh">What came back</div>${T.docs ? bars(back, 'back') : '<div class="text-mut">No doctors on it yet — add them on the campaign to track what comes back.</div>'}</div>
+    </div>
+    ${T.docs && !up ? `<div class="mres-ch-h mres-sub">Cases from its doctors, day by day <span class="text-mut">— before and after ${esc(fmtDateShort(mkcD(r.c.start_date)))}</span></div><div class="mres-cv md"><canvas id="mresDay" aria-label="Cases per day from the campaign’s doctors before and after its date" role="img"></canvas></div>` : ''}
+    ${ups.length ? `<div class="mres-resp"><div><div class="mres-fh">Up the most since</div><table class="rmk-tbl"><tbody>${rowsOf(ups.filter(a => a.rev > a.revP))}</tbody></table></div>
+      ${downs.length ? `<div><div class="mres-fh">Down the most since</div><table class="rmk-tbl"><tbody>${rowsOf(downs)}</tbody></table></div>` : ''}</div>` : ''}
+  </div>`;
+}
+function mresCharts(R, em, sel) {
+  const base = commonChartOpts(), opts = extra => Object.assign({}, base, extra, { plugins: Object.assign({}, base.plugins, extra.plugins || {}) });
+  const lbl = r => { const d = mkcD(r.c.start_date); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+  if (document.getElementById('mresOpen')) {
+    const L = em.slice().sort((a, b) => String(a.c.start_date).localeCompare(String(b.c.start_date)));
+    makeChart('mresOpen', { type: 'line', data: { labels: L.map(lbl), datasets: [
+        { label: 'Opened %', data: L.map(r => r.open), borderColor: BRAND.cat[0], backgroundColor: BRAND.cat[0], borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: 0.25, spanGaps: true },
+        { label: 'Clicked %', data: L.map(r => r.click), borderColor: BRAND.cat[1], backgroundColor: BRAND.cat[1], borderWidth: 2, pointRadius: 4, pointHoverRadius: 6, tension: 0.25, spanGaps: true }] },
+      options: opts({ interaction: { mode: 'index', intersect: false }, plugins: { tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { title: it => L[it[0].dataIndex].c.name, label: it => ` ${it.dataset.label.replace(' %', '')}: ${mkcPct(it.raw)} of ${fmtN(L[it.dataIndex].sent)}` } }) },
+        scales: { x: base.scales.x, y: Object.assign({}, base.scales.y, { ticks: Object.assign({}, base.scales.y.ticks, { callback: v => v + '%' }) }) } }) });
+  }
+  if (document.getElementById('mresLift')) {
+    const L = R.filter(r => r.T.docs && !r.up).sort((a, b) => b.T.rev - a.T.rev).slice(0, 10);
+    makeChart('mresLift', { type: 'bar', data: { labels: L.map(r => r.c.name.length > 28 ? r.c.name.slice(0, 27) + '…' : r.c.name), datasets: [
+        { label: 'The same days before', data: L.map(r => Math.round(r.T.revP)), backgroundColor: BRAND.other, borderRadius: 4, barPercentage: 0.8, categoryPercentage: 0.7 },
+        { label: 'Since the campaign', data: L.map(r => Math.round(r.T.rev)), backgroundColor: BRAND.cat[0], borderRadius: 4, barPercentage: 0.8, categoryPercentage: 0.7 }] },
+      options: opts({ indexAxis: 'y', plugins: { tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { title: it => L[it[0].dataIndex].c.name, label: it => ` ${it.dataset.label}: ${fmtUSD(it.raw)}`,
+          afterBody: it => { const r = L[it[0].dataIndex]; return r.lift == null ? '' : `Lift ${mresPctTxt(r.lift)} · ${fmtN(r.T.docs)} doctors over ${fmtN(r.T.W.n)} days`; } } }) },
+        scales: { x: Object.assign({}, base.scales.x, { ticks: Object.assign({}, base.scales.x.ticks, { callback: v => fmtUSD(v) }) }), y: Object.assign({}, base.scales.y, { grid: { display: false } }) } }) });
+  }
+  if (document.getElementById('mresVol')) {
+    const by = new Map(); R.forEach(r => { const m = String(r.c.start_date).slice(0, 7), o = by.get(m) || by.set(m, { e: 0, p: 0 }).get(m); o.e += (r.sent || 0) + r.dash; o.p += r.pieces || 0; });
+    const ms = [...by.keys()].sort(), lab = m => new Date(m + '-15T12:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    makeChart('mresVol', { type: 'bar', data: { labels: ms.map(lab), datasets: [
+        { label: 'Emails', data: ms.map(m => by.get(m).e), backgroundColor: BRAND.cat[1], borderRadius: 4, maxBarThickness: 36 },
+        { label: 'Mailer pieces', data: ms.map(m => by.get(m).p), backgroundColor: BRAND.cat[2], borderRadius: 4, maxBarThickness: 36 }] },
+      options: opts({ plugins: { tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { label: it => ` ${it.dataset.label}: ${fmtN(it.raw)}` } }) },
+        scales: { x: Object.assign({}, base.scales.x, { grid: { display: false } }), y: Object.assign({}, base.scales.y, { ticks: Object.assign({}, base.scales.y.ticks, { callback: v => fmtN(v) }) }) } }) });
+  }
+  if (sel && document.getElementById('mresDay')) {
+    // cases per day (invoice date) from its doctors, D days either side of its date
+    const W = sel.T.W, D = Math.max(14, Math.min(60, W.n || 14)), from = new Date(+W.from - D * 864e5), to = new Date(+W.from + (D - 1) * 864e5);
+    const ids = new Set(sel.T.ids), day = new Map();
+    for (const r of (APP.raw || [])) { if (!r || !r.caseKey || !r.anchorDate || !ids.has(r.drId) || r.anchorDate < from || r.anchorDate > to) continue;
+      const k = isoDate(r.anchorDate); (day.get(k) || day.set(k, new Set()).get(k)).add(r.caseKey); }
+    const labels = [], vals = [], cols = [], md = getMaxDate();
+    for (let i = -D; i < D; i++) { const d = new Date(+W.from + i * 864e5); if (md && d > md) break; labels.push(i === 0 ? 'Day 0' : (i > 0 ? '+' : '') + i); vals.push((day.get(isoDate(d)) || new Set()).size); cols.push(i < 0 ? BRAND.other : BRAND.cat[0]); }
+    const avg = (a, b) => { const L = vals.slice(a, b); return L.length ? L.reduce((t, x) => t + x, 0) / L.length : 0; }, zero = labels.indexOf('Day 0');
+    const before = avg(0, zero < 0 ? vals.length : zero), after = zero < 0 ? null : avg(zero, vals.length);
+    makeChart('mresDay', { type: 'bar', data: { labels, datasets: [{ label: 'Cases', data: vals, backgroundColor: cols, borderRadius: 3, barPercentage: 0.9, categoryPercentage: 0.95 }] },
+      options: opts({ plugins: { legend: { display: false }, title: { display: true, align: 'start', color: BRAND.mut, font: { size: 11.5, weight: '600' },
+          text: `${fmtN(Math.round(before * 10) / 10)} a day before${after == null ? '' : ` → ${fmtN(Math.round(after * 10) / 10)} a day since`} (gray: before · teal: since)` },
+        tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { title: it => { const i = it[0].dataIndex - (zero < 0 ? D : zero); return fmtDateShort(new Date(+W.from + i * 864e5)) + ' · ' + it[0].label; }, label: it => ` ${fmtN(it.raw)} case${it.raw === 1 ? '' : 's'}` } }) },
+        scales: { x: Object.assign({}, base.scales.x, { grid: { display: false }, ticks: Object.assign({}, base.scales.x.ticks, { maxTicksLimit: 12 }) }), y: Object.assign({}, base.scales.y, { ticks: Object.assign({}, base.scales.y.ticks, { precision: 0 }) }) } }) });
+  }
+}
+
 // a material chip anywhere → the Material page, at its group
 document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-mat-open]'); if (!b) return; e.preventDefault(); MAT.focus = String(b.dataset.matOpen).split('/')[0]; switchTab('mktmat'); });
 
@@ -21860,7 +22084,7 @@ async function secPaintAdmin(el) {
     ${(rows || []).map(r => `<tr style="border-top:1px solid var(--line,#e9f0f2)"><td>${esc(r.name || '')} <span style="color:var(--text-muted,#5c7179)">${esc(r.email || '')}</span></td><td>${esc(r.role || '')}${r.active ? '' : ' (off)'}</td>
       <td>${r.exempt ? '—' : req ? '<span title="Required for everyone">✓ everyone</span>' : `<input type="checkbox" class="sec-req1" data-uid="${esc(r.user_id)}" aria-label="${esc('Require two-step login for ' + (r.name || r.email || ''))}" ${reqIds.has(String(r.user_id)) ? 'checked' : ''} ${r.active && r.user_id ? '' : 'disabled'}>`}</td>
       <td>${r.exempt ? 'exempt (automation)' : r.has_mfa ? '✓ on' + (r.user_id && (!pgUser || r.user_id !== pgUser.id) ? ` <button class="btn-text sec-reset" data-uid="${esc(r.user_id)}" data-who="${esc(r.name || r.email || '')}" style="font-size:11px;padding:1px 6px" title="Lost phone? Clears their two-step login so they can set it up again at their next sign-in">Reset</button>` : '') : '<span style="color:#9a5b00">not set up</span>'}</td><td>${r.last_sign_in ? esc(new Date(r.last_sign_in).toLocaleDateString()) : '—'}</td></tr>`).join('')}</tbody></table>
-    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-text" id="secLogBtn">Access log</button></div>
+    <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-text" id="secLogBtn" aria-expanded="false" aria-controls="secLogBox">Access log</button></div>
     <div id="secLogBox"></div></div>`;
   // DL144: tick a person → required for them (the database enforces it at their next sign-in)
   el.querySelectorAll('.sec-req1').forEach(cb => cb.onchange = async () => {
@@ -21884,13 +22108,20 @@ async function secPaintAdmin(el) {
     if (e5) { toast('Could not reset: ' + e5.message, 'err'); return; }
     toast('Two-step login reset for ' + b.dataset.who, 'ok'); secPaintAdmin(el);
   });
-  el.querySelector('#secLogBtn').onclick = async () => {
-    const box = el.querySelector('#secLogBox'); box.innerHTML = '<div class="sb-hint">Loading…</div>';
+  /* DL155: "the Access Log does not close after opening it just times out and reopens" — the button opens AND closes it
+     (clicking it again used to load the log again); it stays as left when this box redraws */
+  const logBtn = el.querySelector('#secLogBtn'), setLog = open => { SEC.logOpen = open; logBtn.textContent = open ? 'Hide access log' : 'Access log'; logBtn.setAttribute('aria-expanded', open); };
+  logBtn.onclick = async () => {
+    const box = el.querySelector('#secLogBox');
+    if (SEC.logOpen) { SEC.logSeq = (SEC.logSeq || 0) + 1; box.innerHTML = ''; setLog(false); return; }
+    setLog(true); const seq = SEC.logSeq = (SEC.logSeq || 0) + 1; box.innerHTML = '<div class="sb-hint">Loading…</div>';
     const { data: L, error: e4 } = await db.rpc('access_log_recent', { p_limit: 200 });
+    if (seq !== SEC.logSeq || !SEC.logOpen || !box.isConnected) return;   // closed (or asked again) while it loaded
     if (e4) { box.innerHTML = `<div class="sb-hint">${esc(e4.message)}</div>`; return; }
     box.innerHTML = `<div style="max-height:320px;overflow:auto;margin-top:8px"><table style="width:100%;font-size:11.5px;border-collapse:collapse"><thead><tr style="text-align:left;color:var(--text-muted,#5c7179)"><th>When</th><th>Who</th><th>What</th><th>Detail</th></tr></thead><tbody>
       ${(L || []).map(x => `<tr style="border-top:1px solid var(--line,#e9f0f2)"><td style="white-space:nowrap">${esc(new Date(x.at).toLocaleString())}</td><td>${esc(x.email || x.role || '')}</td><td>${esc(String(x.action || '').replace(/_/g, ' '))}</td><td>${esc(x.detail ? JSON.stringify(x.detail) : '')}</td></tr>`).join('')}</tbody></table></div>`;
   };
+  if (SEC.logOpen) { SEC.logOpen = false; logBtn.click(); }
 }
 /* DL103: the encrypted browser copy (secCacheKey / secEncrypt / secDecrypt) is gone — nothing is saved in the browser. */
 /* framing guard: this page refuses to run inside someone else's page (clickjacking) */
