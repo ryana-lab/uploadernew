@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL155</title>
+<title>Lab Sales Dashboard v2026.12.16-DL156</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2280,6 +2280,12 @@ html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { o
 :where(a) { color: var(--accent-ink); text-decoration: none; }
 :where(a:not([class*="btn"]):hover) { text-decoration: underline; }
 :where(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+/* DL156: the headline results on Campaigns */
+.mkc-pulse { margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+.mkc-pulse-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; } .mkc-pulse-h .text-mut { font-size: 12px; } .mkc-pulse-h .btn-text { margin-left: auto; }
+.mkc-pks { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.mkc-pk { display: flex; flex-direction: column; padding: 10px 14px; border-radius: 12px; background: rgba(18,72,84,.045); }
+.mkc-pk span { font-size: 11.5px; color: var(--mut); font-weight: 600; } .mkc-pk b { font-size: 20px; font-variant-numeric: tabular-nums; } .mkc-pk small { font-size: 11.5px; color: var(--mut); }
 /* DL155: Marketing → Results */
 .mres-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
 .mres-kpis { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
@@ -3447,7 +3453,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL155 · 2026-12-16';
+const BUILD_ID = 'DL156 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -8507,6 +8513,7 @@ async function mkcLoad(force) {
         mem.push(...(data || [])); if (!data || data.length < PAGE) break;
       }
       MKTC.camps = c.data || []; MKTC.members = mem; MKTC.loaded = true; MKTC.missing = false; MKTC.err = ''; MKTC.ver++;
+      if (LC.loaded) setTimeout(() => mkcD10CatchUp().catch(() => {}), 0);   // DL156
     } catch (e) { if (mkcMissingErr(e)) { MKTC.missing = true; MKTC.loaded = true; } else MKTC.err = (e && e.message) || String(e); }
   })();
   try { await MKTC.loading; } finally { MKTC.loading = null; }
@@ -8934,6 +8941,7 @@ function mkcList(el, head) {
   const kf = MKTC.kind || 'all', cnt = k => all.filter(c => mkcKind(c) === k).length;
   el.innerHTML = head('Mailers, mass emails and rep outreach. Each is tracked from its date: revenue and cases from its doctors vs the same number of days before, who started or came back, and the outreach.',
       `${nArch ? `<label class="mkc-arch"><input type="checkbox" id="mkcArch"${MKTC.archived ? ' checked' : ''}> Show archived (${fmtN(nArch)})</label>` : ''}<button class="btn-text" id="mkcOdoo" title="Bring in your Odoo mass mailings with their sent, opened and clicked numbers">⬆ Import from Odoo</button><button class="btn-primary" id="mkcNew">＋ New campaign</button>`)
+    + mkcPulseHTML()   // DL156: the headline results, here too
     + `<div class="pill-group mkc-kinds" role="group" aria-label="Show">${[['all', 'All']].concat(MKC_KINDS.map(k => [k[0], k[1] + ' ' + k[3]])).map(([k, l]) => `<button class="pill${kf === k ? ' active' : ''}" data-mkk="${k}">${esc(l)} <small>${fmtN(k === 'all' ? all.length : cnt(k))}</small></button>`).join('')}</div>`
     + MKC_KINDS.filter(k => kf === 'all' || kf === k[0]).map(k => {
         const L = all.filter(c => mkcKind(c) === k[0]).sort((a, b) => String(b.start_date).localeCompare(String(a.start_date)) || b.id - a.id).map(c => ({ c, T: mkcStats(c) }));
@@ -8941,6 +8949,7 @@ function mkcList(el, head) {
           ${L.length ? `<div class="mkc-list">${L.map(({ c, T }) => mkcCardHTML(c, T)).join('')}</div>` : `<div class="text-mut mkc-sec-none">${esc(MKC_EMPTY[k[0]])}</div>`}</section>`; }).join('');
   el.querySelector('#mkcNew').onclick = () => mkcEdit(null, null, kf === 'all' ? 'rep' : kf);
   el.querySelector('#mkcOdoo').onclick = () => mkcOdoo();
+  const pr = el.querySelector('#mkcPulseGo'); if (pr) pr.onclick = () => switchTab('mktres');
   el.querySelectorAll('[data-mkc-new]').forEach(b => b.onclick = () => mkcEdit(null, null, b.dataset.mkcNew));
   el.querySelectorAll('[data-mkk]').forEach(b => b.onclick = () => { MKTC.kind = b.dataset.mkk; renderMarketing(); });
   const ar = el.querySelector('#mkcArch'); if (ar) ar.onchange = () => { MKTC.archived = ar.checked; renderMarketing(); };
@@ -9083,17 +9092,50 @@ function mkcAudOptions(sel) {
     + (AUD.saved.length ? `<optgroup label="A saved audience">${AUD.saved.map(a => `<option value="a:${a.id}"${sel === 'a:' + a.id ? ' selected' : ''}>${esc(a.name)} (${fmtN(audEval(a.rules || {}).length)})</option>`).join('')}</optgroup>` : '');
 }
 const mkcAudIds = v => !v ? [] : v.startsWith('g:') ? mkcGroupDocs(v.slice(2)) : v.startsWith('a:') ? audEval((AUD.saved.find(a => String(a.id) === v.slice(2)) || {}).rules || {}).map(x => x.id) : [];
-// add doctors to a campaign (those already on it are skipped)
-async function mkcAddDoctors(cid, ids) {
-  const have = new Set(MKTC.members.filter(m => m.campaign_id === cid && m.dr_id).map(m => m.dr_id)), dir = docDir();
-  const rows = [...new Set(ids)].filter(id => !have.has(id)).map(id => { const d = dir.get(id) || {}; return { campaign_id: cid, kind: 'doctor', dr_id: id, dr_name: d.name || null, practice: d.practice || null }; });
-  let n = 0;
-  for (let i = 0; i < rows.length; i += 500) {
-    const { data, error } = await pgClient().from('mkt_campaign_members').insert(rows.slice(i, i + 500)).select('*');
+// add doctors to a campaign (those already on it are skipped) — DL156: through the database, so two people adding at once can't collide
+async function mkcAddDoctors(cid, ids, source) {
+  const dir = docDir(), uniq = [...new Set(ids)].filter(Boolean), have = new Set(MKTC.members.filter(m => m.campaign_id === cid && m.kind === 'doctor').map(m => m.dr_id));
+  const rows = uniq.filter(id => !have.has(id)).map(id => { const d = dir.get(id) || {}; return { dr_id: id, dr_name: d.name || null, practice: d.practice || null }; });
+  let n = 0; const db = pgClient();
+  for (let i = 0; i < rows.length; i += 1000) {
+    const { data, error } = await db.rpc('mkt_add_doctors', { p_campaign: cid, p_rows: rows.slice(i, i + 1000), p_source: source || null });
     if (error) { toast('Couldn’t add them all: ' + error.message, 'err'); break; }
-    MKTC.members.push(...(data || [])); n += (data || []).length;
+    n += +data || 0;
   }
-  MKTC.ver++; return { added: n, already: ids.length - rows.length };
+  if (rows.length) {
+    const got = [];
+    for (let f = 0; f < 60000; f += 1000) { const { data, error } = await db.from('mkt_campaign_members').select('*').eq('campaign_id', cid).order('id').range(f, f + 999); if (error) break; got.push(...(data || [])); if (!data || data.length < 1000) break; }
+    if (got.length) MKTC.members = MKTC.members.filter(m => m.campaign_id !== cid).concat(got);
+  }
+  MKTC.ver++; return { added: n, already: uniq.length - n };
+}
+/* DL156 (Dec 16): "anything Jason is marking or that has been visited within the last 2 weeks that is not apart of the winter
+   conference list finds it way to the rep outreach & going forward anything that is locked into the daily 10 tags to the daily
+   10 rep outreach". Going forward the database adds each doctor locked into the Daily 10 to the "Daily 10" campaign. This is
+   the one-time catch-up: everyone on a Daily 10 or touched in Salesly (visit, call, email, text) Dec 2–16 — matched to doctors
+   the way "Last contact" is — less the doctors the Winter Conference list resolves to. It runs once, the first time an admin's
+   dashboard has the campaigns and Salesly loaded; its accounts carry its name as their source. */
+const D10_CATCHUP = { src: 'Catch-up · Daily 10 & Salesly, Dec 2–16', from: '2026-12-02', to: '2026-12-16', running: false, done: false };
+const mkcD10Camp = () => MKTC.camps.filter(c => mkcKind(c) === 'rep' && !c.archived && String(c.name).trim().toLowerCase() === 'daily 10').sort((a, b) => a.id - b.id)[0] || null;
+async function mkcD10CatchUp() {
+  if (D10_CATCHUP.done || D10_CATCHUP.running || !ctcCan() || !MKTC.loaded || MKTC.missing || !LC.loaded) return;
+  const d10 = mkcD10Camp(); if (!d10 || MKTC.members.some(m => m.campaign_id === d10.id && m.source === D10_CATCHUP.src)) { D10_CATCHUP.done = true; return; }
+  D10_CATCHUP.running = true;
+  try {
+    const res = mkcResolved(), skip = new Set(), ids = new Set(), dir = docDir();
+    MKTC.camps.filter(c => /^winter conference\b/i.test(String(c.name).trim())).forEach(wc =>
+      MKTC.members.filter(m => m.campaign_id === wc.id).forEach(m => { if (m.dr_id) skip.add(m.dr_id); (res.get(m.id) || { ids: [] }).ids.forEach(id => skip.add(id)); }));
+    const { data: T, error } = await pgClient().from('daily_touches').select('dr_id').gte('day', D10_CATCHUP.from).lte('day', D10_CATCHUP.to);
+    if (error) return;
+    (T || []).forEach(r => { if (r.dr_id) ids.add(r.dr_id); });
+    const days = new Set(); for (let d = D10_CATCHUP.from; d <= D10_CATCHUP.to; d = dltAddDays(d, 1)) days.add(d);
+    const want = new Map(); dir.forEach((_, id) => want.set(id, days));
+    lcTouchesOn(want).forEach((_, k) => ids.add(k.slice(0, k.lastIndexOf('|'))));
+    const add = [...ids].filter(id => dir.has(id) && !skip.has(id));
+    const r = add.length ? await mkcAddDoctors(d10.id, add, D10_CATCHUP.src) : { added: 0 };
+    D10_CATCHUP.done = true;
+    if (r.added) { toast(`Daily 10 campaign: added ${fmtN(r.added)} doctor${r.added === 1 ? '' : 's'} touched Dec 2–16 (not on the Winter Conference list)`, 9000); mkcRerender(); }
+  } finally { D10_CATCHUP.running = false; }
 }
 async function mkcOdoo() {
   if (!AUD.loaded) await audLoad().catch(() => {});
@@ -9391,10 +9433,10 @@ function mresStats(c) {
   if (MRES_MEMO.has(k)) return MRES_MEMO.get(k);
   const T = mkcStats(c); MRES_MEMO.set(k, T); if (MRES_MEMO.size > 400) MRES_MEMO.delete(MRES_MEMO.keys().next().value); return T;
 }
-function mresRows() {
-  const today = mkcD(crmToday());
-  return MKTC.camps.filter(c => (MRES.arch || !c.archived) && (MRES.kind === 'all' || mkcKind(c) === MRES.kind)
-      && (MRES.range === 'all' || (today - mkcD(c.start_date)) / 864e5 <= +MRES.range))
+function mresRows(o) {
+  o = o || MRES; const today = mkcD(crmToday());
+  return MKTC.camps.filter(c => (o.arch || !c.archived) && (o.kind === 'all' || mkcKind(c) === o.kind)
+      && (o.range === 'all' || (today - mkcD(c.start_date)) / 864e5 <= +o.range))
     .map(c => { const T = mresStats(c), S = mkcSt(c), sent = mkcNum(S.sent), pieces = mkcNum(S.pieces);
       const dash = MKTC.members.filter(m => m.campaign_id === c.id && m.emailed_at).length, out = (sent || 0) + dash + (pieces || 0);
       return { c, T, S, k: mkcKind(c), up: T.W.status === 'upcoming', sent, pieces, dash, out,
@@ -9490,6 +9532,18 @@ function renderMktRes() {
   const op = $('#mresOpenC'); if (op) op.onclick = () => { MKTC.sel = sel.c.id; MKTC.f = 'all'; MKTC.q = ''; MKTC.conf = ''; switchTab('marketing'); };
   el.querySelectorAll('.mkc-dr').forEach(a => a.onclick = e => { e.preventDefault(); APP.selectedDoctorId = a.dataset.dr; switchTab('docdetail'); });
   if (R.length) mresCharts(R, em, sel);
+}
+// DL156: "can we add that analytics portion to the marketing tab?" — the Results page's headline numbers on Campaigns
+function mkcPulseHTML() {
+  const R = mresRows({ range: 'all', kind: 'all', arch: false }); if (!R.length) return '';
+  const em = R.filter(r => r.k === 'email' && r.sent), w = em.reduce((t, r) => t + r.sent, 0), wavg = f => { const L = em.filter(r => r[f] != null), ww = L.reduce((t, r) => t + r.sent, 0); return ww ? L.reduce((t, r) => t + r[f] * r.sent, 0) / ww : null; };
+  const ids = new Set(), act = new Set(); R.forEach(r => { r.T.ids.forEach(id => ids.add(id)); r.T.accounts.forEach(a => { if (a.active) a.ids.forEach(id => act.add(id)); }); });
+  const rev = R.reduce((t, r) => t + r.T.rev, 0), revP = R.reduce((t, r) => t + r.T.revP, 0), sent = w + R.reduce((t, r) => t + r.dash, 0), pieces = R.reduce((t, r) => t + (r.pieces || 0), 0);
+  const box = (l, v, s) => `<div class="mkc-pk"><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+  return `<div class="card mkc-pulse"><div class="mkc-pulse-h"><b>📊 Results so far</b> <span class="text-mut">all running and past campaigns</span><button type="button" class="btn-text" id="mkcPulseGo">See the full breakdown →</button></div>
+    <div class="mkc-pks">${box('Emails sent', fmtN(sent), `${mkcPct(wavg('open'))} opened · ${mkcPct(wavg('click'))} clicked`)}${box('Pieces mailed', fmtN(pieces))}
+      ${box('Doctors targeted', fmtN(ids.size), `${fmtN(act.size)} sent a case since${ids.size ? ` (${Math.round(act.size / ids.size * 100)}%)` : ''}`)}
+      ${box('Revenue from them since', fmtUSD(rev), `${mkcDelta(rev, revP)} vs the same days before`)}${box('New · returning', `${fmtN(R.reduce((t, r) => t + r.T.isNew, 0))} · ${fmtN(R.reduce((t, r) => t + r.T.back, 0))}`)}</div></div>`;
 }
 function mresRerender() { const p = document.getElementById('panel-mktres'); if (p && p.classList.contains('active')) renderMktRes(); }
 // one campaign up close
@@ -12283,6 +12337,7 @@ async function lcLoad(force) {
   try { await LC.loading; } finally { LC.loading = null; }
   lcRedraw();
   if (typeof DLT !== 'undefined' && DLT.loaded && LC.loaded) dltAutoMark().then(n => { if (n) dltRepaintIfOpen(); }).catch(() => {});   // DL152
+  if (typeof MKTC !== 'undefined' && MKTC.loaded && LC.loaded) mkcD10CatchUp().catch(() => {});   // DL156
 }
 function lcRedraw() {
   const a = document.querySelector('.tab-btn.active'), t = a && a.dataset.tab, grids = ['docgrid', 'golden', 'silver'];
