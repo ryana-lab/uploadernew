@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL163</title>
+<title>Lab Sales Dashboard v2026.12.16-DL164</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2285,6 +2285,11 @@ html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { o
 .mkc-flyer { width: 170px; flex: none; } .mkc-kp-auto { font-size: 12.5px; }
 .aud-sku { width: 220px; } .aud-since { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--dim); } .aud-since .iss-psearch { width: 150px; }
 /* DL160 */ .aud-mhint { font-size: 11.5px; font-weight: 500; color: var(--mut); } .aud-m { flex-wrap: wrap; }
+/* DL164: who used which code */
+.mkc-code-tog { font-size: 12.5px; padding: 0; white-space: nowrap; } .mkc-code-f { font-size: 12px; white-space: nowrap; } .mkc-code-f.on { color: #8a1450; font-weight: 700; }
+.mkc-code-row.on td { background: rgba(190,24,93,.04); } .mkc-code-docs > td { padding: 0 0 8px 18px !important; background: rgba(190,24,93,.03); }
+.mkc-code-who { margin: 0; } .mkc-code-who td { font-size: 12.5px; padding-top: 5px !important; padding-bottom: 5px !important; }
+.mkc-code-chip { font: inherit; font-size: 12.5px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(190,24,93,.35); background: rgba(190,24,93,.08); color: #8a1450; cursor: pointer; margin-left: 8px; }
 /* DL163: codes used */
 .mkc-codes { margin: 0 0 14px; display: flex; flex-direction: column; gap: 8px; } .mkc-codes-n { font-size: 12px; } .mkc-codes-tot td { border-top: 2px solid var(--border); }
 .mkc-code { display: inline-block; font-size: 12px; padding: 1px 7px; border-radius: 6px; background: rgba(190,24,93,.08); color: #8a1450; white-space: nowrap; margin: 1px 0; font-variant-numeric: tabular-nums; }
@@ -3517,7 +3522,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL163 · 2026-12-16';
+const BUILD_ID = 'DL164 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -8744,15 +8749,23 @@ function mkcCodesOf(P) {
   const m = new Map(); P.forEach(p => p.codes && p.codes.forEach((g, k) => { const o = m.get(k) || m.set(k, { code: k, cases: new Set(), units: 0, rev: 0 }).get(k); g.cases.forEach(x => o.cases.add(x)); o.units += g.units; o.rev += g.rev; }));
   return [...m.values()].map(o => ({ code: o.code, cases: o.cases.size, units: o.units, rev: o.rev })).sort((a, b) => b.cases - a.cases || b.rev - a.rev);
 }
-function mkcCodesCardHTML(T) {
+/* DL164: "can we see which doctor used which code?" — each code opens to its doctors; "Show only … below" filters the accounts */
+function mkcCodesCardHTML(T, c) {
   const L = [...T.codes.entries()].map(([code, o]) => ({ code, ...o })).sort((a, b) => b.cases.size - a.cases.size || b.rev - a.rev);
   if (!L.length) return `<div class="card mkc-codes"><div class="mres-ch-h">Codes used</div><div class="text-mut">No orders with these codes since the start yet.</div></div>`;
   const tot = { docs: new Set(), cases: new Set(), units: 0, rev: 0 }; L.forEach(o => { o.docs.forEach(x => tot.docs.add(x)); o.cases.forEach(x => tot.cases.add(x)); tot.units += o.units; tot.rev += o.rev; });
-  return `<div class="card mkc-codes"><div class="mres-ch-h">Codes used <span class="text-mut">— which code, how often, by how many doctors (since the start)</span></div>
-    <div class="rmk-wrap"><table class="rmk-tbl"><thead><tr><th>Code</th><th>Product</th><th class="num">Doctors</th><th class="num">Cases</th><th class="num">Units</th><th class="num">Revenue</th><th>Last used</th></tr></thead><tbody>
-    ${L.map(o => `<tr><td><span class="mkc-code"><b>${esc(o.code)}</b></span></td><td>${esc(o.name || '')}</td><td class="num">${fmtN(o.docs.size)}</td><td class="num">${fmtN(o.cases.size)}</td><td class="num">${fmtN(o.units)}</td><td class="num">${fmtUSD(o.rev)}</td><td>${o.last ? esc(fmtDateShort(new Date(o.last))) : '—'}</td></tr>`).join('')}
-    ${L.length > 1 ? `<tr class="mkc-codes-tot"><td><b>All</b></td><td></td><td class="num"><b>${fmtN(tot.docs.size)}</b></td><td class="num"><b>${fmtN(tot.cases.size)}</b></td><td class="num"><b>${fmtN(tot.units)}</b></td><td class="num"><b>${fmtUSD(tot.rev)}</b></td><td></td></tr>` : ''}</tbody></table></div>
-    <div class="text-mut mkc-codes-n">Each doctor’s codes are in the “Codes used” column below (and the CSV).</div></div>`;
+  const open = MKTC.codeOpen || (MKTC.codeOpen = new Set()), fk = c.id + '|', cur = String(MKTC.codeF || '').startsWith(fk) ? MKTC.codeF.slice(fk.length) : '', dir = docDir();
+  return `<div class="card mkc-codes"><div class="mres-ch-h">Codes used <span class="text-mut">— which code, how often, by which doctors (since the start). Open a code to see who used it.</span></div>
+    <div class="rmk-wrap"><table class="rmk-tbl"><thead><tr><th>Code</th><th>Product</th><th class="num">Doctors</th><th class="num">Cases</th><th class="num">Units</th><th class="num">Revenue</th><th>Last used</th><th></th></tr></thead><tbody>
+    ${L.map(o => { const k = c.id + '|' + o.code, on = open.has(k);
+      return `<tr class="mkc-code-row${on ? ' on' : ''}"><td><span class="mkc-code"><b>${esc(o.code)}</b></span></td><td>${esc(o.name || '')}</td>
+        <td class="num"><button type="button" class="btn-text mkc-code-tog" data-code-tog="${esc(o.code)}" aria-expanded="${on}">${on ? '▾' : '▸'} ${fmtN(o.docs.size)} doctor${o.docs.size === 1 ? '' : 's'}</button></td>
+        <td class="num">${fmtN(o.cases.size)}</td><td class="num">${fmtN(o.units)}</td><td class="num">${fmtUSD(o.rev)}</td><td>${o.last ? esc(fmtDateShort(new Date(o.last))) : '—'}</td>
+        <td><button type="button" class="btn-text mkc-code-f${cur === o.code ? ' on' : ''}" data-code-f="${esc(o.code)}">${cur === o.code ? '✕ Show everyone' : 'Show only these below'}</button></td></tr>
+      ${on ? `<tr class="mkc-code-docs"><td colspan="8"><table class="rmk-tbl mkc-code-who"><tbody>${o.who.slice().sort((a, b) => b.cases - a.cases || b.rev - a.rev).map(w => { const d = dir.get(w.id) || {};
+          return `<tr><td><a href="#" class="mkc-dr" data-dr="${esc(w.id)}">${goldMark(w.id)}${esc(d.name || w.id)}</a> <span class="text-mut">· ${esc(d.practice || '')}</span></td><td class="num">${fmtN(w.cases)} case${w.cases === 1 ? '' : 's'}</td><td class="num">${fmtN(w.units)} unit${w.units === 1 ? '' : 's'}</td><td class="num">${fmtUSD(w.rev)}</td><td>last ${w.last ? esc(fmtDateShort(new Date(w.last))) : '—'}</td></tr>`; }).join('')}</tbody></table></td></tr>` : ''}`; }).join('')}
+    ${L.length > 1 ? `<tr class="mkc-codes-tot"><td><b>All</b></td><td></td><td class="num"><b>${fmtN(tot.docs.size)}</b></td><td class="num"><b>${fmtN(tot.cases.size)}</b></td><td class="num"><b>${fmtN(tot.units)}</b></td><td class="num"><b>${fmtUSD(tot.rev)}</b></td><td></td><td></td></tr>` : ''}</tbody></table></div>
+    <div class="text-mut mkc-codes-n">Each doctor’s codes are also in the “Codes used” column below (and the CSV).</div></div>`;
 }
 const mkcCodesTxt = L => (L || []).map(x => `${x.code} ×${fmtN(x.cases)}`).join(' · ');
 function mkcStats(c) {
@@ -8777,8 +8790,8 @@ function mkcStats(c) {
   });
   const all = [...ids], P = all.map(id => per.get(id));
   const codes = new Map(); all.forEach(id => { const p = per.get(id); if (!p || !p.codes) return; p.codes.forEach((g, k) => {   // DL163: every code, who used it
-    const o = codes.get(k) || codes.set(k, { name: g.name, docs: new Set(), cases: new Set(), units: 0, rev: 0, last: 0 }).get(k);
-    o.docs.add(id); g.cases.forEach(x => o.cases.add(x)); o.units += g.units; o.rev += g.rev; if (g.last > o.last) o.last = g.last; }); });
+    const o = codes.get(k) || codes.set(k, { name: g.name, docs: new Set(), who: [] /* DL164: who, with their numbers */, cases: new Set(), units: 0, rev: 0, last: 0 }).get(k);
+    o.docs.add(id); o.who.push({ id, cases: g.cases.size, units: g.units, rev: g.rev, last: g.last }); g.cases.forEach(x => o.cases.add(x)); o.units += g.units; o.rev += g.rev; if (g.last > o.last) o.last = g.last; }); });
   const T = { W, accounts, ids: all, n: mem.length, outside, groups: G, codes, docs: all.length,
     prospects: accounts.filter(a => a.r.st === 'prospect').length, unclear: accounts.filter(a => a.r.st === 'unclear').length,
     rev: P.reduce((t, p) => t + p.rev, 0), revP: P.reduce((t, p) => t + p.revP, 0),
@@ -8824,7 +8837,8 @@ const mkcPass = (a, f) => f === 'all' || (f === 'active' ? a.active : f === 'new
 function mkcDetail(el, c, head) {
   const T = mkcStats(c), W = T.W, up = W.status === 'upcoming';
   const qq = MKTC.q.trim().toLowerCase();
-  const acc = T.accounts.filter(a => mkcPass(a, MKTC.f) && (!qq || [a.r.name, a.r.practice, a.m.practice_name, a.m.doctor_name, a.m.dr_name, a.m.city, a.m.email].join(' ').toLowerCase().includes(qq)))
+  const codeF = String(MKTC.codeF || '').startsWith(c.id + '|') ? MKTC.codeF.slice(String(c.id).length + 1) : '';   // DL164
+  const acc = T.accounts.filter(a => mkcPass(a, MKTC.f) && (!codeF || (a.codes || []).some(x => x.code === codeF)) && (!qq || [a.r.name, a.r.practice, a.m.practice_name, a.m.doctor_name, a.m.dr_name, a.m.city, a.m.email].join(' ').toLowerCase().includes(qq)))
     .sort((x, y) => (y.rev - x.rev) || ((y.r.st === 'prospect') - (x.r.st === 'prospect')) || String(x.r.name || x.m.practice_name || x.m.doctor_name || '').localeCompare(String(y.r.name || y.m.practice_name || y.m.doctor_name || '')));
   const cnt = f => T.accounts.filter(a => mkcPass(a, f)).length;
   const kpi = (label, value, sub) => `<div class="kpi"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub || ''}</div></div>`;
@@ -8855,7 +8869,7 @@ function mkcDetail(el, c, head) {
       ${kpi('Reached', T.reached == null ? '…' : `${fmtN(T.reached)} <small>of ${fmtN(T.docs)}</small>`, outSub)}`}
     </div>
     ${up ? '' : `<div class="mkc-per text-mut">Revenue and cases: ${W.n < 1 ? '' : 'invoiced '}${esc(per)}. ${mkcSkuOf(c) ? `Only ${esc(mkcSkuOf(c))} orders are counted; New, Returning and Active look at everything they’ve sent.` : 'Doctors sending, new and returning also count cases entered in Pilot and not invoiced yet.'}</div>`}
-    ${mkcSkuOf(c) && !up ? mkcCodesCardHTML(T) : ''}
+    ${mkcSkuOf(c) && !up ? mkcCodesCardHTML(T, c) : ''}
     <div class="card mkc-add">
       <div class="mkc-add-row"><label for="mkcAddQ" class="mkc-add-l">Add accounts</label>
         <input id="mkcAddQ" class="search-input" placeholder="Search a doctor or practice to tag…" value="${esc(MKTC.addQ)}" autocomplete="off">
@@ -8864,6 +8878,7 @@ function mkcDetail(el, c, head) {
     </div>
     <div class="card">
       <div class="mkc-bar"><div class="pill-group">${MKC_FILTERS.filter(([k]) => k === 'all' || cnt(k)).map(([k, l]) => `<button class="pill${MKTC.f === k ? ' active' : ''}" data-mkf="${k}">${l} <small>${fmtN(cnt(k))}</small></button>`).join('')}</div>
+        ${codeF ? `<button type="button" class="mkc-code-chip" data-code-f="${esc(codeF)}" title="Show everyone again">Code <b>${esc(codeF)}</b> only ✕</button>` : ''}
         <input id="mkcQ" class="search-input" placeholder="Search these accounts…" value="${esc(MKTC.q)}" style="max-width:240px;margin-left:auto"></div>
       ${acc.length ? `<div class="rmk-wrap"><table class="rmk-tbl mkc-tbl"><thead><tr><th>Account</th><th>Matched to</th><th class="num">Revenue before → since</th><th class="num">Cases</th>${mkcSkuOf(c) ? '<th>Codes used</th>' : ''}<th>Since the start</th><th>Last case</th><th class="num">Outreach</th><th>Added</th><th></th></tr></thead><tbody>
         ${acc.slice(0, 400).map(a => `<tr><td><b>${esc(accName(a))}</b>${accSub(a) ? `<div class="rmk-sub">${esc(accSub(a))}</div>` : ''}</td>
@@ -8898,6 +8913,9 @@ function mkcDetail(el, c, head) {
   const q = $('#mkcQ'); q.oninput = () => { MKTC.q = q.value; const pos = q.selectionStart; renderMarketing(); const n = document.getElementById('mkcQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
   const aq = $('#mkcAddQ'); aq.oninput = () => { MKTC.addQ = aq.value; mkcHits(c); }; if (MKTC.addQ) mkcHits(c);
   $('#mkcUp').onclick = () => mkcUpload(c);
+  el.querySelectorAll('[data-code-tog]').forEach(b => b.onclick = () => { const k = c.id + '|' + b.dataset.codeTog, S = MKTC.codeOpen || (MKTC.codeOpen = new Set()); if (S.has(k)) S.delete(k); else S.add(k); renderMarketing(); });   // DL164
+  el.querySelectorAll('[data-code-f]').forEach(b => b.onclick = () => { const k = c.id + '|' + b.dataset.codeF; MKTC.codeF = MKTC.codeF === k ? '' : k; renderMarketing();
+    if (MKTC.codeF) { const t = el.querySelector('.mkc-tbl'); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); } });
   mkcKindWire(el, c, T);   // DL153
   el.querySelectorAll('[data-mkc-rm]').forEach(b => b.onclick = () => { MKTC.conf = 'm' + b.dataset.mkcRm; renderMarketing(); });
   el.querySelectorAll('[data-mkc-rmok]').forEach(b => b.onclick = async () => { const id = +b.dataset.mkcRmok; const { error } = await pgClient().from('mkt_campaign_members').delete().eq('id', id);
