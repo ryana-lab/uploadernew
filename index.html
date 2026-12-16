@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL152</title>
+<title>Lab Sales Dashboard v2026.12.16-DL153</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2022,6 +2022,7 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 @media (max-width: 900px) { html:not(.m) .sidebar .tabs .nav-sec, html:not(.m) .sidebar .nav-items, html:not(.m) .sidebar .nav-items-in { display: contents; }
   html:not(.m) .sidebar .tabs .nav-group { display: none; } html:not(.m) .sidebar .nav-items .tab-btn { margin-left: 0; } }
 html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabsBar .tab-btn[data-tab="inbox"], html.sec-viewonly #tabsBar .tab-btn[data-tab="marketing"] { display: none; }
+html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /* DL153 */
 
 /* ── DL129: reasons a doctor sent less (issue tags) ─────────────────────────── */
 .iss-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; line-height: 1.6;
@@ -2269,6 +2270,75 @@ html.m .crm-cols { grid-template-columns: 1fr; gap: 10px; } html.m .crm-side { o
   background: rgba(15,139,149,.12); border: 1px solid rgba(15,139,149,.4); color: #0b5f66;
   background: color-mix(in srgb, var(--mkc) 13%, #fff); border-color: color-mix(in srgb, var(--mkc) 45%, #fff); color: color-mix(in srgb, var(--mkc) 80%, #000); }
 .mkc-chip.big { font-size: 16px; padding: 4px 14px; }
+/* DL153: Marketing — campaigns by kind, audiences, material */
+.mkc-chip.sm { font-size: 11.5px; padding: 1px 8px; cursor: pointer; border: none; }
+.mkc-kinds { margin: 0 0 18px; display: inline-flex; flex-wrap: wrap; }
+.mkc-sec { margin-bottom: 26px; }
+.mkc-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.mkc-sec-h h3 { margin: 0; font-size: 16px; } .mkc-sec-h h3 small { color: var(--mut); font-weight: 600; font-size: 12px; margin-left: 4px; }
+.mkc-sec-none { font-size: 13px; padding: 14px 16px; border: 1px dashed var(--border); border-radius: 12px; }
+.mkc-card.mkc-k-mailer { border-left: 3px solid #a16207; } .mkc-card.mkc-k-email { border-left: 3px solid #1d4ed8; } .mkc-card.mkc-k-rep { border-left: 3px solid #0f8b95; }
+.mkc-card-m { display: flex; flex-wrap: wrap; gap: 4px; }
+.mkc-mat { font: inherit; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 6px; background: rgba(18,72,84,.07); color: var(--dim); border: 1px solid transparent; }
+button.mkc-mat { cursor: pointer; } button.mkc-mat:hover { border-color: var(--accent); color: var(--accent-ink); }
+.mkc-kp { margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+.mkc-kp-h { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 14px; } .mkc-kp-h .text-mut { font-size: 12px; margin-left: 6px; }
+.mkc-kts { display: flex; flex-wrap: wrap; gap: 10px; }
+.mkc-kt { display: flex; flex-direction: column; min-width: 120px; padding: 10px 14px; border-radius: 12px; background: rgba(18,72,84,.045); }
+.mkc-kt span { font-size: 11.5px; color: var(--mut); font-weight: 600; } .mkc-kt b { font-size: 20px; font-variant-numeric: tabular-nums; } .mkc-kt small { font-size: 11.5px; color: var(--mut); }
+.mkc-kp-mat { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; font-size: 12.5px; }
+.mkc-kp-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.mkc-kpick { display: flex; flex-wrap: wrap; gap: 6px; }
+.mkc-kb { font: inherit; font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--card, #fff); color: var(--dim); cursor: pointer; }
+.mkc-kb.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); } .mkc-kb:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mkc-dates.mkc-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.mkc-odoonote { font-size: 12px; margin: -4px 0 8px; }
+.mkc-matpick { margin: 4px 0 12px; } .mkc-matpick summary { cursor: pointer; font-weight: 600; font-size: 13px; }
+.mkc-mrow { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 4px 0; } .mkc-mrow > span { min-width: 96px; font-size: 12.5px; font-weight: 600; color: var(--dim); }
+.mkc-sendbox { width: min(700px, 100%); max-height: calc(100vh - 40px); overflow: auto; }
+.mks-who { font-size: 13.5px; margin: 6px 0 8px; } .mks-list { margin-bottom: 10px; font-size: 12.5px; } .mks-list ul { margin: 6px 0 0; padding-left: 18px; max-height: 180px; overflow: auto; }
+.mks-chk { display: flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--dim); margin: 2px 0 8px; } .mks-att { font-size: 12.5px; margin-bottom: 6px; }
+.mks-prog { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; } .mks-prog[hidden] { display: none; }
+.mks-bar { height: 8px; border-radius: 999px; background: rgba(18,72,84,.1); overflow: hidden; } .mks-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
+.mkc-odoo { width: min(920px, 100%); max-height: calc(100vh - 40px); overflow: auto; } .mko-help { font-size: 12.5px; margin: 10px 0 6px; }
+.mko-tbl select { max-width: 240px; }
+.aud-saved, .aud-b, .aud-res { margin-bottom: 14px; }
+.aud-h { font-weight: 700; font-size: 13px; margin-bottom: 8px; }
+.aud-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.aud-chip { font: inherit; font-size: 12.5px; padding: 4px 11px; border-radius: 999px; border: 1px solid rgba(18,72,84,.2); background: var(--card, #fff); color: var(--dim); cursor: pointer; }
+.aud-chip small { color: var(--mut); } .aud-chip:hover { border-color: var(--accent); }
+.aud-chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.aud-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.aud-row { display: grid; grid-template-columns: 170px 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); align-items: start; } .aud-row:first-child { border-top: none; }
+.aud-l { font-weight: 700; font-size: 13px; padding-top: 4px; display: flex; flex-direction: column; gap: 6px; } .aud-m { display: flex; gap: 4px; } .aud-m .aud-chip { font-size: 11px; padding: 2px 8px; }
+.aud-tg { display: flex; flex-direction: column; gap: 6px; } .aud-tgg { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .aud-tgg > .text-mut { font-size: 11.5px; min-width: 120px; }
+.aud-any { font-size: 12px; }
+.aud-sv { display: inline-flex; align-items: center; border: 1px solid rgba(18,72,84,.2); border-radius: 999px; background: var(--card, #fff); overflow: hidden; }
+.aud-sv.on { border-color: var(--accent); background: var(--accent-soft); }
+.aud-sv button { font: inherit; font-size: 12.5px; border: none; background: transparent; padding: 4px 6px 4px 12px; cursor: pointer; color: var(--ink); } .aud-sv button small { color: var(--mut); }
+.aud-sv .aud-x { padding: 4px 10px 4px 4px; color: var(--mut); } .aud-sv .aud-x.del { color: #a3362b; font-weight: 600; }
+.aud-res-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+.aud-n { font-size: 22px; } .aud-sum { font-size: 12px; margin-top: 2px; }
+.aud-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .aud-acts .iss-psearch { width: 180px; }
+.aud-why { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 6px; background: rgba(18,72,84,.07); margin: 1px 0; white-space: nowrap; }
+.aud-more { margin-top: 8px; }
+.mat-sum { font-size: 12.5px; margin: -4px 0 12px; }
+.mat-groups { display: flex; flex-direction: column; gap: 14px; }
+.mat-g h3 { margin: 0 0 10px; font-size: 16px; } .mat-g.mat-flash { box-shadow: 0 0 0 3px var(--accent); transition: box-shadow .3s; }
+.mat-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.mat-tile { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 14px; border: 1px solid var(--border); background: rgba(255,255,255,.6); }
+.mat-tile.live { border-color: rgba(21,128,61,.55); }
+.mat-th { aspect-ratio: 4 / 5; width: 100%; border-radius: 10px; border: none; padding: 0; overflow: hidden; background: rgba(18,72,84,.06); display: flex; align-items: center; justify-content: center; cursor: zoom-in; }
+.mat-th:disabled { cursor: default; } .mat-th:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mat-th img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.mat-ph { font-size: 12.5px; color: var(--mut); font-weight: 600; } .mat-tile.none .mat-th { background: repeating-linear-gradient(135deg, rgba(18,72,84,.04) 0 8px, transparent 8px 16px); }
+.mat-meta { display: flex; justify-content: space-between; gap: 6px; align-items: center; font-size: 13px; }
+.mat-live { font-size: 11px; font-weight: 700; color: #15803d; background: rgba(21,128,61,.1); padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
+.mat-used { display: flex; flex-wrap: wrap; gap: 4px; font-size: 12px; min-height: 20px; } .mat-dl { align-self: flex-start; font-size: 12px; }
+.mat-ov { z-index: 98; } .mat-view { background: #fff; border-radius: 16px; padding: 12px; max-width: min(900px, 96vw); max-height: 94vh; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow-pop); }
+.mat-view-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; } .mat-view-h span { display: flex; gap: 6px; align-items: center; }
+.mat-view img { max-width: 100%; max-height: calc(94vh - 70px); object-fit: contain; }
+@media (max-width: 640px) { .aud-row { grid-template-columns: 1fr; } .mkc-dates.mkc-3 { grid-template-columns: 1fr; } .mat-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mkc-chip button { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 0 2px; }
 .mkc-chip-x { font-size: 11px !important; opacity: .7; margin-left: 2px; } .mkc-chip-x.ok { opacity: 1; color: var(--red) !important; font-weight: 700; }
 .mkc-chip small { font-weight: 500; opacity: .75; padding-left: 4px; }
@@ -2565,13 +2635,20 @@ html.m #d10Pick { padding-bottom: 84px; }
     </div>
     <nav class="tabs" id="tabsBar">
       <div class="nav-sec" data-sec="sales">
-        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-sales"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Sales</span><span class="nav-gn">5</span></button>
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-sales"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Sales</span><span class="nav-gn">4</span></button>
         <div class="nav-items" id="nav-sales" role="group" aria-label="Sales"><div class="nav-items-in">
           <button class="tab-btn active" data-tab="overview">Sales Overview</button>
           <button class="tab-btn" data-tab="sales">Sales Hub</button>
           <button class="tab-btn" data-tab="daily10">Daily 10</button>
           <button class="tab-btn" data-tab="inbox">Inbox</button>
-          <button class="tab-btn" data-tab="marketing">Marketing</button>
+        </div></div>
+      </div>
+      <div class="nav-sec" data-sec="marketing">
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-marketing"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Marketing</span><span class="nav-gn">3</span></button>
+        <div class="nav-items" id="nav-marketing" role="group" aria-label="Marketing"><div class="nav-items-in">
+          <button class="tab-btn" data-tab="marketing">Campaigns</button>
+          <button class="tab-btn" data-tab="mktaud">Audiences</button>
+          <button class="tab-btn" data-tab="mktmat">Material</button>
         </div></div>
       </div>
       <div class="nav-sec" data-sec="doctors">
@@ -2703,6 +2780,8 @@ html.m #d10Pick { padding-bottom: 84px; }
     <div class="tab-panel" id="panel-daily10"></div>
     <div class="tab-panel" id="panel-inbox"></div>
     <div class="tab-panel" id="panel-marketing"></div>
+    <div class="tab-panel" id="panel-mktaud"></div>
+    <div class="tab-panel" id="panel-mktmat"></div>
     <div class="tab-panel" id="panel-issues"></div>
   </div>
 </div>
@@ -3331,7 +3410,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL152 · 2026-12-16';
+const BUILD_ID = 'DL153 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -6062,7 +6141,7 @@ function switchTab(tab) {
 /* Detail tabs depend on the current selection, so they must re-render on every
    visit — never serve them from the rendered-cache. */
 const ALWAYS_RENDER = { docdetail: 1, proddetail: 1, bridge: 1, reports: 1, prospects: 1, queue: 1,
-                        empgrid: 1, empdetail: 1, svgrid: 1, svdetail: 1, repprog: 1, coach: 1, crosssell: 1, funnel: 1, daily: 1, holds: 1, daily10: 1, issues: 1, inbox: 1, marketing: 1 };
+                        empgrid: 1, empdetail: 1, svgrid: 1, svdetail: 1, repprog: 1, coach: 1, crosssell: 1, funnel: 1, daily: 1, holds: 1, daily10: 1, issues: 1, inbox: 1, marketing: 1, mktaud: 1, mktmat: 1 };
 
 function renderTab(tab, force) {
   if (!force && !ALWAYS_RENDER[tab] && APP.rendered[tab]) return;
@@ -6098,6 +6177,8 @@ function renderTab(tab, force) {
     case 'daily10':   renderDaily10(); break;    // DL129
     case 'inbox':     renderInbox(); break;      // DL131
     case 'marketing': renderMarketing(); break;  // DL139
+    case 'mktaud': renderMktAud(); break;        // DL153
+    case 'mktmat': renderMktMat(); break;        // DL153
     case 'issues':    renderIssues(); break;     // DL129
   }
   if (!UI.switching) {   // DL99: first appearance gets the entrance; later re-draws a soft fade
@@ -7027,7 +7108,8 @@ function dltCandidates(P) {
   const dir = docDir(), Q = quietInfo(), { S, lab } = dltStats90(), W = dltWin(), md = liveMaxDate();
   const ST = new Map(computeDoctorStatus().map(d => [d.drId, d]));
   let pool;
-  if (P.list === 'all') pool = new Set([...dir.values()].filter(d => d.rev12 >= 2000 && !isDead(d.id)).map(d => d.id));
+  if (P.pool) pool = new Set(P.pool);   // DL153: Audiences pass their own doctors
+  else if (P.list === 'all') pool = new Set([...dir.values()].filter(d => d.rev12 >= 2000 && !isDead(d.id)).map(d => d.id));
   else { pool = new Set(P.list === 'silver' ? silverIds() : goldenIds()); if (P.list === 'both') silverIds().forEach(id => pool.add(id)); }
   const pc = v => Math.round(v * 100) + '%', fd = t => fmtDateShort(t);
   const touched = new Map(); (DLT.hist || []).forEach(r => { if (DLT_REACHED.has(r.status) && r.done_at) { const t = r.done_at.slice(0, 10); if (!touched.has(r.dr_id) || t > touched.get(r.dr_id)) touched.set(r.dr_id, t); } });
@@ -8368,7 +8450,7 @@ async function mailLogSalesly(D, subject) {
      doctors who sent a case, NEW doctors (their first case ever) and RETURNING ones (back after 43+ business days —
      the Winback rule); and the OUTREACH done — visits, calls, emails and texts in Salesly, and emails sent from here.
    Admins only. Tables: public.mkt_campaigns, public.mkt_campaign_members (sql/dl139_marketing_campaigns.sql). */
-const MKTC = { loaded: false, loading: null, missing: false, err: '', camps: [], members: [], sel: null, archived: false, f: 'all', q: '', ver: 0, conf: '', addQ: '' };
+const MKTC = { loaded: false, loading: null, missing: false, err: '', camps: [], members: [], sel: null, archived: false, f: 'all', q: '', ver: 0, conf: '', addQ: '', kind: 'all' };
 const MKTC_COLORS = ['#0f8b95', '#6a46c9', '#c2410c', '#15803d', '#be185d', '#1d4ed8', '#a16207', '#475569'];
 const mkcMissingErr = e => /PGRST205|PGRST202|42P01|mkt_campaign|Could not find the table/i.test(String((e && (e.code || '')) + ' ' + ((e && e.message) || e || '')));
 async function mkcLoad(force) {
@@ -8455,9 +8537,10 @@ function mkcWindow(c) {
 function mkcStatusTxt(c, W) {
   W = W || mkcWindow(c);
   if (c.archived) return 'Archived';
-  if (W.status === 'upcoming') return 'Starts ' + fmtDateShort(W.from);
+  const K = mkcKindOf(mkcKind(c));   // DL153: Drops / Dropped, Sends / Sent, Starts / Running since
+  if (W.status === 'upcoming') return K[6] + ' ' + fmtDateShort(W.from);
   const days = Math.round((W.to - W.from) / 864e5) + 1;
-  return W.status === 'ended' ? `Ran ${fmtDateShort(W.from)} – ${fmtDateShort(W.end)} (${fmtN(days)} days)` : `Running since ${fmtDateShort(W.from)} · day ${fmtN(days)}${W.end ? ' · ends ' + fmtDateShort(W.end) : ''}`;
+  return W.status === 'ended' ? `Ran ${fmtDateShort(W.from)} – ${fmtDateShort(W.end)} (${fmtN(days)} days)` : `${K[5]} ${fmtDateShort(W.from)} · day ${fmtN(days)}${W.end ? ' · ends ' + fmtDateShort(W.end) : ''}`;
 }
 const mkcChipStyle = c => { const col = /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : MKTC_COLORS[0]; return `--mkc:${col}`; };
 
@@ -8551,7 +8634,7 @@ const mkcBadge = a => a.r.st === 'prospect' ? '<span class="mkc-st pro">Prospect
 // ── the tab ──
 function renderMarketing() {
   const el = document.getElementById('panel-marketing'); if (!el) return;
-  const head = (sub, acts) => `<div class="section-header"><div><div class="section-title">Marketing</div><div class="section-sub">${sub}</div></div><div class="section-actions">${acts || ''}</div></div>`;
+  const head = (sub, acts) => `<div class="section-header"><div><div class="section-title">Campaigns</div><div class="section-sub">${sub}</div></div><div class="section-actions">${acts || ''}</div></div>`;
   if (secViewOnly()) { el.innerHTML = head('Campaigns') + '<div class="empty-state">Marketing is for admins.</div>'; return; }
   if (!MKTC.loaded) {
     el.innerHTML = head('Campaigns and the accounts they track') + `<div class="empty-state">${MKTC.err ? esc(MKTC.err) : 'Loading campaigns…'}</div>`;
@@ -8563,25 +8646,6 @@ function renderMarketing() {
   if (!MAIL.loaded && !MAIL.loading && !MAIL.err) mailLoad().then(mkcRerender);           // outreach: the Inbox
   const c = MKTC.sel != null ? MKTC.camps.find(x => x.id === MKTC.sel) : null;
   if (c) mkcDetail(el, c, head); else { MKTC.sel = null; mkcList(el, head); }
-}
-function mkcList(el, head) {
-  const list = MKTC.camps.filter(c => MKTC.archived || !c.archived).map(c => ({ c, T: mkcStats(c) }));
-  const nArch = MKTC.camps.filter(c => c.archived).length;
-  el.innerHTML = head('Campaigns: give each one a name and a start date, then add its accounts — tag doctors and practices here or on Doctor Detail, or upload a list. Each is tracked from its start: revenue and cases vs the same number of days before, doctors sending, new and returning, and the outreach done.',
-      `${nArch ? `<label class="mkc-arch"><input type="checkbox" id="mkcArch"${MKTC.archived ? ' checked' : ''}> Show archived (${fmtN(nArch)})</label>` : ''}<button class="btn-primary" id="mkcNew">＋ New campaign</button>`)
-    + (list.length ? `<div class="mkc-list">${list.map(({ c, T }) => `<button type="button" class="card mkc-card${c.archived ? ' arch' : ''}" data-mkc="${c.id}">
-        <div class="mkc-card-h"><span class="mkc-chip" style="${mkcChipStyle(c)}">${esc(c.name)}</span><small>${esc(mkcStatusTxt(c, T.W))}</small></div>
-        <div class="mkc-card-k">
-          <div><b>${fmtN(T.n)}</b><span>account${T.n === 1 ? '' : 's'}${T.prospects ? ` · ${fmtN(T.prospects)} prospect${T.prospects === 1 ? '' : 's'}` : ''}</span></div>
-          ${T.W.status === 'upcoming' ? '<div><b>—</b><span>tracking starts then</span></div>' : `<div><b>${fmtUSD(T.rev)}</b><span>since the start ${mkcDelta(T.rev, T.revP)}</span></div>
-          <div><b>${fmtN(T.active)}</b><span>of ${fmtN(T.docs)} doctors sent a case</span></div>
-          <div><b>${fmtN(T.isNew)} · ${fmtN(T.back)}</b><span>new · returning</span></div>
-          <div><b>${T.reached == null ? '…' : fmtN(T.reached)}</b><span>reached by outreach</span></div>`}
-        </div>${c.notes ? `<div class="mkc-card-n">${esc(c.notes)}</div>` : ''}</button>`).join('')}</div>`
-      : `<div class="empty-state">${MKTC.camps.length ? 'Every campaign is archived.' : 'No campaigns yet — click ＋ New campaign to start one.'}</div>`);
-  el.querySelector('#mkcNew').onclick = () => mkcEdit(null);
-  const ar = el.querySelector('#mkcArch'); if (ar) ar.onchange = () => { MKTC.archived = ar.checked; renderMarketing(); };
-  el.querySelectorAll('[data-mkc]').forEach(b => b.onclick = () => { MKTC.sel = +b.dataset.mkc; MKTC.f = 'all'; MKTC.q = ''; MKTC.conf = ''; renderMarketing(); window.scrollTo({ top: 0 }); });
 }
 const MKC_FILTERS = [['all', 'All'], ['active', 'Sent a case'], ['new', 'New'], ['back', 'Returning'], ['none', 'No case yet'], ['pro', 'Prospects'], ['unc', 'To choose']];
 const mkcPass = (a, f) => f === 'all' || (f === 'active' ? a.active : f === 'new' ? a.isNew : f === 'back' ? a.back : f === 'none' ? (a.r.st === 'doctor' || a.r.st === 'practice') && !a.active : f === 'pro' ? a.r.st === 'prospect' : a.r.st === 'unclear');
@@ -8608,6 +8672,7 @@ function mkcDetail(el, c, head) {
        <button class="btn-text" id="mkcCSV">⬇ Export CSV</button>${MKTC.conf === 'camp' ? `<button class="btn-text mkc-del" id="mkcDelOk">Delete it and its ${fmtN(T.n)} account${T.n === 1 ? '' : 's'}?</button>` : '<button class="btn-text" id="mkcDel">Delete</button>'}`) + `
     <div class="mkc-title"><span class="mkc-chip big" style="${mkcChipStyle(c)}">${esc(c.name)}</span><span class="mkc-when">${esc(mkcStatusTxt(c, W))}</span>${c.created_by_name ? `<span class="text-mut">· started by ${esc(c.created_by_name)}</span>` : ''}</div>
     ${c.notes ? `<div class="mkc-notes">${esc(c.notes)}</div>` : ''}
+    ${mkcKindPanelHTML(c, T)}
     <div class="rmk-kpis mkc-kpis">
       ${kpi('Accounts', fmtN(T.n), `${fmtN(T.docs)} doctor${T.docs === 1 ? '' : 's'} tracked${T.prospects ? ` · ${fmtN(T.prospects)} prospect${T.prospects === 1 ? '' : 's'}` : ''}${T.unclear ? ` · ${fmtN(T.unclear)} to choose` : ''}`)}
       ${up ? kpi('Tracking', 'Starts ' + esc(fmtDateShort(W.from)), 'revenue, cases and outreach are counted from the start date') : `
@@ -8621,7 +8686,7 @@ function mkcDetail(el, c, head) {
     <div class="card mkc-add">
       <div class="mkc-add-row"><label for="mkcAddQ" class="mkc-add-l">Add accounts</label>
         <input id="mkcAddQ" class="search-input" placeholder="Search a doctor or practice to tag…" value="${esc(MKTC.addQ)}" autocomplete="off">
-        <button class="btn-text" id="mkcUp">⬆ Upload a list (CSV or Excel)</button></div>
+        <button class="btn-text" id="mkcAud" title="A dental group, or an audience from the Audiences page">👥 Add an audience</button><button class="btn-text" id="mkcUp">⬆ Upload a list (CSV or Excel)</button></div>
       <div class="mkc-hits" id="mkcHits"></div>
     </div>
     <div class="card">
@@ -8658,6 +8723,7 @@ function mkcDetail(el, c, head) {
   const q = $('#mkcQ'); q.oninput = () => { MKTC.q = q.value; const pos = q.selectionStart; renderMarketing(); const n = document.getElementById('mkcQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
   const aq = $('#mkcAddQ'); aq.oninput = () => { MKTC.addQ = aq.value; mkcHits(c); }; if (MKTC.addQ) mkcHits(c);
   $('#mkcUp').onclick = () => mkcUpload(c);
+  mkcKindWire(el, c, T);   // DL153
   el.querySelectorAll('[data-mkc-rm]').forEach(b => b.onclick = () => { MKTC.conf = 'm' + b.dataset.mkcRm; renderMarketing(); });
   el.querySelectorAll('[data-mkc-rmok]').forEach(b => b.onclick = async () => { const id = +b.dataset.mkcRmok; const { error } = await pgClient().from('mkt_campaign_members').delete().eq('id', id);
     if (error) return toast('Couldn’t remove it: ' + error.message, 'err'); MKTC.members = MKTC.members.filter(m => m.id !== id); MKTC.ver++; MKTC.conf = ''; mkcRerender(); });
@@ -8698,7 +8764,7 @@ async function mkcAddDoctor(cid, id) {
 }
 
 // ── a campaign: new, or change it ──
-function mkcEdit(c, onSaved) {   // DL140: onSaved(campaign) — e.g. tag what the new campaign was made for
+function mkcEdit(c, onSaved, kind0) {   // DL140: onSaved(campaign) — e.g. tag what the new campaign was made for; DL153: kind0 for a new one
   document.getElementById('mkcModal')?.remove();
   const ov = document.createElement('div'); ov.id = 'mkcModal'; ov.className = 'iss-ov';
   const prevFocus = document.activeElement;
@@ -8707,12 +8773,25 @@ function mkcEdit(c, onSaved) {   // DL140: onSaved(campaign) — e.g. tag what t
   ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
   document.body.appendChild(ov);
   const used = new Set(MKTC.camps.map(x => x.color)), col0 = c ? (c.color || MKTC_COLORS[0]) : (MKTC_COLORS.find(x => !used.has(x)) || MKTC_COLORS[MKTC.camps.length % MKTC_COLORS.length]);
+  // DL153: what kind it is, its numbers and the material it uses
+  let kind = c ? mkcKind(c) : (MKC_KINDS.some(k => k[0] === kind0) ? kind0 : 'rep');
+  const S0 = mkcSt(c), matSel = new Set((c && c.material) || []);
+  if (!MKT.list) mktLoad().then(() => { const d = ov.querySelector('#mkcMatBox'); if (d) d.innerHTML = matPickHTML(); }).catch(() => {});
+  const numIn = (id, label, v, pct) => `<div class="mail-f"><label for="${id}">${label}</label><input type="number" min="0"${pct ? ' max="100" step="0.01"' : ' step="1"'} id="${id}" class="iss-psearch" value="${mkcNum(v) == null ? '' : esc(String(v))}"></div>`;
+  const kindFields = k => k === 'mailer' ? `<div class="mkc-dates">${numIn('mkcPieces', 'Pieces mailed', S0.pieces)}</div>`
+    : k === 'email' ? `<div class="mkc-dates mkc-3">${numIn('mkcSent', 'Sent', S0.sent)}${numIn('mkcOpen', 'Opened %', S0.opened_pct, 1)}${numIn('mkcClick', 'Clicked %', S0.clicked_pct, 1)}</div>${S0.source === 'odoo' ? '<div class="text-mut mkc-odoonote">From the Odoo export — importing again updates these.</div>' : ''}` : '';
+  const matPickHTML = () => { const order = MAIL_PL.map(x => x[0]).concat([...new Set((MKT.list || []).map(x => x.g))].filter(g => !MAIL_PL.some(x => x[0] === g)));
+    return order.map(g => { const ks = MAT_KINDS.filter(([k]) => k === 'pl' ? MKT_PL_FILES[g] : (!MKT.list || MKT.list.some(x => x.g === g && x.k === k) || matSel.has(g + '/' + k))); if (!ks.length) return '';
+      return `<div class="mkc-mrow"><span>${esc(mktGroupLabel(g))}</span>${ks.map(([k, l]) => { const id = g + '/' + k, on = matSel.has(id); return `<button type="button" class="aud-chip${on ? ' on' : ''}" data-mat-pick="${esc(id)}" aria-pressed="${on}">${esc(l)}</button>`; }).join('')}</div>`; }).join(''); };
   ov.innerHTML = `<div class="iss-box mkc-box" role="dialog" aria-modal="true" aria-labelledby="mkcT">
     <div class="iss-head"><div><div class="iss-name" id="mkcT">${c ? 'Change the campaign' : 'New campaign'}</div><div class="iss-sub">Its name is the tag you’ll see on its accounts.</div></div><button type="button" class="iss-x" id="mkcX" aria-label="Close">✕</button></div>
+    <div class="mail-f"><label id="mkcKindL">Kind</label><div class="mkc-kpick" role="radiogroup" aria-labelledby="mkcKindL">${MKC_KINDS.map(k => `<button type="button" class="mkc-kb${k[0] === kind ? ' on' : ''}" data-kind="${k[0]}" role="radio" aria-checked="${k[0] === kind}">${k[1]} ${esc(k[2])}</button>`).join('')}</div></div>
     <div class="mail-f"><label for="mkcName">Name</label><input id="mkcName" class="iss-psearch" maxlength="80" value="${esc(c ? c.name : '')}" placeholder="e.g. Heartland implant push — Q1"></div>
     <div class="mail-f"><label>Color</label><div class="mkc-cols" role="radiogroup" aria-label="Color">${MKTC_COLORS.map(x => `<button type="button" class="mkc-col${x === col0 ? ' on' : ''}" data-col="${x}" style="--mkc:${x}" role="radio" aria-checked="${x === col0}" aria-label="${x}"></button>`).join('')}</div></div>
-    <div class="mkc-dates"><div class="mail-f"><label for="mkcStart">Start date</label><input type="date" id="mkcStart" class="iss-psearch" value="${esc(c ? String(c.start_date).slice(0, 10) : crmToday())}"></div>
+    <div class="mkc-dates"><div class="mail-f"><label for="mkcStart" id="mkcStartL">${esc(mkcKindOf(kind)[4])}</label><input type="date" id="mkcStart" class="iss-psearch" value="${esc(c ? String(c.start_date).slice(0, 10) : crmToday())}"></div>
       <div class="mail-f"><label for="mkcEnd">End date <span class="text-mut">(optional)</span></label><input type="date" id="mkcEnd" class="iss-psearch" value="${esc(c && c.end_date ? String(c.end_date).slice(0, 10) : '')}"></div></div>
+    <div id="mkcKF">${kindFields(kind)}</div>
+    <details class="mkc-matpick"${matSel.size ? ' open' : ''}><summary>Material it uses <span class="text-mut" id="mkcMatN">${matSel.size ? fmtN(matSel.size) + ' picked' : 'none yet'}</span></summary><div id="mkcMatBox">${matPickHTML()}</div></details>
     <div class="mail-f"><label for="mkcNotes">Notes <span class="text-mut">(optional)</span></label><textarea id="mkcNotes" rows="3" maxlength="1000" placeholder="What it is — the offer, the flyer, who it’s for…">${esc(c && c.notes ? c.notes : '')}</textarea></div>
     <div class="iss-foot"><span class="iss-msg" id="mkcMsg"></span><button type="button" class="btn-text" id="mkcCancel">Cancel</button><button type="button" class="btn-primary" id="mkcSave">${c ? 'Save' : 'Create campaign'}</button></div></div>`;
   let col = col0;
@@ -8726,6 +8805,12 @@ function mkcEdit(c, onSaved) {   // DL140: onSaved(campaign) — e.g. tag what t
     if (e && e < s) return say('The end date is before the start date.', 1);
     if (MKTC.camps.some(x => x.name.toLowerCase() === name.toLowerCase() && (!c || x.id !== c.id))) return say('There’s already a campaign called “' + name + '”.', 1);
     const row = { name, color: col, start_date: s, end_date: e || null, notes: notes || null };
+    // DL153
+    const v = id => { const x = ov.querySelector('#' + id); return x && x.value !== '' && isFinite(+x.value) ? +x.value : null; };
+    const st = Object.assign({}, S0, kind === 'mailer' ? { pieces: v('mkcPieces') } : kind === 'email' ? { sent: v('mkcSent'), opened_pct: v('mkcOpen'), clicked_pct: v('mkcClick') } : {});
+    Object.keys(st).forEach(k => { if (st[k] == null) delete st[k]; });
+    if (['opened_pct', 'clicked_pct'].some(k => st[k] != null && (st[k] < 0 || st[k] > 100))) return say('Percentages are 0 to 100.', 1);
+    Object.assign(row, { kind, stats: st, material: [...matSel].slice(0, 40) });
     say('Saving…');
     const db = pgClient(), r = c ? await db.from('mkt_campaigns').update(row).eq('id', c.id).select('*').single() : await db.from('mkt_campaigns').insert(row).select('*').single();
     if (r.error) return say(/duplicate|23505/.test(r.error.message + (r.error.code || '')) ? 'There’s already a campaign with that name.' : 'Couldn’t save it: ' + r.error.message, 1);
@@ -8733,8 +8818,528 @@ function mkcEdit(c, onSaved) {   // DL140: onSaved(campaign) — e.g. tag what t
     MKTC.ver++; close(); toast(c ? 'Campaign saved' : onSaved ? 'Campaign created' : 'Campaign created — now add its accounts');
     if (onSaved && !c) { try { await onSaved(r.data); } catch (e) {} } mkcRerender();
   };
+  // DL153: kind and material
+  ov.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { kind = b.dataset.kind; ov.querySelectorAll('[data-kind]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b); });
+    ov.querySelector('#mkcStartL').textContent = mkcKindOf(kind)[4]; ov.querySelector('#mkcKF').innerHTML = kindFields(kind); });
+  ov.querySelector('#mkcMatBox').addEventListener('click', ev => { const b = ev.target.closest('[data-mat-pick]'); if (!b) return; const id = b.dataset.matPick;
+    if (matSel.has(id)) matSel.delete(id); else matSel.add(id); b.classList.toggle('on', matSel.has(id)); b.setAttribute('aria-pressed', matSel.has(id));
+    ov.querySelector('#mkcMatN').textContent = matSel.size ? fmtN(matSel.size) + ' picked' : 'none yet'; });
   ov.querySelector('#mkcName').focus();
 }
+
+/* ══ DL153 (Dec 16): Marketing gets its own section ═══════════════════════════════════════════════════════════════════
+   "I'd like to move the Marketing portion to its own tab, I would like there to be a marketing campaign section … 3 portions
+   - Mailer Outreach, Mass Email Campaigns, and Rep Outreach - the 2 you currently see are Rep Outreach … tag groups based on
+   dental group, customized groups (tags like new, winback, falloff, inactive, trending down, high remakes etc.) … target …
+   (bulk email & mailer) … track progress & followup … add stats for the bulk email campaigns and have the marketing
+   material … easily visible when clicking by group … so we have a portfolio almost of what is in circulation".
+   Answers: its own section with 3 pages · mass email stays in Odoo, smaller sends from the dashboard "like jason does
+   now" · stats: cases and revenue after, sent, opened, clicked · mailers: drop date and pieces mailed.
+   Campaigns (mkt_campaigns.kind: mailer | email | rep; stats jsonb; material text[]) · Audiences (mkt_audiences: saved
+   rules) · Material (the price lists and flyers, by group). Outreach only — no patient information anywhere here. ══ */
+const MKC_KINDS = [['mailer', '📬', 'Mailer', 'Mailer outreach', 'Drop date', 'Dropped', 'Drops'],
+                   ['email', '✉️', 'Mass email', 'Mass email campaigns', 'Send date', 'Sent', 'Sends'],
+                   ['rep', '🤝', 'Rep outreach', 'Rep outreach', 'Start date', 'Running since', 'Starts']];
+const MKC_EMPTY = { mailer: 'No mailers yet — add one with its drop date and how many pieces went out, then the doctors it went to.',
+  email: 'No mass emails yet — ⬆ Import from Odoo brings in your sends with their numbers, or start one here and send it from the dashboard.',
+  rep: 'No rep outreach yet.' };
+const mkcKind = c => (c && MKC_KINDS.some(k => k[0] === c.kind)) ? c.kind : 'rep';
+const mkcKindOf = k => MKC_KINDS.find(x => x[0] === k) || MKC_KINDS[2];
+const mkcSt = c => (c && c.stats && typeof c.stats === 'object' && !Array.isArray(c.stats)) ? c.stats : {};
+const mkcNum = v => v == null || v === '' || isNaN(+v) ? null : +v;
+const mkcPct = v => mkcNum(v) == null ? '—' : (+v).toFixed(+v < 10 ? 1 : 0).replace(/\.0$/, '') + '%';
+// material: "<group>/pl" (the group's price list) or "<group>/<crown|implant|removable>" (a flyer)
+const MKT_PL_FILES = { heartland: 'HDVDA26.png', corporate: 'CORPVDA26.png', volume: 'VDVDA26.png', mb2: 'MB2VDA26.png', elite: 'EDAVDA26.png', udp: 'UDPVDA26.png',
+  adi: 'ADIVDA26.png', smilebrands: 'SBVDA.png', dca: 'DCAVDA.png', retail: 'RetailVDAPL.png' };
+const MAT_KINDS = [['pl', 'Price list']].concat(MKT_KINDS);
+const matLabel = id => { const [g, k] = String(id).split('/'); return mktGroupLabel(g) + ' · ' + ((MAT_KINDS.find(x => x[0] === k) || [])[1] || k); };
+const matFile = id => { const [g, k] = String(id).split('/'); if (k === 'pl') return MKT_PL_FILES[g] ? { bucket: 'pricelists', path: MKT_PL_FILES[g], ext: 'png' } : null;
+  const f = (MKT.list || []).find(x => x.g === g && x.k === k); return f ? { bucket: 'marketing', path: f.path, ext: f.ext } : null; };
+// the data's dental group for a material group (Heartland doctors for the Heartland flyer…)
+const MKT_DATA_GROUP = { heartland: 'Heartland', mb2: 'MB2', dca: 'DCA', elite: 'Elite' };
+// "in circulation": not archived or ended — and a mass email for 30 days after it's sent, a mailer for 60 (unless it has an end date)
+const mkcOpen = c => { if (c.archived) return false; const W = mkcWindow(c), k = mkcKind(c); if (W.status === 'ended') return false;
+  if (k === 'rep' || c.end_date) return true; return (W.today - W.from) / 864e5 <= (k === 'email' ? 30 : 60); };
+// the one group a subject names ("Heartland Implant Bundle!" → heartland), else null
+const mkcGuessGroup = t => { const n = ' ' + String(t || '').toLowerCase().replace(/[_\-.()!]+/g, ' ').replace(/\s+/g, ' ') + ' ', gs = MKT_GUESS.filter(([, re]) => re.test(n)).map(x => x[0]); return gs.length === 1 ? gs[0] : null; };
+
+// a doctor's latest street address (mailers)
+function drAddr(id) {
+  let m = APP.derived && APP.derived._drAddr;
+  if (!m) { m = new Map(); for (const r of (APP.raw || [])) { if (!r || !r.drId || !r.address) continue; const c = m.get(r.drId); if (!c || (r.anchorDate && (!c.t || r.anchorDate > c.t))) m.set(r.drId, { address: r.address, city: r.city || '', state: r.stateAbbr || r.state || '', t: r.anchorDate }); }
+    if (APP.derived) APP.derived._drAddr = m; }
+  return m.get(id) || null;
+}
+
+// ── the Campaigns page: three kinds ──
+function mkcCardHTML(c, T) {
+  const k = mkcKind(c), S = mkcSt(c), up = T.W.status === 'upcoming';
+  const box = (b, s) => `<div><b>${b}</b><span>${s}</span></div>`;
+  let first = '';
+  if (k === 'mailer') first = box(mkcNum(S.pieces) == null ? '—' : fmtN(+S.pieces), 'pieces mailed');
+  else if (k === 'email') first = box(mkcNum(S.sent) == null ? '—' : fmtN(+S.sent), 'sent') + box(`${mkcPct(S.opened_pct)} · ${mkcPct(S.clicked_pct)}`, 'opened · clicked');
+  const acc = box(fmtN(T.n), `account${T.n === 1 ? '' : 's'}${T.prospects ? ` · ${fmtN(T.prospects)} prospect${T.prospects === 1 ? '' : 's'}` : ''}`);
+  const track = !T.n ? (k === 'rep' ? '' : box('—', 'add its doctors to track cases and revenue'))
+    : up ? box('—', 'tracking starts then')
+    : box(fmtUSD(T.rev), 'since ' + mkcDelta(T.rev, T.revP)) + box(fmtN(T.active), `of ${fmtN(T.docs)} doctors sent a case`)
+      + (k === 'rep' ? box(`${fmtN(T.isNew)} · ${fmtN(T.back)}`, 'new · returning') + box(T.reached == null ? '…' : fmtN(T.reached), 'reached by outreach') : '');
+  const mat = (c.material || []).filter(Boolean);
+  return `<button type="button" class="card mkc-card mkc-k-${k}${c.archived ? ' arch' : ''}" data-mkc="${c.id}">
+    <div class="mkc-card-h"><span class="mkc-chip" style="${mkcChipStyle(c)}">${esc(c.name)}</span><small>${esc(mkcStatusTxt(c, T.W))}</small></div>
+    <div class="mkc-card-k">${first}${T.n || k === 'rep' ? acc : ''}${track}</div>
+    ${mat.length ? `<div class="mkc-card-m">${mat.slice(0, 4).map(m => `<span class="mkc-mat">${esc(matLabel(m))}</span>`).join('')}${mat.length > 4 ? ` <small>+${mat.length - 4}</small>` : ''}</div>` : ''}
+    ${c.notes ? `<div class="mkc-card-n">${esc(c.notes)}</div>` : ''}</button>`;
+}
+function mkcList(el, head) {
+  const all = MKTC.camps.filter(c => MKTC.archived || !c.archived), nArch = MKTC.camps.filter(c => c.archived).length;
+  const kf = MKTC.kind || 'all', cnt = k => all.filter(c => mkcKind(c) === k).length;
+  el.innerHTML = head('Mailers, mass emails and rep outreach. Each is tracked from its date: revenue and cases from its doctors vs the same number of days before, who started or came back, and the outreach.',
+      `${nArch ? `<label class="mkc-arch"><input type="checkbox" id="mkcArch"${MKTC.archived ? ' checked' : ''}> Show archived (${fmtN(nArch)})</label>` : ''}<button class="btn-text" id="mkcOdoo" title="Bring in your Odoo mass mailings with their sent, opened and clicked numbers">⬆ Import from Odoo</button><button class="btn-primary" id="mkcNew">＋ New campaign</button>`)
+    + `<div class="pill-group mkc-kinds" role="group" aria-label="Show">${[['all', 'All']].concat(MKC_KINDS.map(k => [k[0], k[1] + ' ' + k[3]])).map(([k, l]) => `<button class="pill${kf === k ? ' active' : ''}" data-mkk="${k}">${esc(l)} <small>${fmtN(k === 'all' ? all.length : cnt(k))}</small></button>`).join('')}</div>`
+    + MKC_KINDS.filter(k => kf === 'all' || kf === k[0]).map(k => {
+        const L = all.filter(c => mkcKind(c) === k[0]).sort((a, b) => String(b.start_date).localeCompare(String(a.start_date)) || b.id - a.id).map(c => ({ c, T: mkcStats(c) }));
+        return `<section class="mkc-sec" aria-labelledby="mkcSec_${k[0]}"><div class="mkc-sec-h"><h3 id="mkcSec_${k[0]}">${k[1]} ${esc(k[3])} <small>${fmtN(L.length)}</small></h3><button class="btn-text" data-mkc-new="${k[0]}">＋ New ${esc(k[2].toLowerCase())}</button></div>
+          ${L.length ? `<div class="mkc-list">${L.map(({ c, T }) => mkcCardHTML(c, T)).join('')}</div>` : `<div class="text-mut mkc-sec-none">${esc(MKC_EMPTY[k[0]])}</div>`}</section>`; }).join('');
+  el.querySelector('#mkcNew').onclick = () => mkcEdit(null, null, kf === 'all' ? 'rep' : kf);
+  el.querySelector('#mkcOdoo').onclick = () => mkcOdoo();
+  el.querySelectorAll('[data-mkc-new]').forEach(b => b.onclick = () => mkcEdit(null, null, b.dataset.mkcNew));
+  el.querySelectorAll('[data-mkk]').forEach(b => b.onclick = () => { MKTC.kind = b.dataset.mkk; renderMarketing(); });
+  const ar = el.querySelector('#mkcArch'); if (ar) ar.onchange = () => { MKTC.archived = ar.checked; renderMarketing(); };
+  el.querySelectorAll('[data-mkc]').forEach(b => b.onclick = () => { MKTC.sel = +b.dataset.mkc; MKTC.f = 'all'; MKTC.q = ''; MKTC.conf = ''; renderMarketing(); window.scrollTo({ top: 0 }); });
+}
+
+// ── a campaign's own panel: the mailer's or the email's numbers, its material, and what can be done ──
+function mkcKindPanelHTML(c, T) {
+  const k = mkcKind(c), S = mkcSt(c), K = mkcKindOf(k), mat = (c.material || []).filter(Boolean);
+  if (k === 'rep' && !mat.length) return '';
+  const tile = (l, v, s) => `<div class="mkc-kt"><span>${l}</span><b>${v}</b>${s ? `<small>${s}</small>` : ''}</div>`;
+  const emailed = MKTC.members.filter(m => m.campaign_id === c.id && m.emailed_at).length;
+  let tiles = '', acts = '';
+  if (k === 'mailer') {
+    tiles = tile('Dropped', esc(fmtDateShort(mkcD(c.start_date)))) + tile('Pieces mailed', mkcNum(S.pieces) == null ? '—' : fmtN(+S.pieces), mkcNum(S.pieces) == null ? '✎ Edit to add it' : '')
+      + tile('Doctors on the list', fmtN(T.docs), T.n ? '' : 'add them below — tag, upload or an audience');
+    acts = `<button class="btn-text" id="mkcMailList" title="Name, practice and street address for each account — for the mail house">⬇ Mailing list (CSV)</button>`;
+  } else if (k === 'email') {
+    tiles = tile('Sent', mkcNum(S.sent) == null ? '—' : fmtN(+S.sent)) + tile('Opened', mkcPct(S.opened_pct)) + tile('Clicked', mkcPct(S.clicked_pct))
+      + (mkcNum(S.replied_pct) != null ? tile('Replied', mkcPct(S.replied_pct)) : '') + (mkcNum(S.received_pct) != null ? tile('Delivered', mkcPct(S.received_pct)) : '')
+      + (emailed ? tile('From the dashboard', fmtN(emailed), 'accounts emailed') : '');
+    acts = `<button class="btn-primary" id="mkcSendB" title="Email the doctors on this campaign one at a time from the dashboard — up to 50 a run">✉ Send from the dashboard</button>`;
+  }
+  const src = k === 'email' ? (S.source === 'odoo' ? `<span class="text-mut">Numbers from the Odoo export${S.imported_at ? ' · ' + esc(fmtDateShort(new Date(S.imported_at))) : ''}</span>` : `<span class="text-mut">${mkcNum(S.sent) == null ? 'No numbers yet — ⬆ Import from Odoo or ✎ Edit' : 'Numbers entered by hand'}</span>`) : '';
+  return `<div class="card mkc-kp mkc-kp-${k}"><div class="mkc-kp-h">${K[1]} <b>${esc(K[2])}</b> ${src}</div>
+    ${tiles ? `<div class="mkc-kts">${tiles}</div>` : ''}
+    ${mat.length ? `<div class="mkc-kp-mat"><span class="text-mut">Material:</span> ${mat.map(m => `<button type="button" class="mkc-mat" data-mat-open="${esc(m)}" title="See it on the Material page">${esc(matLabel(m))}</button>`).join('')}</div>` : ''}
+    ${acts ? `<div class="mkc-kp-acts">${acts}</div>` : ''}</div>`;
+}
+function mkcKindWire(el, c, T) {
+  const ml = el.querySelector('#mkcMailList'); if (ml) ml.onclick = () => mkcMailingList(c, T);
+  const sb = el.querySelector('#mkcSendB'); if (sb) sb.onclick = () => mkcSend(c);
+  const au = el.querySelector('#mkcAud'); if (au) au.onclick = () => mkcAudPick(c);
+}
+function mkcMailingList(c, T) {
+  const dir = docDir(), rows = [];
+  T.accounts.forEach(a => {
+    if (a.m.kind !== 'doctor' && (a.m.address || a.m.city || a.r.st === 'prospect')) {
+      rows.push({ Name: a.m.doctor_name || '', Practice: a.m.practice_name || a.r.name || '', Address: a.m.address || '', City: a.m.city || '', State: a.m.state || '', ZIP: a.m.zip || '' }); return; }
+    (a.ids.length ? a.ids : []).forEach(id => { const d = dir.get(id) || {}, ad = drAddr(id) || {};
+      rows.push({ Name: d.name ? 'Dr. ' + d.name : '', Practice: d.practice || '', Address: ad.address || '', City: ad.city || d.city || '', State: ad.state || d.state || '', ZIP: '' }); });
+  });
+  const seen = new Set(), out = rows.filter(r => { const k = (r.Name + '|' + r.Address).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+  const noAddr = out.filter(r => !r.Address).length;
+  downloadCSV('mailing-list-' + String(c.name).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.csv', out);
+  if (out.length) toast(`${fmtN(out.length)} on the mailing list${noAddr ? ` — ${fmtN(noAddr)} with no street address on file` : ''}`, noAddr ? 9000 : 0);
+}
+
+// ── ✉ Send from the dashboard: one email per doctor, one at a time (the server's limit is 150 a day per rep) ──
+const MKC_OPTOUT = 'If you’d rather not get these emails, just reply and let us know.';
+async function mkcSend(c) {
+  if (!MAIL.loaded) await mailLoad();
+  if (ctcCan() && !CTC.loaded && !CTC.error) await ctcLoad().catch(() => {});
+  if (!MKT.list) await mktLoad().catch(() => {});
+  const dir = docDir(), res = mkcResolved(), mem = MKTC.members.filter(m => m.campaign_id === c.id);
+  const rec = [], seen = new Set(); let done = 0, noEmail = 0;
+  const first = e => ctcAddrs(e).find(x => CTC_EMAIL.test(x)) || '';
+  mem.forEach(m => { const r = res.get(m.id) || { st: 'prospect', ids: [] };
+    if (m.emailed_at) { done++; return; }
+    if (r.ids.length) r.ids.forEach(id => { if (seen.has(id)) return; seen.add(id); const d = dir.get(id); const to = d && first(d.email); if (!to) { noEmail++; return; } rec.push({ m, id, d, to }); });
+    else { const to = first(m.email); if (!to || seen.has(to)) { if (!to) noEmail++; return; } seen.add(to); rec.push({ m, id: null, d: { name: m.doctor_name || '', practice: m.practice_name || '', noIns: true }, to }); } });
+  const mat = (c.material || []).filter(Boolean), pls = mat.filter(x => /\/pl$/.test(x) && MKT_PL_FILES[x.split('/')[0]]).map(x => x.split('/')[0]).slice(0, 3);
+  const fly = mat.filter(x => !/\/pl$/.test(x)).map(x => (matFile(x) || {}).path).filter(Boolean).slice(0, 6);
+  document.getElementById('mkcSendModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'mkcSendModal'; ov.className = 'iss-ov';
+  let running = false, stop = false;
+  const close = () => { if (running) { stop = true; return; } ov.remove(); document.removeEventListener('keydown', onKey, true); mkcRerender(); };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
+  document.body.appendChild(ov);
+  const N = Math.min(50, rec.length), tpls = MAIL.templates || [];
+  ov.innerHTML = `<div class="iss-box mail-box mkc-sendbox" role="dialog" aria-modal="true" aria-labelledby="mksT">
+    <div class="iss-head"><div><div class="iss-name" id="mksT">Send “${esc(c.name)}” from the dashboard</div>
+      <div class="iss-sub">One email to each doctor, one at a time, from the lab’s email as you — replies come to your email. Up to 50 a run; the server allows 150 a day per person. Outreach only: no patient information.</div></div>
+      <button type="button" class="iss-x" id="mksX" aria-label="Close">✕</button></div>
+    <div class="mks-who"><b>${fmtN(rec.length)}</b> doctor${rec.length === 1 ? '' : 's'} to email${done ? ` · ${fmtN(done)} account${done === 1 ? '' : 's'} already emailed` : ''}${noEmail ? ` · ${fmtN(noEmail)} with no email on file` : ''}${rec.length > 50 ? ` — this run sends to the first 50; run it again for the rest` : ''}</div>
+    ${rec.length ? `<details class="mks-list"><summary>Who gets it</summary><ul>${rec.slice(0, 50).map(x => `<li>${esc(x.d.name || x.to)} <span class="text-mut">· ${esc(x.d.practice || '')} · ${esc(x.to)}</span></li>`).join('')}</ul></details>` : ''}
+    ${tpls.length ? `<div class="mail-f"><label for="mksTpl">Start from a template</label><select id="mksTpl" class="gf-select"><option value="">—</option>${tpls.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></div>` : ''}
+    <div class="mail-f"><label for="mksSubj">Subject</label><input id="mksSubj" class="iss-psearch" maxlength="300" value="${esc(c.name)}"></div>
+    <div class="mail-f"><label for="mksBody">Message</label><textarea id="mksBody" rows="9" maxlength="20000" placeholder="Hi Dr. {last_name}, …"></textarea>
+      <div class="mail-note">Fill-ins work here: <code>{last_name}</code>, <code>{first_name}</code>, <code>{practice}</code>, <code>{my_name}</code> — each doctor gets their own. Your signature is added.</div></div>
+    <label class="mks-chk"><input type="checkbox" id="mksOpt" checked> End with: “${esc(MKC_OPTOUT)}”</label>
+    ${pls.length || fly.length ? `<div class="mks-att">📎 Attached: ${pls.map(g => esc(mktGroupLabel(g) + ' price list')).concat(fly.map(p => esc(matLabel(p.replace(/\.[a-z]+$/, ''))))).join(', ')} <span class="text-mut">(the campaign’s material)</span></div>` : ''}
+    <div class="mks-prog" id="mksProg" hidden><div class="mks-bar"><i id="mksBar"></i></div><span id="mksTxt" role="status"></span></div>
+    <div class="iss-foot"><span class="iss-msg" id="mksMsg"></span><button type="button" class="btn-text" id="mksCancel">Cancel</button><button type="button" class="btn-primary" id="mksGo"${N ? '' : ' disabled'}>Send to ${fmtN(N)}</button></div></div>`;
+  const $ = s => ov.querySelector(s), say = (t, e) => { const m = $('#mksMsg'); m.textContent = t; m.classList.toggle('err', !!e); };
+  $('#mksX').onclick = close; $('#mksCancel').onclick = close;
+  const tp = $('#mksTpl'); if (tp) tp.onchange = () => { const t = tpls.find(x => String(x.id) === tp.value); if (t) { if (t.subject) $('#mksSubj').value = t.subject; $('#mksBody').value = String(t.body || '').replace(/\{insights\}\n*/g, ''); } };
+  $('#mksGo').onclick = async () => {
+    const subj = $('#mksSubj').value.trim(), body0 = $('#mksBody').value.replace(/\{insights\}\n*/g, '');
+    if (!subj) return say('Add a subject.', 1); if (!body0.trim()) return say('Write a message.', 1);
+    const body = body0.trimEnd() + ($('#mksOpt').checked ? '\n\n' + MKC_OPTOUT : '');
+    running = true; stop = false; say(''); $('#mksGo').disabled = true; $('#mksCancel').textContent = 'Stop'; $('#mksProg').hidden = false;
+    ov.querySelectorAll('input, textarea, select').forEach(x => x.disabled = true);
+    let ok = 0, bad = 0, why = '';
+    const list = rec.slice(0, 50), db = pgClient();
+    for (let i = 0; i < list.length && !stop; i++) {
+      const x = list[i]; $('#mksTxt').textContent = `Sending ${i + 1} of ${list.length} — ${x.d.name || x.to}`; $('#mksBar').style.width = Math.round(i / list.length * 100) + '%';
+      const d = x.id ? Object.assign({ noIns: true }, x.d, { id: x.id }) : x.d;
+      const r = await mailInvoke('outreach-send', { to: x.to, subject: mailFill(subj, d), text: mailFill(body, d), dr_id: x.id, dr_name: x.id ? x.d.name : null, practice: x.id ? x.d.practice : null,
+        thread_id: null, pricelists: pls, marketing: fly, files: [] });
+      if (r.error) { bad++; why = r.error; if (/150 emails|limit|Admins only|sign in/i.test(r.error)) break; }
+      else { ok++; const at = new Date().toISOString(); x.m.emailed_at = at; await db.from('mkt_campaign_members').update({ emailed_at: at }).eq('id', x.m.id); }
+      if (i < list.length - 1 && !stop) await new Promise(rs => setTimeout(rs, 1200));
+    }
+    running = false; $('#mksBar').style.width = '100%';
+    $('#mksTxt').textContent = `Sent ${fmtN(ok)}${bad ? ` · ${fmtN(bad)} not sent (${why})` : ''}${stop ? ' · stopped' : ''}.`;
+    $('#mksCancel').textContent = 'Close'; MKTC.ver++;
+    if (ok) { toast(`Sent ${fmtN(ok)} email${ok === 1 ? '' : 's'} — they’re in the Inbox`); mailLoad(true).catch(() => {}); }
+  };
+}
+
+// ── ⬆ Import from Odoo: its mass mailing export → mass email campaigns with their numbers ──
+function mkcOdooRows(raw) {
+  if (!raw.length) return [];
+  const keys = Object.keys(raw[0]), col = re => keys.find(k => re.test(k));
+  const C = { day: col(/calendar date|sent on|^date|send date/i), subj: col(/subject/i), sent: col(/^sent$|^sent\b(?!.*ratio)/i), rec: col(/received|delivered/i),
+              open: col(/open/i), click: col(/click/i), reply: col(/repl/i), status: col(/status|state/i) };
+  if (!C.subj || !C.sent) return null;
+  const n = v => { const x = parseFloat(String(v == null ? '' : v).replace(/[%,\s]/g, '')); return isFinite(x) ? x : 0; };
+  const day = v => { const s = String(v || '').trim(); let m = s.match(/^(\d{4}-\d{2}-\d{2})/); if (m) return m[1];
+    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (m) return `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`; const t = Date.parse(s); return isNaN(t) ? '' : isoDate(new Date(t)); };
+  const by = new Map();
+  raw.forEach(r => {
+    if (C.status && !/^sent$|^done$/i.test(String(r[C.status] || '').trim())) return;
+    const subj = String(r[C.subj] || '').trim().replace(/\s+/g, ' '), d = day(C.day ? r[C.day] : ''), sent = n(r[C.sent]);
+    if (!subj || !d || sent <= 0) return;
+    const key = d + '|' + subj.toLowerCase(), g = by.get(key) || by.set(key, { key, day: d, subject: subj, sent: 0, w: { rec: 0, open: 0, click: 0, reply: 0 } }).get(key);
+    g.sent += sent; ['rec', 'open', 'click', 'reply'].forEach(k => { if (C[k]) g.w[k] += n(r[C[k]]) * sent; });
+  });
+  return [...by.values()].map(g => ({ key: g.key, day: g.day, subject: g.subject, sent: g.sent,
+    received_pct: C.rec ? g.w.rec / g.sent : null, opened_pct: C.open ? g.w.open / g.sent : null, clicked_pct: C.click ? g.w.click / g.sent : null, replied_pct: C.reply ? g.w.reply / g.sent : null }))
+    .sort((a, b) => b.day.localeCompare(a.day) || a.subject.localeCompare(b.subject));
+}
+const mkcOdooName = g => { const d = new Date(g.day + 'T12:00:00'), suf = ' · ' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); return g.subject.slice(0, 80 - suf.length).trim() + suf; };
+// who a mailing went to, for "cases and revenue after": a dental group's doctors (with a case in the last year) or a saved audience
+function mkcGroupDocs(G) { const dir = docDir(), md = liveMaxDate(), y1 = md ? +md - 365 * 864e5 : 0; return [...dir.values()].filter(d => (d.group || 'Independent') === G && d.last && +d.last >= y1 && !isDead(d.id)).map(d => d.id); }
+function mkcAudOptions(sel) {
+  const groups = [...new Set([...docDir().values()].map(d => d.group || 'Independent'))].sort();
+  return `<option value="">Don’t add doctors</option><optgroup label="A dental group (a case in the last year)">${groups.map(G => `<option value="g:${esc(G)}"${sel === 'g:' + G ? ' selected' : ''}>All ${esc(G)} doctors (${fmtN(mkcGroupDocs(G).length)})</option>`).join('')}</optgroup>`
+    + (AUD.saved.length ? `<optgroup label="A saved audience">${AUD.saved.map(a => `<option value="a:${a.id}"${sel === 'a:' + a.id ? ' selected' : ''}>${esc(a.name)} (${fmtN(audEval(a.rules || {}).length)})</option>`).join('')}</optgroup>` : '');
+}
+const mkcAudIds = v => !v ? [] : v.startsWith('g:') ? mkcGroupDocs(v.slice(2)) : v.startsWith('a:') ? audEval((AUD.saved.find(a => String(a.id) === v.slice(2)) || {}).rules || {}).map(x => x.id) : [];
+// add doctors to a campaign (those already on it are skipped)
+async function mkcAddDoctors(cid, ids) {
+  const have = new Set(MKTC.members.filter(m => m.campaign_id === cid && m.dr_id).map(m => m.dr_id)), dir = docDir();
+  const rows = [...new Set(ids)].filter(id => !have.has(id)).map(id => { const d = dir.get(id) || {}; return { campaign_id: cid, kind: 'doctor', dr_id: id, dr_name: d.name || null, practice: d.practice || null }; });
+  let n = 0;
+  for (let i = 0; i < rows.length; i += 500) {
+    const { data, error } = await pgClient().from('mkt_campaign_members').insert(rows.slice(i, i + 500)).select('*');
+    if (error) { toast('Couldn’t add them all: ' + error.message, 'err'); break; }
+    MKTC.members.push(...(data || [])); n += (data || []).length;
+  }
+  MKTC.ver++; return { added: n, already: ids.length - rows.length };
+}
+async function mkcOdoo() {
+  if (!AUD.loaded) await audLoad().catch(() => {});
+  document.getElementById('mkcOdooModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'mkcOdooModal'; ov.className = 'iss-ov';
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
+  ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
+  document.body.appendChild(ov);
+  let G = null, pick = new Map();
+  const find = g => MKTC.camps.find(c => mkcSt(c).odoo_key === g.key) || MKTC.camps.find(c => c.name.toLowerCase() === mkcOdooName(g).toLowerCase());
+  const paint = (msg) => {
+    ov.innerHTML = `<div class="iss-box mkc-box mkc-odoo" role="dialog" aria-modal="true" aria-labelledby="mkoT">
+      <div class="iss-head"><div><div class="iss-name" id="mkoT">Import from Odoo</div><div class="iss-sub">In Odoo: Email Marketing → Mailings → select them → Export (or the Excel you already have). Sent mailings come in as mass email campaigns with sent, opened, clicked and replied; the same subject sent twice on a day is one campaign. Importing again updates the numbers.</div></div>
+        <button type="button" class="iss-x" id="mkoX" aria-label="Close">✕</button></div>
+      <label class="btn-text mail-file">⬆ Choose the Odoo export (.xlsx or .csv)<input type="file" id="mkoFile" hidden accept=".xlsx,.csv"></label>
+      ${G == null ? '' : !G.length ? '<div class="empty-state">No sent mailings in that file.</div>' : `
+        <div class="text-mut mko-help">Pick who each one went to and its doctors are added — that’s what “cases and revenue after” counts. The group is guessed from the subject.</div>
+        <div class="rmk-wrap"><table class="rmk-tbl mko-tbl"><thead><tr><th></th><th>Mailing</th><th class="num">Sent</th><th class="num">Opened</th><th class="num">Clicked</th><th>Doctors it went to</th></tr></thead><tbody>
+        ${G.map((g, i) => { const ex = find(g), p = pick.get(g.key); return `<tr><td><input type="checkbox" data-mko="${i}"${p.on ? ' checked' : ''} aria-label="Import ${esc(g.subject)}"></td>
+          <td><b>${esc(g.subject)}</b><div class="rmk-sub">${esc(fmtDateShort(new Date(g.day + 'T12:00:00')))} · ${ex ? `updates “${esc(ex.name)}”` : 'new campaign'}</div></td>
+          <td class="num">${fmtN(g.sent)}</td><td class="num">${mkcPct(g.opened_pct)}</td><td class="num">${mkcPct(g.clicked_pct)}</td>
+          <td>${ex && MKTC.members.some(m => m.campaign_id === ex.id) ? '<span class="text-mut">already has its doctors</span>' : `<select class="gf-select" data-mkoa="${i}">${mkcAudOptions(p.aud)}</select>`}</td></tr>`; }).join('')}
+        </tbody></table></div>`}
+      <div class="iss-foot"><span class="iss-msg${msg && msg[1] ? ' err' : ''}" id="mkoMsg">${msg ? esc(msg[0]) : ''}</span><button type="button" class="btn-text" id="mkoCancel">Close</button>${G && G.length ? `<button type="button" class="btn-primary" id="mkoGo">Import ${fmtN([...pick.values()].filter(p => p.on).length)}</button>` : ''}</div></div>`;
+    ov.querySelector('#mkoX').onclick = close; ov.querySelector('#mkoCancel').onclick = close;
+    ov.querySelector('#mkoFile').onchange = async e => { const f = e.target.files && e.target.files[0]; if (!f) return;
+      try { const rows = mkcOdooRows(await kaReadFile(f)); if (rows == null) return paint(['That file has no Subject and Sent columns — export the mailings list from Odoo.', 1]);
+        G = rows; pick = new Map(G.map(g => { const gg = mkcGuessGroup(g.subject), DG = gg && MKT_DATA_GROUP[gg]; return [g.key, { on: true, aud: DG ? 'g:' + DG : '' }]; })); paint(); }
+      catch (err) { paint(['Couldn’t read it: ' + (err.message || err), 1]); } };
+    ov.querySelectorAll('[data-mko]').forEach(b => b.onchange = () => { pick.get(G[+b.dataset.mko].key).on = b.checked; const go = ov.querySelector('#mkoGo'); if (go) go.textContent = 'Import ' + fmtN([...pick.values()].filter(p => p.on).length); });
+    ov.querySelectorAll('[data-mkoa]').forEach(s => s.onchange = () => { pick.get(G[+s.dataset.mkoa].key).aud = s.value; });
+    const go = ov.querySelector('#mkoGo'); if (go) go.onclick = async () => {
+      go.disabled = true; const db = pgClient(); let made = 0, upd = 0, docs = 0, used = new Set(MKTC.camps.map(x => x.color));
+      for (const g of G) {
+        const p = pick.get(g.key); if (!p.on) continue;
+        const stats = { sent: g.sent, opened_pct: g.opened_pct, clicked_pct: g.clicked_pct, received_pct: g.received_pct, replied_pct: g.replied_pct, source: 'odoo', odoo_key: g.key, imported_at: new Date().toISOString() };
+        Object.keys(stats).forEach(k => { if (stats[k] == null) delete stats[k]; else if (typeof stats[k] === 'number') stats[k] = Math.round(stats[k] * 100) / 100; });
+        const ex = find(g); let c;
+        if (ex) { const r = await db.from('mkt_campaigns').update({ stats: Object.assign({}, mkcSt(ex), stats) }).eq('id', ex.id).select('*').single(); if (r.error) return paint(['Stopped: ' + r.error.message, 1]); Object.assign(ex, r.data); c = ex; upd++; }
+        else { const col = MKTC_COLORS.find(x => !used.has(x)) || MKTC_COLORS[(MKTC.camps.length + made) % MKTC_COLORS.length]; used.add(col);
+          const gg = mkcGuessGroup(g.subject), r = await db.from('mkt_campaigns').insert({ name: mkcOdooName(g), kind: 'email', color: col, start_date: g.day, notes: 'Imported from Odoo', stats,
+            material: gg && MKT_PL_FILES[gg] ? [gg + '/pl'] : [] }).select('*').single();
+          if (r.error) return paint(['Stopped: ' + (/duplicate|23505/.test(r.error.message + (r.error.code || '')) ? 'there’s already a campaign called “' + mkcOdooName(g) + '”' : r.error.message), 1]);
+          MKTC.camps.unshift(r.data); c = r.data; made++; }
+        if (p.aud && !MKTC.members.some(m => m.campaign_id === c.id)) { const a = await mkcAddDoctors(c.id, mkcAudIds(p.aud)); docs += a.added; }
+      }
+      MKTC.ver++; close(); toast(`Imported from Odoo: ${made ? fmtN(made) + ' new' : ''}${made && upd ? ', ' : ''}${upd ? fmtN(upd) + ' updated' : ''}${docs ? ` · ${fmtN(docs)} doctors added to track` : ''}`);
+      MKTC.kind = 'email'; MKTC.sel = null; mkcRerender();
+    };
+  };
+  paint();
+}
+
+// ── 👥 Add an audience to a campaign ──
+async function mkcAudPick(c) {
+  if (!AUD.loaded) await audLoad().catch(() => {});
+  document.getElementById('mkcAudModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'mkcAudModal'; ov.className = 'iss-ov';
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
+  ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
+  document.body.appendChild(ov);
+  ov.innerHTML = `<div class="iss-box mkc-box" role="dialog" aria-modal="true" aria-labelledby="mkaT"><div class="iss-head"><div><div class="iss-name" id="mkaT">Add doctors to “${esc(c.name)}”</div>
+      <div class="iss-sub">A dental group, or an audience saved on the Audiences page. Doctors already on the campaign are skipped.</div></div><button type="button" class="iss-x" id="mkaX" aria-label="Close">✕</button></div>
+    <div class="mail-f"><label for="mkaSel">Who</label><select id="mkaSel" class="gf-select">${mkcAudOptions('').replace('Don’t add doctors', 'Pick…')}</select></div>
+    <div class="text-mut">Build a new one on <a href="#" id="mkaGo">Audiences</a>.</div>
+    <div class="iss-foot"><span class="iss-msg" id="mkaMsg"></span><button type="button" class="btn-text" id="mkaCancel">Cancel</button><button type="button" class="btn-primary" id="mkaAdd">Add them</button></div></div>`;
+  ov.querySelector('#mkaX').onclick = close; ov.querySelector('#mkaCancel').onclick = close;
+  ov.querySelector('#mkaGo').onclick = e => { e.preventDefault(); close(); switchTab('mktaud'); };
+  ov.querySelector('#mkaAdd').onclick = async () => { const v = ov.querySelector('#mkaSel').value, m = ov.querySelector('#mkaMsg'); if (!v) { m.textContent = 'Pick who to add.'; m.classList.add('err'); return; }
+    ov.querySelector('#mkaAdd').disabled = true; m.textContent = 'Adding…'; const a = await mkcAddDoctors(c.id, mkcAudIds(v)); close();
+    toast(`${fmtN(a.added)} doctor${a.added === 1 ? '' : 's'} added${a.already ? ` · ${fmtN(a.already)} already on it` : ''}`); mkcRerender(); };
+}
+
+// ══ Audiences ══
+const AUD = { loaded: false, loading: null, err: '', saved: [], sel: null, rules: null, conf: '', name: '', show: 100, tagTo: '' };
+const AUD_LISTS = [['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Golden + Silver'], ['all', 'Active ($2K+ a year)'], ['every', 'Everyone (a case in 2 years)']];
+const audDefault = () => ({ list: 'both', groups: [], tags: [], match: 'any', ctags: [], cmatch: 'any', state: '', email: false, address: false });
+async function audLoad(force) {
+  if ((AUD.loaded && !force) || AUD.loading) return AUD.loading;
+  AUD.loading = (async () => {
+    const db = pgClient(); if (!db) { AUD.err = 'Sign in first.'; return; }
+    const { data, error } = await db.from('mkt_audiences').select('*').order('name');
+    if (error) { AUD.err = /relation|does not exist|schema cache|PGRST205/i.test(error.message + (error.code || '')) ? 'Audiences switch on with the database update.' : error.message; AUD.loaded = true; return; }
+    AUD.saved = data || []; AUD.loaded = true; AUD.err = '';
+  })();
+  try { await AUD.loading; } finally { AUD.loading = null; }
+}
+function audPool(list) {
+  const dir = docDir();
+  if (list === 'every') { const md = liveMaxDate(), y2 = md ? +md - 730 * 864e5 : 0; return [...dir.values()].filter(d => d.last && +d.last >= y2 && !isDead(d.id)).map(d => d.id); }
+  if (list === 'all') return [...dir.values()].filter(d => d.rev12 >= 2000 && !isDead(d.id)).map(d => d.id);
+  const s = new Set(list === 'silver' ? silverIds() : goldenIds()); if (list === 'both') silverIds().forEach(id => s.add(id)); return [...s];
+}
+// the doctors a set of rules picks: [{ id, d, hit }] (hit: what's going on with them, when tags were asked for)
+function audEval(R) {
+  R = Object.assign(audDefault(), R || {});
+  const dir = docDir(), groups = new Set(R.groups || []), ctags = (R.ctags || []).filter(Boolean), tags = (R.tags || []).filter(k => DLT_T[k]);
+  const first = e => ctcAddrs(e).find(x => CTC_EMAIL.test(x));
+  let ids = audPool(R.list).filter(id => { const d = dir.get(id); if (!d) return false;
+    if (groups.size && !groups.has(d.group || 'Independent')) return false;
+    if (R.state && d.state !== R.state) return false;
+    if (R.email && !first(d.email)) return false;
+    if (R.address && !drAddr(id)) return false;
+    if (ctags.length) { const t = funTagsOf(id); if (R.cmatch === 'all' ? !ctags.every(x => t.includes(x)) : !ctags.some(x => t.includes(x))) return false; }
+    return true; });
+  const hits = new Map();
+  if (tags.length && ids.length) {
+    const C = dltCandidates({ pool: ids, list: 'all' });
+    ids = ids.filter(id => { const c = C.get(id); if (!c) return false; const h = tags.filter(k => c.hit[k]); if (R.match === 'all' ? h.length !== tags.length : !h.length) return false; hits.set(id, c.hit); return true; });
+  }
+  return ids.map(id => ({ id, d: dir.get(id), hit: hits.get(id) || null })).sort((a, b) => (b.d.rev12 || 0) - (a.d.rev12 || 0));
+}
+const audSummary = R => { R = Object.assign(audDefault(), R || {}); const L = (AUD_LISTS.find(x => x[0] === R.list) || [])[1] || '';
+  return [L, R.groups.length ? R.groups.join(' / ') : '', R.tags.length ? R.tags.map(k => (DLT_T[k] || {}).label).filter(Boolean).join(R.match === 'all' ? ' + ' : ' or ') : '',
+    R.ctags.length ? 'tagged ' + R.ctags.join(R.cmatch === 'all' ? ' + ' : ' or ') : '', R.state, R.email ? 'with an email' : '', R.address ? 'with an address' : ''].filter(Boolean).join(' · '); };
+function renderMktAud() {
+  const el = document.getElementById('panel-mktaud'); if (!el) return;
+  const head = (acts) => `<div class="section-header"><div><div class="section-title">Audiences</div><div class="section-sub">Pick doctors by list, dental group and what’s going on with them. Save the group, add it to a campaign, tag them, or export it — for a mailer, a mass email or the reps.</div></div><div class="section-actions">${acts || ''}</div></div>`;
+  if (secViewOnly()) { el.innerHTML = head() + '<div class="empty-state">Marketing is for admins.</div>'; return; }
+  if (!AUD.loaded) { el.innerHTML = head() + '<div class="empty-state">Loading audiences…</div>'; if (!AUD.loading) audLoad().then(renderMktAud); return; }
+  if (!LC.loaded && !LC.loading && !LC.error) lcLoad().then(() => { if (document.getElementById('panel-mktaud').classList.contains('active')) renderMktAud(); });
+  if (typeof FUN !== 'undefined' && FUN.meta && !FUN.meta.loaded && !FUN.meta.loading) Promise.resolve(funLoadMeta()).then(() => { if (document.getElementById('panel-mktaud').classList.contains('active')) renderMktAud(); }).catch(() => {});
+  if (!MKTC.loaded && !MKTC.loading) mkcLoad().catch(() => {});
+  if (!AUD.rules) AUD.rules = audDefault();
+  const R = AUD.rules, dir = docDir(), list = audEval(R);
+  const dirV = [...dir.values()], groups = [...new Set(dirV.map(d => d.group || 'Independent'))].sort((a, b) => (a === 'Independent') - (b === 'Independent') || a.localeCompare(b));
+  const gCount = G => dirV.filter(d => (d.group || 'Independent') === G && d.last && !isDead(d.id)).length;
+  const states = [...new Set(dirV.map(d => d.state).filter(Boolean))].sort();
+  const ctags = typeof funAllTags === 'function' && FUN.meta && FUN.meta.loaded ? funAllTags().filter(t => [...FUN.meta.tags.values()].some(ts => ts.includes(t))) : [];
+  const chip = (on, attr, label, tip) => `<button type="button" class="aud-chip${on ? ' on' : ''}" ${attr} aria-pressed="${on}"${tip ? ` title="${esc(tip)}"` : ''}>${label}</button>`;
+  const rev = list.reduce((t, x) => t + (x.d.rev12 || 0), 0), withE = list.filter(x => ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e))).length, withA = list.filter(x => drAddr(x.id)).length;
+  const sel = AUD.sel != null ? AUD.saved.find(a => a.id === AUD.sel) : null, changed = sel && JSON.stringify(Object.assign(audDefault(), sel.rules)) !== JSON.stringify(R);
+  const camps = MKTC.camps.filter(c => !c.archived);
+  el.innerHTML = head(`<button class="btn-text" id="audReset">↺ Start over</button>`) + `
+    ${AUD.err ? `<div class="empty-state">${esc(AUD.err)}</div>` : ''}
+    <div class="card aud-saved"><div class="aud-h">Saved audiences</div>${AUD.saved.length ? `<div class="aud-chips">${AUD.saved.map(a => `<span class="aud-sv${AUD.sel === a.id ? ' on' : ''}"><button type="button" data-aud-open="${a.id}" title="${esc(audSummary(a.rules))}">${esc(a.name)} <small>${fmtN(audEval(a.rules).length)}</small></button>${AUD.conf === 'd' + a.id ? `<button type="button" class="aud-x del" data-aud-delok="${a.id}">Delete?</button>` : `<button type="button" class="aud-x" data-aud-del="${a.id}" aria-label="Delete ${esc(a.name)}">✕</button>`}</span>`).join('')}</div>`
+      : '<div class="text-mut">None yet — pick doctors below and 💾 Save it.</div>'}</div>
+    <div class="card aud-b">
+      <div class="aud-row"><div class="aud-l">Who</div><div class="aud-chips">${AUD_LISTS.map(([k, l]) => chip(R.list === k, `data-aud-list="${k}"`, esc(l))).join('')}</div></div>
+      <div class="aud-row"><div class="aud-l">Dental group</div><div class="aud-chips">${groups.map(G => chip(R.groups.includes(G), `data-aud-g="${esc(G)}"`, `${esc(G)} <small>${fmtN(gCount(G))}</small>`)).join('')}${R.groups.length ? '' : ' <span class="text-mut aud-any">any</span>'}</div></div>
+      <div class="aud-row"><div class="aud-l">What’s going on <span class="aud-m">${chip(R.match === 'any', 'data-aud-match="any"', 'any')}${chip(R.match === 'all', 'data-aud-match="all"', 'all')}</span></div>
+        <div class="aud-tg">${DLT_GROUPS.map(([g, gl]) => `<div class="aud-tgg"><span class="text-mut">${esc(gl)}</span>${DLT_TARGETS.filter(t => t.g === g).map(t => chip(R.tags.includes(t.k), `data-aud-t="${t.k}"`, `${t.icon} ${esc(t.label)}`, t.tip)).join('')}</div>`).join('')}</div></div>
+      ${ctags.length ? `<div class="aud-row"><div class="aud-l">Your tags <span class="aud-m">${chip(R.cmatch === 'any', 'data-aud-cmatch="any"', 'any')}${chip(R.cmatch === 'all', 'data-aud-cmatch="all"', 'all')}</span></div><div class="aud-chips">${ctags.map(t => chip(R.ctags.includes(t), `data-aud-c="${esc(t)}"`, '🏷 ' + esc(t))).join('')}</div></div>` : ''}
+      <div class="aud-row"><div class="aud-l">Also</div><div class="aud-chips"><select id="audState" class="gf-select" aria-label="State"><option value="">Any state</option>${states.map(s => `<option${R.state === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
+        ${chip(R.email, 'data-aud-f="email"', '✉ Has an email')}${chip(R.address, 'data-aud-f="address"', '📬 Has a street address')}</div></div>
+    </div>
+    <div class="card aud-res">
+      <div class="aud-res-h"><div><b class="aud-n">${fmtN(list.length)}</b> doctor${list.length === 1 ? '' : 's'} <span class="text-mut">· ${fmtUSD(rev)} a year · ${fmtN(withE)} with an email · ${fmtN(withA)} with a street address</span>
+          <div class="text-mut aud-sum">${esc(audSummary(R))}${sel ? ` — <b>${esc(sel.name)}</b>${changed ? ' (changed)' : ''}` : ''}</div></div>
+        <div class="aud-acts">
+          ${AUD.conf === 'save' ? `<input id="audName" class="iss-psearch" maxlength="80" placeholder="Name it" value="${esc(AUD.name || (sel ? sel.name : ''))}"><button class="btn-primary" id="audSaveOk">Save</button><button class="btn-text" id="audSaveNo">Cancel</button>`
+            : `<button class="btn-text" id="audSave">💾 ${sel && changed ? 'Save changes' : 'Save as…'}</button>`}
+          <select id="audCamp" class="gf-select" aria-label="Add them to a campaign"><option value="">＋ Add to a campaign…</option>${camps.map(c => `<option value="${c.id}">${esc(mkcKindOf(mkcKind(c))[1] + ' ' + c.name)}</option>`).join('')}<option value="new">＋ A new campaign…</option></select>
+          ${AUD.conf === 'tag' ? `<input id="audTag" class="iss-psearch" list="audTagL" maxlength="40" placeholder="Tag" value="${esc(AUD.tagTo)}"><datalist id="audTagL">${(typeof funAllTags === 'function' ? funAllTags() : []).map(t => `<option value="${esc(t)}">`).join('')}</datalist><button class="btn-primary" id="audTagOk">Tag ${fmtN(list.length)}</button><button class="btn-text" id="audTagNo">Cancel</button>`
+            : `<button class="btn-text" id="audTagB">🏷 Tag them</button>`}
+          <button class="btn-text" id="audCSV">⬇ CSV</button></div></div>
+      ${list.length ? `<div class="rmk-wrap"><table class="rmk-tbl aud-tbl"><thead><tr><th>Doctor</th><th>Group</th><th>Why</th><th class="num">12 months</th><th>Last case</th><th>Email</th></tr></thead><tbody>
+        ${list.slice(0, AUD.show).map(x => `<tr><td><a href="#" class="mkc-dr" data-dr="${esc(x.id)}">${goldMark(x.id)}${esc(x.d.name)}</a><div class="rmk-sub">${esc([x.d.practice, x.d.state].filter(Boolean).join(' · '))}</div></td>
+          <td>${esc(x.d.group || 'Independent')}</td>
+          <td>${x.hit ? R.tags.filter(k => x.hit[k]).map(k => `<span class="aud-why" title="${esc(x.hit[k][1])}">${DLT_T[k].icon} ${esc(DLT_T[k].label)}</span>`).join(' ') : '<span class="text-mut">—</span>'}</td>
+          <td class="num">${fmtUSD(x.d.rev12 || 0)}</td><td>${x.d.last ? esc(fmtDateShort(x.d.last)) : '—'}</td>
+          <td>${ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e)) ? '✓' : '<span class="text-mut">—</span>'}</td></tr>`).join('')}</tbody></table></div>
+        ${list.length > AUD.show ? `<button class="btn-text aud-more" id="audMore">Show ${fmtN(Math.min(200, list.length - AUD.show))} more of ${fmtN(list.length - AUD.show)}</button>` : ''}`
+      : '<div class="empty-state">No doctors match — take a filter off.</div>'}
+    </div>`;
+  const $ = s => el.querySelector(s), set = fn => { fn(R); AUD.show = 100; renderMktAud(); };
+  const tog = (arr, v) => { const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); };
+  el.querySelectorAll('[data-aud-list]').forEach(b => b.onclick = () => set(r => { r.list = b.dataset.audList; }));
+  el.querySelectorAll('[data-aud-g]').forEach(b => b.onclick = () => set(r => tog(r.groups, b.dataset.audG)));
+  el.querySelectorAll('[data-aud-t]').forEach(b => b.onclick = () => set(r => tog(r.tags, b.dataset.audT)));
+  el.querySelectorAll('[data-aud-c]').forEach(b => b.onclick = () => set(r => tog(r.ctags, b.dataset.audC)));
+  el.querySelectorAll('[data-aud-match]').forEach(b => b.onclick = () => set(r => { r.match = b.dataset.audMatch; }));
+  el.querySelectorAll('[data-aud-cmatch]').forEach(b => b.onclick = () => set(r => { r.cmatch = b.dataset.audCmatch; }));
+  el.querySelectorAll('[data-aud-f]').forEach(b => b.onclick = () => set(r => { r[b.dataset.audF] = !r[b.dataset.audF]; }));
+  $('#audState').onchange = e => set(r => { r.state = e.target.value; });
+  $('#audReset').onclick = () => { AUD.rules = audDefault(); AUD.sel = null; AUD.conf = ''; renderMktAud(); };
+  el.querySelectorAll('[data-aud-open]').forEach(b => b.onclick = () => { const a = AUD.saved.find(x => x.id === +b.dataset.audOpen); if (!a) return; AUD.sel = a.id; AUD.rules = Object.assign(audDefault(), JSON.parse(JSON.stringify(a.rules || {}))); AUD.conf = ''; renderMktAud(); });
+  el.querySelectorAll('[data-aud-del]').forEach(b => b.onclick = () => { AUD.conf = 'd' + b.dataset.audDel; renderMktAud(); });
+  el.querySelectorAll('[data-aud-delok]').forEach(b => b.onclick = async () => { const id = +b.dataset.audDelok; const { error } = await pgClient().from('mkt_audiences').delete().eq('id', id);
+    if (error) return toast('Couldn’t delete it: ' + error.message, 'err'); AUD.saved = AUD.saved.filter(a => a.id !== id); if (AUD.sel === id) AUD.sel = null; AUD.conf = ''; toast('Audience deleted'); renderMktAud(); });
+  const sv = $('#audSave'); if (sv) sv.onclick = () => { if (sel && changed) return audSave(sel.name, sel.id); AUD.conf = 'save'; AUD.name = ''; renderMktAud(); const n = $('#audName'); if (n) n.focus(); };
+  const sk = $('#audSaveOk'); if (sk) { const n = $('#audName'); n.onkeydown = e => { if (e.key === 'Enter') sk.click(); };
+    sk.onclick = () => { const nm = n.value.trim().replace(/\s+/g, ' '); if (!nm) return n.focus(); const ex = AUD.saved.find(a => a.name.toLowerCase() === nm.toLowerCase()); audSave(nm, ex ? ex.id : null); }; }
+  const sn = $('#audSaveNo'); if (sn) sn.onclick = () => { AUD.conf = ''; renderMktAud(); };
+  $('#audCamp').onchange = async e => { const v = e.target.value; e.target.value = ''; if (!v || !list.length) return;
+    const ids = list.map(x => x.id);
+    if (v === 'new') return mkcEdit(null, async c => { const a = await mkcAddDoctors(c.id, ids); toast(`Campaign created with ${fmtN(a.added)} doctors`); renderMktAud(); }, 'mailer');
+    const c = MKTC.camps.find(x => x.id === +v); if (!c) return; const a = await mkcAddDoctors(c.id, ids);
+    toast(`${fmtN(a.added)} added to “${c.name}”${a.already ? ` · ${fmtN(a.already)} were already on it` : ''}`); };
+  const tb = $('#audTagB'); if (tb) tb.onclick = () => { AUD.conf = 'tag'; renderMktAud(); const t = $('#audTag'); if (t) t.focus(); };
+  const tn = $('#audTagNo'); if (tn) tn.onclick = () => { AUD.conf = ''; renderMktAud(); };
+  const tk = $('#audTagOk'); if (tk) { const t = $('#audTag'); t.onkeydown = e => { if (e.key === 'Enter') tk.click(); }; tk.onclick = () => { const tag = t.value.trim().replace(/\s+/g, ' ').slice(0, 40); if (!tag) return t.focus(); AUD.tagTo = tag; audTag(list, tag); }; }
+  $('#audCSV').onclick = () => downloadCSV('audience-' + (sel ? sel.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase() : 'doctors') + '.csv', list.map(x => { const ad = drAddr(x.id) || {};
+    return { Doctor: x.d.name, Practice: x.d.practice || '', 'Dental group': x.d.group || '', Address: ad.address || '', City: ad.city || x.d.city || '', State: ad.state || x.d.state || '',
+      Email: ctcAddrs(x.d.email).find(e => CTC_EMAIL.test(e)) || '', Phone: x.d.phone || '', 'Revenue (12 months)': Math.round(x.d.rev12 || 0), 'Last case': x.d.last ? isoDate(x.d.last) : '',
+      Why: x.hit ? R.tags.filter(k => x.hit[k]).map(k => DLT_T[k].label).join('; ') : '' }; }));
+  const mo = $('#audMore'); if (mo) mo.onclick = () => { AUD.show += 200; renderMktAud(); };
+  el.querySelectorAll('.mkc-dr').forEach(a => a.onclick = e => { e.preventDefault(); APP.selectedDoctorId = a.dataset.dr; switchTab('docdetail'); });
+}
+async function audSave(name, id) {
+  const db = pgClient(), rules = JSON.parse(JSON.stringify(AUD.rules));
+  const r = id ? await db.from('mkt_audiences').update({ name, rules }).eq('id', id).select('*').single() : await db.from('mkt_audiences').insert({ name, rules }).select('*').single();
+  if (r.error) return toast('Couldn’t save it: ' + (/duplicate|23505/.test(r.error.message + (r.error.code || '')) ? 'there’s already one called “' + name + '”' : r.error.message), 'err');
+  const i = AUD.saved.findIndex(a => a.id === r.data.id); if (i >= 0) AUD.saved[i] = r.data; else AUD.saved.push(r.data);
+  AUD.saved.sort((a, b) => a.name.localeCompare(b.name)); AUD.sel = r.data.id; AUD.conf = ''; toast(id ? 'Audience saved' : `Saved “${name}”`); renderMktAud();
+}
+// 🏷 the same tag as on the Sales Funnel / Client Issues (client_tags), added to everyone in the audience
+async function audTag(list, tag) {
+  if (!FUN.meta.loaded) await funLoadMeta();
+  const rows = list.filter(x => !funTagsOf(x.id).includes(tag)).map(x => ({ dr_id: x.id, dr_name: x.d.name, practice: x.d.practice || '', tags: funTagsOf(x.id).concat([tag]).slice(0, 30), updated_at: new Date().toISOString() }));
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await pgClient().from('client_tags').upsert(rows.slice(i, i + 500), { onConflict: 'dr_id' });
+    if (error) { toast('Couldn’t tag them all: ' + error.message, 'err'); break; }
+    rows.slice(i, i + 500).forEach(r => FUN.meta.tags.set(r.dr_id, r.tags));
+  }
+  AUD.conf = ''; toast(`Tagged ${fmtN(rows.length)} “${tag}”${list.length - rows.length ? ` · ${fmtN(list.length - rows.length)} already were` : ''}`); renderMktAud();
+}
+
+// ══ Material: what's in circulation — each group's price list and flyers ══
+const MAT = { urls: new Map(), full: new Map(), obs: null };
+async function matBlob(bucket, path, thumb) {
+  const st = pgClient().storage.from(bucket);
+  if (thumb) { try { const r = await st.download(path, { transform: { width: 480, height: 620, resize: 'contain' } }); if (!r.error && r.data && r.data.size > 200) return r.data; } catch (e) {} }
+  const r = await st.download(path); if (r.error || !r.data) throw new Error((r.error && r.error.message) || 'not found'); return r.data;
+}
+async function matThumb(img) {
+  const k = img.dataset.thumb, [bucket, path] = k.split('|'); img.removeAttribute('data-thumb');
+  try { let u = MAT.urls.get(k); if (!u) { u = URL.createObjectURL(await matBlob(bucket, path, true)); MAT.urls.set(k, u); } img.src = u; img.closest('.mat-tile').classList.add('has'); }
+  catch (e) { const t = img.closest('.mat-tile'); if (t) { t.classList.add('err'); t.querySelector('.mat-th').innerHTML = '<span class="mat-ph">Couldn’t load</span>'; } }
+}
+async function matView(id) {
+  const f = matFile(id); if (!f) return;
+  const k = f.bucket + '|' + f.path;
+  try {
+    let u = MAT.full.get(k); if (!u) { u = URL.createObjectURL(await matBlob(f.bucket, f.path, false)); MAT.full.set(k, u); }
+    if (f.ext === 'pdf') { window.open(u, '_blank', 'noopener'); return; }
+    document.getElementById('matModal')?.remove();
+    const ov = document.createElement('div'); ov.id = 'matModal'; ov.className = 'iss-ov mat-ov';
+    const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
+    const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
+    ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
+    ov.innerHTML = `<div class="mat-view" role="dialog" aria-modal="true" aria-label="${esc(matLabel(id))}"><div class="mat-view-h"><b>${esc(matLabel(id))}</b><span><a class="btn-text" href="${u}" download="${esc('Vitality Dental Arts - ' + matLabel(id).replace(' · ', ' ') + '.' + f.ext)}">⬇ Download</a><button type="button" class="iss-x" aria-label="Close">✕</button></span></div><img src="${u}" alt="${esc(matLabel(id))}"></div>`;
+    document.body.appendChild(ov); ov.querySelector('.iss-x').onclick = close;
+  } catch (e) { toast('Couldn’t open it: ' + (e.message || e), 'err'); }
+}
+async function matDownload(id) {
+  const f = matFile(id); if (!f) return;
+  try { const b = await matBlob(f.bucket, f.path, false), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'Vitality Dental Arts - ' + matLabel(id).replace(' · ', ' ') + '.' + f.ext; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+  catch (e) { toast('Couldn’t download it: ' + (e.message || e), 'err'); }
+}
+function renderMktMat() {
+  const el = document.getElementById('panel-mktmat'); if (!el) return;
+  const head = `<div class="section-header"><div><div class="section-title">Material</div><div class="section-sub">What’s in circulation: each group’s price list and its crown, implant and removable flyers — and the campaigns using them. Click one to see it full size.</div></div><div class="section-actions"><button class="btn-text" id="matManage" title="Upload, replace or remove flyers">📣 Manage flyers</button></div></div>`;
+  if (secViewOnly()) { el.innerHTML = head.replace(/<div class="section-actions">[\s\S]*?<\/div><\/div>$/, '</div>') + '<div class="empty-state">Marketing is for admins.</div>'; return; }
+  if (!MKT.list) { el.innerHTML = head + '<div class="empty-state">Loading the material…</div>'; mktLoad().then(() => { if (document.getElementById('panel-mktmat').classList.contains('active')) renderMktMat(); }); return; }
+  if (!MKTC.loaded && !MKTC.loading) mkcLoad().then(() => { if (document.getElementById('panel-mktmat').classList.contains('active')) renderMktMat(); }).catch(() => {});
+  const order = MAIL_PL.map(x => x[0]), extra = [...new Set((MKT.list || []).map(x => x.g))].filter(g => !order.includes(g));
+  const used = new Map(); MKTC.camps.forEach(c => (c.material || []).forEach(m => (used.get(m) || used.set(m, []).get(m)).push(c)));
+  used.forEach(L => L.sort((a, b) => (mkcOpen(b) - mkcOpen(a)) || String(b.start_date).localeCompare(String(a.start_date))));   // in circulation first, newest first
+  const tile = (g, k, label) => {
+    const id = g + '/' + k, f = matFile(id), U = used.get(id) || [], live = U.filter(mkcOpen);
+    return `<div class="mat-tile${f ? '' : ' none'}${live.length ? ' live' : ''}">
+      <button type="button" class="mat-th" ${f ? `data-mat-view="${esc(id)}" title="See ${esc(matLabel(id))} full size"` : 'disabled'}>${f ? (f.ext === 'pdf' ? '<span class="mat-ph">📄 PDF</span>' : `<img alt="${esc(matLabel(id))}" data-thumb="${esc(f.bucket + '|' + f.path)}">`) : '<span class="mat-ph">Not uploaded</span>'}</button>
+      <div class="mat-meta"><b>${esc(label)}</b>${live.length ? '<span class="mat-live">In circulation</span>' : ''}</div>
+      <div class="mat-used">${U.length ? U.slice(0, 3).map(c => `<button type="button" class="mkc-chip sm" style="${mkcChipStyle(c)}" data-mkc-open="${c.id}" title="${esc(mkcKindOf(mkcKind(c))[2])}">${esc(c.name)}</button>`).join('') + (U.length > 3 ? ` <small>+${U.length - 3}</small>` : '') : '<span class="text-mut">Not in a campaign</span>'}</div>
+      ${f ? `<button type="button" class="btn-text mat-dl" data-mat-dl="${esc(id)}">⬇ Download</button>` : ''}</div>`;
+  };
+  const groups = order.concat(extra);
+  const nLive = groups.reduce((t, g) => t + MAT_KINDS.filter(([k]) => (used.get(g + '/' + k) || []).some(mkcOpen)).length, 0);
+  el.innerHTML = head + `${MKT.missing ? '<div class="empty-state">Flyers switch on with the database update (DL138).</div>' : ''}
+    <div class="text-mut mat-sum">${fmtN((MKT.list || []).length)} flyer${(MKT.list || []).length === 1 ? '' : 's'} and ${fmtN(Object.keys(MKT_PL_FILES).length)} price lists · ${fmtN(nLive)} in a running campaign</div>
+    <div class="mat-groups">${groups.map(g => `<section class="card mat-g" id="mat-${esc(g)}"><h3>${esc(mktGroupLabel(g))}</h3><div class="mat-tiles">${MAT_KINDS.filter(([k]) => k !== 'pl' || MKT_PL_FILES[g]).map(([k, l]) => tile(g, k, l)).join('')}</div></section>`).join('')}</div>`;
+  el.querySelector('#matManage').onclick = () => mktManage().then(() => mktLoad(true)).then(() => renderMktMat()).catch(() => {});
+  el.querySelectorAll('[data-mat-view]').forEach(b => b.onclick = () => matView(b.dataset.matView));
+  el.querySelectorAll('[data-mat-dl]').forEach(b => b.onclick = () => matDownload(b.dataset.matDl));
+  if (MAT.obs) MAT.obs.disconnect();
+  const imgs = el.querySelectorAll('img[data-thumb]');
+  if ('IntersectionObserver' in window) { MAT.obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { MAT.obs.unobserve(e.target); matThumb(e.target); } }), { rootMargin: '300px' }); imgs.forEach(i => MAT.obs.observe(i)); }
+  else imgs.forEach(matThumb);
+  if (MAT.focus) { const s = document.getElementById('mat-' + MAT.focus); MAT.focus = null; if (s) { s.scrollIntoView({ block: 'start' }); s.classList.add('mat-flash'); setTimeout(() => s.classList.remove('mat-flash'), 1600); } }
+}
+// a material chip anywhere → the Material page, at its group
+document.addEventListener('click', e => { const b = e.target && e.target.closest && e.target.closest('[data-mat-open]'); if (!b) return; e.preventDefault(); MAT.focus = String(b.dataset.matOpen).split('/')[0]; switchTab('mktmat'); });
 
 // ── a list: CSV or Excel → map its columns → see who matches → add ──
 const MKC_FIELDS = [['practice_name', 'Practice', /practice|account|office|clinic|company|business|organi[sz]ation|^name$/i],
@@ -8973,7 +9578,7 @@ async function mktManage() {
   document.getElementById('mktModal')?.remove();
   const ov = document.createElement('div'); ov.id = 'mktModal'; ov.className = 'iss-ov';
   const prevFocus = document.activeElement;
-  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (e) {} };
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (e) {} const mp = document.getElementById('panel-mktmat'); if (mp && mp.classList.contains('active')) renderMktMat(); };
   const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
   ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
   document.body.appendChild(ov);
