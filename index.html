@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL150</title>
+<title>Lab Sales Dashboard v2026.12.16-DL151</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -1856,6 +1856,10 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 .lc-tag b { color: var(--ink); }
 .lc-tag.lc-old { background: rgba(229,154,26,.13); }
 .lc-tag.lc-none, .lc-tag.lc-wait { color: var(--mut); font-weight: 500; }
+/* DL151: the doctor's Pilot price list */
+.pl-tag { font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: rgba(46,125,50,.10); color: #24572a; white-space: nowrap; }
+.pl-tag b { color: #1b4220; } .pl-tag small { font-weight: 500; color: var(--dim); }
+.pl-tag.pl-none, .pl-tag.pl-wait { background: rgba(18,72,84,.06); color: var(--mut); font-weight: 500; }
 .dead-tag { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; color: #3f565e; background: rgba(18,72,84,.08); border: 1px solid rgba(18,72,84,.16); border-radius: 999px; padding: 1px 9px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
 .detail-name .dead-tag { font-size: 12px; padding: 3px 10px; }
 .gl-dead { font: inherit; font-size: 11px; font-weight: 700; color: #3f565e; background: none; border: 1px solid rgba(18,72,84,.2); border-radius: 999px; padding: 1px 8px; cursor: pointer; opacity: .8; }
@@ -2145,6 +2149,9 @@ html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabs
 .mail-dr .mail-tel:hover { background: var(--accent-soft); } .mail-dr .mail-tel:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .mail-dr .mail-tel.none { font-weight: 500; color: var(--mut); border-style: dashed; background: transparent; }
 .mail-dr .mail-lc { font-size: 12px; }
+.mail-dr .mail-pl { font-size: 12px; font-weight: 600; color: #24572a; background: rgba(46,125,50,.10); padding: 1px 8px; border-radius: 999px; white-space: nowrap; }
+.mail-dr .mail-pl b { color: #1b4220; } .mail-dr .mail-pl small { font-weight: 500; color: var(--dim); white-space: normal; }
+.mail-dr .mail-pl.pl-none, .mail-dr .mail-pl.pl-wait { color: var(--mut); font-weight: 500; background: transparent; border: 1px dashed rgba(18,72,84,.25); }
 .mail-hits { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
 .mail-hit { text-align: left; border: 0; background: rgba(255,255,255,.8); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; color: var(--ink); }
 .mail-hit:hover, .mail-hit:focus-visible { background: rgba(36,191,205,.12); outline: none; }
@@ -3292,7 +3299,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL150 · 2026-12-16';
+const BUILD_ID = 'DL151 · 2026-12-16';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7528,13 +7535,89 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation();
   mailCompose(b.hasAttribute('data-mail-dr') ? { drId: b.getAttribute('data-mail-dr') } : { query: b.getAttribute('data-mail-any') || '' });
 });
+/* ── DL151 (Dec 16): "Are we also able to ping the API to access what PriceList they are on? At least to display in the dr
+   detail … in order to be able offer discounted pricing … but then also in that email spot" — the twice-daily Pilot sync
+   (GitHub Actions; the Pilot key never reaches the browser) stores each Pilot customer's price list in pilot_customers
+   (admins only). A customer is a doctor at an office, so a doctor is matched by name (any order, titles and middle
+   initials ignored), then by state, then by practice; a doctor at several offices can be on different lists. ── */
+const PPL = { loaded: false, loading: null, rows: [], error: '', idx: null, cache: new Map(), at: '' };
+const pplToks = s => String(s || '').toLowerCase().replace(/[.,'’()\-]/g, ' ').split(/\s+/)
+  .filter(t => t.length > 1 && !/^(dr|drs|dds|dmd|md|ms|msd|pc|pa|pllc|llc|inc|mr|mrs)$/.test(t));
+const pplKey = s => pplToks(s).sort().join(' ');
+const pplPrac = s => String(canonLabel(titleCase(stripPracticeStateCode(String(s || '')))) || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+async function pplLoad() {
+  if (PPL.loaded || PPL.loading) return PPL.loading;
+  if (!pgUser || secViewOnly()) return;
+  PPL.loading = (async () => {
+    const db = typeof pgClient === 'function' ? pgClient() : null;
+    if (!db || !(await pgSession())) { PPL.error = 'signin'; return; }
+    try {
+      const rows = [], PAGE = 1000;
+      for (let from = 0; from < 50000; from += PAGE) {
+        const { data, error } = await db.from('pilot_customers').select('customer_id,customer_number,doctor_name,office_name,state,price_list,status,synced_at').order('customer_id').range(from, from + PAGE - 1);
+        if (error) throw new Error(error.message);
+        rows.push(...(data || [])); if (!data || data.length < PAGE) break;
+      }
+      const idx = new Map();
+      rows.forEach(r => { r.prac = pplPrac(r.office_name); r.st = String(r.state || '').toLowerCase(); const k = pplKey(r.doctor_name); if (k) (idx.get(k) || idx.set(k, []).get(k)).push(r);
+        if (r.synced_at > PPL.at) PPL.at = r.synced_at; });
+      PPL.rows = rows; PPL.idx = idx; PPL.cache.clear(); PPL.loaded = true; PPL.error = '';
+    } catch (e) { PPL.error = /relation|does not exist|schema cache/i.test(e.message || '') ? 'notable' : (e.message || String(e)); }
+  })();
+  try { await PPL.loading; } finally { PPL.loading = null; }
+}
+const PPL_GONE = /^(archived|deactivated)$/i;
+// → { main, others: [customers at other offices on a different list], all } or null (no customer found in Pilot)
+function pplFor(drId, practice) {
+  if (!PPL.loaded || !drId) return null;
+  const ck = drId + '¦' + (practice || ''); if (PPL.cache.has(ck)) return PPL.cache.get(ck);
+  const D = docDir().get(drId), parts = String(drId).split('|'), st = parts.pop();
+  let c = PPL.idx.get(pplKey(parts.join(' '))) || [];
+  if (!c.length && D) c = PPL.idx.get(pplKey(D.name)) || [];
+  if (st) { const s = c.filter(r => r.st === st); c = s.length ? s : c.filter(r => !r.st); }
+  const live = c.filter(r => !PPL_GONE.test(r.status || '')); if (live.length) c = live;
+  let out = null;
+  if (c.length) {
+    const want = pplPrac(practice || (D && D.practice) || ''), withList = x => x.filter(r => r.price_list);
+    const at = c.filter(r => want && r.prac === want);
+    const main = withList(at)[0] || at[0] || withList(c)[0] || c[0];
+    const seen = new Set([main.price_list || '']), others = [];
+    c.forEach(r => { if (r !== main && r.price_list && !seen.has(r.price_list)) { seen.add(r.price_list); others.push(r); } });
+    out = { main, others, all: c };
+  }
+  PPL.cache.set(ck, out); return out;
+}
+const pplTip = R => [`From Pilot${R.main.customer_number ? ' — customer ' + R.main.customer_number : ''}${R.main.office_name ? ' at ' + R.main.office_name : ''}`]
+  .concat(R.others.map(r => `${r.office_name || 'another office'}: ${r.price_list}`)).concat(PPL.at ? [`Synced ${svDay(PPL.at.slice(0, 10))}`] : []).join('\n');
+// the tag: Doctor Detail's header and the email's "To doctor" box
+function pplTagHTML(drId, practice, cls) {
+  if (!pgUser || secViewOnly()) return '';
+  const k = cls || 'pl-tag';
+  if (!PPL.loaded) return PPL.error === 'notable' || PPL.error === 'signin' ? '' : PPL.error ? `<span class="${k} pl-none" data-ppl="${esc(drId)}" data-ppl-prac="${esc(practice || '')}" title="${esc(PPL.error)}">Price list: couldn't load</span>` : `<span class="${k} pl-wait" data-ppl="${esc(drId)}" data-ppl-prac="${esc(practice || '')}">Price list: checking Pilot…</span>`;
+  if (!PPL.rows.length) return `<span class="${k} pl-none" data-ppl="${esc(drId)}" data-ppl-prac="${esc(practice || '')}" title="The Pilot sync fills this in on its next run (5:20 and 12:17 UTC daily)">Price list: not synced from Pilot yet</span>`;
+  const R = pplFor(drId, practice);
+  if (!R) return `<span class="${k} pl-none" data-ppl="${esc(drId)}" data-ppl-prac="${esc(practice || '')}" title="No Pilot customer has this doctor's name${String(drId).split('|').pop() ? ' in this state' : ''}">Price list: not found in Pilot</span>`;
+  if (!R.main.price_list) return `<span class="${k} pl-none" data-ppl="${esc(drId)}" data-ppl-prac="${esc(practice || '')}" title="${esc(pplTip(R))}">Price list: none set in Pilot</span>`;
+  return `<span class="${k}" data-ppl="${esc(drId)}" data-ppl-prac="${esc(practice || '')}" title="${esc(pplTip(R))}">💲 Price list <b>${esc(R.main.price_list)}</b>${R.others.length ? ` <small>+ ${R.others.length} other office${R.others.length > 1 ? 's' : ''} on ${esc(R.others.map(r => r.price_list).join(', '))}</small>` : ''}</span>`;
+}
+// fill in every tag on the page once the list has loaded
+function pplPaint() {
+  document.querySelectorAll('[data-ppl]').forEach(el => {
+    const id = el.getAttribute('data-ppl'), prac = el.getAttribute('data-ppl-prac') || '';
+    const t = document.createElement('span'); t.innerHTML = pplTagHTML(id, prac, el.classList.contains('mail-pl') ? 'mail-pl' : 'pl-tag');
+    if (t.firstElementChild) el.replaceWith(t.firstElementChild); else el.remove();
+  });
+}
+function pplEnsure() { if (!PPL.loaded && !PPL.loading && !PPL.error && pgUser && !secViewOnly()) pplLoad().then(pplPaint).catch(() => {}); }
+
 /* DL150 (Dec 16): "for the daily 10 and anytime emailing out of the dashboard can we have the dr name, practice & phone number
    populate in the top of the email so we do not have to click out" — the phone (tap to call) and the last contact, beside the name */
 function mailDrExtraHTML(D) {
   const ph = String((D && D.phone) || '').replace(/^['"\s]+/, '').trim(), tel = ph.replace(/[^\d+]/g, '');
   const lc = D && D.id && typeof lcGet === 'function' ? lcGet(D.id) : null;
   return (tel.length >= 7 ? `<a class="mail-tel" href="tel:${esc(tel)}" title="Call ${esc(D.name || '')}">📞 ${esc(ph)}</a>` : '<span class="mail-tel none">No phone on file</span>')
-    + (lc ? `<span class="mail-lc" title="${esc(lcTip(lc))}">Last contact ${esc(svDay(lc.date))} · ${esc(LC_KIND[lc.kind] || 'in person')}${lc.rep ? ' · ' + esc(lc.rep) : ''}</span>` : '');
+    + (lc ? `<span class="mail-lc" title="${esc(lcTip(lc))}">Last contact ${esc(svDay(lc.date))} · ${esc(LC_KIND[lc.kind] || 'in person')}${lc.rep ? ' · ' + esc(lc.rep) : ''}</span>` : '')
+    + (D && D.id ? (pplEnsure(), pplTagHTML(D.id, D.practice, 'mail-pl')) : '');   // DL151
 }
 const mailBtnHTML = (drId, label, cls) => secViewOnly() ? '' : `<button type="button" class="${cls || 'btn-text'} mail-btn" data-mail-dr="${esc(drId)}" title="Email this doctor from the dashboard">${esc(label || '✉ Email')}</button>`;
 /* ── DL135 (Dec 14): in the composer — what we know about the doctor, and attachments ──────────────────────────────
@@ -11631,6 +11714,7 @@ function renderDoctorDetail() {
             : '<button type="button" class="btn-text" data-gl="add:golden">＋ ⭐ Golden</button><button type="button" class="btn-text" data-gl="add:silver">＋ 🥈 Silver</button>')
               + (secViewOnly() ? '' : '<button type="button" class="btn-text dd-deadbtn" data-dead="mark" title="They\'re inactive: off the Golden and Silver lists, onto Dead accounts">Dead account</button>')}</span>
           <span class="lc-tag lc-wait" id="ddLastContact">Last contact: checking Salesly…</span>
+          ${pplTagHTML(APP.selectedDoctorId, (ddPracticeTabs.find(t => t.key === APP.ddPractice) || {}).name || '')}
           ${(() => { const q = quietInfo().get(APP.selectedDoctorId), L = q && quietLevel(q.bd); return L ? `<span class="qm-tag qm-${L[1]}" title="${esc(quietTip(q))}"><b>!</b> ${bdWord(q.bd)} since the last case${q.usual ? ` · usually every ${q.usual}` : ''}</span>` : ''; })()}
         </div>
         ${ddPracticeTabs.length === 1
@@ -11755,6 +11839,7 @@ function renderDoctorDetail() {
     else toast(`${nm} brought back from Dead accounts — ${settingsSaidHow(await deadRevive(id))}`);
     renderDoctorDetail(); }));
   document.getElementById('ddBack').addEventListener('click', () => switchTab('docgrid'));
+  pplEnsure();   // DL151: the price list from Pilot fills the header tag once it loads
   ddLiveStart(APP.selectedDoctorId);   // DL121: Pilot's live cases for this doctor
   pcaseFill(document.querySelector('#panel-docdetail .rm-card'));   // DL131: remade cases' Pilot numbers (admins)
   rmtFill(document.querySelector('#panel-docdetail .rm-card'));    // DL135: notes, open / resolved, units remade

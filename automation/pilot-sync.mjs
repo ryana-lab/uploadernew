@@ -73,6 +73,7 @@ const HOLD_EVENTS_MAX_PAGES = clampInt(env.HOLD_EVENTS_MAX_PAGES, 1, 500, 40);
 // DL121 (Dec 2026): the hourly run during the workday — CASES ONLY (no invoice or production report), so new cases,
 // holds and shipments reach the dashboard within the hour. The full pull (overnight and early morning) is unchanged.
 const CASES_ONLY = /^(1|true|yes)$/i.test(env.CASES_ONLY || '');
+const PRICELISTS_ON = !/^(0|false|no)$/i.test(env.PRICELISTS || '');   // DL151: which price list each customer is on (daily runs)
 
 // The invoice loader reads exactly these names (salesly_lab_bridge.sql). The
 // reports spell some differently ("Remake_Percent"), so columns are matched
@@ -487,6 +488,7 @@ async function main() {
           log(he.skipped ? `  Hold events: not read (${he.skipped}).` : `  Hold events: ${he.defs.join('; ')} — fields: ${[...he.keys].sort().join(', ') || 'none'}.`); }
       } catch (e) { log(`::warning::Cases (Daily Report) could not be read: ${String(e.message).slice(0, 160)}${caseHint(e)}`); status.cases = { error: String(e.message).slice(0, 160) }; }
     }
+    if (PRICELISTS_ON) await loadPriceLists(true);   // DL151
     log('Dry run complete — nothing loaded.'); return;
   }
 
@@ -535,8 +537,50 @@ async function main() {
   log(prod.length ? `Production: ${prod.length} rows sent; ${pTouched} task rows added or updated.` : 'Production: no rows for these days.');
 
   if (CASES_ON) await loadCases(days[days.length - 1]);
+  if (PRICELISTS_ON) await loadPriceLists();   // DL151: never stops the run
   status.ok = true;
   log('Done.');
+}
+
+// ── DL151: price lists — which one each Pilot customer is on (GET /customers), for Doctor Detail and the email box.
+//    Only the customer's ids, doctor, office, state, price list and status are kept (a whitelist, like the cases).
+//    A problem here never stops the run; the log shows counts only.
+const stateOf = addr => { const m = String(addr || '').match(/\b([A-Z]{2})\s+\d{5}(?:-\d{4})?\b/); return m ? m[1] : ''; };
+function customerRow(c) {
+  const d = c && c.doctor || {}, o = c && c.office || {}, pl = c && c.productPriceListLabel || {};
+  return { customer_id: str(c && c.id), customer_number: str(c && c.customerNumber), name: str(c && c.name).slice(0, 300),
+    doctor_id: str(c && (c.doctorId || d.id)), doctor_name: str(d.name), office_id: str(c && (c.officeId || o.id)), office_name: str(o.name),
+    office_group: str(o.group), state: stateOf(o.shippingAddress), price_list: str(pl.label), status: str(c && c.status) };
+}
+async function readCustomers() {
+  const rows = [], LIMIT = 100;
+  for (let page = 1; page <= 300; page++) {
+    const body = await http(`${PILOT}/customers?Page=${page}&Limit=${LIMIT}`, { headers: pilotHeaders() }, `reading customers (page ${page})`);
+    const list = body && Array.isArray(body.data) ? body.data : [];
+    list.forEach(c => { const r = customerRow(c); if (r.customer_id) rows.push(r); });
+    const total = Number(body && body.meta && body.meta.totalCount) || 0;
+    if (!list.length || list.length < LIMIT || (total && rows.length >= total)) break;
+  }
+  return rows;
+}
+async function loadPriceLists(dry) {
+  try {
+    const rows = await readCustomers();
+    const lists = new Set(rows.map(r => r.price_list).filter(Boolean)).size, none = rows.filter(r => !r.price_list).length;
+    if (dry) { status.price_lists = { fetched: rows.length, lists }; log(`Price lists: ${rows.length} customers read — ${lists} different price lists, ${none} with none set (dry run, nothing stored).`); return; }
+    if (!rows.length) { status.price_lists = { fetched: 0 }; log('Price lists: Pilot listed no customers — nothing changed.'); return; }
+    const run = 'run-' + Date.now().toString(36);
+    let loaded = 0, removed = 0;
+    for (let i = 0; i < rows.length; i += 1000) {
+      const r = await rpc('pilot_customers_load', { p_rows: rows.slice(i, i + 1000), p_run: run, p_last: i + 1000 >= rows.length });
+      loaded += Number((r && r.rows) || 0); removed += Number((r && r.removed) || 0);
+    }
+    status.price_lists = { fetched: rows.length, loaded, removed, lists };
+    log(`Price lists: ${rows.length} customers read — ${lists} different price lists, ${none} with none set; ${loaded} stored${removed ? `, ${removed} no longer in Pilot removed` : ''}.`);
+  } catch (e) {
+    status.price_lists = { error: String(e.message).slice(0, 160) };
+    log(`::warning::Price lists were not loaded: ${String(e.message).slice(0, 160)}${/HTTP 40[13]/.test(String(e.message)) ? ' — the Pilot service account may need read access to Customers' : ''}`);
+  }
 }
 
 // ── cases, for the Daily Report and the dashboard's live views. A problem here never undoes the invoices or production.
