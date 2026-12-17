@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.17-DL172</title>
+<title>Lab Sales Dashboard v2026.12.17-DL173</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -3557,7 +3557,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL172 · 2026-12-17';
+const BUILD_ID = 'DL173 · 2026-12-17';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -22387,6 +22387,7 @@ async function pgSession() {
 }
 async function pgSignIn(email, password) {
   const db = pgRequire();
+  try { sessionStorage.removeItem('dash_google'); } catch (e) {}   // DL173: a password sign-in is not a Google one
   const { data, error } = await db.auth.signInWithPassword({ email: email.trim(), password });
   if (error) throw new Error(error.message);
   pgUser = data.user;
@@ -22407,6 +22408,16 @@ async function pgSignIn(email, password) {
    is switched on in Supabase. After Google: an account with no dashboard login is signed straight back out (it would see
    nothing anyway — every table checks the reps list), then the 6-digit code for anyone who has one, as with a password. */
 const GSI_DOMAIN = 'vitalitydentalarts.com';
+/* DL173 (Dec 17: "ensure only the @vitalitydentalarts.com emails are the only gmails that can sign in via the google sign in"):
+   the database refuses any other Google account (trigger google_domain_only on auth.identities — a new account or linking to
+   one), Google itself lets only the lab's Workspace in (the app is Internal), and this page signs out any Google sign-in
+   that isn't a lab address. Email + password sign-ins are untouched. */
+const GSI_ONLY_MSG = 'Only @' + GSI_DOMAIN + ' Google accounts can sign in with Google. Use your lab Google account, or your email and password.';
+function gsiSessionAmr(session) {   // how this sign-in was made, from the sign-in token itself ("oauth" = Google)
+  try { const t = String((session && session.access_token) || '').split('.')[1]; if (!t) return [];
+    const j = JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((t.length + 3) % 4)))));
+    return Array.isArray(j.amr) ? j.amr.map(a => String((a && a.method) || a || '')) : []; } catch (e) { return []; }
+}
 const GSI_RET = (() => {   // read before supabase-js tidies the address: Supabase's "#error=…&error_description=…"
   try {
     if (sessionStorage.getItem('dash_google') !== '1') return null;   // only after a Google sign-in this tab started
@@ -22454,10 +22465,12 @@ function gsiNote(el) {   // say why the last sign-in didn't stick, once
   let msg = '';
   try {
     const who = sessionStorage.getItem('dash_no_access');
-    if (who != null) { sessionStorage.removeItem('dash_no_access'); msg = (who ? who + ' doesn’t' : 'That account doesn’t') + ' have a dashboard login. Sign in with the email your login uses, or ask an admin to add you.'; }
+    if (sessionStorage.getItem('dash_not_lab') === '1') { sessionStorage.removeItem('dash_not_lab'); sessionStorage.removeItem('dash_no_access'); msg = GSI_ONLY_MSG; }
+    else if (who != null) { sessionStorage.removeItem('dash_no_access'); msg = (who ? who + ' doesn’t' : 'That account doesn’t') + ' have a dashboard login. Sign in with the email your login uses, or ask an admin to add you.'; }
     else if (GSI_RET && !GSI_RET.shown) {
       GSI_RET.shown = true; gsiTake();
-      msg = /signup|not allowed/i.test(GSI_RET.code + ' ' + GSI_RET.err) ? 'That Google account doesn’t have a dashboard login. Sign in with the email your login uses, or ask an admin to add you.'
+      msg = /database error|only @/i.test(GSI_RET.err) ? GSI_ONLY_MSG   // DL173: the database refused a Google account outside the lab
+          : /signup|not allowed/i.test(GSI_RET.code + ' ' + GSI_RET.err) ? 'That Google account doesn’t have a dashboard login. Sign in with the email your login uses, or ask an admin to add you.'
           : /access_denied/i.test(GSI_RET.code) && !/signup/i.test(GSI_RET.err) ? 'Google sign-in was cancelled.'
           : 'Google sign-in didn’t finish: ' + GSI_RET.err;
     }
@@ -22467,6 +22480,13 @@ function gsiNote(el) {   // say why the last sign-in didn't stick, once
 /* Signed in, but not someone the dashboard knows (no admin or production login, or switched off): sign out and say so.
    If who-am-I can't be read (offline), carry on as before — the database still shows such a login nothing. */
 async function dashNoAccess() {
+  try {   // DL173: a Google sign-in must be a lab address — signed out otherwise, whatever its dashboard login
+    const ses = (await PG.auth.getSession()).data.session, em = String((ses && ses.user && ses.user.email) || '').toLowerCase();
+    if (ses && gsiSessionAmr(ses).includes('oauth') && !em.endsWith('@' + GSI_DOMAIN)) {
+      try { sessionStorage.setItem('dash_not_lab', '1'); } catch (e) {}
+      await pgSignOut(); SEC.info = null; SEC.role = null; return true;
+    }
+  } catch (e) {}
   const s = await secRefresh(PG); if (!s) return false;
   if ((s.role === 'admin' || s.role === 'production') && s.active !== false) return false;
   const who = (pgUser && pgUser.email) || '';
