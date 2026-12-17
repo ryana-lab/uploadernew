@@ -1,0 +1,53 @@
+# ════════════════════════════════════════════════════════════════════════════
+#  Remakes' 3D scans — run by hand (the hourly and daily Pilot pulls also copy
+#  them after each pull). Copies the STL/PLY scans of new remakes and of their
+#  original cases from Pilot into the dashboard's private storage, or — with
+#  "measure_days" — only reads the file SIZES of recent remakes to show what
+#  copying would add a month (nothing downloaded, nothing stored).
+#
+#  THIS REPO IS PUBLIC: the script prints counts and sizes only — never a file
+#  name, a case or a patient. Secrets are encrypted and never shown.
+# ════════════════════════════════════════════════════════════════════════════
+name: Remake 3D scans
+
+on:
+  workflow_dispatch:
+    inputs:
+      measure_days:
+        description: 'Sizes only — measure the remakes of the last N days (1–60). Leave empty to copy.'
+        required: false
+        default: ''
+      dry_run:
+        description: 'List what would be copied, copy nothing'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pilot-daily        # never beside a Pilot pull (they copy scans too)
+  cancel-in-progress: false
+
+jobs:
+  scans:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Copy (or measure) new remakes' 3D scans
+        env:
+          PILOT_FILES_KEY: ${{ secrets.PILOT_FILES_KEY }}
+          AUTOMATION_EMAIL: ${{ secrets.AUTOMATION_EMAIL }}
+          AUTOMATION_PASSWORD: ${{ secrets.AUTOMATION_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          MEASURE_DAYS: ${{ inputs.measure_days }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          TIME_BUDGET_MIN: '25'
+        run: node automation/remake-scans.mjs

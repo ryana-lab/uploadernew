@@ -32,7 +32,7 @@ concurrency:
 jobs:
   cases:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -52,3 +52,17 @@ jobs:
           REMAKE_LOOKUPS_MAX: '50'
           HOLD_EVENTS_MAX_PAGES: '5'
         run: node automation/pilot-sync.mjs
+
+      # DL174: new remakes' 3D scans (the remake's own and its original case's) into the dashboard's storage.
+      # Its own Pilot key (PILOT_FILES_KEY: "Cases read" + "Case files read"); counts-only logs; never fails the pull above.
+      - name: Copy new remakes' 3D scans into the dashboard
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          PILOT_FILES_KEY: ${{ secrets.PILOT_FILES_KEY }}
+          AUTOMATION_EMAIL: ${{ secrets.AUTOMATION_EMAIL }}
+          AUTOMATION_PASSWORD: ${{ secrets.AUTOMATION_PASSWORD }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          TIME_BUDGET_MIN: '8'
+        run: node automation/remake-scans.mjs
