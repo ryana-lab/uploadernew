@@ -184,7 +184,7 @@ async function report(kind, summary) { try { await rpc('remake_scans_report', { 
 
 // ── copy ──
 async function copy() {
-  const t = await rpc('remake_scans_todo', {});
+  const t = await rpc('remake_scans_todo', { p_measure_days: null });   // named, so the database finds the function (an empty call isn't matched)
   const u = (t && t.usage) || {};
   log(`Storage: ${u.gb ?? '?'} GB used (3D scans ${u.scans_gb ?? '?'} GB) of the ${u.included_gb ?? 100} GB included; spend cap ${u.spend_cap ?? '?'}${u.new_alerts ? `; ${u.new_alerts} new storage alert(s) sent` : ''}`);
   if (t && t.paused) { log(t.reason === 'storage' ? 'Copying is paused: storage is at 90 GB with the spend cap on (see the storage note in the dashboard).' : 'Copying is switched off (app setting scan_copy_on).');
