@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.17-DL179</title>
+<title>Lab Sales Dashboard v2026.12.17-DL180</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2042,7 +2042,7 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 @media (prefers-reduced-motion: reduce) { .sidebar .nav-items, .sidebar .nav-chev { transition: none; } .sidebar .nav-sec.closed .nav-items-in { transition: none; } }
 @media (max-width: 900px) { html:not(.m) .sidebar .tabs .nav-sec, html:not(.m) .sidebar .nav-items, html:not(.m) .sidebar .nav-items-in { display: contents; }
   html:not(.m) .sidebar .tabs .nav-group { display: none; } html:not(.m) .sidebar .nav-items .tab-btn { margin-left: 0; } }
-html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabsBar .tab-btn[data-tab="inbox"], html.sec-viewonly #tabsBar .tab-btn[data-tab="marketing"] { display: none; }
+html.sec-viewonly #tabsBar .tab-btn[data-tab="daily10"], html.sec-viewonly #tabsBar .tab-btn[data-tab="callbacks"], html.sec-viewonly #tabsBar .tab-btn[data-tab="inbox"], html.sec-viewonly #tabsBar .tab-btn[data-tab="marketing"] { display: none; }
 html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /* DL153 */
 
 /* ── DL129: reasons a doctor sent less (issue tags) ─────────────────────────── */
@@ -2625,6 +2625,46 @@ a.pilot-lnk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
 .d10-row2 { display: flex; gap: 6px; justify-content: flex-end; }
 .d10-sm { border: 0; background: none; font: inherit; font-size: 11.5px; color: var(--mut); cursor: pointer; padding: 2px 4px; border-radius: 6px; }
 .d10-sm:hover { color: var(--accent-ink); }
+/* DL180: call-backs — Sales → Call-backs, the Daily 10 pin, the scheduling dialog */
+.cbk-navn { margin-left: 6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; vertical-align: 1px; }
+.cbk-d10 { border-color: rgba(36,191,205,.45); background: linear-gradient(180deg, rgba(36,191,205,.08), var(--card) 70%); }
+.cbk-d10-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.cbk-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cbk-item { display: grid; grid-template-columns: 168px 1fr auto; gap: 12px; align-items: start; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.cbk-item.late { border-color: rgba(194,54,47,.35); background: rgba(194,54,47,.04); }
+.cbk-item.closed { opacity: .72; }
+.cbk-when b { font-size: 13.5px; } .cbk-late { display: inline-block; margin-left: 6px; font-size: 10.5px; font-weight: 800; color: var(--red); text-transform: uppercase; letter-spacing: .04em; }
+.cbk-dr { border: 0; background: none; padding: 0; font: inherit; font-weight: 800; font-size: 14px; color: var(--ink); cursor: pointer; text-align: left; }
+.cbk-dr:hover { color: var(--accent-ink); text-decoration: underline; }
+.cbk-prac { margin-left: 8px; font-size: 12.5px; color: var(--mut); }
+.cbk-note { margin-top: 3px; font-size: 13px; color: var(--dim); white-space: pre-wrap; }
+.cbk-tel { display: inline-block; margin-top: 4px; font-size: 12.5px; font-weight: 700; color: var(--accent-ink); text-decoration: none; }
+.cbk-g { margin-left: 8px; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 8px; background: rgba(36,191,205,.12); color: var(--accent-ink); }
+.cbk-g.bad { background: #fbf0d4; color: #5f3906; }
+.cbk-st { margin-left: 8px; font-size: 11.5px; font-weight: 700; color: var(--mut); } .cbk-st.done { color: var(--green, #1f7a4d); }
+.cbk-act { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.cbk-empty { font-size: 13px; padding: 6px 2px; }
+.cbk-gcard { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.cbk-gcard.on { border-color: rgba(36,191,205,.4); } .cbk-gsub { font-size: 12.5px; margin-top: 2px; max-width: 720px; }
+.cbk-over { border-color: rgba(194,54,47,.3); }
+.cbk-cal-d { min-height: 74px; gap: 1px; cursor: pointer; } .cbk-cal-d:hover { outline: 2px solid rgba(36,191,205,.6); }
+.cbk-cal-d.has { background: rgba(36,191,205,.08); } .cbk-cal-d.today .dn { color: var(--accent-ink); font-weight: 900; }
+.cbk-ce { display: block; font-size: 10.5px; line-height: 1.25; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cbk-ce.done { color: var(--mut); text-decoration: line-through; } .cbk-ce.more { color: var(--mut); }
+.cbk-dayh { display: flex; align-items: center; gap: 10px; margin-top: 12px; } .cbk-dayh .btn-text { margin-left: auto; }
+.cbk-box { width: min(600px, 100%); }
+.cbk-drsel { padding: 8px 10px; border-radius: 10px; background: rgba(36,191,205,.08); border: 1px solid rgba(36,191,205,.25); font-size: 13.5px; }
+.cbk-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.cbk-qk { font: inherit; font-size: 12.5px; font-weight: 650; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(18,72,84,.16); background: #fff; color: var(--ink); cursor: pointer; }
+.cbk-qk:hover { border-color: var(--accent); } .cbk-qk.on { border-color: var(--accent); background: rgba(36,191,205,.14); color: var(--accent-ink); }
+.cbk-dt { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; font-size: 12.5px; font-weight: 650; }
+.cbk-dt label { display: flex; flex-direction: column; gap: 4px; }
+.cbk-dt input { padding: 7px 10px; border: 1px solid rgba(18,72,84,.16); border-radius: 9px; font: inherit; font-size: 13.5px; background: #fff; color: var(--ink); }
+.cbk-whenp { font-size: 13px; font-weight: 700; color: var(--accent-ink); padding-bottom: 8px; }
+.cbk-gopt { display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; font-weight: 600; }
+.cbk-gopt input { width: 17px; height: 17px; accent-color: var(--accent-ink); margin: 0; } .cbk-gopt.off { color: var(--mut); font-weight: 500; }
+.cbk-danger { color: var(--red) !important; }
+@media (max-width: 700px) { .cbk-item { grid-template-columns: 1fr; gap: 6px; } .cbk-act { justify-content: flex-start; } .cbk-cal-d { min-height: 52px; } .cbk-ce { display: none; } .cbk-cal-d.has::after { content: '•'; color: var(--accent-ink); font-size: 18px; line-height: 1; } }
 .d10-st { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 750; }
 .d10-st small { font-weight: 500; color: var(--mut); font-size: 11.5px; }
 .d10-stnote { font-size: 12.5px; color: var(--dim); white-space: pre-wrap; background: rgba(255,255,255,.7); border-radius: 8px; padding: 5px 8px; }
@@ -2774,11 +2814,12 @@ html.m #d10Pick { padding-bottom: 84px; }
     </div>
     <nav class="tabs" id="tabsBar">
       <div class="nav-sec" data-sec="sales">
-        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-sales"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Sales</span><span class="nav-gn">4</span></button>
+        <button type="button" class="nav-group" aria-expanded="true" aria-controls="nav-sales"><svg class="nav-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.2 2.6 7.8 6l-3.6 3.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-gl">Sales</span><span class="nav-gn">5</span></button>
         <div class="nav-items" id="nav-sales" role="group" aria-label="Sales"><div class="nav-items-in">
           <button class="tab-btn active" data-tab="overview">Sales Overview</button>
           <button class="tab-btn" data-tab="sales">Sales Hub</button>
           <button class="tab-btn" data-tab="daily10">Daily 10</button>
+          <button class="tab-btn" data-tab="callbacks">Call-backs</button>
           <button class="tab-btn" data-tab="inbox">Inbox</button>
         </div></div>
       </div>
@@ -2919,6 +2960,7 @@ html.m #d10Pick { padding-bottom: 84px; }
     <div class="tab-panel" id="panel-daily"></div>
     <div class="tab-panel" id="panel-holds"></div>
     <div class="tab-panel" id="panel-daily10"></div>
+    <div class="tab-panel" id="panel-callbacks"></div>
     <div class="tab-panel" id="panel-inbox"></div>
     <div class="tab-panel" id="panel-marketing"></div>
     <div class="tab-panel" id="panel-mktres"></div>
@@ -3604,7 +3646,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL179 · 2026-12-17';
+const BUILD_ID = 'DL180 · 2026-12-17';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -6359,7 +6401,7 @@ function switchTab(tab) {
 /* Detail tabs depend on the current selection, so they must re-render on every
    visit — never serve them from the rendered-cache. */
 const ALWAYS_RENDER = { docdetail: 1, proddetail: 1, bridge: 1, reports: 1, prospects: 1, queue: 1,
-                        empgrid: 1, empdetail: 1, svgrid: 1, svdetail: 1, repprog: 1, coach: 1, crosssell: 1, funnel: 1, daily: 1, holds: 1, daily10: 1, issues: 1, inbox: 1, marketing: 1, mktres: 1, mktaud: 1, mktmat: 1, mktmi: 1 };
+                        empgrid: 1, empdetail: 1, svgrid: 1, svdetail: 1, repprog: 1, coach: 1, crosssell: 1, funnel: 1, daily: 1, holds: 1, daily10: 1, callbacks: 1, issues: 1, inbox: 1, marketing: 1, mktres: 1, mktaud: 1, mktmat: 1, mktmi: 1 };
 
 function renderTab(tab, force) {
   if (!force && !ALWAYS_RENDER[tab] && APP.rendered[tab]) return;
@@ -6393,6 +6435,7 @@ function renderTab(tab, force) {
     case 'daily':     renderDailyTab(); break;   // DL114
     case 'holds':     renderHolds(); break;      // DL115
     case 'daily10':   renderDaily10(); break;    // DL129
+    case 'callbacks': renderCallbacks(); break;  // DL180
     case 'inbox':     renderInbox(); break;      // DL131
     case 'marketing': renderMarketing(); break;  // DL139
     case 'mktres': renderMktRes(); break;        // DL155
@@ -7492,7 +7535,7 @@ function renderDaily10() {
   if (!APP.raw || !APP.raw.length) { el.innerHTML = head('The accounts to reach today') + '<div class="empty-state">Load data first.</div>'; return; }
   if (!DLT.loaded) {
     el.innerHTML = head('The accounts to reach today') + `<div class="empty-state">${DLT.err ? esc(DLT.err) : 'Loading today’s list…'}</div>`; bind();
-    if (!DLT.err && !DLT.loading) Promise.all([dltLoad(), issLoad(), Promise.resolve(lcLoad()).catch(() => {}), Promise.resolve(funLoadMeta()).catch(() => {})]).then(async () => { if (document.getElementById('panel-daily10').classList.contains('active')) renderDaily10();
+    if (!DLT.err && !DLT.loading) Promise.all([dltLoad(), Promise.resolve(cbkLoad()).catch(() => {}), issLoad(), Promise.resolve(lcLoad()).catch(() => {}), Promise.resolve(funLoadMeta()).catch(() => {})]).then(async () => { if (document.getElementById('panel-daily10').classList.contains('active')) renderDaily10();
       if (await dltAutoMark().catch(() => 0)) dltRepaintIfOpen(); });   // DL152: Salesly touches count
     return;
   }
@@ -7504,7 +7547,7 @@ function renderDaily10() {
       ${n ? `<div><div class="d10-strip" style="--n:${n}" aria-hidden="true">${items.map(r => `<i class="s-${esc(r.status)}" title="${esc(r.dr_name || '')}: ${esc(r.status === 'todo' ? 'not yet' : DLT_STATUS[r.status][0])}"></i>`).join('')}</div>
         <div class="d10-count"><b>${reached}</b> of ${n} reached${items.filter(r => r.status === 'noanswer').length ? ' · ' + items.filter(r => r.status === 'noanswer').length + ' no answer' : ''}${items.filter(r => r.status === 'skipped').length ? ' · ' + items.filter(r => r.status === 'skipped').length + ' skipped' : ''} · ${open} to go</div></div>` : ''}</div>`;
   const showPicker = !n || DLT.editing;
-  el.innerHTML = head(sub) + hero + (showPicker ? '<div class="card" id="d10Pick"></div>' : '') +
+  el.innerHTML = head(sub) + hero + cbkD10HTML() + (showPicker ? '<div class="card" id="d10Pick"></div>' : '') +
     (n ? `<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="chart-title" style="margin:0">Today’s list</div>
         <span class="text-mut" style="font-size:12px">Biggest stake first · reasons from the last 30 business days and 90 days</span>
         <span style="margin-left:auto;display:flex;gap:6px">${!showPicker && items.some(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email) ? `<button class="btn-primary d10-qbtn" id="d10EmailAll" title="Goes through each account not yet reached that has an email address: its email is written and ready — read it over, then Send & next">✉ Email them one by one (${items.filter(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email).length})</button>` : ''}${!showPicker ? `<button class="btn-text" id="d10Add" aria-expanded="${!!DLT.adding}">${DLT.adding ? 'Close' : '＋ Add someone'}</button>` : ''}${!showPicker && open ? `<button class="btn-text" id="d10Redo" title="Pick again — only the ones not marked yet are replaced">↺ Pick again</button>` : ''}</span></div>
@@ -7518,6 +7561,8 @@ function renderDaily10() {
   const redo = document.getElementById('d10Redo'); if (redo) redo.onclick = () => { DLT.editing = true; renderDaily10(); };
   const ea = document.getElementById('d10EmailAll'); if (ea) ea.onclick = dltEmailQueue;   // DL146
   el.querySelectorAll('.d10-item').forEach(li => dltBindRow(li));
+  const cbc = el.querySelector('.cbk-d10'); if (cbc) cbkBindList(cbc);   // DL180
+  if (!CBK.loaded && !CBK.loading && !CBK.err) cbkLoad().then(() => { if (CBK.loaded && cbkD10HTML() && document.getElementById('panel-daily10').classList.contains('active')) renderDaily10(); });
 }
 function dltRowHTML(r, i) {
   const st = DLT_STATUS[r.status], cls = st ? st[2] : '', d = docDir().get(r.dr_id) || {};
@@ -7531,11 +7576,11 @@ function dltRowHTML(r, i) {
   const act = r.status === 'todo'
     ? `<div class="d10-outs">${Object.entries(DLT_STATUS).map(([k, s]) => `<button type="button" class="d10-out${s[2] === 'done' ? ' reach' : ''}" data-st="${k}" title="Mark: ${esc(s[0])}">${s[1]} ${esc(s[0] === 'Left voicemail' ? 'Voicemail' : s[0])}</button>`).join('')}</div>
        <div class="d10-noterow"><input class="d10-noteln" maxlength="2000" placeholder="Note — what they said (optional)" aria-label="Note for ${esc(r.dr_name || 'this doctor')}"><button type="button" class="d10-sm d10-savenote" data-note="1" title="Save it on their notes now, without marking the call">📝 Save note</button></div>
-       <div class="d10-row2"><button type="button" class="d10-sm" data-swap="1" title="Take this one off and pick the next account">⇄ Swap for another</button><button type="button" class="d10-sm" data-rmv="1" title="Take this one off today’s list">✕ Remove</button></div>`
+       <div class="d10-row2"><button type="button" class="d10-sm" data-cbk-new="${esc(r.dr_id)}" data-cbk-src="daily10" title="They asked you to call back? Pick the day and time — it’s pinned on your Daily 10 that day">📅 Call back…</button><button type="button" class="d10-sm" data-swap="1" title="Take this one off and pick the next account">⇄ Swap for another</button><button type="button" class="d10-sm" data-rmv="1" title="Take this one off today’s list">✕ Remove</button></div>`
     : `<div class="d10-st">${st[1]} ${esc(st[0])} <small>${r.done_at ? esc(new Date(r.done_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) : ''}${r.done_by_name ? ' · ' + esc(r.done_by_name) : ''}</small></div>
        ${r.note ? `<div class="d10-stnote">${esc(r.note)}</div>` : ''}
        <div class="d10-noterow"><input class="d10-noteln" maxlength="2000" placeholder="Add a note…" aria-label="Another note for ${esc(r.dr_name || 'this doctor')}"><button type="button" class="d10-sm d10-savenote" data-note="1" title="Save it on their notes">📝 Save note</button></div>
-       <div class="d10-row2"><button type="button" class="d10-sm" data-undo="1">Undo</button></div>`;
+       <div class="d10-row2"><button type="button" class="d10-sm" data-cbk-new="${esc(r.dr_id)}" data-cbk-src="daily10" title="Pick the day and time — it’s pinned on your Daily 10 that day">📅 Call back…</button><button type="button" class="d10-sm" data-undo="1">Undo</button></div>`;
   return `<li class="d10-item ${cls}" data-id="${r.id}" data-dr="${esc(r.dr_id)}">
     <div class="d10-rank">${i + 1}</div>
     <div class="d10-main">
@@ -7904,6 +7949,339 @@ function mailAfterReturn(p) {
   try { history.replaceState(null, '', location.pathname + location.search + '#inbox'); } catch (e) {}
   mailLoad(true).then(mailRerender);
 }
+
+/* ══ DL180 (Dec 17): CALL-BACKS ═══════════════════════════════════════════════════════════════════════════════
+   "we made a call to a dr and they said to call back next monday at 830 and then it can add it to the daily 10 that day …
+   can we put the calendar actually in the sales tab … is there a way to have it linked to google calendar?"
+   • 📅 Call back… on each Daily 10 account and on Doctor Detail: a day and time ("Next Monday", "In a week"… or any) and a note.
+   • Sales → Call-backs: your call-backs on a month calendar, what's overdue, and what's coming up.
+   • On the day it's due it is pinned at the top of your Daily 10, on top of the 10. Only the person who scheduled it sees it.
+   • With Google connected (the Inbox's connection, now with Calendar too) each one goes on your own Google Calendar with a
+     reminder 10 minutes before; moving or cancelling it here moves or removes the event. Done leaves the event as it was.
+   Saved in public.callbacks through callback_save / callback_set / callback_list (yours only); calendar-sync talks to Google. */
+const CBK = { loaded: false, loading: null, err: '', rows: [], acct: null, acctErr: false, month: '', day: '', syncing: false };
+const CBK_CAL_SCOPE = 'https://www.googleapis.com/auth/calendar.events';
+const cbkDay = x => isoDate(new Date(x));
+const cbkToday = () => isoDate(new Date());
+const cbkTime = x => new Date(x).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const cbkWhen = x => { const d = new Date(x), k = cbkDay(d), t = cbkToday();
+  const day = k === t ? 'Today' : k === dltAddDays(t, 1) ? 'Tomorrow' : k === dltAddDays(t, -1) ? 'Yesterday'
+    : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
+  return day + ' at ' + cbkTime(d); };
+const cbkOpenRows = () => CBK.rows.filter(c => c.status === 'open');
+const cbkOverdue = () => { const t = cbkToday(); return cbkOpenRows().filter(c => cbkDay(c.due_at) < t); };
+const cbkDueToday = () => { const t = cbkToday(); return cbkOpenRows().filter(c => cbkDay(c.due_at) === t); };
+function cbkGoogle() {   // { on: the call-backs go to Google, why: what's missing }
+  const a = CBK.acct;
+  if (!a || a.status !== 'ok') return { on: false, why: 'connect', email: a && a.email };
+  if (!String(a.scopes || '').includes(CBK_CAL_SCOPE)) return { on: false, why: 'allow', email: a.email };
+  return { on: true, email: a.email };
+}
+function cbkErrText(e) {
+  const m = String((e && e.message) || e || '');
+  if (/callback_|does not exist|could not find the (table|function)|schema cache|PGRST20[25]|42P01|42883/i.test(m + ' ' + ((e && e.code) || ''))) return 'Call-backs aren’t switched on in the database yet — they will be after today’s database update.';
+  return (typeof pgIsAuthError === 'function' && pgIsAuthError(e)) ? PG_SESSION_MSG : m;
+}
+async function cbkLoad(force) {
+  if (CBK.loading) return CBK.loading;
+  if (CBK.loaded && !force) return;
+  CBK.loading = (async () => {
+    try {
+      const db = pgClient();
+      if (!db || !(await pgSessionValid())) { CBK.err = 'Sign in (🔗 Salesly Bridge) to see your call-backs.'; return; }
+      if (secViewOnly()) { CBK.err = 'Call-backs are for admins.'; return; }
+      const from = new Date(Date.now() - 30 * 864e5), to = new Date(Date.now() + 365 * 864e5);
+      const [r, a] = await Promise.all([
+        db.rpc('callback_list', { p_from: from.toISOString(), p_to: to.toISOString() }),
+        pgUser ? db.from('gmail_accounts').select('email,status,scopes').eq('owner_id', pgUser.id).maybeSingle() : Promise.resolve({ data: null })]);
+      if (r.error) { CBK.err = cbkErrText(r.error); return; }
+      CBK.rows = Array.isArray(r.data) ? r.data : []; CBK.acct = (a && !a.error && a.data) || null; CBK.acctErr = !!(a && a.error);
+      CBK.loaded = true; CBK.err = '';
+    } catch (e) { CBK.err = cbkErrText(e); }
+  })();
+  try { await CBK.loading; } finally { CBK.loading = null; cbkNavCount(); }
+}
+function cbkPut(row) { if (!row || !row.id) return; const i = CBK.rows.findIndex(x => x.id === row.id); if (i >= 0) CBK.rows[i] = row; else CBK.rows.push(row); CBK.rows.sort((a, b) => String(a.due_at).localeCompare(String(b.due_at))); }
+// Google: make, move or remove the event (quietly; the row shows how it went)
+async function cbkSync(id, say) {
+  if (!cbkGoogle().on) return null;
+  const r = await mailInvoke('calendar-sync', { id });
+  const st = r.error ? 'error' : String((r.data && r.data.gcal_status) || '');
+  const row = CBK.rows.find(x => x.id === id);
+  if (row && st) { row.gcal_status = st; if (st === 'ok') row.on_gcal = true; if (st === 'removed' || st === 'off') row.on_gcal = false; }
+  if (say) { if (st === 'ok') toast('On your Google Calendar too ✓', 'ok'); else if (st && st !== 'kept' && st !== 'removed' && st !== 'off') toast('Saved — but Google Calendar said: ' + cbkGStatusText(st), 'err'); }
+  return st;
+}
+const cbkGStatusText = st => ({ not_connected: 'your Google account isn’t connected', no_access: 'Calendar isn’t allowed yet — click “Allow Google Calendar” on the Call-backs page',
+  reconnect: 'your Google sign-in expired — connect Google again on the Call-backs page', api_off: 'Google Calendar isn’t switched on for the lab’s Google project yet (ask Ryan)',
+  error: 'it couldn’t be reached — try again later' }[st] || (String(st).startsWith('error_') ? 'Google answered ' + st.slice(6) : st));
+async function cbkSave(p, say = true) {
+  const db = pgClient(); if (!db) { toast('Sign in first', 'err'); return null; }
+  const { data, error } = await db.rpc('callback_save', { p });
+  if (error) { toast('The call-back wasn’t saved: ' + cbkErrText(error), 'err'); return null; }
+  cbkPut(data); cbkNavCount();
+  if (data.gcal) await cbkSync(data.id, say); else if (data.on_gcal) await cbkSync(data.id, false);
+  return data;
+}
+async function cbkSet(id, status, note) {
+  const db = pgClient(); if (!db) return null;
+  const { data, error } = await db.rpc('callback_set', { p_id: id, p_status: status, p_note: note || null });
+  if (error) { toast('Couldn’t save that: ' + cbkErrText(error), 'err'); return null; }
+  cbkPut(data); cbkNavCount();
+  if (status === 'cancelled' && data.on_gcal) await cbkSync(id, false);
+  if (status === 'open' && data.gcal) await cbkSync(id, false);
+  return data;
+}
+// ✓ Called: the call-back is done; it's on today's Daily 10 too → marked Called there; the note goes on the doctor's notes
+async function cbkDone(c, note) {
+  const txt = String(note || '').trim();
+  const d = await cbkSet(c.id, 'done', txt); if (!d) return;
+  const r = (DLT.items || []).find(x => x.dr_id === c.dr_id && x.status === 'todo');
+  if (r) await dltMark(r, 'called', txt ? 'Call-back — ' + txt : 'Call-back');
+  else if (txt) { try { const db = pgClient(); await db.from('client_notes').insert({ dr_id: c.dr_id, dr_name: c.dr_name || '', practice: c.practice || '', note: 'Call-back · Called — ' + txt }); } catch (e) {} }
+  toast('Call-back done ✓', 'ok'); cbkRepaint();
+}
+function cbkRepaint() {
+  const a = document.querySelector('#tabsBar .tab-btn.active'), t = a && a.dataset.tab;
+  if (t === 'callbacks') renderCallbacks(); else if (t === 'daily10') renderDaily10();
+}
+function cbkNavCount() {
+  const b = document.querySelector('#tabsBar .tab-btn[data-tab="callbacks"]'); if (!b) return;
+  const n = CBK.loaded ? cbkDueToday().length + cbkOverdue().length : 0;
+  let s = b.querySelector('.cbk-navn');
+  if (!n) { if (s) s.remove(); return; }
+  if (!s) { s = document.createElement('span'); s.className = 'cbk-navn'; b.appendChild(s); }
+  s.textContent = n; s.title = n + ' call-back' + (n === 1 ? '' : 's') + ' due today or overdue';
+}
+// one call-back, as a row (Daily 10 pin, the Call-backs page)
+function cbkItemHTML(c, opt = {}) {
+  const d = docDir().get(c.dr_id) || {}, phone = String(c.phone || d.phone || '').replace(/^['"\s]+/, '').trim();
+  const late = c.status === 'open' && new Date(c.due_at) < new Date(Date.now() - 15 * 60e3);
+  const g = c.status === 'done' ? '' : c.on_gcal && c.gcal_status === 'ok' ? '<span class="cbk-g ok" title="On your Google Calendar">📅 Google</span>'
+    : c.gcal && c.gcal_status && !['ok', 'kept', 'removed', 'off'].includes(c.gcal_status) && cbkGoogle().on ? `<span class="cbk-g bad" title="${esc(cbkGStatusText(c.gcal_status))}">📅 Not on Google</span>` : '';
+  const st = c.status === 'done' ? `<span class="cbk-st done">✓ Done${c.done_at ? ' ' + esc(cbkWhen(c.done_at)) : ''}</span>` : c.status === 'cancelled' ? '<span class="cbk-st">Cancelled</span>' : '';
+  return `<li class="cbk-item${late ? ' late' : ''}${c.status !== 'open' ? ' closed' : ''}" data-cb="${c.id}">
+    <div class="cbk-when"><b>${esc(opt.timeOnly ? cbkTime(c.due_at) : cbkWhen(c.due_at))}</b>${late && !opt.noLate ? '<span class="cbk-late">Overdue</span>' : ''}</div>
+    <div class="cbk-main"><div><button type="button" class="cbk-dr" data-cbk-dd="${esc(c.dr_id)}" title="Open Doctor Detail">${goldMark(c.dr_id)}${esc(d.name || c.dr_name || 'Doctor')}</button>
+      ${c.practice || d.practice ? `<span class="cbk-prac">${esc(c.practice || d.practice)}</span>` : ''}${g}${st}</div>
+      ${c.note ? `<div class="cbk-note">${esc(c.note)}</div>` : ''}${c.done_note ? `<div class="cbk-note">✓ ${esc(c.done_note)}</div>` : ''}
+      ${phone && c.status === 'open' ? `<a class="cbk-tel" href="tel:${esc(phone.replace(/[^\d+]/g, ''))}">📞 ${esc(phone)}</a>` : ''}</div>
+    <div class="cbk-act">${c.status === 'open'
+      ? `<button type="button" class="d10-out reach" data-cbk-done="${c.id}">📞 Called</button><button type="button" class="d10-sm" data-cbk-edit="${c.id}">Move or edit</button><button type="button" class="d10-sm" data-cbk-cancel="${c.id}">Cancel</button>`
+      : `<button type="button" class="d10-sm" data-cbk-reopen="${c.id}">Open again</button>`}</div></li>`;
+}
+// Daily 10: your call-backs today (and overdue), on top of the 10
+function cbkD10HTML() {
+  if (!CBK.loaded || secViewOnly()) return '';
+  const due = cbkOverdue().concat(cbkDueToday()); if (!due.length) return '';
+  return `<div class="card cbk-d10"><div class="cbk-d10-h"><div class="chart-title" style="margin:0">📞 Your call-backs today</div>
+      <span class="text-mut" style="font-size:12px">On top of today’s 10 · only you see yours</span>
+      <button type="button" class="btn-text" data-cbk-go="1" style="margin-left:auto">All call-backs →</button></div>
+    <ol class="cbk-list">${due.map(c => cbkItemHTML(c, { timeOnly: cbkDay(c.due_at) === cbkToday() })).join('')}</ol></div>`;
+}
+// the page: Sales → Call-backs
+function renderCallbacks() {
+  const el = document.getElementById('panel-callbacks'); if (!el) return;
+  const head = `<div class="section-header"><div><div class="section-title">Call-backs</div>
+      <div class="section-sub">Calls you promised. Each one is pinned on your Daily 10 the day it’s due${cbkGoogle().on ? ' and is on your Google Calendar' : ''}. Only you see yours.</div></div>
+    <div class="section-actions"><button class="btn-primary" id="cbkNew">＋ Schedule a call-back</button><button class="btn-text" id="cbkRefresh" title="Load again">↻ Refresh</button></div></div>`;
+  const bind0 = () => { const n = document.getElementById('cbkNew'); if (n) n.onclick = () => cbkOpen({ source: 'calendar' });
+    const r = document.getElementById('cbkRefresh'); if (r) r.onclick = async () => { CBK.loaded = false; CBK.err = ''; await cbkLoad(true); renderCallbacks(); }; };
+  if (secViewOnly()) { el.innerHTML = head + '<div class="empty-state">Call-backs are for admins.</div>'; return; }
+  if (!CBK.loaded) {
+    el.innerHTML = head + `<div class="empty-state">${CBK.err ? esc(CBK.err) : 'Loading your call-backs…'}</div>`; bind0();
+    if (!CBK.err && !CBK.loading) cbkLoad().then(() => { if (document.getElementById('panel-callbacks').classList.contains('active')) renderCallbacks(); });
+    return;
+  }
+  const t = cbkToday(), g = cbkGoogle();
+  if (!CBK.month) CBK.month = t.slice(0, 7);
+  if (!CBK.day) CBK.day = t;
+  const over = cbkOverdue(), soon = cbkOpenRows().filter(c => { const k = cbkDay(c.due_at); return k >= t && k <= dltAddDays(t, 6); });
+  const bad = CBK.rows.some(c => c.status === 'open' && c.gcal_status === 'api_off');
+  const gCard = `<div class="card cbk-gcard ${g.on ? 'on' : ''}">${g.on
+      ? `<div><b>📅 Google Calendar is on</b><div class="text-mut cbk-gsub">New call-backs go on ${esc(g.email || 'your')} calendar with a reminder 10 minutes before. Moving or cancelling one here changes it there.</div></div>`
+      : g.why === 'allow'
+        ? `<div><b>📅 Put call-backs on your Google Calendar</b><div class="text-mut cbk-gsub">Your Google account (${esc(g.email || '')}) is connected for email. Allow Calendar too, and each call-back shows on your calendar with a reminder.</div></div><button type="button" class="btn-primary" id="cbkGoogle">Allow Google Calendar</button>`
+        : `<div><b>📅 Put call-backs on your Google Calendar</b><div class="text-mut cbk-gsub">Connect your lab Google account once. Each call-back then shows on your calendar with a reminder 10 minutes before (and you can send email from your Gmail in the Inbox).</div></div><button type="button" class="btn-primary" id="cbkGoogle">Connect Google</button>`}
+    ${bad ? '<div class="iss-warn" style="flex-basis:100%">Google Calendar isn’t switched on for the lab’s Google project yet, so events can’t be made — ask Ryan to turn on the Google Calendar API.</div>' : ''}</div>`;
+  const list = (rows, empty, opt) => rows.length ? `<ol class="cbk-list">${rows.map(c => cbkItemHTML(c, opt)).join('')}</ol>` : `<div class="text-mut cbk-empty">${empty}</div>`;
+  el.innerHTML = head + gCard +
+    (over.length ? `<div class="card cbk-over"><div class="chart-title">Overdue · ${over.length}</div>${list(over, '', { noLate: true })}</div>` : '') +
+    `<div class="card"><div class="chart-title">Next 7 days</div>${list(soon, 'Nothing in the next 7 days. Schedule one from the Daily 10, a doctor’s page, or ＋ Schedule a call-back.')}</div>` +
+    `<div class="card" id="cbkCalCard"></div>`;
+  bind0();
+  const gb = document.getElementById('cbkGoogle'); if (gb) gb.onclick = cbkConnectGoogle;
+  cbkPaintCal(); cbkBindList(el);
+}
+function cbkPaintCal() {
+  const host = document.getElementById('cbkCalCard'); if (!host) return;
+  const [y, m] = CBK.month.split('-').map(Number), first = new Date(y, m - 1, 1), daysIn = new Date(y, m, 0).getDate(), t = cbkToday();
+  const by = new Map(); CBK.rows.filter(c => c.status !== 'cancelled').forEach(c => { const k = cbkDay(c.due_at); if (!by.has(k)) by.set(k, []); by.get(k).push(c); });
+  const minM = dltAddDays(t, -30).slice(0, 7), maxM = dltAddDays(t, 360).slice(0, 7);
+  let cells = '', inMonth = 0;
+  for (let i = 0; i < first.getDay(); i++) cells += '<div class="rmk-cal-d blank"></div>';
+  for (let dd = 1; dd <= daysIn; dd++) {
+    const k = CBK.month + '-' + String(dd).padStart(2, '0'), L = by.get(k) || [], dow = new Date(y, m - 1, dd).getDay(), open = L.filter(c => c.status === 'open').length;
+    inMonth += L.length;
+    cells += `<button type="button" class="rmk-cal-d cbk-cal-d${dow === 0 || dow === 6 ? ' we' : ''}${CBK.day === k ? ' sel' : ''}${L.length ? ' has' : ''}${k === t ? ' today' : ''}" data-d="${k}"
+      title="${L.length ? L.length + ' call-back' + (L.length === 1 ? '' : 's') : 'No call-backs'} — click to see or add">
+      <span class="dn">${dd}</span>${L.slice(0, 3).map(c => `<span class="cbk-ce${c.status === 'done' ? ' done' : ''}">${esc(cbkTime(c.due_at).replace(':00', '').replace(' ', '').toLowerCase())} ${esc(String((docDir().get(c.dr_id) || {}).name || c.dr_name || '').split(' ').slice(-1)[0])}</span>`).join('')}${L.length > 3 ? `<span class="cbk-ce more">+${L.length - 3} more</span>` : ''}${open && L.length > 3 ? '' : ''}</button>`;
+  }
+  const L = (by.get(CBK.day) || []).slice().sort((a, b) => String(a.due_at).localeCompare(String(b.due_at)));
+  const dt = new Date(CBK.day + 'T12:00:00');
+  host.innerHTML = `<div class="rmk-cal-head"><div class="chart-title" style="margin:0">Calendar</div>
+      <div class="rmk-cal-nav"><button class="btn-text" id="cbkPrev" ${CBK.month <= minM ? 'disabled' : ''} aria-label="Previous month">‹</button>
+        <b>${first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</b>
+        <button class="btn-text" id="cbkNext" ${CBK.month >= maxM ? 'disabled' : ''} aria-label="Next month">›</button></div>
+      <small class="text-mut">${fmtN(inMonth)} call-back${inMonth === 1 ? '' : 's'} this month · click a day</small></div>
+    <div class="rmk-cal">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(w => `<div class="rmk-cal-w">${w}</div>`).join('')}${cells}</div>
+    <div class="rmk-day-head cbk-dayh">${esc(dt.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }))}${CBK.day >= t ? `<button type="button" class="btn-text" id="cbkAddDay">＋ Add a call-back this day</button>` : ''}</div>
+    ${L.length ? `<ol class="cbk-list">${L.map(c => cbkItemHTML(c, { timeOnly: true })).join('')}</ol>` : '<div class="text-mut cbk-empty">No call-backs this day.</div>'}`;
+  host.querySelectorAll('.cbk-cal-d').forEach(b => b.onclick = () => { CBK.day = b.dataset.d; cbkPaintCal(); });
+  const shift = n => { const d = new Date(y, m - 1 + n, 1); CBK.month = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    CBK.day = CBK.month === t.slice(0, 7) ? t : CBK.month + '-01'; cbkPaintCal(); };
+  const pv = document.getElementById('cbkPrev'), nx = document.getElementById('cbkNext');
+  if (pv) pv.onclick = () => shift(-1); if (nx) nx.onclick = () => shift(1);
+  const ad = document.getElementById('cbkAddDay'); if (ad) ad.onclick = () => cbkOpen({ source: 'calendar', day: CBK.day });
+  cbkBindList(host);
+}
+function cbkBindList(root) {
+  const find = id => CBK.rows.find(x => x.id === +id);
+  root.querySelectorAll('[data-cbk-dd]').forEach(b => b.onclick = ev => { ev.preventDefault(); APP.selectedDoctorId = b.dataset.cbkDd; switchTab('docdetail'); });
+  root.querySelectorAll('[data-cbk-done]').forEach(b => b.onclick = () => { const c = find(b.dataset.cbkDone); if (c) cbkDoneAsk(c); });
+  root.querySelectorAll('[data-cbk-edit]').forEach(b => b.onclick = () => { const c = find(b.dataset.cbkEdit); if (c) cbkOpen({ id: c.id }); });
+  root.querySelectorAll('[data-cbk-cancel]').forEach(b => b.onclick = async () => { const c = find(b.dataset.cbkCancel); if (!c) return;
+    if (!window.confirm(`Cancel the call-back to ${c.dr_name || 'this doctor'} (${cbkWhen(c.due_at)})?${c.on_gcal ? ' It comes off your Google Calendar too.' : ''}`)) return;
+    if (await cbkSet(c.id, 'cancelled')) { toast('Call-back cancelled'); cbkRepaint(); } });
+  root.querySelectorAll('[data-cbk-reopen]').forEach(b => b.onclick = async () => { const c = find(b.dataset.cbkReopen); if (c && await cbkSet(c.id, 'open')) { toast('Open again'); cbkRepaint(); } });
+  root.querySelectorAll('[data-cbk-go]').forEach(b => b.onclick = () => switchTab('callbacks'));
+}
+// ✓ Called — with what they said (optional)
+function cbkDoneAsk(c) {
+  const ov = cbkModal(`<div class="iss-head"><div><div class="iss-name" id="cbkDoneT">Called ${esc(c.dr_name || '')}</div><div class="iss-sub">${esc(cbkWhen(c.due_at))}${c.note ? ' · ' + esc(c.note) : ''}</div></div>
+      <button type="button" class="iss-x" data-x="1" aria-label="Close">✕</button></div>
+    <label class="iss-note"><span class="iss-nl">What they said <span>· optional — goes on their notes${(DLT.items || []).some(x => x.dr_id === c.dr_id && x.status === 'todo') ? ', and they’re marked Called on today’s Daily 10' : ''}</span></span>
+      <textarea id="cbkDoneN" rows="3" maxlength="2000" placeholder="No patient names, please"></textarea></label>
+    <div class="iss-foot"><button type="button" class="btn-text" id="cbkDoneMore">📅 Call back again…</button><span class="iss-msg"></span><button type="button" class="btn-text" data-x="1">Cancel</button><button type="button" class="btn-primary" id="cbkDoneOk">✓ Done</button></div>`, 'cbkDoneT');
+  ov.querySelector('#cbkDoneN').focus();
+  ov.querySelector('#cbkDoneOk').onclick = async () => { const b = ov.querySelector('#cbkDoneOk'); b.disabled = true; await cbkDone(c, ov.querySelector('#cbkDoneN').value); ov._close(); };
+  ov.querySelector('#cbkDoneMore').onclick = async () => { const n = ov.querySelector('#cbkDoneN').value; ov._close(); await cbkDone(c, n); cbkOpen({ drId: c.dr_id, source: 'calendar', note: c.note || '' }); };
+}
+function cbkModal(inner, labelId) {
+  document.getElementById('cbkModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'cbkModal'; ov.className = 'iss-ov';
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+  document.addEventListener('keydown', onKey, true);
+  ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
+  ov.innerHTML = `<div class="iss-box cbk-box" role="dialog" aria-modal="true" aria-labelledby="${labelId}">${inner}</div>`;
+  document.body.appendChild(ov); ov._close = close;
+  ov.querySelectorAll('[data-x]').forEach(b => b.onclick = close);
+  return ov;
+}
+// the next weekday n (1 = Monday), never today
+function cbkNextDow(n) { const d = new Date(); d.setHours(12, 0, 0, 0); do d.setDate(d.getDate() + 1); while (d.getDay() !== n); return isoDate(d); }
+const cbkPlus = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + n); return isoDate(d); };
+const cbkPlusBiz = n => { const d = new Date(); d.setHours(12, 0, 0, 0); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() && d.getDay() !== 6) k++; } return isoDate(d); };
+const cbkTz = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Chicago'; } catch (e) { return 'America/Chicago'; } };
+// schedule one, or move / edit one: { drId?, id?, source, day?, note? }
+async function cbkOpen(o = {}) {
+  if (secViewOnly()) return;
+  if (!CBK.loaded) { await cbkLoad(); if (!CBK.loaded) { toast(CBK.err || 'Call-backs couldn’t be loaded', 'err'); return; } }
+  const c = o.id ? CBK.rows.find(x => x.id === o.id) : null;
+  let drId = c ? c.dr_id : o.drId || '';
+  const dir = docDir(), g = cbkGoogle();
+  const due = c ? new Date(c.due_at) : null;
+  const day0 = due ? isoDate(due) : o.day || cbkPlusBiz(1), time0 = due ? `${String(due.getHours()).padStart(2, '0')}:${String(due.getMinutes()).padStart(2, '0')}` : '09:00';
+  const quick = [['Tomorrow', cbkPlus(1)], ['Next Monday', cbkNextDow(1)], ['In 2 business days', cbkPlusBiz(2)], ['In a week', cbkPlus(7)], ['In 2 weeks', cbkPlus(14)], ['In a month', cbkPlus(30)]];
+  const drLine = id => { const d = dir.get(id) || {}; const n = d.name || (c && c.dr_name) || ''; return n ? `${goldMark(id)}<b>${esc(n)}</b>${d.practice || (c && c.practice) ? ' · ' + esc(d.practice || c.practice) : ''}${d.city ? ' · ' + esc(d.city + (d.state ? ', ' + d.state : '')) : ''}` : ''; };
+  const ov = cbkModal(`<div class="iss-head"><div><div class="iss-name" id="cbkT">${c ? 'Move or edit the call-back' : '📅 Schedule a call-back'}</div>
+      <div class="iss-sub">It’s pinned on your Daily 10 that day${g.on ? ' and goes on your Google Calendar' : ''}.</div></div>
+      <button type="button" class="iss-x" data-x="1" aria-label="Close">✕</button></div>
+    <div class="iss-q">Doctor</div>
+    <div id="cbkDr">${drId ? `<div class="cbk-drsel">${drLine(drId)}${c ? '' : ' <button type="button" class="btn-text" id="cbkDrChange">Change</button>'}</div>` : ''}
+      <div id="cbkDrPick" ${drId ? 'hidden' : ''}><input class="iss-psearch" id="cbkDrQ" placeholder="Search a doctor, practice or city" autocomplete="off" aria-label="Search a doctor"><div class="iss-plist" id="cbkDrL" hidden></div></div></div>
+    <div class="iss-q">When</div>
+    <div class="cbk-quick">${quick.map(([l, d]) => `<button type="button" class="cbk-qk" data-qd="${d}">${esc(l)}</button>`).join('')}</div>
+    <div class="cbk-dt"><label>Day <input type="date" id="cbkDate" value="${day0}" min="${cbkToday()}" max="${cbkPlus(365)}"></label>
+      <label>Time <input type="time" id="cbkTime" value="${time0}" step="300"></label><span class="cbk-whenp" id="cbkWhenP"></span></div>
+    <label class="iss-note"><span class="iss-nl">What to call about <span>· optional — no patient names, please</span></span>
+      <textarea id="cbkNote" rows="2" maxlength="2000" placeholder="e.g. They asked us to call back about the new zirconia pricing">${esc(c ? c.note || '' : o.note || '')}</textarea></label>
+    <label class="cbk-gopt${g.on ? '' : ' off'}"><input type="checkbox" id="cbkG" ${g.on && (!c || c.gcal) ? 'checked' : ''} ${g.on ? '' : 'disabled'}>
+      ${g.on ? `Add to my Google Calendar <span class="text-mut">(${esc(g.email || '')}, reminder 10 minutes before)</span>` : `Google Calendar isn’t connected — <button type="button" class="btn-text" id="cbkGConnect">${g.why === 'allow' ? 'Allow Google Calendar' : 'Connect Google'}</button>`}</label>
+    <div class="iss-foot">${c ? '<button type="button" class="btn-text cbk-danger" id="cbkCancelIt">Cancel this call-back</button>' : ''}<span class="iss-msg" id="cbkMsg"></span>
+      <button type="button" class="btn-text" data-x="1">Close</button><button type="button" class="btn-primary" id="cbkSaveB">${c ? 'Save' : 'Schedule call-back'}</button></div>`, 'cbkT');
+  const $ = s => ov.querySelector(s), msg = (t, err) => { const m = $('#cbkMsg'); m.textContent = t || ''; m.classList.toggle('err', !!err); };
+  const at = () => { const d = $('#cbkDate').value, t = $('#cbkTime').value; if (!d || !t) return null; const x = new Date(d + 'T' + t + ':00'); return isNaN(+x) ? null : x; };
+  const showWhen = () => { const x = at(); $('#cbkWhenP').textContent = x ? x.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' at ' + cbkTime(x) : '';
+    ov.querySelectorAll('.cbk-qk').forEach(b => b.classList.toggle('on', b.dataset.qd === $('#cbkDate').value)); };
+  $('#cbkDate').oninput = showWhen; $('#cbkTime').oninput = showWhen; showWhen();
+  ov.querySelectorAll('.cbk-qk').forEach(b => b.onclick = () => { $('#cbkDate').value = b.dataset.qd; showWhen(); });
+  const gc = $('#cbkGConnect'); if (gc) gc.onclick = () => { ov._close(); cbkConnectGoogle(); };
+  const ch = $('#cbkDrChange'); if (ch) ch.onclick = () => { drId = ''; const s = ov.querySelector('.cbk-drsel'); if (s) s.remove(); $('#cbkDrPick').hidden = false; $('#cbkDrQ').focus(); };
+  const q = $('#cbkDrQ');
+  if (q) q.oninput = () => {
+    const s = q.value.trim().toLowerCase(), L = $('#cbkDrL');
+    if (s.length < 2) { L.hidden = true; L.innerHTML = ''; return; }
+    const hits = [...dir.values()].filter(d => !isDead(d.id) && [d.name, d.practice, d.city].some(x => String(x || '').toLowerCase().includes(s)))
+      .sort((a, b) => (b.last ? +b.last : 0) - (a.last ? +a.last : 0)).slice(0, 8);
+    L.hidden = false;
+    L.innerHTML = hits.length ? hits.map(d => `<div class="iss-prow" role="button" tabindex="0" data-pick="${esc(d.id)}">${goldMark(d.id)}<b>${esc(d.name)}</b> ${esc(d.practice || '')}<small>${esc([d.city, d.state].filter(Boolean).join(', '))}</small></div>`).join('')
+      : '<div class="iss-pnone">No doctor matches that.</div>';
+    L.querySelectorAll('[data-pick]').forEach(r => r.onclick = r.onkeydown = ev => { if (ev.type === 'keydown' && ev.key !== 'Enter') return;
+      drId = r.dataset.pick; $('#cbkDrPick').hidden = true; q.value = ''; L.hidden = true;
+      $('#cbkDr').insertAdjacentHTML('afterbegin', `<div class="cbk-drsel">${drLine(drId)} <button type="button" class="btn-text" id="cbkDrChange">Change</button></div>`);
+      $('#cbkDrChange').onclick = () => { drId = ''; ov.querySelector('.cbk-drsel').remove(); $('#cbkDrPick').hidden = false; q.focus(); }; });
+  };
+  if (!drId && q) q.focus();
+  const cx = $('#cbkCancelIt'); if (cx) cx.onclick = async () => {
+    if (!window.confirm(`Cancel this call-back?${c.on_gcal ? ' It comes off your Google Calendar too.' : ''}`)) return;
+    if (await cbkSet(c.id, 'cancelled')) { ov._close(); toast('Call-back cancelled'); cbkRepaint(); } };
+  $('#cbkSaveB').onclick = async () => {
+    const x = at();
+    if (!drId) { msg('Pick a doctor', true); return; }
+    if (!x) { msg('Pick a day and a time', true); return; }
+    if (+x < Date.now() - 5 * 60e3) { msg('That time has passed — pick a later one', true); return; }
+    const d = dir.get(drId) || {}, b = $('#cbkSaveB'); b.disabled = true; msg('Saving…');
+    const p = c ? { id: c.id, due_at: x.toISOString(), tz: cbkTz(), note: $('#cbkNote').value, gcal: $('#cbkG').checked || (!g.on && c.gcal) }
+      : { dr_id: drId, dr_name: d.name || '', practice: d.practice || '', phone: String(d.phone || '').replace(/^['"\s]+/, '').trim().slice(0, 60),
+          due_at: x.toISOString(), tz: cbkTz(), note: $('#cbkNote').value, source: o.source || 'calendar', gcal: g.on ? $('#cbkG').checked : true };
+    const r = await cbkSave(p); b.disabled = false;
+    if (!r) { msg('Not saved — try again', true); return; }
+    ov._close();
+    toast(`Call-back ${c ? 'moved to' : 'set for'} ${cbkWhen(r.due_at)}${cbkDay(r.due_at) === cbkToday() ? ' — it’s on today’s Daily 10' : ''}`, 'ok');
+    CBK.month = cbkDay(r.due_at).slice(0, 7); CBK.day = cbkDay(r.due_at); cbkRepaint();
+  };
+}
+async function cbkConnectGoogle() {
+  const r = await mailInvoke('gmail-connect', { action: 'start', return_to: location.origin + location.pathname, tab: 'callbacks' });
+  if (r.error === 'not_setup') { toast('Google isn’t set up yet — the lab’s Google project still needs its two keys in Supabase', 'err'); return; }
+  if (r.error) { toast('Couldn’t start the Google sign-in: ' + r.error, 'err'); return; }
+  try { sessionStorage.setItem('dash_mail_return', '1'); } catch (e) {}
+  location.href = r.data.url;
+}
+// back from Google: "#callbacks?gmail=connected" → any open call-backs not yet on the calendar go on it
+async function cbkAfterReturn(p) {
+  try { sessionStorage.removeItem('dash_mail_return'); } catch (e) {}
+  try { history.replaceState(null, '', location.pathname + location.search + '#callbacks'); } catch (e) {}
+  const g = p.get('gmail');
+  await cbkLoad(true);
+  if (g === 'connected') {
+    if (cbkGoogle().on) {
+      const r = await mailInvoke('calendar-sync', { all: true }); const n = (r.data && r.data.synced) || 0;
+      await cbkLoad(true);
+      toast(n ? `Google Calendar connected — ${n} call-back${n === 1 ? '' : 's'} added to it` : 'Google Calendar connected — new call-backs go on it', 'ok');
+    } else toast('Google is connected, but Calendar wasn’t allowed — tick “See, edit, share and delete … calendars” on Google’s page and try again', 'err');
+  } else if (g) toast({ denied: 'Google wasn’t connected — access wasn’t allowed', scope: 'Google wasn’t connected — tick Gmail on Google’s page and try again' }[g] || 'Google couldn’t be connected — try again', 'err');
+  if (typeof MAIL !== 'undefined') { MAIL.loaded = false; }
+  renderCallbacks();
+}
+// 📅 Call back… anywhere: data-cbk-new="<doctor id>" (data-cbk-src: where from)
+document.addEventListener('click', ev => {
+  const b = ev.target && ev.target.closest && ev.target.closest('[data-cbk-new]'); if (!b) return;
+  ev.preventDefault(); ev.stopPropagation();
+  cbkOpen({ drId: b.dataset.cbkNew, source: b.dataset.cbkSrc || 'doctor' });
+});
 
 const mailLast = n => { const p = String(n || '').trim().split(/\s+/); return p.length ? p[p.length - 1] : ''; };
 const mailFill = (s, d) => { const t = String(s || ''), hasIns = /\{insights\}/.test(t);
@@ -13584,7 +13962,7 @@ function renderDoctorDetail() {
           ${ctcCan() ? `<button type="button" class="btn-text ctc-edit" data-ctc-edit="${esc(APP.selectedDoctorId)}" title="Add, change or remove their emails and phone numbers — saved for next time">✎ Emails &amp; phones</button>` : ''}
         </div>
       </div>
-      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${mailBtnHTML(APP.selectedDoctorId, '✉ Email', 'btn-primary')}${secViewOnly() ? '' : '<button type="button" class="dd-logbtn" id="ddLogTop" title="Log a call, email or visit in Salesly — with what we know about them beside the note">📝 Log call / email / visit</button>'}<button class="btn-text" id="ddExport">⬇ Export Cases</button></div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${mailBtnHTML(APP.selectedDoctorId, '✉ Email', 'btn-primary')}${secViewOnly() ? '' : '<button type="button" class="dd-logbtn" id="ddLogTop" title="Log a call, email or visit in Salesly — with what we know about them beside the note">📝 Log call / email / visit</button><button type="button" class="dd-logbtn" data-cbk-new="' + esc(APP.selectedDoctorId) + '" data-cbk-src="doctor" title="Schedule a call-back: it\u2019s pinned on your Daily 10 that day (and on your Google Calendar)">📅 Call back…</button>'}<button class="btn-text" id="ddExport">⬇ Export Cases</button></div>
     </div>
 
     ${ddInsightsHTML(APP.selectedDoctorId)}
@@ -22678,7 +23056,7 @@ setTimeout(() => dashVersionCheck(true), 1500);   // DL176: at once (was 30 s), 
 setTimeout(() => dashVersionCheck(true), 30e3);
 /* DL163: a dropped connection or a busy moment (502/503/504) on a READ tries again, twice, after a short pause — instead of a
    "couldn't load" or a page that never fills. Writes are never repeated (they might have gone through). */
-const PG_READ_RPC = /\/rest\/v1\/rpc\/(lab_summary|remake_tracking|lab_case_breakdown|dashboard_session|search_offices|rep_progress|remake_notes_summary|prospect_state_counts|mfa_status|marketing_files|lab_remake_ledger|lab_live_doctors|lab_holds|lab_doctor_cases|lab_day_counts|lab_daily_report_v2|lab_daily_report|lab_case_ship_verdicts|lab_case_links|lab_case_hold_days|daily10_owner|access_log_recent|remake_scans_for|remake_scans_summary|storage_alerts_mine)(\?|$)/;
+const PG_READ_RPC = /\/rest\/v1\/rpc\/(lab_summary|remake_tracking|lab_case_breakdown|dashboard_session|search_offices|rep_progress|remake_notes_summary|prospect_state_counts|mfa_status|marketing_files|lab_remake_ledger|lab_live_doctors|lab_holds|lab_doctor_cases|lab_day_counts|lab_daily_report_v2|lab_daily_report|lab_case_ship_verdicts|lab_case_links|lab_case_hold_days|daily10_owner|access_log_recent|remake_scans_for|remake_scans_summary|storage_alerts_mine|callback_list)(\?|$)/;
 async function pgFetch(input, init) {
   const url = typeof input === 'string' ? input : (input && input.url) || '', method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
   // DL165: say which version this is (the database refuses saves from pages older than its minimum)…
@@ -22915,7 +23293,7 @@ function gsiSessionAmr(session) {   // how this sign-in was made, from the sign-
 const GSI_RET = (() => {   // read before supabase-js tidies the address: Supabase's "#error=…&error_description=…"
   try {
     if (sessionStorage.getItem('dash_google') !== '1') return null;   // only after a Google sign-in this tab started
-    const h = String(location.hash || '').replace(/^#/, ''), inHash = /(^|&)error(_description)?=/.test(h) && !/^(inbox|rp|daily)\?/.test(h);
+    const h = String(location.hash || '').replace(/^#/, ''), inHash = /(^|&)error(_description)?=/.test(h) && !/^(inbox|rp|daily|callbacks)\?/.test(h);
     const q = new URLSearchParams(location.search || ''), sp = inHash ? new URLSearchParams(h) : q;
     const err = sp.get('error_description') || sp.get('error'); if (!err) return null;
     const out = { err: String(err).slice(0, 200), code: sp.get('error_code') || sp.get('error') || '' };
@@ -27578,6 +27956,7 @@ function rpRouteHash(h) {
   if (/^rp\?/.test(h)) { rpOpenFull(new URLSearchParams(h.slice(3))); return true; }
   if (/^daily\?/.test(h)) { dlrOpenLink(new URLSearchParams(h.slice(6))); return true; }   // DL114
   if (/^inbox\?/.test(h)) { switchTab('inbox'); mailAfterReturn(new URLSearchParams(h.slice(6))); return true; }   // DL131: back from Google
+  if (/^callbacks\?/.test(h)) { switchTab('callbacks'); cbkAfterReturn(new URLSearchParams(h.slice(10))); return true; }   // DL180: back from Google (Calendar)
   const tab = h.replace(/[^a-z]/gi, '');
   if (tab && document.querySelector('#tabsBar .tab-btn[data-tab="' + tab + '"]')) { switchTab(tab); return true; }
   return false;
