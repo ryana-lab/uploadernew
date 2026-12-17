@@ -20,6 +20,14 @@
 //  Storage watch: before copying, the database checks how full storage is and
 //  sends any alerts. With the spend cap on, copying pauses at 90 GB.
 //
+//  KEPT 7 DAYS (DL182): each scan is kept 7 days after its remake was entered
+//  (app setting scan_keep_days), or 7 days after someone asked for it again.
+//  Every run first removes the files past their time (a file shared by two
+//  remakes goes only when neither needs it); the record stays, so nothing is
+//  copied twice. "↻ Get them again from Pilot" in the dashboard asks for one
+//  remake again: those remakes come first, and REQUESTS_ONLY=1 (how the
+//  dashboard starts this job) does only them.
+//
 //  Needs: PILOT_FILES_KEY — its own Pilot key with "Cases read" and "Case files
 //         read" (falls back to PILOT_API_KEY), AUTOMATION_EMAIL,
 //         AUTOMATION_PASSWORD, SUPABASE_URL, SUPABASE_KEY
@@ -29,6 +37,7 @@
 //                      stores nothing; prints what copying would add a month
 //    DRY_RUN=1         list what would be copied; copy nothing
 //    TIME_BUDGET_MIN   stop starting new files after this long (default 8)
+//    REQUESTS_ONLY=1   only the remakes someone asked to fetch again (and the clean-up)
 //    PILOT_API_BASE    default https://api.pilotlms.com/api/v1
 //  Node 20+, no dependencies.
 // ════════════════════════════════════════════════════════════════════════════
@@ -38,6 +47,7 @@ const env = process.env;
 const PILOT = (env.PILOT_API_BASE || 'https://api.pilotlms.com/api/v1').replace(/\/+$/, '');
 const SB = String(env.SUPABASE_URL || '').replace(/\/+$/, '');
 const DRY = env.DRY_RUN === '1';
+const REQUESTS_ONLY = /^(1|true)$/i.test(String(env.REQUESTS_ONLY || ''));
 const MEASURE = Math.max(0, Math.min(60, parseInt(env.MEASURE_DAYS || '0', 10) || 0));
 const BUDGET_MS = Math.max(1, parseInt(env.TIME_BUDGET_MIN || '8', 10) || 8) * 60_000;
 const MAX_BYTES = 300 * 1024 * 1024;          // the bucket's own limit
@@ -180,6 +190,19 @@ async function measure() {
   log(`  At this pace copying adds about ${gb(perMonth)} a month`);
   await report('measure', { days: MEASURE, remakes: R.length, with_scans: withScans, on_remake: remakeSide, on_original: origSide, files, bytes, no_size: unknown, gb_per_month: +(perMonth / 1e9).toFixed(2) });
 }
+// ── kept 7 days: the files past their time are deleted (the database says which; their records stay) ──
+async function release() {
+  if (DRY) return { released: 0, deleted: 0 };
+  let r; try { r = await rpc('remake_scans_release', { p_limit: 500 }); } catch (e) { log(`  clean-up skipped this run: ${String(e.message || e).slice(0, 120)}`); return { released: 0, deleted: 0 }; }
+  const paths = (r && Array.isArray(r.paths)) ? r.paths : []; let deleted = 0, notDeleted = 0;
+  for (let i = 0; i < paths.length; i += 100) {
+    const batch = paths.slice(i, i + 100);
+    try { await req(`${SB}/storage/v1/object/remake-scans`, { method: 'DELETE', headers: sbHeaders({ 'Content-Type': 'application/json' }), body: JSON.stringify({ prefixes: batch }) }, 'removing old scans'); deleted += batch.length; }
+    catch (e) { notDeleted += batch.length; log(`  some old scan files weren't removed (next run tries again): ${String(e.message || e).slice(0, 120)}`); }
+  }
+  log(`Kept ${r && r.keep_days || 7} days: ${r && r.released || 0} scan record(s) reached their time; ${deleted} file(s) removed from storage${notDeleted ? `, ${notDeleted} left for the next run` : ''}.`);
+  return { released: (r && r.released) || 0, deleted };
+}
 async function report(kind, summary) { try { await rpc('remake_scans_report', { p_kind: kind, p_summary: summary }); } catch {} }   // counts only
 
 // ── copy ──
@@ -187,13 +210,16 @@ async function copy() {
   const t = await rpc('remake_scans_todo', { p_measure_days: null });   // named, so the database finds the function (an empty call isn't matched)
   const u = (t && t.usage) || {};
   log(`Storage: ${u.gb ?? '?'} GB used (3D scans ${u.scans_gb ?? '?'} GB) of the ${u.included_gb ?? 100} GB included; spend cap ${u.spend_cap ?? '?'}${u.new_alerts ? `; ${u.new_alerts} new storage alert(s) sent` : ''}`);
+  const rel = await release();   // even when copying is paused: removing old files is how it un-pauses
   if (t && t.paused) { log(t.reason === 'storage' ? 'Copying is paused: storage is at 90 GB with the spend cap on (see the storage note in the dashboard).' : 'Copying is switched off (app setting scan_copy_on).');
-    await report('copy', { paused: t.reason || true }); return; }
-  const R = (t && t.remakes) || [];
-  const c = { remakes: R.length, checked: 0, found: 0, copied: 0, reused: 0, bytes: 0, skippedBig: 0, unreadable: 0, failed: 0, stoppedEarly: false };
+    await report('copy', { paused: t.reason || true, released: rel.released, deleted: rel.deleted }); return; }
+  const R = ((t && t.remakes) || []).filter(r => !REQUESTS_ONLY || r.resync);
+  const c = { remakes: R.length, checked: 0, found: 0, copied: 0, reused: 0, bytes: 0, skippedBig: 0, unreadable: 0, failed: 0, stoppedEarly: false,
+              asked: R.filter(r => r.resync).length, released: rel.released, deleted: rel.deleted, requestsOnly: REQUESTS_ONLY };
   for (const r of R) {
     if (Date.now() - t0 > BUDGET_MS) { c.stoppedEarly = true; break; }
     const have = new Set(r.have || []);
+    const one = { found: c.found, got: c.copied + c.reused, failed: c.failed };   // this remake's counts, for "asked again"
     c.checked++;
     for (const [side, id] of [['remake', r.remake], ['original', r.original]]) {
       if (!id) continue;
@@ -223,8 +249,11 @@ async function copy() {
         } catch (e) { if (e instanceof Stop) throw e; c.failed++; log(`  a file wasn't copied: ${String(e.message || e).slice(0, 120)}`); }
       }
     }
+    if (r.resync && !DRY && !c.stoppedEarly) {   // asked for again: say it's done, with what was found
+      try { await rpc('remake_scans_resync_done', { p_remake_id: r.remake, p_found: c.found - one.found, p_copied: c.copied + c.reused - one.got }); } catch {}
+    }
   }
-  log(`${DRY ? 'Dry run — nothing copied. ' : ''}Remakes to check: ${c.remakes}; checked ${c.checked}${c.stoppedEarly ? ' (time budget reached — the rest next run)' : ''}.`);
+  log(`${DRY ? 'Dry run — nothing copied. ' : ''}${REQUESTS_ONLY ? 'Only remakes asked for again. ' : ''}Remakes to check: ${c.remakes}${c.asked ? ` (${c.asked} asked for again)` : ''}; checked ${c.checked}${c.stoppedEarly ? ' (time budget reached — the rest next run)' : ''}.`);
   log(`  New scan files found: ${c.found}; copied ${c.copied} (${mb(c.bytes)}); already stored for another remake: ${c.reused}; over 300 MB: ${c.skippedBig}; not readable as STL/PLY: ${c.unreadable}; failed: ${c.failed}`);
   await report('copy', { ...c, dry: DRY });
   if (c.failed && !c.copied && !c.reused) process.exitCode = 1;

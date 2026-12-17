@@ -4,6 +4,8 @@
 #  original cases from Pilot into the dashboard's private storage, or — with
 #  "measure_days" — only reads the file SIZES of recent remakes to show what
 #  copying would add a month (nothing downloaded, nothing stored).
+#  Each run also removes scans past their 7 days (DL182), and the dashboard's
+#  "↻ Get them again from Pilot" starts it with requests_only to fetch one remake.
 #
 #  THIS REPO IS PUBLIC: the script prints counts and sizes only — never a file
 #  name, a case or a patient. Secrets are encrypted and never shown.
@@ -21,6 +23,10 @@ on:
         description: 'List what would be copied, copy nothing'
         type: boolean
         default: false
+      requests_only:
+        description: 'Only the remakes someone asked to fetch again (the dashboard starts it this way)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -49,5 +55,6 @@ jobs:
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
           MEASURE_DAYS: ${{ inputs.measure_days }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          REQUESTS_ONLY: ${{ inputs.requests_only }}
           TIME_BUDGET_MIN: '25'
         run: node automation/remake-scans.mjs
