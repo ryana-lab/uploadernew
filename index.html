@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.17-DL177</title>
+<title>Lab Sales Dashboard v2026.12.17-DL178</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2127,6 +2127,10 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .top-signout { margin-left: 10px; white-space: nowrap; font-weight: 600; }   /* DL176 */
 .rin-chip { display: inline-block; margin: 1px 4px 1px 0; padding: 1px 7px; border-radius: 999px; background: #fff4e0; color: #7a4b00; font-size: 11.5px; font-weight: 600; white-space: nowrap; }   /* DL177 */
 .rin-sec .ins-list { margin-top: 4px; } .rin-card .ins-foot { margin-top: 6px; }
+.rin-dr { padding: 0; border: 0; background: none; font: inherit; color: var(--accent-ink, #0d7480); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(13,116,128,.35); text-underline-offset: 3px; }
+.rin-dr:hover { text-decoration-color: currentColor; } .rin-more { font-weight: 500; }
+.rin-dr-box { width: min(860px, 100%); } .rin-dt-wrap { max-height: 60vh; overflow: auto; margin-top: 10px; }
+.rin-dt tbody tr { cursor: pointer; } .rin-dt tbody tr:hover td { background: rgba(36,191,205,.07); }   /* DL178 */
 /* DL176: 3D scans */
 .s3-chips { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 10px; }
 .s3-chip { display: inline-flex; align-items: baseline; gap: 6px; font-size: 13px; } .s3-chip small { color: var(--mut); font-size: 11.5px; }
@@ -3599,7 +3603,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL177 · 2026-12-17';
+const BUILD_ID = 'DL178 · 2026-12-17';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -20158,6 +20162,7 @@ async function rmtOpen(key, ctx0) {
    or this dr has a lot of remakes with this product, or this is the first time a dr sent a case of this kind and it is being
    remade or this dr just started using us and he is sending a remake". Worked out from the lab's own data, like the churn and
    sales insights: the remake panel lists what stands out about that remake; the Remakes and Holds tabs list the patterns. */
+let RIN_NEW = [];
 const insOrd = n => { const v = n % 100, s = ['th', 'st', 'nd', 'rd']; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const insPct = x => (x * 100).toFixed(x >= 0.1 ? 0 : 1) + '%';
 const insAgo = days => days < 14 ? `${fmtN(days)} day${days === 1 ? '' : 's'}` : days < 70 ? `${Math.round(days / 7)} weeks` : `${Math.round(days / 30.4)} months`;
@@ -20215,7 +20220,9 @@ function rmtInsights(k, ctx, L) {
     if (prev && String(prev.remakeReason).trim().toLowerCase() === why.toLowerCase()) out.push({ ic: '🔂', score: 66, text: `Same reason as ${name}’s last remake (${fmtDateShort(prev.anchorDate)}): ${why}.` }); }
   return out.sort((x, y) => y.score - x.score).slice(0, 5);
 }
-const rinListHTML = list => `<ul class="ins-list rin-list">${list.map(x => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span>${esc(x.text)}</span><span></span></li>`).join('')}</ul>`;
+const rinListHTML = list => `<ul class="ins-list rin-list">${list.map(x => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span>${x.html || esc(x.text)}</span><span></span></li>`).join('')}</ul>`;
+// DL178 (Dec 17: "can we make this list clickable? so that we can see the Dr.s remake"): a doctor's name opens their remakes
+const rinDrBtn = (id, name) => `<button type="button" class="rin-dr" data-rin-dr="${esc(id)}" title="See ${esc(name)}’s remakes">${esc(name)}</button>`;
 /* the Remakes tab: the patterns in the last 30 days (to the latest data) */
 function rinRemakesCardHTML() {
   try {
@@ -20226,11 +20233,14 @@ function rinRemakesCardHTML() {
     const docs = []; B.byDr.forEach((D, id) => { const cs = new Set(); let u = 0, rem = 0;
       D.rows.forEach(r => { if (r.anchorDate <= a || r.anchorDate > end) return; u += r.rmQty || 0; if (r.remake) { rem += r.rmRem || 0; cs.add(rmtKey(r.caseNo || r.caseKey)); } });
       if (cs.size >= 3 && u) docs.push({ id, n: cs.size, rate: rem / u, isNew: rinIsNew(D, end, B) }); });
-    docs.sort((x, y) => y.n - x.n || y.rate - x.rate).slice(0, 2).forEach(d => out.push({ ic: '👤', score: 80 + d.n,
-      text: `${dirOf(d.id).name || 'A doctor'}: ${fmtN(d.n)} remakes in the last 30 days — ${insPct(d.rate)} of their units${labNow != null ? ` vs ${insPct(labNow)} lab-wide` : ''}.` }));
+    docs.sort((x, y) => y.n - x.n || y.rate - x.rate).slice(0, 2).forEach(d => { const tail = `: ${fmtN(d.n)} remakes in the last 30 days — ${insPct(d.rate)} of their units${labNow != null ? ` vs ${insPct(labNow)} lab-wide` : ''}.`;
+      out.push({ ic: '👤', score: 80 + d.n, text: (dirOf(d.id).name || 'A doctor') + tail, html: rinDrBtn(d.id, dirOf(d.id).name || 'A doctor') + esc(tail) }); });
     // new doctors already sending remakes
     const fresh = docs.filter(d => d.isNew); const newRem = []; B.byDr.forEach((D, id) => { if (!rinIsNew(D, end, B)) return; if (D.rows.some(r => r.remake && r.anchorDate > a && r.anchorDate <= end)) newRem.push(id); });
-    if (newRem.length) out.push({ ic: '🆕', score: 75, text: `${fmtN(newRem.length)} new doctor${newRem.length === 1 ? '' : 's'} (first case in the last 75 days) already sent a remake: ${newRem.slice(0, 4).map(id => dirOf(id).name || '—').join(', ')}${newRem.length > 4 ? '…' : ''}.` });
+    if (newRem.length) { const lead = `${fmtN(newRem.length)} new doctor${newRem.length === 1 ? '' : 's'} (first case in the last 75 days) already sent a remake: `, show = newRem.length <= 8 ? newRem : newRem.slice(0, 6);
+      out.push({ ic: '🆕', score: 75, text: lead + newRem.slice(0, 4).map(id => dirOf(id).name || '—').join(', '),
+        html: esc(lead) + show.map(id => rinDrBtn(id, dirOf(id).name || '—')).join(', ') + (newRem.length > show.length ? ` <button type="button" class="rin-dr rin-more" data-rin-new="1">and ${fmtN(newRem.length - show.length)} more</button>` : '') + '.' }); }
+    RIN_NEW = newRem;
     // products whose remake rate rose
     const prodNow = new Map(), prodBefore = new Map();
     for (const r of B.all) { if (!r.product || !r.anchorDate || r.anchorDate <= b || r.anchorDate > end) continue; const M = r.anchorDate > a ? prodNow : prodBefore;
@@ -20243,6 +20253,43 @@ function rinRemakesCardHTML() {
       <div class="ins-foot">From the lab’s own invoices and Pilot’s cases, counted as on this tab. Open a remake (in the calendar) to see what stands out about it.</div></div>`;
   } catch (e) { return ''; }
 }
+/* DL178: one doctor's remakes, the last 30 days (as the card counts them) — each opens the remake's panel */
+function rinDrRemakes(id) {
+  const B = rinBase(), D = B.byDr.get(id), md = getMaxDate(); if (!D || !md) return;
+  const end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), a = new Date(+end - 30 * 864e5), dir = docDir().get(id) || {}, admin = !secViewOnly();
+  const byCase = new Map(); let u = 0, rem = 0;
+  D.rows.forEach(r => { if (r.anchorDate <= a || r.anchorDate > end) return; u += r.rmQty || 0; if (!r.remake) return; rem += r.rmRem || 0;
+    const key = rmtKey(r.caseNo || r.caseKey); if (!key) return;
+    const c = byCase.get(key) || byCase.set(key, { key, raw: r.caseNo || r.caseKey, day: r.anchorDate, prods: new Set(), why: '', units: 0 }).get(key);
+    if (r.anchorDate < c.day) c.day = r.anchorDate; if (r.product) c.prods.add(r.product); c.units += r.rmRem || 0; if ((r.rmMain || !c.why) && r.remakeReason) c.why = String(r.remakeReason).trim(); });
+  const list = [...byCase.values()].sort((x, y) => y.day - x.day), lab = rinLabRate('', a, end);
+  document.getElementById('rinDrModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'rinDrModal'; ov.className = 'iss-ov';
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = ev => { if (ev.key === 'Escape' && !document.getElementById('rmtModal') && !document.getElementById('s3Viewer')) { ev.stopPropagation(); close(); } };
+  document.addEventListener('keydown', onKey, true);
+  ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
+  const ctxOf = c => ({ day: isoDate(c.day), dr: id, name: dir.name || '', practice: dir.practice || '', product: [...c.prods].join(', ').slice(0, 150) });
+  ov.innerHTML = `<div class="iss-box rin-dr-box" role="dialog" aria-modal="true" aria-labelledby="rinDrT">
+    <div class="iss-head"><div><div class="iss-name" id="rinDrT">${esc(dir.name || 'Doctor')} — remakes</div>
+      <div class="iss-sub">${esc(dir.practice || '')}${dir.practice ? ' · ' : ''}last 30 days (${esc(fmtDateShort(new Date(+a + 864e5)))} – ${esc(fmtDateShort(end))}) · ${fmtN(list.length)} remade case${list.length === 1 ? '' : 's'}${u ? ` · ${insPct(rem / u)} of their units${lab != null ? ` vs ${insPct(lab)} lab-wide` : ''}` : ''}</div></div>
+      <button type="button" class="iss-x" id="rinDrX" aria-label="Close">✕</button></div>
+    ${list.length ? `<div class="rin-dt-wrap"><table class="rmt-lt rin-dt"><thead><tr><th>Day</th>${admin ? '<th>Pilot case #</th>' : ''}<th>Product remade</th><th>Reason</th><th class="num">Units</th><th></th></tr></thead><tbody>
+      ${list.map((c, i) => `<tr data-rin-row="${i}"><td>${esc(fmtDateShort(c.day))}</td>${admin ? `<td>${pcaseCell(c.raw)}</td>` : ''}<td>${esc([...c.prods].join(', ') || '—')}</td>
+        <td>${c.why ? esc(c.why) : '<span class="text-mut">—</span>'}</td><td class="num">${fmtN(c.units)}</td><td><button type="button" class="btn-text" data-rin-open="${i}">Open</button></td></tr>`).join('')}</tbody></table></div>`
+      : '<div class="text-mut rmt-small">No remakes from them in the last 30 days.</div>'}
+    <div class="iss-foot"><button type="button" class="btn-text" id="rinDrDetail">Open Doctor Detail</button><button type="button" class="btn-text" id="rinDrDone">Close</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('#rinDrX').onclick = close; ov.querySelector('#rinDrDone').onclick = close;
+  ov.querySelector('#rinDrDetail').onclick = () => { close(); APP.selectedDoctorId = id; switchTab('docdetail'); };
+  ov.querySelectorAll('[data-rin-row]').forEach(tr => tr.addEventListener('click', ev => { if (ev.target.closest('a')) return; const c = list[+tr.dataset.rinRow]; if (c) rmtOpen(c.key, ctxOf(c)); }));
+  if (admin) pcaseFill(ov);
+}
+document.addEventListener('click', ev => {
+  const b = ev.target && ev.target.closest && ev.target.closest('[data-rin-dr],[data-rin-new]'); if (!b) return; ev.preventDefault();
+  if (b.dataset.rinDr) { rinDrRemakes(b.dataset.rinDr); return; }
+  const li = b.closest('li'); if (li && RIN_NEW.length) { const sp = li.querySelector('span:nth-child(2)'); if (sp) sp.innerHTML = esc(`${fmtN(RIN_NEW.length)} new doctors (first case in the last 75 days) already sent a remake: `) + RIN_NEW.map(id => rinDrBtn(id, (docDir().get(id) || {}).name || '—')).join(', ') + '.'; }
+});
 /* holds: what stands out about one hold, from every hold the dashboard has */
 function hldIndex() {
   if (HLD._ix && HLD._ixFor === HLD.rows) return HLD._ix;
