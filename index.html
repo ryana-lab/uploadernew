@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.17-DL178</title>
+<title>Lab Sales Dashboard v2026.12.17-DL179</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2130,6 +2130,7 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .rin-dr { padding: 0; border: 0; background: none; font: inherit; color: var(--accent-ink, #0d7480); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(13,116,128,.35); text-underline-offset: 3px; }
 .rin-dr:hover { text-decoration-color: currentColor; } .rin-more { font-weight: 500; }
 .rin-dr-box { width: min(860px, 100%); } .rin-dt-wrap { max-height: 60vh; overflow: auto; margin-top: 10px; }
+.hld-list-box { width: min(1180px, 100%); } .hld-list-box .rmk-tbl { font-size: 12.5px; }   /* DL179 */
 .rin-dt tbody tr { cursor: pointer; } .rin-dt tbody tr:hover td { background: rgba(36,191,205,.07); }   /* DL178 */
 /* DL176: 3D scans */
 .s3-chips { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 10px; }
@@ -3603,7 +3604,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL178 · 2026-12-17';
+const BUILD_ID = 'DL179 · 2026-12-17';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -20312,30 +20313,86 @@ function hldFlags(r) {
   return out;
 }
 const hldFlagCell = r => { const f = hldFlags(r); return f.length ? f.map(x => `<span class="rin-chip" title="${esc(x.title)}">${esc(x.t)}</span>`).join('') : ''; };
+/* DL179 (Dec 17: "can we have what stands out holds dr.s and practices expandable and clickable"): every doctor, practice,
+   reason and count in the holds card opens the holds behind it; the new-doctor list shows them all */
+const hldLink = (attr, val, label, title) => `<button type="button" class="rin-dr" ${attr}="${esc(val)}" title="${esc(title || 'See these holds')}">${esc(label)}</button>`;
+const HLD_STAND = { newDocs: [] };
 function hldStandoutHTML() {
   try {
     const all = HLD.rows || [], now = all.filter(r => r.onNow), t = Date.now(), a = t - 30 * 864e5, b = t - 60 * 864e5, out = [];
     const recent = all.filter(r => r.on != null && r.on > a), before = all.filter(r => r.on != null && r.on > b && r.on <= a);
     const byDoc = new Map(); recent.forEach(r => { if (!r.doctor) return; const x = byDoc.get(r.doctor) || byDoc.set(r.doctor, { n: 0, rs: new Map(), office: r.office }).get(r.doctor); x.n++; if (r.reason) x.rs.set(r.reason, (x.rs.get(r.reason) || 0) + 1); });
-    [...byDoc.entries()].filter(([, x]) => x.n >= 3).sort((p, q) => q[1].n - p[1].n).slice(0, 2).forEach(([d, x]) => { const top = [...x.rs.entries()].sort((p, q) => q[1] - p[1])[0];
-      out.push({ ic: '👤', score: 80 + x.n, text: `${d}: ${fmtN(x.n)} holds in the last 30 days${top ? ` — ${fmtN(top[1])} for “${top[0]}”` : ''}.` }); });
+    [...byDoc.entries()].filter(([, x]) => x.n >= 3).sort((p, q) => q[1].n - p[1].n).slice(0, 3).forEach(([d, x]) => { const top = [...x.rs.entries()].sort((p, q) => q[1] - p[1])[0];
+      out.push({ ic: '👤', score: 80 + Math.min(x.n, 19), text: `${d}: ${fmtN(x.n)} holds in the last 30 days`,
+        html: `${hldLink('data-hld-dr', d, d, `See ${d}’s holds`)}: ${fmtN(x.n)} holds in the last 30 days${top ? ` — ${fmtN(top[1])} for “${hldLink('data-hld-why', top[0], top[0], `See every “${top[0]}” hold`)}”` : ''}.` }); });
     const rc = L => { const m = new Map(); L.forEach(r => { if (r.reason) m.set(r.reason, (m.get(r.reason) || 0) + 1); }); return m; }, rn = rc(recent), rb = rc(before);
-    const up = [...rn.entries()].map(([k, n]) => ({ k, n, p: rb.get(k) || 0 })).filter(x => x.n >= 4 && x.n >= 1.5 * x.p + 1).sort((x, y) => (y.n - y.p) - (x.n - x.p))[0];
-    if (up) out.push({ ic: '📈', score: 74, text: `“${up.k}” holds: ${fmtN(up.n)} in the last 30 days vs ${fmtN(up.p)} the 30 days before.` });
+    const ups = [...rn.entries()].map(([k, n]) => ({ k, n, p: rb.get(k) || 0 })).filter(x => x.n >= 4 && x.n >= 1.5 * x.p + 1).sort((x, y) => (y.n - y.p) - (x.n - x.p)).slice(0, 2);
+    ups.forEach(up => out.push({ ic: '📈', score: 74, text: `“${up.k}” holds`, html: `“${hldLink('data-hld-why', up.k, up.k, `See every “${up.k}” hold`)}” holds: ${fmtN(up.n)} in the last 30 days vs ${fmtN(up.p)} the 30 days before.` }));
     const offs = new Map(); now.forEach(r => { if (r.office) offs.set(r.office, (offs.get(r.office) || 0) + 1); });
-    const bigOff = [...offs.entries()].filter(([, n]) => n >= 3).sort((p, q) => q[1] - p[1])[0];
-    if (bigOff) out.push({ ic: '🏢', score: 72, text: `${bigOff[0]} has ${fmtN(bigOff[1])} cases on hold right now.` });
+    const bigOffs = [...offs.entries()].filter(([, n]) => n >= 3).sort((p, q) => q[1] - p[1]);
+    if (bigOffs.length) { const show = bigOffs.slice(0, 3);
+      out.push({ ic: '🏢', score: 72, text: 'offices on hold', html: show.map(([o, n]) => `${hldLink('data-hld-off', o, o, `See ${o}’s holds`)} has ${fmtN(n)} case${n === 1 ? '' : 's'} on hold right now`).join('; ')
+        + (bigOffs.length > show.length ? `; ${hldLink('data-hld-offs', '1', `${fmtN(bigOffs.length - show.length)} more practice${bigOffs.length - show.length === 1 ? '' : 's'} with 3 or more`, 'See them all')}` : '') + '.' }); }
+    HLD_STAND.offs = bigOffs;
     const today = hldDay(t), long = now.filter(r => r.on != null && t - r.on > 5 * 864e5), late = now.filter(r => r.sb && r.sb < today);
-    if (long.length) out.push({ ic: '⏳', score: 68, text: `${fmtN(long.length)} case${long.length === 1 ? ' has' : 's have'} been on hold over 5 days${late.length ? `; ${fmtN(late.length)} on hold now ${late.length === 1 ? 'is' : 'are'} past the ship-by date` : ''}.` });
-    const newDocs = [...new Set(now.filter(r => hldFlags(r).some(f => f.t === 'New doctor')).map(r => r.doctor))];
-    if (newDocs.length) out.push({ ic: '🆕', score: 76, text: `New doctor${newDocs.length === 1 ? '' : 's'} with a case on hold now: ${newDocs.slice(0, 4).join(', ')}${newDocs.length > 4 ? '…' : ''} — worth a quick call.` });
+    if (long.length) out.push({ ic: '⏳', score: 68, text: 'long holds', html: `${hldLink('data-hld-list', 'long', `${fmtN(long.length)} case${long.length === 1 ? '' : 's'}`, 'See them')} ${long.length === 1 ? 'has' : 'have'} been on hold over 5 days${late.length ? `; ${hldLink('data-hld-list', 'late', `${fmtN(late.length)} on hold now`, 'See them')} ${late.length === 1 ? 'is' : 'are'} past the ship-by date` : ''}.` });
+    const newDocs = [...new Set(now.filter(r => hldFlags(r).some(f => f.t === 'New doctor')).map(r => r.doctor).filter(Boolean))]; HLD_STAND.newDocs = newDocs;
+    if (newDocs.length) { const show = newDocs.length <= 8 ? newDocs : newDocs.slice(0, 6);
+      out.push({ ic: '🆕', score: 76, text: 'new doctors', html: `New doctor${newDocs.length === 1 ? '' : 's'} with a case on hold now: ${show.map(d => hldLink('data-hld-dr', d, d, `See ${d}’s holds`)).join(', ')}`
+        + (newDocs.length > show.length ? `, <button type="button" class="rin-dr rin-more" data-hld-newmore="1">and ${fmtN(newDocs.length - show.length)} more</button>` : '') + ' — worth a quick call.' }); }
     const repeat = now.filter(r => (hldIndex().byCase.get(r.case) || []).length >= 2).length;
-    if (repeat) out.push({ ic: '🔁', score: 60, text: `${fmtN(repeat)} case${repeat === 1 ? '' : 's'} on hold now ${repeat === 1 ? 'was' : 'were'} on hold before.` });
+    if (repeat) out.push({ ic: '🔁', score: 60, text: 'held again', html: `${hldLink('data-hld-list', 'again', `${fmtN(repeat)} case${repeat === 1 ? '' : 's'}`, 'See them')} on hold now ${repeat === 1 ? 'was' : 'were'} on hold before.` });
     if (!out.length) return '';
-    return `<div class="card mb20 ins-card rin-card" id="hldStandout"><div class="ins-h"><b>💡 What stands out — holds</b></div>${rinListHTML(out.sort((x, y) => y.score - x.score).slice(0, 5))}
-      <div class="ins-foot">From Pilot’s holds, the last 30 days and right now. Each case on the lists below shows what stands out about it.</div></div>`;
+    return `<div class="card mb20 ins-card rin-card" id="hldStandout"><div class="ins-h"><b>💡 What stands out — holds</b></div>${rinListHTML(out.sort((x, y) => y.score - x.score).slice(0, 7))}
+      <div class="ins-foot">From Pilot’s holds, the last 30 days and right now. Click a name, practice, reason or count to see those holds; each case on the lists below shows what stands out about it.</div></div>`;
   } catch (e) { return ''; }
 }
+// the holds behind one line of the card
+function hldListOpen(kind, val) {
+  const all = HLD.rows || [], t = Date.now(), a = t - 30 * 864e5, today = hldDay(t), recentOrNow = r => r.onNow || (r.on != null && r.on > a);
+  let rows = [], title = '', what = 'last 30 days and on hold now';
+  if (kind === 'dr') { rows = all.filter(r => r.doctor === val && recentOrNow(r)); title = `${val} — holds`; }
+  else if (kind === 'off') { rows = all.filter(r => r.office === val && recentOrNow(r)); title = `${val} — holds`; }
+  else if (kind === 'offs') { const set = new Set((HLD_STAND.offs || []).map(([o]) => o)); rows = all.filter(r => r.onNow && set.has(r.office)); title = 'Practices with 3 or more cases on hold'; what = 'on hold now'; }
+  else if (kind === 'why') { rows = all.filter(r => r.reason === val && r.on != null && r.on > a); title = `“${val}” holds`; what = 'last 30 days'; }
+  else if (kind === 'long') { rows = all.filter(r => r.onNow && r.on != null && t - r.on > 5 * 864e5); title = 'On hold over 5 days'; what = 'on hold now'; }
+  else if (kind === 'late') { rows = all.filter(r => r.onNow && r.sb && r.sb < today); title = 'On hold past the ship-by date'; what = 'on hold now'; }
+  else if (kind === 'again') { rows = all.filter(r => r.onNow && (hldIndex().byCase.get(r.case) || []).length >= 2); title = 'On hold again'; what = 'on hold now, and held before'; }
+  if (!HLD.today) HLD.today = today;
+  const cols = [{ k: 'on', l: 'Put on hold', x: r => r.on || 0, f: hldOnCell }, { k: 'case', l: 'Pilot case #', f: hldCaseCell }]
+    .concat(kind === 'dr' ? [] : [{ k: 'doctor', l: 'Doctor', f: hldDocCell }])
+    .concat([{ k: 'products', l: 'Product', f: caseProdHTML }]).concat(kind === 'why' ? [] : [{ k: 'reason', l: 'Reason', f: hldReasonCell }])
+    .concat([{ k: 'off', l: 'Came off hold', x: r => r.onNow ? 9e15 : r.off || 0, f: hldOffCell }, { k: 'dur', l: 'Time on hold', num: 1, x: r => r.durMs, f: hldDur },
+      { k: 'sb', l: 'Ship-by', x: r => r.sb || '', f: hldSbCell }, { k: 'flags', l: 'Stands out', x: r => hldFlags(r).length, f: hldFlagCell }]);
+  document.getElementById('hldListModal')?.remove();
+  const ov = document.createElement('div'); ov.id = 'hldListModal'; ov.className = 'iss-ov';
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
+  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } };
+  document.addEventListener('keydown', onKey, true);
+  ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
+  const nNow = rows.filter(r => r.onNow).length, office = kind === 'dr' ? (rows.find(r => r.office) || {}).office : '';
+  ov.innerHTML = `<div class="iss-box rin-dr-box hld-list-box" role="dialog" aria-modal="true" aria-labelledby="hldListT">
+    <div class="iss-head"><div><div class="iss-name" id="hldListT">${esc(title)}</div>
+      <div class="iss-sub">${office ? esc(office) + ' · ' : ''}${esc(what)} · ${fmtN(rows.length)} hold${rows.length === 1 ? '' : 's'}${what !== 'on hold now' ? ` · ${fmtN(nNow)} on hold now` : ''}</div></div>
+      <button type="button" class="iss-x" id="hldListX" aria-label="Close">✕</button></div>
+    ${rows.length ? `<div class="rin-dt-wrap">${rmkTable('hldPopT', cols, rows, 'on', 0)}</div>` : '<div class="text-mut rmt-small">No holds to show.</div>'}
+    <div class="iss-foot">${kind === 'dr' && hldDrMap().get(val) ? '<button type="button" class="btn-text" id="hldListDr">Open Doctor Detail</button>' : '<span></span>'}<button type="button" class="btn-text" id="hldListDone">Close</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector('#hldListX').onclick = close; ov.querySelector('#hldListDone').onclick = close;
+  const dd = ov.querySelector('#hldListDr'); if (dd) dd.onclick = () => { close(); APP.selectedDoctorId = hldDrMap().get(val); switchTab('docdetail'); };
+  if (rows.length) { const draw = () => { rmkDraw('hldPopT'); ov.querySelectorAll('.hld-dr').forEach(x => x.addEventListener('click', e => { e.preventDefault(); if (!x.dataset.dr) return; close(); APP.selectedDoctorId = x.dataset.dr; switchTab('docdetail'); })); };
+    draw(); ov.querySelectorAll('#hldPopT th').forEach(th => th.addEventListener('click', () => { const T = RMK_T.hldPopT; if (T.key === th.dataset.k) T.dir *= -1; else { T.key = th.dataset.k; T.dir = th.classList.contains('num') ? -1 : 1; } draw(); })); }
+}
+document.addEventListener('click', ev => {
+  const b = ev.target && ev.target.closest && ev.target.closest('[data-hld-dr],[data-hld-off],[data-hld-offs],[data-hld-why],[data-hld-list],[data-hld-newmore]'); if (!b) return; ev.preventDefault();
+  if (b.dataset.hldDr != null) hldListOpen('dr', b.dataset.hldDr);
+  else if (b.dataset.hldOff != null) hldListOpen('off', b.dataset.hldOff);
+  else if (b.dataset.hldOffs != null) hldListOpen('offs');
+  else if (b.dataset.hldWhy != null) hldListOpen('why', b.dataset.hldWhy);
+  else if (b.dataset.hldList) hldListOpen(b.dataset.hldList);
+  else if (b.dataset.hldNewmore) { const sp = b.closest('li') && b.closest('li').querySelector('span:nth-child(2)'); const L = HLD_STAND.newDocs || [];
+    if (sp && L.length) sp.innerHTML = `New doctors with a case on hold now: ${L.map(d => hldLink('data-hld-dr', d, d, `See ${d}’s holds`)).join(', ')} — worth a quick call.`; }
+});
 /* ══ DL176: 3D SCANS ON NEW REMAKES ═══════════════════════════════════════════════════════════════════════════════════
    Dec 17: "for just cases that are remade - can we have the stl for those cases that are digital populate into the remakes tab
    as an attachment … that way we can qc and check scans from within the dashboard - only for new remake cases". A job after
