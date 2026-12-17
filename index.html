@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.17-DL173</title>
+<title>Lab Sales Dashboard v2026.12.17-DL174</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -1725,6 +1725,27 @@ table.tbl th, table.tbl td { border-color: rgba(18,72,84,.08); }
 #db-signin-banner button.primary, #cached-banner button.primary { font: inherit; font-size: 13px; font-weight: 700; padding: 8px 16px; border-radius: 10px; cursor: pointer;
   background: var(--accent); color: var(--on-accent); border: 1px solid var(--accent); }
 #db-signin-banner button.primary:hover, #cached-banner button.primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+/* DL174: the sign-in card */
+#upload-screen.signin-mode .upload-box { display: none; }
+#upload-screen.signin-mode .upload-wrap { max-width: 400px; }
+#db-signin-banner.signin-card { flex-direction: column; align-items: stretch; gap: 0; margin: 14px auto 0; max-width: 400px; padding: 30px 30px 22px !important; border-radius: 22px !important; box-shadow: 0 24px 60px rgba(16,44,52,.14), 0 2px 6px rgba(16,44,52,.06); }
+#upload-screen.signin-mode #db-signin-banner.signin-card { margin-top: 0; }
+.signin-logo { height: 22px; width: auto; align-self: flex-start; margin: 0 0 22px; }
+.signin-logo:not([src]) { display: none; }
+.signin-t { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); }
+.signin-sub { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--dim); }
+.signin-head { margin-bottom: 22px; }
+#db-signin-banner .signin-google { width: 100%; justify-content: center; height: 44px; font-size: 14.5px; border-radius: 12px; border-color: rgba(18,72,84,.22); }
+.signin-or { display: flex; align-items: center; gap: 12px; margin: 18px 0 4px; color: var(--mut); font-size: 12.5px; }
+.signin-or::before, .signin-or::after { content: ''; flex: 1; height: 1px; background: rgba(18,72,84,.14); }
+.signin-or[hidden] { display: none; }
+.signin-l { margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--dim); }
+#db-signin-banner.signin-card input { width: 100%; height: 42px; padding: 0 12px; font: inherit; font-size: 14.5px; border: 1px solid rgba(18,72,84,.18) !important; box-sizing: border-box; }
+#db-signin-banner .signin-go { width: 100%; height: 44px; margin-top: 20px; font-size: 14.5px !important; border-radius: 12px !important; }
+.signin-err { margin-top: 12px; color: #b3402f; font-size: 13px; line-height: 1.45; }
+.signin-csv { margin: 16px auto 0; padding: 4px 6px; background: none; border: 0; font: inherit; font-size: 13px; color: var(--mut); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.signin-csv:hover { color: var(--ink); }
+.signin-csv[hidden] { display: none; }
 
 /* status dots instead of emoji: the badge's own colour, as a small dot */
 .flow-chip-emoji { display: none !important; }
@@ -2675,21 +2696,18 @@ html.m #d10Pick { padding-bottom: 84px; }
       <input type="file" id="fileInput" accept=".csv,text/csv" style="display:none">
     </div>
 
-    <div id="db-signin-banner" style="display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-         background:#eef4ff;border:1px solid #cdd4f7;border-radius:10px;padding:12px 14px;margin-bottom:12px;">
-      <div>
-        <b>Sign in to load your data</b>
-        <div class="cb-meta" id="dbSignMeta">This dashboard can load everything from the database — no file needed.</div>
-      </div>
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <button type="button" class="gsi-btn" id="dbSignGoogle" hidden>Sign in with Google</button><span class="gsi-or" id="dbSignGoogleOr" hidden>or</span>
-        <input id="dbSignEmail" type="email" placeholder="email" autocomplete="username"
-               style="padding:7px 9px;border:1px solid #cdd4f7;border-radius:7px;font:inherit;font-size:13px">
-        <input id="dbSignPass" type="password" placeholder="password" autocomplete="current-password"
-               style="padding:7px 9px;border:1px solid #cdd4f7;border-radius:7px;font:inherit;font-size:13px">
-        <button class="primary" id="dbSignGo">Sign in &amp; load</button>
-      </div>
-      <div id="dbSignErr" style="flex:1 1 100%;color:#b3402f;font-size:12.5px;display:none"></div>
+    <div id="db-signin-banner" class="signin-card" style="display:none">   <!-- DL174: a sign-in card of its own -->
+      <img class="signin-logo" id="dbSignLogo" alt="Vitality Dental Arts">
+      <div class="signin-head"><h2 class="signin-t">Sign in</h2><div class="signin-sub" id="dbSignMeta">Lab Sales Dashboard</div></div>
+      <button type="button" class="gsi-btn signin-google" id="dbSignGoogle" hidden>Sign in with Google</button>
+      <div class="signin-or" id="dbSignGoogleOr" hidden><span>or with your email</span></div>
+      <label class="signin-l" for="dbSignEmail">Email</label>
+      <input id="dbSignEmail" type="email" autocomplete="username" placeholder="you@vitalitydentalarts.com">
+      <label class="signin-l" for="dbSignPass">Password</label>
+      <input id="dbSignPass" type="password" autocomplete="current-password">
+      <button class="primary signin-go" id="dbSignGo">Sign in</button>
+      <div id="dbSignErr" class="signin-err" style="display:none"></div>
+      <button type="button" class="signin-csv" id="dbSignCsv">Upload a CSV export instead</button>
     </div>
   </div>
 </div>
@@ -3557,7 +3575,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL173 · 2026-12-17';
+const BUILD_ID = 'DL174 · 2026-12-17';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -5858,6 +5876,10 @@ async function offerDbSignIn() {
   const banner = document.getElementById('db-signin-banner');
   if (!banner) return false;
   banner.style.display = 'flex';
+  // DL174: signed out, the sign-in card is the page — the file upload waits behind "Upload a CSV export instead"
+  try { const scr = document.getElementById('upload-screen'), lg = document.getElementById('dbSignLogo'), side = document.querySelector('.sidebar-logo'), csv = document.getElementById('dbSignCsv');
+    if (scr) scr.classList.add('signin-mode'); if (lg && !lg.getAttribute('src') && side) lg.src = side.src;
+    if (csv) csv.onclick = () => { if (scr) scr.classList.remove('signin-mode'); csv.hidden = true; }; } catch (e) {}
   try {   // DL92: say why the screen is empty after a sign-out / the 2-hour limit
     const why = sessionStorage.getItem('dash_timeout') ? 'Signed out after ' + pgDashHoursText() + ' — sign in again to continue.'
               : sessionStorage.getItem('dash_mfa_needed') ? 'Two-step login is now required. Sign in again — the setup takes about 2 minutes and walks you through it.'
@@ -5883,7 +5905,7 @@ async function offerDbSignIn() {
       err.textContent = (e && e.message) || 'Sign-in failed.';
       err.style.display = 'block';
     } finally {
-      go.disabled = false; go.textContent = 'Sign in & load';
+      go.disabled = false; go.textContent = 'Sign in';
     }
   };
   go.onclick = submit;
