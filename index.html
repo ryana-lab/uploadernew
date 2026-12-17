@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.17-DL176</title>
+<title>Lab Sales Dashboard v2026.12.17-DL177</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2125,6 +2125,8 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .rmt-privacy { margin-top: 12px; padding: 8px 11px; border-radius: 10px; background: rgba(36,191,205,.07); border: 1px solid rgba(36,191,205,.22); font-size: 12.5px; color: var(--dim); }
 .rmt-sec { margin-top: 6px; } .rmt-sec .iss-q { margin-top: 14px; }
 .top-signout { margin-left: 10px; white-space: nowrap; font-weight: 600; }   /* DL176 */
+.rin-chip { display: inline-block; margin: 1px 4px 1px 0; padding: 1px 7px; border-radius: 999px; background: #fff4e0; color: #7a4b00; font-size: 11.5px; font-weight: 600; white-space: nowrap; }   /* DL177 */
+.rin-sec .ins-list { margin-top: 4px; } .rin-card .ins-foot { margin-top: 6px; }
 /* DL176: 3D scans */
 .s3-chips { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 10px; }
 .s3-chip { display: inline-flex; align-items: baseline; gap: 6px; font-size: 13px; } .s3-chip small { color: var(--mut); font-size: 11.5px; }
@@ -3597,7 +3599,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL176 · 2026-12-17';
+const BUILD_ID = 'DL177 · 2026-12-17';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -19983,7 +19985,7 @@ async function rmtOpen(key, ctx0) {
   ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
   document.body.appendChild(ov);
   const db = pgClient(), admin = !secViewOnly(), masked = PCASE_RE.test(k);
-  const st = { c: null, L: undefined, S: undefined, err: '', busy: '', msg: null, edit: null, editText: '', del: null, link: false, url: '', label: '', draft: '' };
+  const st = { c: null, L: undefined, S: undefined, I: undefined, err: '', busy: '', msg: null, edit: null, editText: '', del: null, link: false, url: '', label: '', draft: '' };
   const pu = () => RMT.caseU.get(k);
   const sumFrom = c => { const it = (c && c.items) || [];
     RMT.sum.set(k, { st: c.status, n: it.filter(x => x.kind === 'note').length, p: it.filter(x => x.kind === 'photo').length, l: it.filter(x => x.kind === 'link').length, u: c.units, of: c.units_of });
@@ -20054,6 +20056,8 @@ async function rmtOpen(key, ctx0) {
         <button type="button" class="iss-x" id="rmtX" aria-label="Close">✕</button></div>
       <div class="rmt-privacy">🔒 No patient information here — no names, and no photo that shows a patient, an Rx or a label. Rx forms and PDFs go in Google Drive: add the link. 3D scans come from Pilot on their own, without names.</div>
       ${st.err ? `<div class="iss-warn">${esc(st.err)}</div>` : ''}
+      ${(() => { if (st.L === undefined) return ''; if (st.I === undefined) { try { st.I = rmtInsights(k, ctx, st.L); } catch (e) { st.I = []; } }
+          return st.I.length ? `<div class="rmt-sec rin-sec"><div class="iss-q">💡 What stands out</div>${rinListHTML(st.I)}</div>` : ''; })()}
       <div class="rmt-sec"><div class="iss-q">What was remade</div>${linesHTML()}</div>
       <div class="rmt-sec"><div class="iss-q">3D scans <span>${st.S && st.S.scans && st.S.scans.length ? fmtN(st.S.scans.length) : ''}</span></div>${scansHTML()}</div>
       <div class="rmt-sec rmt-units"><div class="iss-q">Units remade</div>
@@ -20147,6 +20151,143 @@ async function rmtOpen(key, ctx0) {
   paint();
   try { st.S = await call('remake_scans_for', { p_key: k }); if (st.S && st.S.scans) { S3D.sum.set(k, st.S.scans.length); rmtRepaintCells(k); } } catch (e) { st.S = null; }   // DL176
   paint();
+}
+/* ══ DL177: 💡 WHAT STANDS OUT — REMAKES AND HOLDS ════════════════════════════════════════════════════════════════════
+   Dec 17: "can we start to pull AI insight like we do for churn and sales? but based on remakes and holds in those tabs? maybe
+   when clicking on the calendar and seeing the doctor when opening the case we can see the trends like … this is the 2nd remake,
+   or this dr has a lot of remakes with this product, or this is the first time a dr sent a case of this kind and it is being
+   remade or this dr just started using us and he is sending a remake". Worked out from the lab's own data, like the churn and
+   sales insights: the remake panel lists what stands out about that remake; the Remakes and Holds tabs list the patterns. */
+const insOrd = n => { const v = n % 100, s = ['th', 'st', 'nd', 'rd']; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
+const insPct = x => (x * 100).toFixed(x >= 0.1 ? 0 : 1) + '%';
+const insAgo = days => days < 14 ? `${fmtN(days)} day${days === 1 ? '' : 's'}` : days < 70 ? `${Math.round(days / 7)} weeks` : `${Math.round(days / 30.4)} months`;
+const insDay = s => { if (!s) return null; const d = s instanceof Date ? s : new Date(String(s).length === 10 ? s + 'T12:00:00' : s); return isNaN(d) ? null : d; };
+// every line, each doctor's lines and first case — once per load
+function rinBase() {
+  if (APP.derived && APP.derived._rin) return APP.derived._rin;
+  const all = (APP.raw || []).concat(typeof rmxAll === 'function' ? rmxAll() : []), byDr = new Map(); let min = null;
+  for (const r of all) { if (!r || !r.anchorDate) continue; if (!min || r.anchorDate < min) min = r.anchorDate; if (!r.drId) continue;
+    let d = byDr.get(r.drId); if (!d) byDr.set(r.drId, d = { first: r.anchorDate, rows: [] }); if (r.anchorDate < d.first) d.first = r.anchorDate; d.rows.push(r); }
+  const out = { all, byDr, min, labRate: new Map() }; if (APP.derived) APP.derived._rin = out; return out;
+}
+// the lab's own remake rate for a product (or all products: '') in (a, b] — remade units ÷ units, as the Remakes tab counts
+function rinLabRate(p, a, b) {
+  const B = rinBase(), key = p + '|' + (+a) + '|' + (+b); if (B.labRate.has(key)) return B.labRate.get(key);
+  let u = 0, rem = 0; for (const r of B.all) { if (!r.anchorDate || r.anchorDate <= a || r.anchorDate > b || (p && r.product !== p)) continue; u += r.rmQty || 0; if (r.remake) rem += r.rmRem || 0; }
+  const v = u ? rem / u : null; B.labRate.set(key, v); return v;
+}
+const rinIsNew = (D, at, B) => !!(D && B.min && (D.first - B.min) / 864e5 > 45 && (at - D.first) / 864e5 <= 75);
+/* one remake (the panel): k its key, ctx what the list knew (day, doctor), L what Pilot says (remake_case_lines) */
+function rmtInsights(k, ctx, L) {
+  const out = [], B = rinBase(), R = (L && L.found && L.remake) || {}, O = (L && L.found && L.original) || null;
+  const d0 = insDay(R.entered || ctx.day); if (!d0) return out;
+  let dr = ctx.dr || ''; const own = [];
+  const scan = (id, D) => { if (!D) return; D.rows.forEach(r => { if (rmtKey(r.caseNo) === k || rmtKey(r.caseKey) === k) { own.push(r); if (!dr) dr = id; } }); };
+  if (dr) scan(dr, B.byDr.get(dr)); else for (const [id, D] of B.byDr) { scan(id, D); if (own.length) break; }
+  if (+R.round >= 2) out.push({ ic: '🔁', score: 100, text: `This is remake #${fmtN(+R.round)} of this case — it has been redone before.` });
+  if (O && O.shipped && R.entered) { const g = Math.round((Date.parse(R.entered) - Date.parse(O.shipped)) / 864e5);
+    if (g >= 0 && g <= 45) out.push({ ic: '⏱', score: g <= 10 ? 72 : 38, text: `Came back ${g === 0 ? 'the day' : insAgo(g)} after the original shipped (${fmtDateShort(insDay(O.shipped))}).` }); }
+  const D = dr && B.byDr.get(dr); if (!D) return out.sort((a, b) => b.score - a.score);
+  const name = (docDir().get(dr) || {}).name || ctx.name || 'This doctor';
+  if (rinIsNew(D, d0, B)) { const n = new Set(D.rows.filter(r => r.anchorDate <= d0 && (r.caseKey || r.caseNo)).map(r => rmtKey(r.caseKey || r.caseNo))).size;
+    out.push({ ic: '🆕', score: 90, text: `New doctor: ${name}’s first case with us was ${fmtDateShort(D.first)}, ${insAgo(Math.max(0, Math.round((d0 - D.first) / 864e5)))} before this remake — ${fmtN(n)} case${n === 1 ? '' : 's'} so far.` }); }
+  let prods = [...new Set(own.filter(r => r.remake || r.remakeRaw || r.productRemake).map(r => r.product).filter(Boolean))];
+  if (!prods.length && R.items) prods = [...new Set(R.items.filter(i => i.r).map(i => i.p).filter(Boolean))];
+  if (!prods.length) prods = String(ctx.product || '').split(',').map(x => x.trim()).filter(Boolean);
+  prods = prods.slice(0, 2);
+  const oAt = O && insDay(O.entered);
+  if (oAt && B.min && (oAt - B.min) / 864e5 > 60) prods.forEach(p => {
+    const before = D.rows.some(r => r.product === p && r.anchorDate < new Date(+oAt - 864e5));
+    if (!before) out.push({ ic: '🧪', score: 84, text: `The original was the first ${p} case ${name} sent us — and it’s being remade.` }); });
+  const a = new Date(+d0 - 90 * 864e5), end = new Date(+d0 + 864e5 - 1);
+  prods.forEach(p => { const cs = new Set(); let u = 0, rem = 0;
+    D.rows.forEach(r => { if (r.product !== p || r.anchorDate <= a || r.anchorDate > end) return; u += r.rmQty || 0; if (r.remake) { rem += r.rmRem || 0; const c = rmtKey(r.caseNo || r.caseKey); if (c && c !== k) cs.add(c); } });
+    if (!cs.size) return;
+    const mine = u ? rem / u : null, lab = rinLabRate(p, a, end), hi = mine != null && lab != null && lab > 0 && mine >= 2 * lab;
+    out.push({ ic: '📊', score: hi ? 78 : cs.size >= 2 ? 58 : 45, text: `${insOrd(cs.size + 1)} ${p} remake from ${name} in 90 days${mine != null && lab != null ? ` — ${insPct(mine)} of their ${p} units vs ${insPct(lab)} lab-wide` : ''}.` }); });
+  if (!out.some(x => x.ic === '📊')) { const cs = new Set(); let u = 0, rem = 0;
+    D.rows.forEach(r => { if (r.anchorDate <= a || r.anchorDate > end) return; u += r.rmQty || 0; if (r.remake) { rem += r.rmRem || 0; const c = rmtKey(r.caseNo || r.caseKey); if (c && c !== k) cs.add(c); } });
+    if (cs.size >= 2) { const mine = u ? rem / u : null, lab = rinLabRate('', a, end);
+      out.push({ ic: '📊', score: mine != null && lab && mine >= 2 * lab ? 70 : 50, text: `${name} has had ${fmtN(cs.size)} other remakes in the last 90 days${mine != null && lab != null ? ` — ${insPct(mine)} of their units vs ${insPct(lab)} lab-wide` : ''}.` }); } }
+  const why = String(((own.find(r => r.rmMain && r.remakeReason) || own.find(r => r.remakeReason) || {}).remakeReason) || '').trim();
+  if (why && rmkSpecific(why)) { let prev = null;
+    D.rows.forEach(r => { if (!r.remake || !r.remakeReason || r.anchorDate >= d0) return; const c = rmtKey(r.caseNo || r.caseKey); if (c === k) return; if (!prev || r.anchorDate > prev.anchorDate) prev = r; });
+    if (prev && String(prev.remakeReason).trim().toLowerCase() === why.toLowerCase()) out.push({ ic: '🔂', score: 66, text: `Same reason as ${name}’s last remake (${fmtDateShort(prev.anchorDate)}): ${why}.` }); }
+  return out.sort((x, y) => y.score - x.score).slice(0, 5);
+}
+const rinListHTML = list => `<ul class="ins-list rin-list">${list.map(x => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span>${esc(x.text)}</span><span></span></li>`).join('')}</ul>`;
+/* the Remakes tab: the patterns in the last 30 days (to the latest data) */
+function rinRemakesCardHTML() {
+  try {
+    const B = rinBase(), md = getMaxDate(); if (!md || !B.all.length) return '';
+    const end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), a = new Date(+end - 30 * 864e5), b = new Date(+end - 60 * 864e5);
+    const out = [], labNow = rinLabRate('', a, end), dirOf = id => docDir().get(id) || {};
+    // doctors with several remakes, well over the lab's rate
+    const docs = []; B.byDr.forEach((D, id) => { const cs = new Set(); let u = 0, rem = 0;
+      D.rows.forEach(r => { if (r.anchorDate <= a || r.anchorDate > end) return; u += r.rmQty || 0; if (r.remake) { rem += r.rmRem || 0; cs.add(rmtKey(r.caseNo || r.caseKey)); } });
+      if (cs.size >= 3 && u) docs.push({ id, n: cs.size, rate: rem / u, isNew: rinIsNew(D, end, B) }); });
+    docs.sort((x, y) => y.n - x.n || y.rate - x.rate).slice(0, 2).forEach(d => out.push({ ic: '👤', score: 80 + d.n,
+      text: `${dirOf(d.id).name || 'A doctor'}: ${fmtN(d.n)} remakes in the last 30 days — ${insPct(d.rate)} of their units${labNow != null ? ` vs ${insPct(labNow)} lab-wide` : ''}.` }));
+    // new doctors already sending remakes
+    const fresh = docs.filter(d => d.isNew); const newRem = []; B.byDr.forEach((D, id) => { if (!rinIsNew(D, end, B)) return; if (D.rows.some(r => r.remake && r.anchorDate > a && r.anchorDate <= end)) newRem.push(id); });
+    if (newRem.length) out.push({ ic: '🆕', score: 75, text: `${fmtN(newRem.length)} new doctor${newRem.length === 1 ? '' : 's'} (first case in the last 75 days) already sent a remake: ${newRem.slice(0, 4).map(id => dirOf(id).name || '—').join(', ')}${newRem.length > 4 ? '…' : ''}.` });
+    // products whose remake rate rose
+    const prodNow = new Map(), prodBefore = new Map();
+    for (const r of B.all) { if (!r.product || !r.anchorDate || r.anchorDate <= b || r.anchorDate > end) continue; const M = r.anchorDate > a ? prodNow : prodBefore;
+      const x = M.get(r.product) || M.set(r.product, { u: 0, rem: 0 }).get(r.product); x.u += r.rmQty || 0; if (r.remake) x.rem += r.rmRem || 0; }
+    const rising = [...prodNow.entries()].map(([p, x]) => { const y = prodBefore.get(p) || { u: 0, rem: 0 }; return { p, now: x.u ? x.rem / x.u : 0, before: y.u ? y.rem / y.u : 0, rem: x.rem, u: x.u }; })
+      .filter(x => x.rem >= 4 && x.u >= 30 && x.now >= x.before * 1.5 && x.now - x.before >= 0.02).sort((x, y) => (y.now - y.before) - (x.now - x.before));
+    rising.slice(0, 2).forEach(x => out.push({ ic: '📈', score: 70, text: `${x.p}: ${insPct(x.now)} remade in the last 30 days, up from ${insPct(x.before)} the 30 days before (${fmtN(x.rem)} units).` }));
+    if (!out.length) return '';
+    return `<div class="card mb20 ins-card rin-card" id="rinRemakes"><div class="ins-h"><b>💡 What stands out — remakes, last 30 days</b></div>${rinListHTML(out.sort((x, y) => y.score - x.score).slice(0, 5))}
+      <div class="ins-foot">From the lab’s own invoices and Pilot’s cases, counted as on this tab. Open a remake (in the calendar) to see what stands out about it.</div></div>`;
+  } catch (e) { return ''; }
+}
+/* holds: what stands out about one hold, from every hold the dashboard has */
+function hldIndex() {
+  if (HLD._ix && HLD._ixFor === HLD.rows) return HLD._ix;
+  const byDoc = new Map(), byCase = new Map();
+  (HLD.rows || []).forEach(r => { if (r.on == null) return; const dk = (r.doctor || '').toLowerCase();
+    if (dk) (byDoc.get(dk) || byDoc.set(dk, []).get(dk)).push(r); if (r.case) (byCase.get(r.case) || byCase.set(r.case, []).get(r.case)).push(r); });
+  byDoc.forEach(L => L.sort((a, b) => a.on - b.on)); byCase.forEach(L => L.sort((a, b) => a.on - b.on));
+  HLD._ix = { byDoc, byCase }; HLD._ixFor = HLD.rows; return HLD._ix;
+}
+function hldFlags(r) {
+  const out = []; if (!r || r.on == null) return out;
+  const X = hldIndex(), mine = X.byDoc.get((r.doctor || '').toLowerCase()) || [], others = mine.filter(x => x.case !== r.case && x.on < r.on);
+  const n30 = others.filter(x => x.on >= r.on - 30 * 864e5).length;
+  if (n30 >= 2) out.push({ t: `${insOrd(n30 + 1)} hold in 30 days`, title: `${fmtN(n30)} other cases from this doctor were put on hold in the 30 days before this one` });
+  const last = others[others.length - 1];
+  if (last && r.reason && last.reason && last.reason.toLowerCase() === r.reason.toLowerCase()) out.push({ t: 'Same reason as last time', title: `This doctor’s previous hold (${hldDate(last.day)}) was for the same reason` });
+  const again = (X.byCase.get(r.case) || []).filter(x => x.on < r.on).length;
+  if (again) out.push({ t: again === 1 ? 'Held before' : `Held ${fmtN(again + 1)} times`, title: 'This case was on hold before' });
+  try { const id = hldDrMap().get(r.doctor), B = rinBase(), D = id && B.byDr.get(id); if (rinIsNew(D, new Date(r.on), B)) out.push({ t: 'New doctor', title: `First case with us ${fmtDateShort(D.first)}` }); } catch (e) {}
+  return out;
+}
+const hldFlagCell = r => { const f = hldFlags(r); return f.length ? f.map(x => `<span class="rin-chip" title="${esc(x.title)}">${esc(x.t)}</span>`).join('') : ''; };
+function hldStandoutHTML() {
+  try {
+    const all = HLD.rows || [], now = all.filter(r => r.onNow), t = Date.now(), a = t - 30 * 864e5, b = t - 60 * 864e5, out = [];
+    const recent = all.filter(r => r.on != null && r.on > a), before = all.filter(r => r.on != null && r.on > b && r.on <= a);
+    const byDoc = new Map(); recent.forEach(r => { if (!r.doctor) return; const x = byDoc.get(r.doctor) || byDoc.set(r.doctor, { n: 0, rs: new Map(), office: r.office }).get(r.doctor); x.n++; if (r.reason) x.rs.set(r.reason, (x.rs.get(r.reason) || 0) + 1); });
+    [...byDoc.entries()].filter(([, x]) => x.n >= 3).sort((p, q) => q[1].n - p[1].n).slice(0, 2).forEach(([d, x]) => { const top = [...x.rs.entries()].sort((p, q) => q[1] - p[1])[0];
+      out.push({ ic: '👤', score: 80 + x.n, text: `${d}: ${fmtN(x.n)} holds in the last 30 days${top ? ` — ${fmtN(top[1])} for “${top[0]}”` : ''}.` }); });
+    const rc = L => { const m = new Map(); L.forEach(r => { if (r.reason) m.set(r.reason, (m.get(r.reason) || 0) + 1); }); return m; }, rn = rc(recent), rb = rc(before);
+    const up = [...rn.entries()].map(([k, n]) => ({ k, n, p: rb.get(k) || 0 })).filter(x => x.n >= 4 && x.n >= 1.5 * x.p + 1).sort((x, y) => (y.n - y.p) - (x.n - x.p))[0];
+    if (up) out.push({ ic: '📈', score: 74, text: `“${up.k}” holds: ${fmtN(up.n)} in the last 30 days vs ${fmtN(up.p)} the 30 days before.` });
+    const offs = new Map(); now.forEach(r => { if (r.office) offs.set(r.office, (offs.get(r.office) || 0) + 1); });
+    const bigOff = [...offs.entries()].filter(([, n]) => n >= 3).sort((p, q) => q[1] - p[1])[0];
+    if (bigOff) out.push({ ic: '🏢', score: 72, text: `${bigOff[0]} has ${fmtN(bigOff[1])} cases on hold right now.` });
+    const today = hldDay(t), long = now.filter(r => r.on != null && t - r.on > 5 * 864e5), late = now.filter(r => r.sb && r.sb < today);
+    if (long.length) out.push({ ic: '⏳', score: 68, text: `${fmtN(long.length)} case${long.length === 1 ? ' has' : 's have'} been on hold over 5 days${late.length ? `; ${fmtN(late.length)} on hold now ${late.length === 1 ? 'is' : 'are'} past the ship-by date` : ''}.` });
+    const newDocs = [...new Set(now.filter(r => hldFlags(r).some(f => f.t === 'New doctor')).map(r => r.doctor))];
+    if (newDocs.length) out.push({ ic: '🆕', score: 76, text: `New doctor${newDocs.length === 1 ? '' : 's'} with a case on hold now: ${newDocs.slice(0, 4).join(', ')}${newDocs.length > 4 ? '…' : ''} — worth a quick call.` });
+    const repeat = now.filter(r => (hldIndex().byCase.get(r.case) || []).length >= 2).length;
+    if (repeat) out.push({ ic: '🔁', score: 60, text: `${fmtN(repeat)} case${repeat === 1 ? '' : 's'} on hold now ${repeat === 1 ? 'was' : 'were'} on hold before.` });
+    if (!out.length) return '';
+    return `<div class="card mb20 ins-card rin-card" id="hldStandout"><div class="ins-h"><b>💡 What stands out — holds</b></div>${rinListHTML(out.sort((x, y) => y.score - x.score).slice(0, 5))}
+      <div class="ins-foot">From Pilot’s holds, the last 30 days and right now. Each case on the lists below shows what stands out about it.</div></div>`;
+  } catch (e) { return ''; }
 }
 /* ══ DL176: 3D SCANS ON NEW REMAKES ═══════════════════════════════════════════════════════════════════════════════════
    Dec 17: "for just cases that are remade - can we have the stl for those cases that are digital populate into the remakes tab
@@ -20355,6 +20496,7 @@ function renderRemakes() {
       ${kpi('Top reason', topR ? esc(topR[0]) : '—', topR ? `${fmtN(topR[1].rem)} units · ${rmkPct(spec ? topR[1].rem / spec : 0)} of remakes with a reason` : '')}
     </div>
     ${rmkTypesHTML(rowsX)}
+    ${rinRemakesCardHTML()}
     <div class="card mb20" id="rmkCalCard"></div>
     ${rmtCardHTML()}
     <div class="card mb20">
@@ -20582,6 +20724,7 @@ function renderHolds() {
       ${kpi('Top reason', topR ? esc(topR[0]) : '—', topR ? `${fmtN(topR[1])} holds · ${(100 * topR[1] / (R.length || 1)).toFixed(0)}%` : '')}
       ${kpi('Doctors with a hold', fmtN(new Set(R.map(r => r.doctor).filter(Boolean)).size), `${fmtN(new Set(R.map(r => r.office).filter(Boolean)).size)} offices`)}
     </div>
+    ${hldStandoutHTML()}
     <div class="card mb20" id="hldCalCard"></div>
     <div class="card mb20">
       <div class="rmk-viewbar">
@@ -20750,7 +20893,8 @@ function hldPaintView() {
     const isNow = HLD.view === 'now', q = HLD.q.toLowerCase();
     const base = isNow ? now : R, list = base.filter(r => !q || (r.case + ' ' + r.doctor + ' ' + r.office + ' ' + r.reason + ' ' + r.types + ' ' + (r.products || '')).toLowerCase().includes(q));
     const cols = [{ k: 'on', l: isNow ? 'On hold since' : 'Put on hold', x: r => r.on || 0, f: hldOnCell }, { k: 'case', l: 'Pilot case #', f: hldCaseCell },
-      { k: 'doctor', l: 'Doctor', f: hldDocCell }, { k: 'products', l: 'Product', f: caseProdHTML }, { k: 'reason', l: 'Reason', f: hldReasonCell }]
+      { k: 'doctor', l: 'Doctor', f: hldDocCell }, { k: 'products', l: 'Product', f: caseProdHTML }, { k: 'reason', l: 'Reason', f: hldReasonCell },
+      { k: 'flags', l: 'Stands out', x: r => hldFlags(r).length, f: hldFlagCell }]
       .concat(isNow ? [] : [{ k: 'off', l: 'Came off hold', x: r => r.onNow ? 9e15 : r.off || 0, f: hldOffCell }])
       .concat([{ k: 'dur', l: isNow ? 'On hold for' : 'Time on hold', num: 1, x: r => r.durMs, f: hldDur }, { k: 'sb', l: 'Ship-by', x: r => r.sb || '', f: hldSbCell }])
       .concat(isNow ? [{ k: 'status', l: 'Status', f: r => esc(r.status === 'Entry' ? 'In entry' : r.status || '—') }] : [{ k: 'sh', l: 'Shipped', x: r => r.sh || '', f: r => r.sh ? esc(hldDate(r.sh)) : '<span class="text-mut">—</span>' }]);
