@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.17-DL171</title>
+<title>Lab Sales Dashboard v2026.12.17-DL172</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -3557,7 +3557,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL171 · 2026-12-17';
+const BUILD_ID = 'DL172 · 2026-12-17';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -22676,6 +22676,9 @@ async function secStepUp(db) {
   db = db || PG; if (!db || !db.auth || !db.auth.mfa) return true;
   const lv = await secAal(db);
   if (lv.currentLevel === 'aal2') { await secRefresh(db); return true; }
+  /* DL172 (Dec 17: "Google counts as two-step"): a Google sign-in is the second step — no 6-digit code after it. The database
+     decides (lab.google_signin: the sign-in was through Google, and app setting google_counts_as_mfa is on), not this page. */
+  { const g = await secRefresh(db); if (g && g.google && g.mfa_ok) return true; }
   if (lv.nextLevel === 'aal2') { const ok = await secMfaPrompt(db); if (ok) await secRefresh(db); return ok; }
   const s = await secRefresh(db);
   if (s && s.mfa_required) { const ok = await secMfaEnroll(db, true); if (ok) await secRefresh(db); return ok; }
@@ -22836,6 +22839,8 @@ async function secPaintMfa(el) {
       try { for (const f of fs.verified) await db.auth.mfa.unenroll({ factorId: f.id }); secLog('mfa_removed'); toast('Two-step login removed'); } catch (e) { toast('Could not remove it: ' + (e.message || e), 'err'); }
       secPaintMfa(el);
     };
+  } else if (SEC.info && SEC.info.google && SEC.info.mfa_ok) {   // DL172
+    el.innerHTML = `<div class="sec-mfa on"><div class="sec-mfa-head"><span>🔐 <b>Signed in with Google</b> — that counts as your two-step login. Signing in with email and password still needs the 6-digit code.</span></div></div>`;
   } else {
     const req = SEC.mfaRequired || (SEC.info && SEC.info.mfa_required);
     el.innerHTML = `<div class="sec-mfa off"><div class="sec-mfa-head"><span>🔓 <b>Set up two-step login</b> <span class="sec-badge">${req ? 'Required' : 'Not set up'}</span></span></div>
