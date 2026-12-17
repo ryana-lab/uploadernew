@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.17-DL170</title>
+<title>Lab Sales Dashboard v2026.12.17-DL171</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2382,6 +2382,8 @@ button.mkc-mat { cursor: pointer; } button.mkc-mat:hover { border-color: var(--a
 .mi-page h3 { margin: 0; font-size: 15px; } .mi-page p { margin: 0; font-size: 13px; color: var(--dim); } .mi-page .gf-select { width: 100%; } .mi-page .btn-primary { align-self: flex-start; margin-top: auto; }
 .mi-tpl { font-size: 12.5px; color: var(--dim); } .mi-tpl code { font-size: 11.5px; } .mi-tpl ol { margin: 6px 0 0; padding-left: 18px; } .mi-tpl li { margin: 2px 0; }
 @media (max-width: 900px) { .mi-page { grid-template-columns: 1fr; } } .mi-how { font-size: 12px; color: var(--mut); margin-top: 8px; }   /* DL168 */
+.gsi-btn { display: inline-flex; align-items: center; padding: 7px 14px; border: 1px solid #c3cfd3; border-radius: 7px; background: #fff; color: #1f2a2e; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.gsi-btn:hover { background: #f3f7f8; } .gsi-btn:disabled { opacity: .6; cursor: default; } .gsi-or { font-size: 12.5px; color: #5c7179; } .gsi-btn[hidden], .gsi-or[hidden] { display: none; }   /* DL171 */
 #panel-overview.fin-lock { position: relative; } #panel-overview.fin-lock > :not(.fin-note) { filter: blur(7px); opacity: .6; pointer-events: none; user-select: none; }
 .fin-note { position: absolute; left: 0; right: 0; top: 96px; z-index: 6; display: flex; justify-content: center; pointer-events: none; padding: 0 16px; }
 .fin-card { pointer-events: auto; max-width: 470px; background: #fff; border: 1px solid rgba(18,72,84,.14); border-radius: 16px; padding: 20px 22px; box-shadow: 0 18px 50px rgba(16,44,52,.18); }
@@ -2680,6 +2682,7 @@ html.m #d10Pick { padding-bottom: 84px; }
         <div class="cb-meta" id="dbSignMeta">This dashboard can load everything from the database — no file needed.</div>
       </div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button type="button" class="gsi-btn" id="dbSignGoogle" hidden>Sign in with Google</button><span class="gsi-or" id="dbSignGoogleOr" hidden>or</span>
         <input id="dbSignEmail" type="email" placeholder="email" autocomplete="username"
                style="padding:7px 9px;border:1px solid #cdd4f7;border-radius:7px;font:inherit;font-size:13px">
         <input id="dbSignPass" type="password" placeholder="password" autocomplete="current-password"
@@ -3554,7 +3557,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL170 · 2026-12-17';
+const BUILD_ID = 'DL171 · 2026-12-17';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -5864,6 +5867,8 @@ async function offerDbSignIn() {
   } catch (e) {}
   const err = document.getElementById('dbSignErr');
   const go = document.getElementById('dbSignGo');
+  gsiNote(err);   // DL171: why a Google sign-in came back without signing in
+  gsiWire(document.getElementById('dbSignGoogle'), err, document.getElementById('dbSignGoogleOr'));
   const submit = async () => {
     const email = (document.getElementById('dbSignEmail') || {}).value || '';
     const pass  = (document.getElementById('dbSignPass')  || {}).value || '';
@@ -5897,10 +5902,13 @@ async function checkCache() {
   dbForget();
   try {
     if (pgClient() && await pgSession()) {
-      if (!(await secStepUp(PG))) { await pgSignOut(); }
+      const viaGoogle = gsiTake();   // DL171: back from Google, signed in
+      if (await dashNoAccess()) { /* signed out again — the sign-in box says why */ }
+      else if (!(await secStepUp(PG))) { await pgSignOut(); }
       else {
         if (!SEC.info) await secRefresh(PG);
         secApplyRole();
+        if (viaGoogle) secLog('sign_in', { method: 'google' });
         if (window.uiBootPrev > 0) secLog('page_restarted', uiDeviceInfo({ times: window.uiBootPrev }));   // DL101
       }
     }
@@ -22391,6 +22399,81 @@ async function pgSignIn(email, password) {
   pgSessionRestored();   // DL76: clear the "expired" banner and reload the production data
   return pgUser;
 }
+/* ══ DL171: SIGN IN WITH GOOGLE ═════════════════════════════════════════════════
+   Dec 17: "is it possible to have a sign in with google option? that way users on our google org can sign in with just their
+   emails through the traditional google sign in and with their password if needed". Supabase signs the person in through
+   Google and, because the Google email matches their dashboard login, it is the SAME login — same role, same access. The
+   Google app is Internal, so only the lab's Google Workspace accounts get past Google. The button shows only once Google
+   is switched on in Supabase. After Google: an account with no dashboard login is signed straight back out (it would see
+   nothing anyway — every table checks the reps list), then the 6-digit code for anyone who has one, as with a password. */
+const GSI_DOMAIN = 'vitalitydentalarts.com';
+const GSI_RET = (() => {   // read before supabase-js tidies the address: Supabase's "#error=…&error_description=…"
+  try {
+    if (sessionStorage.getItem('dash_google') !== '1') return null;   // only after a Google sign-in this tab started
+    const h = String(location.hash || '').replace(/^#/, ''), inHash = /(^|&)error(_description)?=/.test(h) && !/^(inbox|rp|daily)\?/.test(h);
+    const q = new URLSearchParams(location.search || ''), sp = inHash ? new URLSearchParams(h) : q;
+    const err = sp.get('error_description') || sp.get('error'); if (!err) return null;
+    const out = { err: String(err).slice(0, 200), code: sp.get('error_code') || sp.get('error') || '' };
+    try { history.replaceState(null, '', location.pathname + (inHash ? location.search : '')); } catch (e) {}
+    return out;
+  } catch (e) { return null; }
+})();
+let GSI_ON = null;
+async function gsiAvailable() {   // is Google switched on in Supabase? (its public settings say)
+  if (GSI_ON !== null) return GSI_ON;
+  try {
+    const c = sbCfg(), url = String(c.url || '').trim().replace(/\/+$/, ''), key = String(c.token || '').trim();
+    if (!url || !key) return false;
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+    const r = await fetch(url + '/auth/v1/settings', { headers: { apikey: key }, signal: ctl.signal }); clearTimeout(t);
+    if (!r.ok) return false;
+    const j = await r.json(); GSI_ON = !!(j && j.external && j.external.google);
+  } catch (e) { return false; }
+  return GSI_ON;
+}
+async function gsiWire(btn, errEl, orEl) {
+  if (!btn) return;
+  btn.onclick = () => gsiStart(btn, errEl);
+  if (await gsiAvailable()) { btn.hidden = false; if (orEl) orEl.hidden = false; }
+}
+async function gsiStart(btn, errEl) {
+  const db = pgClient();
+  const fail = m => { try { sessionStorage.removeItem('dash_google'); } catch (e) {} if (btn) { btn.disabled = false; btn.textContent = 'Sign in with Google'; } if (errEl) { errEl.textContent = m; errEl.style.display = 'block'; } };
+  if (!db) return fail('Can’t reach the database from this page.');
+  if (btn) { btn.disabled = true; btn.textContent = 'Opening Google…'; }
+  try { sessionStorage.setItem('dash_google', '1'); } catch (e) {}
+  try {
+    const { error } = await db.auth.signInWithOAuth({ provider: 'google', options: {
+      redirectTo: location.origin + location.pathname, queryParams: { hd: GSI_DOMAIN, prompt: 'select_account' } } });
+    if (error) fail('Google sign-in didn’t start: ' + (error.message || error));
+  } catch (e) { fail('Google sign-in didn’t start: ' + ((e && e.message) || e)); }
+}
+function gsiTake() { try { const v = sessionStorage.getItem('dash_google') === '1'; sessionStorage.removeItem('dash_google'); return v; } catch (e) { return false; } }
+function gsiNote(el) {   // say why the last sign-in didn't stick, once
+  if (!el) return;
+  let msg = '';
+  try {
+    const who = sessionStorage.getItem('dash_no_access');
+    if (who != null) { sessionStorage.removeItem('dash_no_access'); msg = (who ? who + ' doesn’t' : 'That account doesn’t') + ' have a dashboard login. Sign in with the email your login uses, or ask an admin to add you.'; }
+    else if (GSI_RET && !GSI_RET.shown) {
+      GSI_RET.shown = true; gsiTake();
+      msg = /signup|not allowed/i.test(GSI_RET.code + ' ' + GSI_RET.err) ? 'That Google account doesn’t have a dashboard login. Sign in with the email your login uses, or ask an admin to add you.'
+          : /access_denied/i.test(GSI_RET.code) && !/signup/i.test(GSI_RET.err) ? 'Google sign-in was cancelled.'
+          : 'Google sign-in didn’t finish: ' + GSI_RET.err;
+    }
+  } catch (e) {}
+  if (msg) { el.textContent = msg; el.style.display = 'block'; }
+}
+/* Signed in, but not someone the dashboard knows (no admin or production login, or switched off): sign out and say so.
+   If who-am-I can't be read (offline), carry on as before — the database still shows such a login nothing. */
+async function dashNoAccess() {
+  const s = await secRefresh(PG); if (!s) return false;
+  if ((s.role === 'admin' || s.role === 'production') && s.active !== false) return false;
+  const who = (pgUser && pgUser.email) || '';
+  try { sessionStorage.setItem('dash_no_access', who); } catch (e) {}
+  await pgSignOut(); SEC.info = null; SEC.role = null;
+  return true;
+}
 async function pgSignOut() {
   const db = pgClient();
   window.__pgSigningOut = true;            // a sign-out the user asked for is not an "expired session"
@@ -27268,6 +27351,7 @@ async function pgPaintAuth() {
   box.innerHTML = `
     <div class="sb-hint" style="margin-bottom:6px">○ <b>Not signed in</b> — the dashboard will show nothing until you do. Use your dashboard login.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="gsi-btn" id="pgGoogle" hidden>Sign in with Google</button><span class="gsi-or" id="pgGoogleOr" hidden>or</span>
       <input class="sync-input" id="pgEmail" type="email" placeholder="you@vitalitydentalarts.com" style="flex:1;min-width:200px">
       <input class="sync-input" id="pgPw" type="password" placeholder="password" style="flex:1;min-width:160px">
       <button class="btn-text" id="pgIn">Sign in</button>
@@ -27287,6 +27371,7 @@ async function pgPaintAuth() {
   };
   go.onclick = submit;
   box.querySelector('#pgPw').addEventListener('keydown', ev => { if (ev.key === 'Enter') submit(); });
+  gsiNote(box.querySelector('#pgErr')); gsiWire(box.querySelector('#pgGoogle'), box.querySelector('#pgErr'), box.querySelector('#pgGoogleOr'));   // DL171
 }
 
 
