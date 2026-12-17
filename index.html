@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.16-DL169</title>
+<title>Lab Sales Dashboard v2026.12.17-DL170</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2382,6 +2382,10 @@ button.mkc-mat { cursor: pointer; } button.mkc-mat:hover { border-color: var(--a
 .mi-page h3 { margin: 0; font-size: 15px; } .mi-page p { margin: 0; font-size: 13px; color: var(--dim); } .mi-page .gf-select { width: 100%; } .mi-page .btn-primary { align-self: flex-start; margin-top: auto; }
 .mi-tpl { font-size: 12.5px; color: var(--dim); } .mi-tpl code { font-size: 11.5px; } .mi-tpl ol { margin: 6px 0 0; padding-left: 18px; } .mi-tpl li { margin: 2px 0; }
 @media (max-width: 900px) { .mi-page { grid-template-columns: 1fr; } } .mi-how { font-size: 12px; color: var(--mut); margin-top: 8px; }   /* DL168 */
+#panel-overview.fin-lock { position: relative; } #panel-overview.fin-lock > :not(.fin-note) { filter: blur(7px); opacity: .6; pointer-events: none; user-select: none; }
+.fin-note { position: absolute; left: 0; right: 0; top: 96px; z-index: 6; display: flex; justify-content: center; pointer-events: none; padding: 0 16px; }
+.fin-card { pointer-events: auto; max-width: 470px; background: #fff; border: 1px solid rgba(18,72,84,.14); border-radius: 16px; padding: 20px 22px; box-shadow: 0 18px 50px rgba(16,44,52,.18); }
+.fin-t { font-size: 18px; font-weight: 700; margin-bottom: 6px; } .fin-card p { margin: 0 0 12px; font-size: 14px; color: var(--dim); line-height: 1.5; } .fin-go { display: flex; flex-wrap: wrap; gap: 8px; }   /* DL170 */
 .mks-from { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--dim); margin: 6px 0 10px; } .mks-from .d10-seg { margin: 0; } .mks-from-note { font-size: 12.5px; margin: 0 0 10px; }   /* DL166 */
 .mks-prog { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; } .mks-prog[hidden] { display: none; }
 .mks-bar { height: 8px; border-radius: 999px; background: rgba(18,72,84,.1); overflow: hidden; } .mks-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s; }
@@ -3141,15 +3145,23 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 
 // Format helpers
+/* DL170 (Dec 16, "blur out sales overview and financial data for non-admins … jerry cortland stephen jason and ryan are all
+   okay to have access to financial data"): dollar amounts are for admins. Everyone else sees $••• — the number itself never
+   reaches their screen (so there is nothing to un-blur), and Sales Overview shows blurred behind a note. Cases, units, rates,
+   turnaround, remakes, holds and production stay. Until a login's role is known, amounts stay hidden. */
+const FIN_MASK = '$•••';
+const finOk = () => { try { return !pgUser || SEC.role === 'admin'; } catch (e) { return false; } };
 const fmtUSD = n => {
   if (n == null || isNaN(n)) return '—';
+  if (!finOk()) return FIN_MASK;
   if (Math.abs(n) >= 1e6) return '$' + (n/1e6).toFixed(2) + 'M';
   if (Math.abs(n) >= 1e3) return '$' + (n/1e3).toFixed(1) + 'K';
   return '$' + Math.round(n).toLocaleString();
 };
-const fmtUSDc = n => (n < 0 ? '−$' : '$') + Math.abs(+n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });   // DL105: to the cent, as Pilot shows it
+const fmtUSDc = n => !finOk() ? FIN_MASK : (n < 0 ? '−$' : '$') + Math.abs(+n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });   // DL105: to the cent, as Pilot shows it
 const fmtUSDFull = n => {
   if (n == null || isNaN(n)) return '—';
+  if (!finOk()) return FIN_MASK;
   return '$' + Math.round(n).toLocaleString();
 };
 const fmtN = n => n == null ? '—' : Math.round(n).toLocaleString();
@@ -3542,7 +3554,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL169 · 2026-12-16';
+const BUILD_ID = 'DL170 · 2026-12-17';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -5488,7 +5500,21 @@ function commonChartOpts() {
   };
 }
 
+// DL170: for non-admins, a chart's money series keeps its shape but shows no amounts — not in its tooltip, not on its axis
+const FIN_SERIES = /revenue|\$|spend|price|sales|value|net|lost|dollars?/i;
+function finChart(config) {
+  if (finOk() || !config || !config.data) return config;
+  const money = ds => !!ds && FIN_SERIES.test(String(ds.label || ''));
+  const sets = config.data.datasets || []; if (!sets.some(money)) return config;
+  const o = config.options = Object.assign({}, config.options), pl = o.plugins = Object.assign({}, o.plugins), tt = pl.tooltip = Object.assign({}, pl.tooltip), cb = tt.callbacks = Object.assign({}, tt.callbacks), orig = cb.label;
+  cb.label = function (ctx) { if (money(ctx.dataset)) return (ctx.dataset.label ? ctx.dataset.label + ': ' : '') + FIN_MASK; return orig ? orig.call(this, ctx) : (ctx.dataset.label ? ctx.dataset.label + ': ' : '') + ctx.formattedValue; };
+  if (/pie|doughnut|polar/.test(config.type || '')) return config;
+  const valAxis = o.indexAxis === 'y' ? 'x' : 'y', axes = new Set(sets.filter(money).map(ds => (o.indexAxis === 'y' ? ds.xAxisID : ds.yAxisID) || valAxis));
+  o.scales = Object.assign({}, o.scales); axes.forEach(a => { const sc = o.scales[a] = Object.assign({}, o.scales[a]); sc.ticks = Object.assign({}, sc.ticks, { callback: () => '' }); });
+  return config;
+}
 function makeChart(canvasId, config) {
+  config = finChart(config);
   if (UI.quiet && config) config.options = Object.assign({}, config.options, { animation: false });   // DL163: no growth on a quiet redraw
   destroyChart(canvasId);
   const canvas = document.getElementById(canvasId);
@@ -6279,7 +6305,7 @@ function renderTab(tab, force) {
   if (!force && !ALWAYS_RENDER[tab] && APP.rendered[tab]) return;
   APP.rendered[tab] = true;
   switch (tab) {
-    case 'overview':  renderOverview(); break;
+    case 'overview':  renderOverview(); finLock(); break;
     case 'coach':     renderCoach(); break;
     case 'crosssell': renderCrossSell(); break;
     case 'sales':     renderSalesHub(); break;
@@ -8959,7 +8985,7 @@ function mkcDetail(el, c, head) {
     Account: accName(a), Details: accSub(a), 'Matched to': a.r.st === 'prospect' ? 'Not a client yet' : a.r.st === 'unclear' ? 'To choose' : (a.r.st === 'practice' ? 'Practice: ' : 'Doctor: ') + (a.r.name || ''),
     Doctors: a.ids.map(id => (docDir().get(id) || {}).name || id).join('; '), 'Since the start': a.r.st === 'prospect' ? 'Prospect' : a.isNew ? 'New' : a.back ? 'Returning' : a.active ? 'Sent a case' : a.ids.length ? 'No case yet' : '',
     'Revenue before': Math.round(a.revP), 'Revenue since start': Math.round(a.rev), 'Cases before': a.casesP, 'Cases since start': a.cases,
-    ...(mkcSkuOf(c) ? { 'Codes used': (a.codes || []).map(x => `${x.code} x${x.cases} (${x.units} units, $${Math.round(x.rev)})`).join('; ') } : {}),
+    ...(mkcSkuOf(c) ? { 'Codes used': (a.codes || []).map(x => `${x.code} x${x.cases} (${x.units} units, ${fmtUSDFull(x.rev)})`).join('; ') } : {}),
     'Last case': a.last ? isoDate(a.last) : '', 'Outreach since start': (a.con || 0) + (a.em || 0), Added: mkcSrcTxt(a.m), 'Added by': a.m.added_by_name || '' })));
   el.querySelectorAll('[data-mkf]').forEach(b => b.onclick = () => { MKTC.f = b.dataset.mkf; renderMarketing(); });
   const q = $('#mkcQ'); q.oninput = () => { MKTC.q = q.value; const pos = q.selectionStart; renderMarketing(); const n = document.getElementById('mkcQ'); if (n) { n.focus(); n.setSelectionRange(pos, pos); } };
@@ -10569,7 +10595,7 @@ const FUN_BUCKETS = [
   ['eq1', 'Exactly 1 case'], ['eq2', 'Exactly 2 cases'], ['eq3', 'Exactly 3 cases'],
   ['le3', '3 cases or fewer'], ['le5', '5 cases or fewer'], ['sparing', 'Sparing senders — about 1–2 cases a month']];
 const funDay = d => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5;
-const funK = v => { const a = Math.abs(v), s = v < 0 ? '−$' : '$'; return a >= 1e6 ? s + (a / 1e6).toFixed(1) + 'M' : a >= 1e4 ? s + Math.round(a / 1e3) + 'K' : a >= 1e3 ? s + (a / 1e3).toFixed(1) + 'K' : s + Math.round(a); };
+const funK = v => { if (!finOk()) return FIN_MASK; const a = Math.abs(v), s = v < 0 ? '−$' : '$'; return a >= 1e6 ? s + (a / 1e6).toFixed(1) + 'M' : a >= 1e4 ? s + Math.round(a / 1e3) + 'K' : a >= 1e3 ? s + (a / 1e3).toFixed(1) + 'K' : s + Math.round(a); };
 
 function funDoctors() {
   const f = APP.filters || {};
@@ -11088,6 +11114,17 @@ async function xlFunnelWorkbook() {
   return wb;
 }
 
+// DL170: Sales Overview is all money — for non-admins it shows blurred, under a note pointing to their pages
+function finLock() {
+  const el = document.getElementById('panel-overview'); if (!el) return;
+  el.querySelectorAll(':scope > .fin-note').forEach(n => n.remove());
+  el.classList.toggle('fin-lock', !finOk()); if (finOk()) return;
+  const n = document.createElement('div'); n.className = 'fin-note';
+  n.innerHTML = `<div class="fin-card" role="note"><div class="fin-t">Sales figures are for admins</div>
+    <p>Revenue and other dollar amounts are shown to admins only, here and across the dashboard. Everything else — cases, remakes, holds, turnaround and production — is yours to use.</p>
+    <div class="fin-go">${[['daily', 'Daily Report'], ['remakes', 'Remakes'], ['holds', 'Holds'], ['docgrid', 'Doctor Grid']].map(([t, l]) => `<button type="button" class="btn-text" data-fin-go="${t}">${l}</button>`).join('')}</div></div>`;
+  el.prepend(n); n.querySelectorAll('[data-fin-go]').forEach(b => b.onclick = () => switchTab(b.dataset.finGo));
+}
 function renderOverview() {
   const el = document.getElementById('panel-overview');
 
@@ -15039,7 +15076,7 @@ function svStripLab(nts) {   // the rep's own notes, without the 📊 LAB lines
 
 /* ── small formatting helpers ─────────────────────────────────────────────── */
 const svNameKey = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-const svUSD = n => (n == null ? '—' : '$' + Math.round(n).toLocaleString());
+const svUSD = n => (n == null ? '—' : !finOk() ? FIN_MASK : '$' + Math.round(n).toLocaleString());
 function svDay(ds, opts) {
   if (!ds) return '—';
   const [y, m, d] = ds.split('-').map(Number);
@@ -15381,7 +15418,7 @@ function svDrawDetail() {
   const c = SV._ctx; if (!c) return;
   if (SV.view === 'closed') svDrawClosedList(c.closedList, c.all); else svDrawDay(c.mine, c.closedList, c.all);
 }
-const svShortUSD = n => n >= 1000 ? '$' + (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : '$' + Math.round(n);
+const svShortUSD = n => !finOk() ? FIN_MASK : n >= 1000 ? '$' + (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : '$' + Math.round(n);
 const svMonthKey = o => String(o._closedDay || '').slice(0, 7);
 const svMonthLabel = m => { const [y, mo] = m.split('-').map(Number);
   return new Date(y, mo - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); };
@@ -15816,7 +15853,7 @@ const COACH = { bucket: 'cases', tpl: 'cr_trend', p: { status: 'any', product: '
                 m1: 'cases', m2: 'revenue', m3: '', m4: '' }, history: [], seq: 0 };
 
 /* ── helpers ──────────────────────────────────────────────────────────────── */
-const coachUSD = n => '$' + Math.round(n || 0).toLocaleString();
+const coachUSD = n => !finOk() ? FIN_MASK : '$' + Math.round(n || 0).toLocaleString();
 const coachDay = d => d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
 function coachProdSel(v) {
   v = v || 'any';
@@ -16248,8 +16285,8 @@ function cxCompute(rows, perProduct, lx) {   // perProduct: a product / product-
 function cxFmt(v, f) {
   if (v == null || (typeof v === 'number' && !isFinite(v))) return '—';
   switch (f) {
-    case 'usd': return '$' + Math.round(v).toLocaleString();
-    case 'usd2': return '$' + v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    case 'usd': return !finOk() ? FIN_MASK : '$' + Math.round(v).toLocaleString();
+    case 'usd2': return !finOk() ? FIN_MASK : '$' + v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     case 'pct': return (Math.round(v * 1000) / 10).toFixed(1) + '%';
     case 'days': return (Math.round(v * 10) / 10).toFixed(1) + ' days';
     case 'd1': return (Math.round(v * 10) / 10).toFixed(1);
@@ -17236,7 +17273,7 @@ const CS_TYPE = {
 const CS = { months: 12, view: 'plan', types: { colleague: true, lapsed: true, similar: true, digital: true }, group: 'all', cat: '', state: 'all', region: 'all',
              minVal: 0, prio: 'all', q: '', limit: 100, open: null, sort: { key: null, dir: -1 }, cache: null };
 
-const csUSD = n => n == null ? '—' : '$' + Math.round(n).toLocaleString();
+const csUSD = n => n == null ? '—' : !finOk() ? FIN_MASK : '$' + Math.round(n).toLocaleString();
 const csPct = p => p == null ? '—' : Math.round(p * 100) + '%';
 const csDay = d => d ? d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
 const csMed = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
@@ -17472,7 +17509,7 @@ const CSV2 = { panel: '', lim: { product: 10, doctor: 10, practice: 10, finding:
 const CS_MATRIX_GROUPS = ['Crowns', 'Other fixed', 'Implants', 'Dentures', 'Partials & Flippers', 'Appliances'];
 const csTypeTag = t => `<span class="cs-tag" style="--c:${CS_TYPE[t].color}">${esc(CS_TYPE[t].short)}</span>`;
 const csPrioTag = p => `<span class="cs-prio cs-prio-${p.toLowerCase()}">${p}</span>`;
-const csK = n => n == null ? '—' : Math.abs(n) >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + 'M' : Math.abs(n) >= 1000 ? '$' + (n / 1000).toFixed(Math.abs(n) >= 10000 ? 0 : 1) + 'k' : '$' + Math.round(n);
+const csK = n => n == null ? '—' : !finOk() ? FIN_MASK : Math.abs(n) >= 1e6 ? '$' + (n / 1e6).toFixed(n >= 1e7 ? 1 : 2) + 'M' : Math.abs(n) >= 1000 ? '$' + (n / 1000).toFixed(Math.abs(n) >= 10000 ? 0 : 1) + 'k' : '$' + Math.round(n);
 const csWhere = d => [d.city, d.state].filter(Boolean).join(', ');
 /* ══ CROSS-SELL CAPACITY ═════════════════════════════════════════════════════
    How much new work the lab can take on, per line → group → product category
@@ -20653,7 +20690,7 @@ function chReasons(ep, idx) {
   const ups = [];
   F.prods.forEach((f, prod) => { const b = B.prods.get(prod); if (!b || f.u < 3 || b.u < 3) return; const pf = f.$ / f.u, pb = b.$ / b.u; if (pf >= pb * 1.08) ups.push({ cat: prod, pf, pb, pct: pf / pb - 1 }); });
   if (ups.length) { ups.sort((a, b) => b.pct - a.pct); const x = ups[0];
-    out.push({ k: 'price', score: Math.min(75, 30 + x.pct * 150), text: `Paid ${Math.round(x.pct * 100)}% more for ${x.cat} in their last 90 days ($${Math.round(x.pb)} → $${Math.round(x.pf)} a unit)${ups.length > 1 ? ' and more for ' + ups.slice(1, 3).map(u => u.cat).join(', ') : ''}.` }); }
+    out.push({ k: 'price', score: Math.min(75, 30 + x.pct * 150), text: `Paid ${Math.round(x.pct * 100)}% more for ${x.cat} in their last 90 days (${fmtUSDFull(x.pb)} → ${fmtUSDFull(x.pf)} a unit)${ups.length > 1 ? ' and more for ' + ups.slice(1, 3).map(u => u.cat).join(', ') : ''}.` }); }
   // 🏢 the practice: did colleagues stop too?
   const prac = [...d.pracLast.entries()].sort((a, b) => b[1] - a[1])[0], pname = prac ? prac[0] : '';
   let pnote = '';
@@ -22444,7 +22481,9 @@ async function secRefresh(db) {
   db = db || PG; if (!db) return null;
   try {
     const { data, error } = await db.rpc('dashboard_session');
+    const was = SEC.role;
     if (!error && data) { SEC.info = data; SEC.role = data.role || null; SEC.aal = data.aal || null; SEC.mfaRequired = !!data.mfa_required; SEC.mfaOk = data.mfa_ok !== false; }
+    if (SEC.role !== was && APP && APP.raw && APP.raw.length) { APP.rendered = {}; uiSoonTab(); }   // DL170: amounts shown or hidden for this login
   } catch (e) {}
   return SEC.info;
 }
@@ -23161,7 +23200,7 @@ const BRIDGE = { data: null, stop: false, wanted: null };
 const sbNorm = s => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
 const sbUS = d => (!d || !(d instanceof Date) || isNaN(d)) ? '—'
   : String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + '/' + d.getFullYear();
-const sbMoney = n => '$' + Math.round(n || 0).toLocaleString();
+const sbMoney = n => !finOk() ? FIN_MASK : '$' + Math.round(n || 0).toLocaleString();
 
 function sbPhone(v) {
   let s = String(v || '').trim();
@@ -24803,7 +24842,7 @@ function rpAggregate(entityOf, perProduct) {
 
 /* ── email-HTML helpers (inline styles only — email-client safe) ── */
 const RP_F = "font-family:'Segoe UI',Arial,sans-serif;";
-function rpMoneyF(n) { return (n < 0 ? '-$' : '$') + Math.round(Math.abs(n || 0)).toLocaleString(); }
+function rpMoneyF(n) { if (!finOk()) return FIN_MASK; return (n < 0 ? '-$' : '$') + Math.round(Math.abs(n || 0)).toLocaleString(); }
 function rpNumF(n) { return Math.round(n || 0).toLocaleString(); }
 function rpDeltaHTML(cur, prev, fmt, goodDown, unit) {
   if (cur == null && prev == null) return '<span style="color:#8a9ca3">—</span>';
@@ -29667,7 +29706,7 @@ function prPaint() {
     const c = t === 'S' ? '#1f9a55' : t === 'A' ? '#0d7480' : '#8a9ca3';
     return '<span style="background:' + c + ';color:#fff;border-radius:4px;padding:1px 6px;font-size:11px;font-weight:800">' + esc(t || '?') + '</span>';
   };
-  const money = v => (v == null || !+v) ? '' : '$' + (+v).toLocaleString(undefined, { maximumFractionDigits: 0 });
+  const money = v => (v == null || !+v) ? '' : !finOk() ? FIN_MASK : '$' + (+v).toLocaleString(undefined, { maximumFractionDigits: 0 });
 
   document.getElementById('prCount').innerHTML =
     PROSPECTS.total.toLocaleString() + ' matching office' + (PROSPECTS.total === 1 ? '' : 's');
