@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.18-DL192</title>
+<title>Lab Sales Dashboard v2026.12.18-DL193</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2363,6 +2363,8 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .mrv-thread { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 14px 6px; display: flex; flex-direction: column; gap: 10px; }
 .mrv-hello { display: flex; gap: 12px; align-items: center; font-size: 14px; line-height: 1.45; padding: 4px 2px 6px; }
 .mrv-sugs { display: flex; flex-wrap: wrap; gap: 6px; }
+.mrv-past { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; font-size: 12.5px; padding-top: 4px; } .mrv-past .btn-text { font-size: 12.5px; padding: 2px 4px; text-align: left; }   /* DL193 */
+.mrv-here .mrv-new { font-weight: 700; border-style: dashed; }
 .mrv-m { max-width: 92%; font-size: 13.5px; line-height: 1.5; }
 .mrv-m.me { align-self: flex-end; background: var(--accent); color: #fff; padding: 8px 12px; border-radius: 14px 14px 4px 14px; white-space: pre-wrap; }
 .mrv-m.him { align-self: flex-start; background: rgba(16,44,52,.05); padding: 9px 12px; border-radius: 14px 14px 14px 4px; }
@@ -2376,6 +2378,7 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .mrv-acts2 { margin-top: 4px; } .mrv-acts2 .btn-text, .mrv-pl .btn-text { padding-left: 0; }
 .mrv-cd { display: flex; flex-direction: column; gap: 6px; } .mrv-cd.done { color: var(--ink); }
 .mrv-cdb { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.mrv-here { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 0; scrollbar-width: none; } .mrv-here .aud-chip { white-space: nowrap; flex: none; font-size: 12px; }
 .mrv-in { display: flex; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid rgba(16,44,52,.08); align-items: flex-end; }
 .mrv-in textarea { flex: 1; resize: none; min-height: 40px; max-height: 120px; border: 1px solid rgba(16,44,52,.18); border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 14px; }
 .mrv-in .btn-primary { height: 40px; min-width: 44px; border-radius: 12px; }
@@ -2390,6 +2393,8 @@ details.coach-builder[open] > summary { color: var(--ink); }
 .mrv-cmp-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
 .mrv-cmp-r { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .mrv-cmp-r b { margin-right: 4px; font-size: 13.5px; }
 .mrv-cmp-r input { flex: 1 1 220px; min-width: 0; }
+.mrv-cmp-st { font-size: 13.5px; line-height: 1.45; } .mrv-cmp-st .btn-text { padding: 0 6px; }
+.mrv-cmp .aud-chip[disabled] { opacity: .55; }
 .mrv-msg { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 0 0 10px; }
 .inx-loading { display: flex; align-items: center; gap: 10px; padding: 40px 0; color: var(--dim); font-size: 14px; }
 .inx-sec > .inx-kpis { margin-top: 2px; } .inx-kvs { font-size: 16px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 8px 0 8px; }
@@ -2708,6 +2713,13 @@ button.mkc-mat { cursor: pointer; } button.mkc-mat:hover { border-color: var(--a
 .mail-mkt .gf-select { max-width: 290px; }
 .mail-mkt-p { display: inline-flex; flex-wrap: wrap; gap: 6px; }
 .mail-mkt-b.on { background: rgba(36,191,205,.14); border-color: rgba(36,191,205,.5); color: #0f6f78; }
+/* DL193: 🔬 Scanner Program; links that go into the message */
+.mail-scn { font-weight: 700; } .mail-scn-add { cursor: pointer; border-style: dashed; } .mail-scn-add:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mail-links { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; font-size: 12.5px; }
+.mail-link.on { background: rgba(36,191,205,.14); border-color: rgba(36,191,205,.5); color: #0f6f78; }
+.mkt-scn { margin-top: 14px; display: grid; gap: 6px; }
+.mks-hl { font-size: 12.5px; margin: 6px 0; }
+.mail-tplc.priced .mail-tpl { opacity: .55; cursor: not-allowed; text-decoration: line-through; text-decoration-thickness: 1px; } .mail-hl { color: #8a5a00; }
 .mkt-box { max-width: 860px; }
 .mkt-tbl td { vertical-align: top; } .mkt-cell { min-width: 170px; }
 .mkt-f { font-size: 12.5px; font-weight: 600; margin-bottom: 4px; } .mkt-f small { color: var(--mut); font-weight: 500; }
@@ -3842,7 +3854,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL192 · 2026-12-18';
+const BUILD_ID = 'DL193 · 2026-12-18';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -4025,7 +4037,8 @@ function dlWarmAfterLoad() {
   const idle = window.requestIdleCallback ? (f => requestIdleCallback(f, { timeout: 6000 })) : (f => setTimeout(f, 250));
   const raw = APP.raw;
   const steps = [() => computeDoctorStatus(), () => getDoctorStatusMap(), () => { if (typeof retentionDelta === 'function') retentionDelta(); },
-                 () => { if (typeof keyAcctPractices === 'function') keyAcctPractices(); }];
+                 () => { if (typeof keyAcctPractices === 'function') keyAcctPractices(); },
+                 () => { if (typeof pplEnsure === 'function') pplEnsure(); }];   // DL193: the saved shipping addresses / price lists (admins), so 📦 UPS MI opens at once
   let i = 0;
   const run = () => {
     if (APP.raw !== raw || !raw || !raw.length) return;                                   // a newer load took over
@@ -6587,7 +6600,7 @@ function switchTab(tab) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   navSync(tab);   // DL129: the tab's sidebar group opens
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
-  try { mrvMount(); } catch (e) {}   // DL192: Mr. Vitality on every page
+  try { mrvMount(); } catch (e) {}   // DL192: Mr. Vitality on every page (DL193: his suggestions follow the page)
   UI.switching = true; try { renderTab(tab); } finally { UI.switching = false; }
   uiReveal(document.getElementById('panel-' + tab)); uiMobileSync();   // DL99
   NAV_CURRENT = { type: 'tab', tab, doctorId: APP.selectedDoctorId, product: APP.selectedProduct };
@@ -7826,8 +7839,8 @@ function dltReadyHTML(r, email) {
     <button type="button" class="btn-text d10-ready-b" data-d10-sug="1">Review &amp; send</button></div>`;
 }
 function dltEmailOne(r, q) {
-  const S = dltSug(r) || {};
-  mailCompose({ drId: r.dr_id, subject: S.subject || '', body: S.body || '', note: S.note || '', insBlock: S.insBlock || '', queue: q && q.at,
+  // DL193: Mr. Vitality writes it, fitted to why they're on today's list
+  mailCompose({ drId: r.dr_id, mrvAuto: true, mrvGoal: MRV_D10_GOAL(r), mrvExtra: [String(r.why || '').split('\n')[0]].filter(Boolean), queue: q && q.at,
     onSent: (d, x) => { if (r.status === 'todo') dltMark(r, 'emailed', 'Email: ' + ((x && x.subject) || '')); if (q) q.next(true); },
     onSkip: q ? () => q.next(false) : null, onClose: q ? () => q.stop() : null });
 }
@@ -9177,13 +9190,22 @@ async function pplLoad() {
     const db = typeof pgClient === 'function' ? pgClient() : null;
     if (!db || !(await pgSession())) { PPL.error = 'signin'; return; }
     try {
-      const rows = [], PAGE = 1000;
-      for (let from = 0; from < 50000; from += PAGE) {
-        const cols = 'customer_id,customer_number,doctor_name,office_name,office_group,state,price_list,status,synced_at' + (PPL.noAddr ? '' : ',zip,ship_address');   // DL168: + the office's ZIP and shipping address
-        const { data, error } = await db.from('pilot_customers').select(cols).order('customer_id').range(from, from + PAGE - 1);
-        if (error && !PPL.noAddr && /zip|ship_address/i.test(error.message || '')) { PPL.noAddr = true; from -= PAGE; continue; }
-        if (error) throw new Error(error.message);
-        rows.push(...(data || [])); if (!data || data.length < PAGE) break;
+      // DL193 ("when clicking the ups mi button sometimes it pulls from pilot but dont all of those addresses live in the
+      // dashboard"): they do — this is the dashboard's own copy of Pilot's customers (synced twice a day); nothing calls
+      // Pilot. Its pages were read one after another; now four at a time, kept in the same order, and it starts in the
+      // background after the data loads (dlWarmAfterLoad), so 📦 UPS MI opens at once.
+      const rows = [], seen = new Set(), PAGE = 1000, AT_ONCE = 4;
+      const page = from => db.from('pilot_customers').select('customer_id,customer_number,doctor_name,office_name,office_group,state,price_list,status,synced_at'
+        + (PPL.noAddr ? '' : ',zip,ship_address')).order('customer_id').range(from, from + PAGE - 1);   // DL168: + the office's ZIP and shipping address
+      outer: for (let base = 0; base < 50000; base += PAGE * AT_ONCE) {
+        const got = await Promise.all(Array.from({ length: AT_ONCE }, (_, i) => page(base + i * PAGE)));
+        const bad = got.find(g => g.error);
+        if (bad && !PPL.noAddr && /zip|ship_address/i.test(bad.error.message || '')) { PPL.noAddr = true; base -= PAGE * AT_ONCE; continue; }
+        if (bad) throw new Error(bad.error.message);
+        for (const { data } of got) {
+          (data || []).forEach(r => { if (!seen.has(r.customer_id)) { seen.add(r.customer_id); rows.push(r); } });
+          if (!data || data.length < PAGE) break outer;   // the last page
+        }
       }
       const idx = new Map();
       rows.forEach(r => { r.prac = pplPrac(r.office_name); r.st = String(r.state || '').toLowerCase(); const k = pplKey(r.doctor_name); if (k) (idx.get(k) || idx.set(k, []).get(k)).push(r);
@@ -9220,7 +9242,7 @@ const pplTip = R => [`From Pilot${R.main.customer_number ? ' — customer ' + R.
 function pplTagHTML(drId, practice, cls) {
   if (!pgUser || secViewOnly()) return '';
   const k = cls || 'pl-tag';
-  if (!PPL.loaded) return PPL.error === 'notable' || PPL.error === 'signin' ? '' : PPL.error ? `<span class="${k} pl-none" data-ppl="${esc(drId)}" data-ppl-prac="${esc(practice || '')}" title="${esc(PPL.error)}">Price list: couldn't load</span>` : `<span class="${k} pl-wait" data-ppl="${esc(drId)}" data-ppl-prac="${esc(practice || '')}">Price list: checking Pilot…</span>`;
+  if (!PPL.loaded) return PPL.error === 'notable' || PPL.error === 'signin' ? '' : PPL.error ? `<span class="${k} pl-none" data-ppl="${esc(drId)}" data-ppl-prac="${esc(practice || '')}" title="${esc(PPL.error)}">Price list: couldn't load</span>` : `<span class="${k} pl-wait" data-ppl="${esc(drId)}" data-ppl-prac="${esc(practice || '')}">Price list: loading…</span>`;
   if (!PPL.rows.length) return `<span class="${k} pl-none" data-ppl="${esc(drId)}" data-ppl-prac="${esc(practice || '')}" title="The Pilot sync fills this in on its next run (5:20 and 12:17 UTC daily)">Price list: not synced from Pilot yet</span>`;
   const R = pplFor(drId, practice);
   if (!R) return `<span class="${k} pl-none" data-ppl="${esc(drId)}" data-ppl-prac="${esc(practice || '')}" title="No Pilot customer has this doctor's name${String(drId).split('|').pop() ? ' in this state' : ''}">Price list: not found in Pilot</span>`;
@@ -9457,6 +9479,69 @@ const MKT = { list: null, loading: null, missing: false, err: '' };
 const mktGroupLabel = g => (MAIL_PL.find(x => x[0] === g) || [])[1] || (g.charAt(0).toUpperCase() + g.slice(1));
 const mktKindLabel = k => (MKT_KINDS.find(x => x[0] === k) || [])[1] || k;
 const mktMissingErr = e => /PGRST202|Could not find the function|marketing_files/i.test(String((e && (e.code || '')) + ' ' + ((e && e.message) || e || '')));
+/* DL193 ("https://www.vitalitydentalarts.com/scanbody … starter-kit … Can we have buttons for this for emails too?" + "here is for
+   our scanner program can we make this a separate button? called Scanner Program — it encapsulates our current scanner offer
+   this should be in the email outreach materials options"): two links that go into the message where the cursor is, and the
+   Scanner Program — its flyer, program overview and membership agreement, attached with one click. The PDFs live in the
+   private "marketing" bucket as promo/scanner-program-<flyer|overview|agreement>.pdf, added once by an admin (the button
+   asks for them, or 📣 Marketing material on the Inbox tab). */
+const MAIL_LINKS = [
+  { k: 'scanbody', ic: '🔩', label: 'Scanbody', url: 'https://www.vitalitydentalarts.com/scanbody',
+    line: 'Free scan bodies for your implant cases — request yours here: https://www.vitalitydentalarts.com/scanbody' },
+  { k: 'starter', ic: '📦', label: 'Starter kit', url: 'https://www.vitalitydentalarts.com/starter-kit',
+    line: 'Grab our free starter kit (Rx forms, shipping boxes, our price list and more): https://www.vitalitydentalarts.com/starter-kit' }];
+/* DL193 ("for anyone with the heartland pricelist ensure we are not populating templates where price is included as they have
+   contracted pricing that does not change"): a doctor on Heartland's price list — in Pilot, an "HL" practice, or a
+   @mydentalmail.com address — never gets a price from the dashboard's email: templates with a price are held back, Mr.
+   Vitality leaves prices out (a line with one is taken out of his draft), other groups' price lists can't be attached, the
+   email window asks before sending one that mentions a price, and a campaign email that mentions one skips them. */
+const PRICE_RE = /\$\s?\d|\b\d{1,3}\s?%\s*(?:off\b|discount|savings?\b)|\bdiscount|\bcoupon|\bpric(?:e|es|ed|ing)\b(?!\s*lists?\b)/i;
+const priceIn = t => { const m = String(t || '').match(PRICE_RE); return m ? m[0].trim() : ''; };
+function drContracted(id, practice, email) {
+  if (/@mydentalmail\.com\s*$/i.test(String(email || '').trim())) return 'Heartland';
+  const D = id ? docDir().get(id) : null, prac = practice || (D && D.practice) || '';
+  if (id && typeof PPL !== 'undefined' && PPL.loaded) { const R = pplFor(id, prac); if (R && R.main && /^heartland$/i.test(String(R.main.price_list || '').trim())) return 'Heartland'; }
+  if (dentalGroupOf(prac) === 'Heartland' || (D && D.group === 'Heartland') || (D && /@mydentalmail\.com/i.test(String(D.email || '')))) return 'Heartland';
+  return '';
+}
+// a draft without its priced sentences → { text, cut }
+function priceStrip(text) {
+  let cut = 0; const t = String(text || '');
+  const paras = t.split(/\n{2,}/).map(p => !PRICE_RE.test(p) ? p : p.split('\n').map(l => !PRICE_RE.test(l) ? l
+    : l.split(/(?<=[.!?]["”’)]?)\s+/).filter(x => { if (PRICE_RE.test(x)) { cut++; return false; } return true; }).join(' ')).filter(l => l.trim()).join('\n')).filter(p => p.trim());
+  return { text: paras.join('\n\n') + (/\n\s*$/.test(t) ? '\n\n' : ''), cut };
+}
+// Mr. Vitality's draft for a doctor on contracted pricing: no prices → the same draft, with a warning when a line was taken out
+function mrvNoPrice(id, r) {
+  if (!r || !drContracted(id)) return r;
+  const D = docDir().get(id) || {}, b = priceStrip(r.body); let cut = b.cut, subject = r.subject;
+  if (priceIn(subject)) { subject = `A note from Vitality Dental Arts, Dr. ${insLast(D)}`; cut++; }
+  if (!cut) return r;
+  return Object.assign({}, r, { subject, body: b.text, warn: [r.warn, `Took out ${cut === 1 ? 'a line' : fmtN(cut) + ' lines'} with a price — Dr. ${D.name || ''} is on Heartland’s contracted pricing.`].filter(Boolean).join(' ') });
+}
+const SCN_PARTS = [['flyer', 'Flyer'], ['overview', 'Program overview'], ['agreement', 'Membership agreement']];
+const scnLabel = k => (SCN_PARTS.find(x => x[0] === k) || [])[1] || k;
+const scnFiles = () => SCN_PARTS.map(([k, l]) => { const f = (MKT.promos || []).find(x => x.slug === 'scanner-program-' + k); return f ? { k, l, path: f.path, size: f.size, ext: f.ext } : null; }).filter(Boolean);
+const scnGuess = n => { n = String(n || '').toLowerCase(); return /contract|agreement/.test(n) ? 'agreement' : /fl[iy]er/.test(n) ? 'flyer' : /program|overview|deck|present/.test(n) ? 'overview' : ''; };
+// put files where they go (named for what they are: …Flyer…, …Program…, …Contract/Agreement…) → { saved: [labels], bad: [why] }
+async function scnUpload(fs, kOnly) {
+  const out = { saved: [], bad: [] }, seen = new Set(), st = pgClient().storage.from('marketing');
+  for (const f of fs) {
+    let ext = (String(f.name).toLowerCase().match(/\.(pdf|png|jpe?g)$/) || [])[1]; if (ext === 'jpeg') ext = 'jpg';
+    const k = kOnly || scnGuess(f.name);
+    if (!ext) { out.bad.push(`${f.name} (not a PDF, PNG or JPG)`); continue; }
+    if (f.size > MKT_MAX) { out.bad.push(`${f.name} (${mailKB(f.size)} — 10 MB at most)`); continue; }
+    if (!k) { out.bad.push(`${f.name} (the name doesn’t say Flyer, Program or Contract)`); continue; }
+    if (seen.has(k)) { out.bad.push(`${f.name} (another file is the ${scnLabel(k).toLowerCase()})`); continue; } seen.add(k);
+    const path = `promo/scanner-program-${k}.${ext}`;
+    const { error } = await st.upload(path, f, { upsert: true, contentType: ext === 'pdf' ? 'application/pdf' : ext === 'png' ? 'image/png' : 'image/jpeg', cacheControl: '60' });
+    if (error) { out.bad.push(`${f.name} (${error.message || error})`); continue; }
+    const old = (MKT.promos || []).filter(x => x.slug === 'scanner-program-' + k && x.path !== path).map(x => x.path); if (old.length) await st.remove(old);
+    out.saved.push(scnLabel(k));
+  }
+  await mktLoad(true);
+  return out;
+}
 // what's in the bucket: [{ path, g, k, ext, size, at }]
 function mktLoad(force) {
   if (MKT.loading && !force) return MKT.loading;
@@ -9609,7 +9694,7 @@ function mailSuggest(id) {
     note: `✨ Suggested from their status (${situation})${mid.length ? ' and ' + mid.length + ' thing' + (mid.length === 1 ? '' : 's') + ' we know about them' : ''} — read it over and make it yours before you send.` };
 }
 document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-sug-dr]'); if (!b) return;
-  ev.preventDefault(); const S = mailSuggest(b.dataset.sugDr); if (S) mailCompose({ drId: b.dataset.sugDr, subject: S.subject, body: S.body, note: S.note, insBlock: S.insBlock }); });
+  ev.preventDefault(); mailCompose({ drId: b.dataset.sugDr, mrvAuto: true }); });   // DL193: Mr. Vitality writes it
 // up to two of the insights' own sentences — the same as the suggested email's middle (templates' {insights})
 // (gone = no case in 20+ business days, the Inactive rule — from the last-case cache, so the composer needn't work out every status)
 const insSays = id => { try { const q = quietInfo().get(id); return insPick(id, q && q.bd > BD_RULE.FALLOFF ? 'inactive' : 'current').mid; } catch (e) { return []; } };
@@ -9617,7 +9702,7 @@ function ddInsightsHTML(id) {
   let list = []; try { list = mailInsights(id); } catch (e) {}
   if (!list.length) return '';
   const D = docDir().get(id) || {};
-  return `<div class="card mb20 ins-card" id="ddIns"><div class="ins-h"><b>💡 What we know about ${esc(D.name || 'this doctor')}</b>${secViewOnly() ? '' : `<button type="button" class="ins-sug" data-sug-dr="${esc(id)}" title="An email written from their status and what we know — opens in the composer for you to read over">✨ Suggested email</button>`}</div>
+  return `<div class="card mb20 ins-card" id="ddIns"><div class="ins-h"><b>💡 What we know about ${esc(D.name || 'this doctor')}</b>${secViewOnly() ? '' : `<button type="button" class="ins-sug" data-sug-dr="${esc(id)}" title="Mr. Vitality writes an email from their status and what we know — you read it over and send it">✍ Email them</button>`}</div>
     ${insListHTML(id, list, 'data-ins-dr')}
     <div class="ins-foot">Only from ${esc(D.name || 'this doctor')}’s own cases — remakes counted as on the Remakes tab${RMK_CHG.mode === 'free' ? ' (not the ones they were charged for)' : ''}; ➕ marks a product they don’t send us. The same as in the email composer. “Use in an email” starts one with that sentence; edit it to sound like you.</div></div>`;
 }
@@ -9667,24 +9752,37 @@ async function mailCompose(o) {
   if (reply && !D && reply.dr_id) D = dir.get(reply.dr_id) || { id: reply.dr_id, name: reply.dr_name, practice: reply.practice, email: '' };
   let q = o.query || '', busy = false;
   const st = { to: reply ? reply.to_email : (o.email || (D && D.email) || ''), subject: reply ? reply.subject : (o.subject || ''), body: o.body || '', att: [], insOpen: true, mktG: '', note: o.note || '', insBlock: o.insBlock || '', mrvOffer: o.mrvOffer || null,
+    mrvGoal: o.mrvGoal || null, mrvExtra: o.mrvExtra || [], mrvLast: o.mrvWritten ? { subject: o.subject || '', body: o.body || '' } : null, mrvWriter: o.mrvWritten || '',
     tplIns: (() => { try { return localStorage.getItem('vda_tpl_ins') !== '0'; } catch (e) { return true; } })() };
   let insFor = null, ins = [];   // DL135: what we know about the doctor chosen
+  // DL193: 🔬 Scanner Program — its three PDFs at once (or, before they're added, a button to add them)
+  const scnBtnHTML = () => {
+    if (scnBusy) return '<span class="d10-sm mail-mkt-b mail-scn" aria-live="polite">🔬 Saving the Scanner Program…</span>';
+    const F = scnFiles();
+    if (!F.length) return `<label class="d10-sm mail-mkt-b mail-scn mail-scn-add" title="Pick its PDFs (flyer, program overview, contract) — they’re saved once for everyone">🔬 Scanner Program — add its PDFs<input type="file" hidden multiple accept=".pdf,.png,.jpg,.jpeg" id="mailScnUp"></label>`;
+    const on = F.every(x => st.att.some(a => a.mkt === x.path)), kb = F.reduce((t, x) => t + (x.size || 0), 0);
+    return `<button type="button" class="d10-sm mail-mkt-b mail-scn${on ? ' on' : ''}" id="mailScn" aria-pressed="${on}" title="${esc('Our current scanner offer (3Shape TRIOS membership) — attaches ' + F.map(x => x.l).join(', ') + ' · ' + mailKB(kb))}">${on ? '✓ ' : '＋ '}🔬 Scanner Program</button>`;
+  };
+  let scnBusy = false;
+  const hlNow = () => D && D.id ? drContracted(D.id, D.practice, st.to) : drContracted(null, '', st.to);   // DL193
   // DL138: marketing material — pick a group, then its pieces (and its price list) appear as buttons
   const mktRowHTML = () => {
     if (MKT.missing) return '';
     const heart = /@mydentalmail\.com\s*$/i.test(st.to);
     if (!MKT.list) return '<div class="mail-mkt"><span class="mail-mkt-l">📣 Marketing material</span><span class="text-mut">Loading…</span></div>';
-    const G = mktGroups();
-    if (!G.length) return `<div class="mail-mkt"><span class="mail-mkt-l">📣 Marketing material</span><span class="text-mut">${MKT.err ? 'Couldn’t load it: ' + esc(MKT.err) : 'None yet — admins add it on the Inbox tab (📣 Marketing material).'}</span></div>`;
+    const G = mktGroups(), scn = scnBtnHTML();
+    if (!G.length) return `<div class="mail-mkt"><span class="mail-mkt-l">📣 Marketing material</span>${scn}<span class="text-mut">${MKT.err ? 'Couldn’t load it: ' + esc(MKT.err) : 'No group pieces yet — admins add them on the Inbox tab (📣 Marketing material).'}</span></div>`;
     const g = st.mktG && G.some(x => x[0] === st.mktG) ? st.mktG : '', pieces = g ? (G.find(x => x[0] === g) || [, []])[1] : [];
-    return `<div class="mail-mkt"><label class="mail-mkt-l" for="mailMktG">📣 Marketing material</label>
+    return `<div class="mail-mkt"><label class="mail-mkt-l" for="mailMktG">📣 Marketing material</label>${scn}
       <select id="mailMktG" class="gf-select"><option value="">Pick a group…</option>${G.map(([k, L]) => `<option value="${esc(k)}"${k === g ? ' selected' : ''}>${esc(mktGroupLabel(k))} (${L.length})${heart && k === 'heartland' ? ' — Heartland doctor' : ''}</option>`).join('')}</select>
       ${g ? `<span class="mail-mkt-p" role="group" aria-label="${esc(mktGroupLabel(g) + ' — attach')}">${MKT_KINDS.map(([k, l]) => { const x = pieces.find(p => p.k === k); if (!x) return '';
           const on = st.att.some(a => a.mkt === x.path); return `<button type="button" class="d10-sm mail-mkt-b${on ? ' on' : ''}" data-mkt="${esc(x.path)}" aria-pressed="${on}" title="${esc(mktGroupLabel(g) + ' ' + l + ' · ' + x.ext.toUpperCase() + ' · ' + mailKB(x.size))}">${on ? '✓ ' : '＋ '}${esc(l)}</button>`; }).join('')}
-        ${MAIL_PL.some(x => x[0] === g) ? `<button type="button" class="d10-sm mail-mkt-b${st.att.some(a => a.pl === g) ? ' on' : ''}" data-mktpl="${esc(g)}" aria-pressed="${st.att.some(a => a.pl === g)}">${st.att.some(a => a.pl === g) ? '✓ ' : '＋ '}Price list</button>` : ''}</span>` : ''}</div>`;
+        ${MAIL_PL.some(x => x[0] === g) && !(hlNow() && g !== 'heartland') ? `<button type="button" class="d10-sm mail-mkt-b${st.att.some(a => a.pl === g) ? ' on' : ''}" data-mktpl="${esc(g)}" aria-pressed="${st.att.some(a => a.pl === g)}">${st.att.some(a => a.pl === g) ? '✓ ' : '＋ '}Price list</button>` : ''}</span>` : ''}</div>`;
   };
   const paint = msg => {
     const gm = reply ? !mailLabThread(reply) : mailConnected(), can = !gm || mailConnected();   // DL131: the lab's email needs no Gmail
+    const hl = D && D.id ? drContracted(D.id, D.practice, st.to) : drContracted(null, '', st.to);   // DL193: Heartland's contracted pricing
+    const tplPriced = t => hl ? priceIn((t.subject || '') + ' ' + (t.body || '')) : '';
     const hits = !D && q.trim().length >= 2 ? [...dir.values()].filter(d => (d.name + ' ' + d.practice + ' ' + d.city).toLowerCase().includes(q.trim().toLowerCase())).sort((a, b) => b.rev12 - a.rev12).slice(0, 8) : [];
     ov.innerHTML = `<div class="iss-box mail-box" role="dialog" aria-modal="true" aria-labelledby="mailT">
       <div class="iss-head"><div><div class="iss-name" id="mailT">${reply ? 'Reply' : 'New email'}</div>
@@ -9695,11 +9793,10 @@ async function mailCompose(o) {
       <div class="mail-f"><label>To doctor</label>${D ? `<div class="mail-dr">${goldMark(D.id)}<b>${esc(D.name)}</b><span>${esc([D.practice, [D.city, D.state].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>${mailDrExtraHTML(D)}${reply ? '' : '<button type="button" class="d10-sm" id="mailDrX">Change</button>'}</div>`
         : `<input id="mailQ" class="iss-psearch" placeholder="Search a doctor, practice or city…" value="${esc(q)}" autocomplete="off">
            <div class="mail-hits">${hits.map(d => `<button type="button" class="mail-hit" data-id="${esc(d.id)}">${goldMark(d.id)}<b>${esc(d.name)}</b> <span>${esc([d.practice, d.state].filter(Boolean).join(' · '))}${d.email ? '' : ' · no email on file'}</span></button>`).join('')}</div>`}</div>
+      ${D && D.id && !reply && !secViewOnly() ? mrvComposeHTML(st, D.id, D) : ''}
       ${(() => { if (!D) return ''; if (insFor !== D.id) { insFor = D.id; ins = mailInsights(D.id); } if (!ins.length) return '';
         // DL143: ✨ Suggested email here too — a draft already written is replaced only when asked
-        const sug = reply ? '' : st.sugAsk
-          ? `<span class="mail-sugask" role="group" aria-label="Replace your draft">Replace your subject and message? <button type="button" class="btn-text mail-sugyes" id="mailSugYes">Replace</button><button type="button" class="btn-text" id="mailSugNo">Keep mine</button></span>`
-          : `<button type="button" class="ins-sug" id="mailSug" title="An email written from their status and what we know — fills in the subject and message">✨ Suggested email</button>`;
+        const sug = '';   // DL193: Mr. Vitality writes the email (his bar above)
         return `<div class="mail-ins"><div class="mail-ins-h"><b>💡 What we know about ${esc(D.name)}</b>${sug}<button type="button" class="btn-text" id="mailInsT" aria-expanded="${st.insOpen}">${st.insOpen ? 'Hide' : 'Show'}</button></div>
           ${st.insOpen ? `<ul>${ins.map((x, i) => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span class="mail-ins-t">${esc(x.text)}</span>${x.say ? `<button type="button" class="d10-sm mail-ins-add" data-ins="${i}" title="${esc('Adds: “' + x.say + '”')}">＋ Add to email</button>` : ''}</li>`).join('')}</ul>
           <div class="mail-note">Only from ${esc(D.name)}’s own cases (remakes counted as on the Remakes tab). “Add to email” puts a sentence where your cursor is — edit it to sound like you.</div>` : ''}</div>`; })()}
@@ -9708,19 +9805,21 @@ async function mailCompose(o) {
       ${reply ? '' : `<div class="mail-f"><label id="mailTplL">Template</label><div class="mail-tpls" id="mailTpl" role="group" aria-labelledby="mailTplL">${MAIL.templates.length   // DL142: one button each, ✕ to delete
         ? MAIL.templates.map(t => String(t.id) === String(st.tplDel || '')
           ? `<span class="mail-tplc del">Delete “${esc(t.name)}” for everyone? <button type="button" class="btn-text mail-tpldel" data-tpldel="${esc(t.id)}">Delete</button><button type="button" class="btn-text" data-tplkeep="1">Keep</button></span>`
-          : `<span class="mail-tplc${String(st.tpl || '') === String(t.id) ? ' on' : ''}"><button type="button" class="mail-tpl" data-tpl="${esc(t.id)}" title="${esc('Use “' + t.name + '” — fills in the subject and message')}">${esc(t.name)}</button><button type="button" class="mail-tplx" data-tplx="${esc(t.id)}" aria-label="${esc('Delete the template ' + t.name)}" title="Delete this template">✕</button></span>`).join('')
+          : `<span class="mail-tplc${String(st.tpl || '') === String(t.id) ? ' on' : ''}${tplPriced(t) ? ' priced' : ''}"><button type="button" class="mail-tpl" data-tpl="${esc(t.id)}" ${tplPriced(t) ? `aria-disabled="true" title="${esc('Held back: it mentions a price (“' + tplPriced(t) + '”), and ' + (D ? 'Dr. ' + D.name : 'this doctor') + ' is on Heartland’s contracted pricing')}"` : `title="${esc('Use “' + t.name + '” — fills in the subject and message')}"`}>${tplPriced(t) ? '💲 ' : ''}${esc(t.name)}</button><button type="button" class="mail-tplx" data-tplx="${esc(t.id)}" aria-label="${esc('Delete the template ' + t.name)}" title="Delete this template">✕</button></span>`).join('')
         : '<span class="mail-tplnone">No templates yet — “Save as template” below adds one.</span>'}</div>
+        ${hl && MAIL.templates.some(tplPriced) ? `<div class="mail-note mail-hl">💲 ${D ? 'Dr. ' + esc(D.name) + ' is' : 'This doctor is'} on Heartland’s contracted pricing — templates that mention a price are held back.</div>` : ''}
         ${(() => { if (!D || !D.id || !MAIL.templates.length) return ''; const n = insSays(D.id).length; if (!n) return '';
           return `<label class="mail-tplins"><input type="checkbox" id="mailTplIns" ${st.tplIns ? 'checked' : ''}> With a template, add what we know about ${esc(D.name)} (${n} sentence${n === 1 ? '' : 's'}, after the greeting)</label>`; })()}
         <div class="mail-note mail-fillnote">Names fill in by themselves: write to a doctor and “Save as template” — their name becomes <code>{last_name}</code> (also <code>{first_name}</code>, <code>{practice}</code>), so the template fills in for whoever you email next. <code>{insights}</code> puts what we know about each doctor in a set place.</div></div>`}
       ${o.queue ? `<div class="mail-queue" role="status"><b>Email ${o.queue.i} of ${o.queue.n}</b> from ${esc(o.queue.from || 'today’s Daily 10')} — read it over, then <b>${o.queue.i < o.queue.n ? 'Send & next' : 'Send'}</b>. Sent ones are marked Emailed.</div>` : ''}
-      ${D && D.id && !reply && !secViewOnly() ? mrvComposeHTML(st, D.id) : ''}
       ${st.note && !reply ? `<div class="mail-sugnote">${esc(st.note)}</div>` : ''}
       <div class="mail-f"><label for="mailSubj">Subject</label><input id="mailSubj" class="iss-psearch" maxlength="300" value="${esc(st.subject)}" ${reply ? 'readonly' : ''}></div>
-      <div class="mail-f"><label for="mailBody">Message</label><textarea id="mailBody" rows="9" maxlength="20000" placeholder="Write your message…">${esc(st.body)}</textarea>${mailSigHTML(st.body)}</div>
+      <div class="mail-f"><label for="mailBody">Message</label><textarea id="mailBody" rows="9" maxlength="20000" placeholder="Write your message…">${esc(st.body)}</textarea>
+        <div class="mail-links" role="group" aria-label="Add a link to the message"><span class="text-mut">Add a link:</span>${MAIL_LINKS.map(L => { const has = st.body.includes(L.url);   // DL193
+          return `<button type="button" class="d10-sm mail-link${has ? ' on' : ''}" data-mlink="${L.k}" title="${esc(has ? 'Already in your message' : 'Adds “' + L.line + '” where your cursor is')}">${has ? '✓ ' : ''}${L.ic} ${esc(L.label)}</button>`; }).join('')}</div>${mailSigHTML(st.body)}</div>
       <div class="mail-f"><label>Attachments</label>
         <div class="mail-att">${st.att.map((a, i) => `<span class="mail-chip">${a.pl ? '💲' : a.mkt ? '📣' : '📎'} ${esc(a.name)}${a.size ? ` <small>${esc(mailKB(a.size))}</small>` : ''}<button type="button" data-attx="${i}" aria-label="${esc('Remove ' + a.name)}">✕</button></span>`).join('')}
-          <select id="mailPl" class="gf-select" aria-label="Attach a price list"><option value="">＋ Price list…</option>${MAIL_PL.map(([k, l]) => `<option value="${k}"${st.att.some(a => a.pl === k) ? ' disabled' : ''}>${esc(l)}${/@mydentalmail\.com\s*$/i.test(st.to) && k === 'heartland' ? ' — Heartland doctor' : ''}</option>`).join('')}</select>
+          <select id="mailPl" class="gf-select" aria-label="Attach a price list"><option value="">＋ Price list…</option>${MAIL_PL.map(([k, l]) => `<option value="${k}"${st.att.some(a => a.pl === k) || (hl && k !== 'heartland') ? ' disabled' : ''}>${esc(l)}${hl && k === 'heartland' ? ' — their contracted list' : hl ? ' — not for Heartland doctors' : ''}</option>`).join('')}</select>
           <label class="btn-text mail-file">📎 Attach a file<input type="file" id="mailFile" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt"></label></div>
         ${mktRowHTML()}
         <div class="mail-note">Price lists and marketing material come from the database. Files: PDFs, pictures, Word, Excel or PowerPoint — up to 5, 6 MB together, and nothing that shows a patient. Everything attached: 15 MB at most.</div></div>
@@ -9740,6 +9839,7 @@ async function mailCompose(o) {
     // DL142: a template's button fills in the subject and message; ✕ → "Delete … for everyone?" (templates are shared) →
     // hidden for everyone (active = false — nothing is erased, so one deleted by mistake can be brought back)
     ov.querySelectorAll('[data-tpl]').forEach(b => b.onclick = () => { keep(); const t = MAIL.templates.find(x => String(x.id) === b.dataset.tpl); if (!t) return;
+      if (tplPriced(t)) return paint({ err: 1, text: `“${t.name}” mentions a price (“${tplPriced(t)}”) — ${D ? 'Dr. ' + D.name + ' is' : 'this doctor is'} on Heartland’s contracted pricing, so it isn’t used here.` });   // DL193
       const d = D || { name: '', practice: '' }, says = D && D.id && st.tplIns ? insSays(D.id) : [], block = says.join('\n\n');
       // DL142: "include the ai insights with the template" — where the template says {insights}, else after the greeting
       st.subject = mailFill(t.subject, { ...d, noIns: true }); st.body = mailFill(t.body, { ...d, noIns: !st.tplIns });
@@ -9783,20 +9883,40 @@ async function mailCompose(o) {
       if (drafted) { st.sugAsk = true; paint(); const y = ov.querySelector('#mailSugYes'); if (y) y.focus(); } else sugApply(); };
     const sgy = ov.querySelector('#mailSugYes'); if (sgy) sgy.onclick = () => { keep(); sugApply(); };
     const sgn = ov.querySelector('#mailSugNo'); if (sgn) sgn.onclick = () => { keep(); st.sugAsk = false; paint(); };
-    // DL190: "can the ai bot be expanded to the daily 10 / any email being sent out" — Mr. Vitality writes this one
+    // DL193 (Dec 18): "when writing an email can we make the option for mr vitality be the main way? vs having the email button
+    // then a mr vitality section" — he writes the draft as soon as a doctor is chosen (a new email with nothing in it yet);
+    // his bar is the top of the window: what it's for rewrites it (asking first if you've changed it), a note, undo, start blank.
     const mrvN = () => { const n = ov.querySelector('#mrvCNote'); if (n) st.mrvNote = n.value; };
-    ov.querySelectorAll('[data-mrv-cg]').forEach(b => b.onclick = () => { keep(); mrvN(); st.mrvGoal = b.dataset.mrvCg; paint(); });
-    const mw = ov.querySelector('#mrvCWrite'); if (mw) mw.onclick = async () => { keep(); mrvN(); st.mrvNote = String(st.mrvNote || '').trim();
-      if (st.mrvGoal === 'promo' && !st.mrvNote) return paint({ err: 1, text: 'Write the news or promotion for Mr. Vitality first.' });
-      st.mrvBusy = true; paint({ text: '🦷😎 Mr. Vitality is writing…' });
-      let r = null; try { r = await mrvWriteOne(D.id, st.mrvGoal, st.mrvNote); } catch (e) {}
-      st.mrvBusy = false; if (!document.body.contains(ov)) return;
+    const mrvEdited = () => st.mrvLast ? ((st.body.trim() && st.body !== st.mrvLast.body) || (st.subject.trim() && st.subject !== st.mrvLast.subject)) : !!(st.body.trim() || st.subject.trim());
+    const mrvTake = r => { st.mrvUndo = { subject: st.subject, body: st.body, off: st.mrvOffer, last: st.mrvLast, writer: st.mrvWriter };
+      st.subject = r.subject; st.body = r.body; st.tpl = null; st.sugAsk = false; st.mrvReady = null; st.mrvAsk = false;
+      st.mrvOffer = r.offer && r.offer.cat && r.offer.kind !== 'feature' ? r.offer : null; st.mrvLast = { subject: r.subject, body: r.body }; st.mrvWriter = r.writer || 'template'; };
+    const mrvGo = async () => { if (!D || !D.id) return; mrvN(); st.mrvNote = String(st.mrvNote || '').trim();
+      if (st.mrvGoal === 'promo' && !st.mrvNote) { st.mrvAsk = false; return paint({ err: 1, text: 'Write the news or promotion in Mr. Vitality’s note first.' }); }
+      const forId = D.id, before = { s: st.subject, b: st.body };
+      st.mrvBusy = true; st.mrvAsk = false; paint();
+      let r = null; try { r = await mrvWriteOne(forId, st.mrvGoal, st.mrvNote, st.mrvExtra); } catch (e) {}
+      st.mrvBusy = false; if (!document.body.contains(ov) || !D || D.id !== forId) return;
+      keep();   // what was typed while he wrote
       if (!r) return paint({ err: 1, text: 'Mr. Vitality couldn’t write this one.' });
-      st.mrvUndo = { subject: st.subject, body: st.body, note: st.note, off: st.mrvOffer }; st.subject = r.subject; st.body = r.body; st.tpl = null; st.sugAsk = false;
-      st.mrvOffer = r.offer && r.offer.cat && r.offer.kind !== 'feature' ? r.offer : null;
-      st.note = `🦷😎 Written by Mr. Vitality${r.writer === 'claude' ? ' with Claude' : ''}${st.mrvOffer ? ' · the idea: ' + st.mrvOffer.cat : ''} — read it over and make it yours before you send.`;
-      paint(r.warn ? { text: r.warn } : null); };
-    const mu = ov.querySelector('#mrvCUndo'); if (mu) mu.onclick = () => { keep(); const u = st.mrvUndo; if (!u) return; st.subject = u.subject; st.body = u.body; st.note = u.note; st.mrvOffer = u.off; st.mrvUndo = null; paint(); };
+      if (st.subject !== before.s || st.body !== before.b) { st.mrvReady = r; return paint(); }   // you started typing: offer his, don't overwrite
+      mrvTake(r); paint(r.warn ? { text: r.warn } : null); };
+    ov.querySelectorAll('[data-mrv-cg]').forEach(b => b.onclick = () => { keep(); mrvN(); st.mrvGoal = b.dataset.mrvCg;
+      if (st.mrvGoal === 'promo' && !String(st.mrvNote || '').trim()) { paint(); const n = ov.querySelector('#mrvCNote'); if (n) n.focus(); return; }
+      if (mrvEdited()) { st.mrvAsk = true; paint(); const y = ov.querySelector('#mrvCYes'); if (y) y.focus(); } else mrvGo(); });
+    const mw = ov.querySelector('#mrvCWrite'); if (mw) mw.onclick = () => { keep(); mrvN(); if (mrvEdited()) { st.mrvAsk = true; paint(); const y = ov.querySelector('#mrvCYes'); if (y) y.focus(); } else mrvGo(); };
+    const mrvCn = ov.querySelector('#mrvCNote'); if (mrvCn) mrvCn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const w = ov.querySelector('#mrvCWrite'); if (w) w.click(); } });
+    const mrvCy = ov.querySelector('#mrvCYes'); if (mrvCy) mrvCy.onclick = () => { keep(); mrvGo(); };
+    const mrvCk = ov.querySelector('#mrvCKeep'); if (mrvCk) mrvCk.onclick = () => { keep(); st.mrvAsk = false; paint(); };
+    const mrvCu = ov.querySelector('#mrvCUse'); if (mrvCu) mrvCu.onclick = () => { keep(); if (st.mrvReady) { const r = st.mrvReady; mrvTake(r); paint(r.warn ? { text: r.warn } : null); } };
+    const mrvCd = ov.querySelector('#mrvCDrop'); if (mrvCd) mrvCd.onclick = () => { keep(); st.mrvReady = null; paint(); };
+    const mu = ov.querySelector('#mrvCUndo'); if (mu) mu.onclick = () => { keep(); const u = st.mrvUndo; if (!u) return;
+      st.subject = u.subject; st.body = u.body; st.mrvOffer = u.off; st.mrvLast = u.last; st.mrvWriter = u.writer; st.mrvUndo = null; paint(); };
+    const mrvCb = ov.querySelector('#mrvCBlank'); if (mrvCb) mrvCb.onclick = () => { keep(); st.mrvUndo = { subject: st.subject, body: st.body, off: st.mrvOffer, last: st.mrvLast, writer: st.mrvWriter };
+      st.subject = ''; st.body = ''; st.mrvOffer = null; st.mrvLast = null; st.mrvWriter = ''; st.tpl = null; st.mrvBlank = true; paint(); const sj = ov.querySelector('#mailSubj'); if (sj) sj.focus(); };
+    // a new email to a doctor, nothing written yet: he writes it now
+    if (D && D.id && !reply && !secViewOnly() && !st.mrvAutoDone && (o.mrvAuto || (!st.subject.trim() && !st.body.trim()))) {
+      st.mrvAutoDone = true; if (!st.mrvGoal) st.mrvGoal = mrvGoalFor(D.id); setTimeout(mrvGo, 0); }
     ov.querySelectorAll('[data-ins]').forEach(b => b.onclick = () => { const x = ins[+b.dataset.ins]; if (!x || !x.say) return; keep();
       const ta = ov.querySelector('#mailBody'), pos = ta && document.activeElement === ta ? ta.selectionStart : null, t = st.body;
       if (!t.trim()) { const last = D ? String(D.name || '').replace(/^\s*dr\.?\s+/i, '').trim().split(/\s+/).pop() : ''; st.body = `Hi Dr. ${last},\n\n${x.say}\n\n`; }
@@ -9804,6 +9924,7 @@ async function mailCompose(o) {
       else st.body = t.replace(/\s*$/, '') + '\n\n' + x.say + '\n\n';
       x.say = ''; paint({ text: 'Added to your message — edit it as you like.' }); const n = ov.querySelector('#mailBody'); if (n) { n.focus(); n.selectionStart = n.selectionEnd = n.value.length; } });
     const pl = ov.querySelector('#mailPl'); if (pl) pl.onchange = () => { keep(); const k = pl.value, l = (MAIL_PL.find(x => x[0] === k) || [])[1]; if (!l) return;
+      if (hl && k !== 'heartland') return paint({ err: 1, text: 'Heartland doctors are on their contracted Heartland price list — attach that one.' });   // DL193
       if (st.att.filter(a => a.pl).length >= 3) return paint({ err: 1, text: 'At most 3 price lists.' });
       st.att.push({ pl: k, name: l + ' price list' }); paint(); };
     // DL138: marketing material
@@ -9819,6 +9940,32 @@ async function mailCompose(o) {
       const i = st.att.findIndex(a => a.pl === k); if (i >= 0) { st.att.splice(i, 1); return paint(); }
       if (st.att.filter(a => a.pl).length >= 3) return paint({ err: 1, text: 'At most 3 price lists.' });
       st.att.push({ pl: k, name: l + ' price list' }); paint(); });
+    // DL193: 🔬 Scanner Program — all of its pieces on, or all off
+    const scnB = ov.querySelector('#mailScn'); if (scnB) scnB.onclick = () => { keep(); const F = scnFiles(); if (!F.length) return;
+      if (F.every(x => st.att.some(a => a.mkt === x.path))) { st.att = st.att.filter(a => !F.some(x => x.path === a.mkt)); return paint(); }
+      const add = F.filter(x => !st.att.some(a => a.mkt === x.path)), M = st.att.filter(a => a.mkt), sz = add.reduce((t, x) => t + (x.size || 0), 0);
+      if (M.length + add.length > 6) return paint({ err: 1, text: 'At most 6 pieces of marketing material — take one off first.' });
+      if (M.reduce((t, a) => t + (a.size || 0), 0) + sz > MKT_MAX_SEND) return paint({ err: 1, text: 'Marketing material can be 12 MB together at most.' });
+      if (st.att.reduce((t, a) => t + (a.size || 0), 0) + sz > MAIL_ALL_MAX) return paint({ err: 1, text: 'Everything attached can be 15 MB together at most.' });
+      add.forEach(x => st.att.push({ mkt: x.path, name: 'Scanner Program — ' + x.l, size: x.size })); paint({ text: `Attached the Scanner Program: ${F.map(x => x.l.toLowerCase()).join(', ')}.` }); };
+    const scnU = ov.querySelector('#mailScnUp'); if (scnU) scnU.onchange = async () => { keep(); const fs = [...(scnU.files || [])]; if (!fs.length) return;
+      scnBusy = true; paint(); let r; try { r = await scnUpload(fs); } catch (e) { r = { saved: [], bad: [String((e && e.message) || e)] }; } scnBusy = false;
+      if (!document.body.contains(ov)) return;
+      if (!r.saved.length) return paint({ err: 1, text: 'Nothing saved: ' + r.bad.join(' · ') });
+      paint(); const b = ov.querySelector('#mailScn'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click();
+      if (r.bad.length) paint({ err: 1, text: `Saved ${r.saved.join(', ')} — not saved: ${r.bad.join(' · ')}` }); };
+    // DL193: a link goes where the cursor is (the buttons don't take the focus from the message) — or before the sign-off
+    ov.querySelectorAll('[data-mlink]').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => { const L = MAIL_LINKS.find(x => x.k === b.dataset.mlink); if (!L) return;
+      const ta = ov.querySelector('#mailBody'), pos = ta && document.activeElement === ta && ta.dataset.cur ? ta.selectionStart : null; keep(); const t = st.body;   // only a cursor they put there
+      if (t.includes(L.url)) return paint({ text: `The ${L.label.toLowerCase()} link is already in your message.` });
+      let at = pos;
+      if (at != null && !t.slice(at).trim()) at = null;   // the cursor at the very end → before the sign-off, like no cursor
+      if (at == null) { const m = t.match(/\n\s*\n\s*(best|thanks|thank you|many thanks|sincerely|cheers|regards|kind regards|warm regards|warmly|talk soon|all the best)\b[^\n]*\s*(\n[^\n]*){0,2}\s*$/i); at = m ? m.index : t.length; }
+      const pre = t.slice(0, at).replace(/\s*$/, ''), post = t.slice(at).replace(/^\s*/, '');
+      st.body = (pre ? pre + '\n\n' : '') + L.line + (post ? '\n\n' + post : '\n\n');
+      paint({ text: `Added the ${L.label.toLowerCase()} link — edit the sentence as you like.` });
+      const n = ov.querySelector('#mailBody'); if (n) { const c = (pre ? pre.length + 2 : 0) + L.line.length; n.focus(); n.selectionStart = n.selectionEnd = c; n.dataset.cur = '1'; } }; });
+    const taB = ov.querySelector('#mailBody'); if (taB) ['mouseup', 'keyup', 'input'].forEach(ev => taB.addEventListener(ev, () => { taB.dataset.cur = '1'; }));   // DL193: they've put the cursor somewhere
     const fi = ov.querySelector('#mailFile'); if (fi) fi.onchange = async () => { keep(); const fs = [...(fi.files || [])];
       for (const f of fs) {
         if (!MAIL_FILE_OK.test(f.name)) { paint({ err: 1, text: `“${f.name}” isn’t a file type that can go out — PDFs, pictures, Word, Excel, PowerPoint, CSV or text.` }); return; }
@@ -9845,6 +9992,12 @@ async function mailCompose(o) {
     if (D && D.name) { st.subject = mailFill(st.subject, D); st.body = mailFill(st.body, D); }
     else if (FILL.test(st.subject + ' ' + st.body.replace(/\{my_name\}/g, ''))) return say('Pick the doctor first (search above) so the {last_name}-style fill-ins can be filled in — or take them out.', 1);
     else { st.subject = mailFill(st.subject, {}); st.body = mailFill(st.body, {}); }
+    // DL193: Heartland's contracted pricing — another group's price list never goes; a price in the email is asked about first
+    const hl0 = hlNow();
+    if (hl0 && st.att.some(a => a.pl && a.pl !== 'heartland')) return say(`${D ? 'Dr. ' + D.name + ' is' : 'This doctor is'} on Heartland’s contracted pricing — take the other price list off (the Heartland one is fine).`, 1);
+    const pr = hl0 ? priceIn(st.subject + ' ' + st.body) : '';
+    if (pr && st.priceOk !== st.subject + '\u0001' + st.body) { st.priceOk = st.subject + '\u0001' + st.body;
+      return say(`${D ? 'Dr. ' + D.name + ' is' : 'This doctor is'} on Heartland’s contracted pricing, and this email mentions a price (“${pr}”). Take it out — or click Send again to send it as it is.`, 1); }
     busy = true; say('Sending…'); const btn = ov.querySelector('#mailSend'); if (btn) btn.disabled = true;
     const viaGmail = reply ? !mailLabThread(reply) : mailConnected();   // DL131: else the lab's email
     const r = await mailInvoke(viaGmail ? 'gmail-send' : 'outreach-send', { to: st.to, subject: st.subject, text: mailOutText(st.body, viaGmail), dr_id: D ? D.id : null,   // DL167 dr_name: D ? D.name : null, practice: D ? D.practice : null, thread_id: reply ? reply.id : null,
@@ -10413,6 +10566,7 @@ const MKT_PL_FILES = { heartland: 'HDVDA26.png', corporate: 'CORPVDA26.png', vol
   adi: 'ADIVDA26.png', smilebrands: 'SBVDA.png', dca: 'DCAVDA.png', retail: 'RetailVDAPL.png' };
 const MAT_KINDS = [['pl', 'Price list']].concat(MKT_KINDS);
 const matLabel = id => { const [g, k] = String(id).split('/');
+  if (g === 'promo' && /^scanner-program-/.test(k)) return 'Scanner Program · ' + scnLabel(k.replace(/^scanner-program-/, ''));   // DL193
   if (g === 'promo') { const c = MKTC.camps.find(x => (x.material || []).includes(id)); return (c ? c.name : k.replace(/-/g, ' ')) + ' · Flyer'; }   // DL157
   return mktGroupLabel(g) + ' · ' + ((MAT_KINDS.find(x => x[0] === k) || [])[1] || k); };
 const matFile = id => { const [g, k] = String(id).split('/');
@@ -10662,7 +10816,7 @@ async function miOpen(o0) {
   const ov = document.createElement('div'); ov.id = 'mkcMiModal'; ov.className = 'iss-ov'; document.body.appendChild(ov);
   const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); };
   const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
-  ov.innerHTML = '<div class="iss-box mi-box" role="dialog" aria-modal="true"><div class="iss-sub">Getting the addresses from Pilot…</div></div>';
+  if (!PPL.loaded && !o0.noPilot) ov.innerHTML = '<div class="iss-box mi-box" role="dialog" aria-modal="true"><div class="iss-sub">Loading the saved shipping addresses…</div></div>';   // DL193: the dashboard's own copy, not a call to Pilot
   if (!PPL.loaded && !o0.noPilot) await pplLoad().catch(() => {});
   // DL169 ("can the exported file stay … one continuous word … the upsmi software will not ingest it" … "can we make the name like hdmi1
   // or hdmi2 or maybe allow me to make the names prior to export"): you name the files — letters and numbers only — and each is
@@ -10679,7 +10833,7 @@ async function miOpen(o0) {
       <div class="iss-head"><div><div class="iss-name" id="miT">📦 UPS Mail Innovations — “${esc(o0.title)}”</div>${o0.from ? `<div class="iss-sub">${esc(o0.from)}</div>` : ''}
         <div class="iss-sub">Your MI template (customer_name, address1 … package_id), ready for WorldShip’s Batch Import with your usual map. 250 boxes a file, package_id 1, 2, 3… in each. Practice addresses only — nothing about a patient.</div></div>
         <button type="button" class="iss-x" id="miX" aria-label="Close">✕</button></div>
-      ${o0.noPilot ? '' : !PPL.loaded ? `<div class="iss-warn">Pilot’s addresses couldn’t be loaded${PPL.error && PPL.error !== 'signin' ? ': ' + esc(PPL.error) : ''} — only addresses with a ZIP can go.</div>`
+      ${o0.noPilot ? '' : !PPL.loaded ? `<div class="iss-warn">The saved shipping addresses couldn’t be loaded${PPL.error && PPL.error !== 'signin' ? ': ' + esc(PPL.error) : ''} — only addresses with a ZIP can go.</div>`
         : !zips ? '<div class="iss-warn">ZIP codes come from Pilot’s shipping addresses — the Pilot sync fills them in on its next run (5:20 and 12:17 UTC). Until then most boxes have no ZIP.</div>' : ''}
       <div class="mks-from"><span>One box per</span><div class="d10-seg" role="group" aria-label="One box per">${[['office', 'Office address'], ['doctor', 'Doctor']].map(([k, l]) => `<button type="button" data-mi-per="${k}" aria-pressed="${o.per === k}">${l}</button>`).join('')}</div>
         <span class="text-mut">${o.per === 'office' ? 'doctors at the same address share one box, with the practice’s name on it' : 'each doctor gets a box with their name on it'}</span></div>
@@ -10814,6 +10968,7 @@ async function mkcSend(c) {
   const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
   document.body.appendChild(ov);
   const N = Math.min(50, rec.length), tpls = MAIL.templates || [];
+  rec.forEach(x => { x.hl = drContracted(x.id, x.d.practice, x.to); }); const nHL = rec.slice(0, 50).filter(x => x.hl).length;   // DL193
   // DL166 (Dec 16, "if we could do so from my email that would be great"): with your Gmail connected, a campaign goes out
   // from it — each email in your Sent folder, and the doctors' replies come back to the Inbox. Else (or by choice) the lab's email.
   const canG = mailConnected(), gEmail = canG ? String(MAIL.me.email || '') : '', gSig = canG && !!String(MAIL.me.signature || '').trim();
@@ -10828,6 +10983,7 @@ async function mkcSend(c) {
     ${canG ? `<div class="mks-from"><span>Send from</span><div class="d10-seg" role="group" aria-label="Send from">${[['gmail', 'Your Gmail'], ['lab', 'The lab’s email']].map(([k, l]) => `<button type="button" data-via="${k}" aria-pressed="${via === k}">${l}</button>`).join('')}</div></div>`
       : `<div class="mks-from-note text-mut">Connect your Gmail on the Inbox to send these from it — then the doctors’ replies come back here.</div>`}
     <div class="mks-who"><b>${fmtN(rec.length)}</b> doctor${rec.length === 1 ? '' : 's'} to email${done ? ` · ${fmtN(done)} account${done === 1 ? '' : 's'} already emailed` : ''}${noEmail ? ` · ${fmtN(noEmail)} with no email on file` : ''}${rec.length > 50 ? ` — this run sends to the first 50; run it again for the rest` : ''}</div>
+    ${nHL ? `<div class="mks-hl mail-hl">💲 ${fmtN(nHL)} of them ${nHL === 1 ? 'is' : 'are'} on Heartland’s contracted pricing: if this email mentions a price they’re left out, and they only ever get the Heartland price list.</div>` : ''}
     ${rec.length ? `<details class="mks-list"><summary>Who gets it</summary><ul>${rec.slice(0, 50).map(x => `<li>${esc(x.d.name || x.to)} <span class="text-mut">· ${esc(x.d.practice || '')} · ${esc(x.to)}</span></li>`).join('')}</ul></details>` : ''}
     ${tpls.length ? `<div class="mail-f"><label for="mksTpl">Start from a template</label><select id="mksTpl" class="gf-select"><option value="">—</option>${tpls.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}</select></div>` : ''}
     <div class="mail-f"><label for="mksSubj">Subject</label><input id="mksSubj" class="iss-psearch" maxlength="300" value="${esc(c.name)}"></div>
@@ -10851,20 +11007,21 @@ async function mkcSend(c) {
     const body = mailTrimSignoff(body0, mailSig().text).body + ($('#mksOpt').checked ? '\n\n' + MKC_OPTOUT : '') + tail;   // DL167: no doubled closing
     running = true; stop = false; say(''); $('#mksGo').disabled = true; $('#mksCancel').textContent = 'Stop'; $('#mksProg').hidden = false;
     ov.querySelectorAll('input, textarea, select, [data-via]').forEach(x => x.disabled = true);
-    let ok = 0, bad = 0, why = '';
-    const list = rec.slice(0, 50), db = pgClient();
+    let ok = 0, bad = 0, why = '', hlOut = 0;
+    const list = rec.slice(0, 50), db = pgClient(), priced = priceIn(subj + ' ' + body);   // DL193
     for (let i = 0; i < list.length && !stop; i++) {
       const x = list[i]; $('#mksTxt').textContent = `Sending ${i + 1} of ${list.length} — ${x.d.name || x.to}`; $('#mksBar').style.width = Math.round(i / list.length * 100) + '%';
       const d = x.id ? Object.assign({ noIns: true }, x.d, { id: x.id }) : x.d;
+      if (x.hl && priced) { hlOut++; continue; }   // DL193: a price never goes to a doctor on Heartland's contracted pricing
       const r = await mailInvoke(useG ? 'gmail-send' : 'outreach-send', { to: x.to, subject: mailFill(subj, d), text: mailFill(body, d), dr_id: x.id, dr_name: x.id ? x.d.name : null, practice: x.id ? x.d.practice : null,
-        thread_id: null, pricelists: pls, marketing: fly, files: [] });
+        thread_id: null, pricelists: x.hl ? pls.filter(g => g === 'heartland') : pls, marketing: fly, files: [] });
       if (r.error) { bad++; why = r.error === 'not_connected' ? 'your Gmail isn’t connected — connect it on the Inbox' : r.error;
         if (/150 emails|limit|Admins only|sign in|not_connected|connecting again/i.test(r.error)) break; }
       else { ok++; const at = new Date().toISOString(); x.m.emailed_at = at; await db.from('mkt_campaign_members').update({ emailed_at: at }).eq('id', x.m.id); }
       if (i < list.length - 1 && !stop) await new Promise(rs => setTimeout(rs, 1200));
     }
     running = false; $('#mksBar').style.width = '100%';
-    $('#mksTxt').textContent = `Sent ${fmtN(ok)}${bad ? ` · ${fmtN(bad)} not sent (${why})` : ''}${stop ? ' · stopped' : ''}.`;
+    $('#mksTxt').textContent = `Sent ${fmtN(ok)}${bad ? ` · ${fmtN(bad)} not sent (${why})` : ''}${hlOut ? ` · ${fmtN(hlOut)} Heartland doctor${hlOut === 1 ? '' : 's'} left out — it mentions a price (“${priced}”) and they’re on contracted pricing` : ''}${stop ? ' · stopped' : ''}.`;
     $('#mksCancel').textContent = 'Close'; MKTC.ver++;
     if (ok) { toast(`Sent ${fmtN(ok)} email${ok === 1 ? '' : 's'}${useG ? ' from your Gmail — replies will show in the Inbox' : ' — they’re in the Inbox'}`); mailLoad(true).catch(() => {}); }
   };
@@ -11216,7 +11373,7 @@ function mrvFacts(id, offer, ref, extra) {
   return { ref, last: insLast(D), practice: D.practice || '', city: D.city || '', state: D.state || '', group: D.group && D.group !== 'Independent' ? D.group : '',
     status: STATUS_META[st] ? STATUS_META[st].label : '', rhythm: q && q.last ? `last case ${fmtN(q.bd)} business day${q.bd === 1 ? '' : 's'} ago${q.usual ? `; they usually send one every ${fmtN(q.usual)}` : ''}` : '',
     trend: trend ? 'their work with us: ' + trend : '', sends, offer: offer && offer.cat ? { cat: offer.cat, why: mrvClean(mrvWhy(offer)), say: mrvClean(offer.say || '') } : null,
-    extra: (extra || []).map(x => mrvClean(x)).filter(Boolean).slice(0, 3) };
+    extra: (drContracted(id) ? ['Their lab pricing is fixed by contract, so this email must not mention any price, discount, sale or special pricing.'] : []).concat((extra || []).map(x => mrvClean(x)).filter(Boolean)).slice(0, 3) };   // DL193
 }
 // the product idea, said to the doctor — Cross Selling's own lines ("…ask who does their X today") are notes for the rep, never email text
 function mrvIdea(it, pick) {
@@ -11277,6 +11434,8 @@ async function mrvGenerate(use, S, label, prog) {
     }
     const pos = new Map(items.map((c, i) => [c.ref, i])); out.sort((a, b) => pos.get(a.c.ref) - pos.get(b.c.ref));
   } else { prog('Writing…'); items.forEach(c => out.push(tpl(c))); }
+  let cutHL = 0; out.forEach((o, i) => { const r = mrvNoPrice(o.c.x.id, o); if (r !== o) { cutHL++; out[i] = Object.assign(r, { warn: undefined }); } });   // DL193: Heartland — no prices
+  if (cutHL) warn = [warn, `${fmtN(cutHL)} draft${cutHL === 1 ? '' : 's'} had a line with a price taken out — ${cutHL === 1 ? 'that doctor is' : 'those doctors are'} on Heartland’s contracted pricing.`].filter(Boolean).join(' ');
   const rows = out.map(o => ({ batch, audience: label, goal: o.c.goal, feature: S.feature || '', dr_id: o.c.x.id, dr_name: (o.c.x.d || {}).name || '', practice: (o.c.x.d || {}).practice || '',
     subject: o.subject, body: o.body, writer: o.writer,
     offer: o.c.offer && o.c.offer.cat && o.c.offer.kind !== 'feature' ? { cat: o.c.offer.cat, line: o.c.offer.line || '', kind: o.c.offer.kind || '', conf: o.c.offer.conf || '', value: Math.round(o.c.offer.value || 0) } : null }));
@@ -11399,29 +11558,39 @@ function mrvCardHTML(n) {
 // the composer's Mr. Vitality row: what for, a note, write it
 const mrvGoalFor = id => { const st = (getDoctorStatusMap()[id] || {}).status; if (st === 'inactive' || st === 'falloff') return 'checkin'; if (st === 'new') return 'thanks';
   let L = []; try { L = csOfferDocs(null).get(id) || []; } catch (e) {} return L.length ? 'xsell' : 'thanks'; };
-function mrvComposeHTML(st, id) {
+function mrvComposeHTML(st, id, D) {
   if (!st.mrvGoal) st.mrvGoal = mrvGoalFor(id);
-  return `<div class="mrv-cmp">${mrvFace(28)}<div class="mrv-cmp-b"><div class="mrv-cmp-r"><b>Mr. Vitality</b>${MRV_GOALS.map(([k, l, t]) => `<button type="button" class="aud-chip${st.mrvGoal === k ? ' on' : ''}" data-mrv-cg="${k}" aria-pressed="${st.mrvGoal === k}" title="${esc(t)}">${esc(l)}</button>`).join('')}</div>
-    <div class="mrv-cmp-r"><input id="mrvCNote" class="iss-psearch" maxlength="600" aria-label="Note for Mr. Vitality" placeholder="${st.mrvGoal === 'promo' ? 'The news or promotion to share' : 'Anything to mention (optional)'}" value="${esc(st.mrvNote || '')}">
-      <button type="button" class="btn-primary" id="mrvCWrite" ${st.mrvBusy ? 'disabled' : ''}>${st.mrvBusy ? 'Writing…' : '🦷😎 Write it for me'}</button>${st.mrvUndo && !st.mrvBusy ? '<button type="button" class="btn-text" id="mrvCUndo">↶ Undo</button>' : ''}</div></div></div>`;
+  const last = insLast(D || docDir().get(id) || {});
+  const status = st.mrvBusy ? `<span class="s3-spin" aria-hidden="true"></span> is writing to Dr. ${esc(last)}…`
+    : st.mrvReady ? `has a draft ready. <button type="button" class="btn-text" id="mrvCUse">Use it</button><button type="button" class="btn-text" id="mrvCDrop">Keep mine</button>`
+    : st.mrvAsk ? `Replace what you’ve written with a new draft? <button type="button" class="btn-text mail-sugyes" id="mrvCYes">Replace</button><button type="button" class="btn-text" id="mrvCKeep">Keep mine</button>`
+    : st.mrvLast ? `wrote this${st.mrvWriter === 'claude' ? ' with Claude' : ''}${st.mrvOffer ? ` · the idea: ${esc(st.mrvOffer.cat)}` : ''} — read it over and make it yours.`
+    : st.mrvBlank ? 'is standing by — pick what it’s for and he’ll write it.' : 'Pick what it’s for and he’ll write it.';
+  return `<div class="mrv-cmp" role="group" aria-label="Mr. Vitality writes this email">${mrvFace(34)}<div class="mrv-cmp-b">
+    <div class="mrv-cmp-r mrv-cmp-st" aria-live="polite"><b>Mr. Vitality</b> ${status}</div>
+    <div class="mrv-cmp-r">${MRV_GOALS.map(([k, l, t]) => `<button type="button" class="aud-chip${st.mrvGoal === k ? ' on' : ''}" data-mrv-cg="${k}" aria-pressed="${st.mrvGoal === k}" title="${esc(t)} — writes it this way" ${st.mrvBusy ? 'disabled' : ''}>${esc(l)}</button>`).join('')}</div>
+    <div class="mrv-cmp-r"><input id="mrvCNote" class="iss-psearch" maxlength="600" aria-label="Note for Mr. Vitality" placeholder="${st.mrvGoal === 'promo' ? 'The news or promotion to share, then ↻' : 'Anything to mention? (optional) — then ↻'}" value="${esc(st.mrvNote || '')}">
+      <button type="button" class="btn-text" id="mrvCWrite" ${st.mrvBusy ? 'disabled' : ''} title="Write it again with your note">↻ ${st.mrvLast ? 'Rewrite' : 'Write it'}</button>
+      ${st.mrvUndo && !st.mrvBusy ? '<button type="button" class="btn-text" id="mrvCUndo">↶ Undo</button>' : ''}
+      ${(st.mrvLast || st.body.trim()) && !st.mrvBusy ? '<button type="button" class="btn-text" id="mrvCBlank" title="Clear the subject and message and write your own">Start blank</button>' : ''}</div></div></div>`;
 }
 // one email, for the composer → { subject, body, writer, offer, warn }
-async function mrvWriteOne(id, goal, note) {
+async function mrvWriteOne(id, goal, note, extra) {
   const d = docDir().get(id); if (!d) return null;
   let L = []; try { L = csOfferDocs(null).get(id) || []; } catch (e) {}
   const c = { x: { id, d }, ref: 'd0', offer: L[0] || null }, S = { goal, feature: '', note }; let warn = '';
   if (MRV.ai === null) await mrvStatus().catch(() => { MRV.ai = false; });
   if (!MAIL.loaded) await mailLoad().catch(() => {});
   if (MRV.ai) {
-    const r = await mailInvoke('mr-vitality', { mode: 'write', goal, feature: '', note, sender: mrvSender(), audience: '', doctors: [mrvFacts(id, c.offer, 'd0')] });
+    const r = await mailInvoke('mr-vitality', { mode: 'write', goal, feature: '', note, sender: mrvSender(), audience: '', doctors: [mrvFacts(id, c.offer, 'd0', extra)] });
     const e = r.error || (r.data && !r.data.ok && r.data.error) || '';
     if (!e) { if (r.data.spent != null) MRV.spent = r.data.spent; const m = (r.data.emails || [])[0];
-      if (m) return { subject: m.subject, body: m.body.replace(/\s+$/, '') + '\n\n', writer: 'claude', offer: c.offer };
+      if (m) return mrvNoPrice(id, { subject: m.subject, body: m.body.replace(/\s+$/, '') + '\n\n', writer: 'claude', offer: c.offer });   // DL193
       warn = 'Claude didn’t answer for this one, so it’s from the built-in template.'; }
     else { if (e === 'no_key') MRV.ai = false; if (e === 'cap' && r.data) { MRV.spent = r.data.spent; MRV.cap = r.data.cap; }
       warn = e === 'no_key' ? '' : e === 'cap' ? `Mr. Vitality reached his ${mrvMoney(MRV.cap)} limit for the last 31 days, so this one is from the built-in template.` : `Claude couldn’t write it (${e}), so it’s from the built-in template.`; }
   }
-  const t = mrvTemplate(c, S); return { subject: t.subject, body: t.body, writer: 'template', offer: c.offer, warn };
+  const t = mrvTemplate(c, S); return mrvNoPrice(id, { subject: t.subject, body: t.body, writer: 'template', offer: c.offer, warn });   // DL193
 }
 async function mrvSet(x, status, subject) {
   const prev = x.status; x.status = status; if (status === 'sent') { x.sent_by_name = mrvSender(); x.sent_at = new Date().toISOString(); }
@@ -11440,8 +11609,8 @@ function mrvQueue(batch, onlyId) {
   const step = () => { k++; const x = L[k]; if (!x) { done(); return; }
     if (x.status !== 'draft') { step(); return; }
     const q = L.length > 1 ? { i: k + 1, n: L.length, from: '🦷😎 Mr. Vitality · ' + label } : null;
-    mailCompose({ drId: x.dr_id, subject: x.subject, body: x.body, queue: q,
-      note: `🦷😎 Written by Mr. Vitality${x.writer === 'claude' ? ' with Claude' : ''}${x.offer && x.offer.cat ? ' · the idea: ' + x.offer.cat : ''} — read it over and make it yours before you send.`,
+    mailCompose({ drId: x.dr_id, subject: x.subject, body: x.body, queue: q, mrvWritten: x.writer || 'template', mrvGoal: x.goal || null,
+      mrvOffer: null,   // noted by the queue when it's sent
       onSent: (d, s) => { sent++; mrvSet(x, 'sent', s && s.subject).catch(() => {}); if (x.offer && x.offer.cat) xoLog([{ id: x.dr_id, it: x.offer }], 'email').catch(() => {});
         if (q) setTimeout(step, 350); else done(); },
       onSkip: q ? () => { later++; setTimeout(step, 350); } : null, onClose: q ? () => { stopped = true; done(); } : null });
@@ -11476,7 +11645,7 @@ const MRV_GUIDE = {
   insights: { s: 'Sales', about: 'Insights: the good and the bad from doctors, products and production for a period — KPIs, stars, rising, slipping, remakes, what to focus on, charts (product trends, revenue by product, units a day, cases that came back, what each person works on).', how: 'Pick a Period (last 30/90 days, month/quarter/year to date) and Show (Everything, Doctors, Products, Employees). Click a doctor, product or person to open their page. “Cases that came back” counts production staff only, lab-side remakes, looking 30 days behind.', kw: 'stars rising slipping trends kpis focus best worst performance employees products doctors charts' },
   daily10: { s: 'Sales', admin: true, about: 'Daily 10: each rep’s call list for the day — who to reach and why (trending down, winback, going quiet, late cases, remakes, stopped a product…).', how: 'Choose the list (Golden, Silver, both, all $2K+), tick what to target, set state/group/how many, then 🔒 Lock in today’s 10. Work each account: 📞 Called, ✉ Emailed, 🚗 Visited, voicemail, no answer or skipped, with a note. ✉ Review & send drafts an email; 📅 Call back… schedules a call-back; ＋ Why they sent less tags reasons. Mr. Vitality can write all of today’s emails in one go.', kw: 'call list today targets who to call reps calls daily list lock' },
   callbacks: { s: 'Sales', admin: true, about: 'Call-backs: the calls you promised — overdue, today, the week ahead, on a month calendar. Only you see yours.', how: 'Mark one Done with a note, Move it, or cancel it. Add one with 📅 Call back… on a Daily 10 card, Doctor Detail or Sales Visit Detail. With Gmail connected and the calendar allowed, each call-back is on your Google Calendar.', kw: 'call back callback reminder calendar follow up schedule' },
-  inbox: { s: 'Sales', admin: true, about: 'Inbox: every email sent from the dashboard and every reply from doctors.', how: 'Filter Needs a reply, Waiting on them or Done; just yours or everyone’s; search by doctor or practice. Click a conversation to read and reply in the same thread. ✉ New email opens the email window (templates, saved addresses, price lists, flyers, attachments). With Gmail connected, emails go from your mailbox and replies show here in about 5 minutes.', kw: 'email emails replies messages gmail send write template conversation' },
+  inbox: { s: 'Sales', admin: true, about: 'Inbox: every email sent from the dashboard and every reply from doctors.', how: 'Filter Needs a reply, Waiting on them or Done; just yours or everyone’s; search by doctor or practice. Click a conversation to read and reply in the same thread. ✉ New email opens the email window (templates, saved addresses, price lists, flyers, the 🔬 Scanner Program — our current scanner offer: flyer, program overview and membership agreement in one click — the 🔩 Scanbody and 📦 Starter kit links, attachments). With Gmail connected, emails go from your mailbox and replies show here in about 5 minutes.', kw: 'email emails replies messages gmail send write template conversation scanner program trios scanbody scan bodies starter kit link' },
   marketing: { s: 'Marketing', admin: true, about: 'Campaigns: mailers, mass emails, rep outreach, conferences & events and DSO marketing — each measured from its start date (revenue and cases since vs the same days before).', how: 'Click a campaign for who it reached, who responded (new, returning, already active), revenue before and since, its material and doctors. Add doctors from a saved audience, an uploaded list (CSV/Excel) or one by one. Email and DSO campaigns can send from the dashboard (up to 50 a run).', kw: 'campaign mailer mass email outreach event conference dso marketing' },
   mktres: { s: 'Marketing', admin: true, about: 'Results: every campaign side by side — what went out, opens and clicks, and the cases and revenue since each started.', how: 'Click one for its close-up; export the table as CSV.', kw: 'campaign results roi opens clicks performance compare' },
   mktaud: { s: 'Marketing', admin: true, about: 'Audiences: build a group of doctors by list, dental group and what’s going on (trending down, winbacks, product codes ordered, Cross Selling offers…), layering as many as you need. Mr. Vitality lives here too: Who to target, writing emails for a group, and Drafts to review & send.', how: 'Pick Who, Dental group, What’s going on, Ordered (SKU), Cross-sell offer, state/email/address. Then 💾 Save, ＋ Add to a campaign, 🏷 Tag them, 📦 UPS MI file, ⬇ CSV, or 🦷😎 Write emails.', kw: 'audience group segment list target filter build save tag export who to target drafts write emails' },
@@ -11519,7 +11688,7 @@ const MRV_GUIDE = {
    patient, a case number, an email address or a phone number. He never sends or changes anything himself: emails, call-backs,
    audiences, campaigns and tags are cards the person clicks. Production logins: no emails, actions or dollar amounts.
    The conversation lives in this page only (nothing is stored). */
-const MRVC = { open: false, items: [], msgs: [], busy: false, n: 0, note: '', saidFoot: false };
+const MRVC = { open: false, items: [], msgs: [], busy: false, n: 0, note: '', saidFoot: false, past: [] };   // DL193: past — earlier chats, newest first (this visit only)
 const mrvTabBtn = id => document.querySelector(`.tab-btn[data-tab="${id}"]`);
 function mrvPages() {
   const seen = new Set(), out = [];
@@ -11655,6 +11824,20 @@ async function mrvRunTool(name, inp) { const f = MRV_TOOLS[name]; if (!f) return
 
 // ── the conversation ──
 function mrvAdd(it) { it.id = ++MRVC.n; MRVC.items.push(it); if (MRVC.items.length > 120) MRVC.items.splice(0, MRVC.items.length - 120); mrvRepaint(); return it; }
+/* DL193 ("mr vitality needs to be a chat feature to ask questions also right now it shows based on what I clicked but when I want
+   to go back into the mr vitality it just keep showing the last thing I clicked"): opening him again starts a fresh chat —
+   hello, this page's questions and the box to ask anything — and the last chat is one click away (↩ Earlier). ＋ New chat any time. */
+const mrvChatTitle = items => { const m = items.find(x => x.who === 'me'); return m ? m.html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'") : 'Earlier chat'; };
+function mrvNewChat() {
+  if (MRVC.busy) return;
+  if (MRVC.items.some(x => x.who === 'me')) MRVC.past.unshift({ items: MRVC.items, msgs: MRVC.msgs, note: MRVC.note, lastAsk: MRVC.lastAsk, title: mrvChatTitle(MRVC.items), at: Date.now() });
+  MRVC.past = MRVC.past.slice(0, 5); MRVC.items = []; MRVC.msgs = []; MRVC.note = ''; MRVC.lastAsk = null; MRV.how = false;
+}
+function mrvResume(i) {
+  const c = MRVC.past[i]; if (!c || MRVC.busy) return;
+  MRVC.past.splice(i, 1); mrvNewChat();
+  MRVC.items = c.items; MRVC.msgs = c.msgs; MRVC.note = c.note; MRVC.lastAsk = c.lastAsk; mrvRepaint();
+}
 const mrvFmt = t => esc(String(t || '').trim()).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map(p => {
   const lines = p.split('\n'); return lines.every(l => /^\s*[-•*]\s+/.test(l)) ? '<ul>' + lines.map(l => '<li>' + l.replace(/^\s*[-•*]\s+/, '') + '</li>').join('') + '</ul>' : '<p>' + lines.join('<br>') + '</p>'; }).join('');
 function mrvTrim(msgs) {
@@ -11719,6 +11902,45 @@ async function mrvSend(text) {
 // ── what it looks like: the panel on every page, the Coach page in full ──
 const MRV_SUGS_ADMIN = ['Who should I call today?', 'Which Silver doctors are slipping?', 'Top 10 doctors by revenue last 90 days', 'Where do I see remakes by doctor?', 'Write emails for the Silver List', 'What does Cross Selling do?'];
 const MRV_SUGS_PROD = ['Where do I see my units?', 'Remake rate by product this month', 'Units by employee last week', 'How do I get a 3D scan back?', 'What’s on hold right now?'];
+// DL193: "think of mr vitality as the brain of the dashboard" — he knows which page you're on and offers what fits it
+const MRV_PAGE_SUGS = {
+  overview: ['What changed this month?', 'Which doctors grew the most last 90 days?', 'Where are we losing revenue?'],
+  sales: ['Who is slipping right now?', 'Which lost doctors could we win back?', 'Revenue at stake from churn'],
+  insights: ['What should I focus on this week?', 'Which products are slipping?', 'Who in production had the most remakes?'],
+  daily10: ['Who should I call first today, and what should I say?', 'Write today’s emails', 'Why is each account on today’s list?'],
+  callbacks: ['Which call-backs are overdue?', 'Who do I call back this week?'],
+  inbox: ['Which doctors are waiting on a reply?', 'Write a follow-up to doctors who didn’t answer'],
+  marketing: ['Which campaign brought in the most revenue?', 'Who responded to the last mailer?'],
+  mktres: ['Which campaign worked best?', 'Compare our last two campaigns'],
+  mktaud: ['Who should we target this month?', 'Write emails for the Silver List', 'Which dental group should we focus on?'],
+  docgrid: ['Top 10 doctors by revenue last 90 days', 'Which doctors haven’t been contacted in 20+ days?'],
+  golden: ['Which Golden doctors are slipping?', 'Write thank-you emails to the Golden List'],
+  silver: ['Which Silver doctors could become Golden?', 'Write emails for the Silver List'],
+  prodgrid: ['Which products are growing?', 'Remake rate by product this year'],
+  proddetail: ['Who sends us this product the most?', 'Why does this product get remade?'],
+  remakes: ['Which doctors have the most remakes last 90 days?', 'Why do remakes happen?', 'Remake rate by product this year'],
+  holds: ['What’s on hold right now?', 'Top hold reasons last 30 days', 'Which doctors have the most holds?'],
+  svgrid: ['Which offices did we visit this month?', 'Who should we visit next?'],
+  repprog: ['How are reps doing against their goals?'],
+  status: ['Who moved to falloff this month?', 'How many winbacks this year?'],
+  churn: ['Why do doctors leave?', 'Which churned doctors came back?'],
+  issues: ['What are the top reasons doctors send less?', 'Which doctors are tagged for turnaround?'],
+  crosssell: ['Who should I offer implants to?', 'Which offers turned into cases?', 'Write emails for this month’s focus'],
+  funnel: ['Which new doctors haven’t sent a second case?'],
+  map: ['Which states are growing?'], prospects: ['Where should we prospect next?'],
+  daily: ['What was late yesterday?', 'Which cases are past ship-by?'],
+  empgrid: ['Who made the most units last week?', 'Units a day by department this month'],
+  empdetail: ['What does this person mostly work on?', 'How many of their cases came back?'],
+  reports: ['What goes in the weekly report?'], bridge: ['Who has two-step login turned on?'],
+};
+function mrvSugsHere() {
+  const pid = ((document.querySelector('.tab-panel.active') || {}).id || '').replace('panel-', '');
+  if (pid === 'docdetail' && APP.selectedDoctorId) { const D = docDir().get(APP.selectedDoctorId); if (D) {
+    const L = [`Sum up Dr. ${D.name} for me`, `What should I offer Dr. ${D.name}?`]; if (!secViewOnly()) L.push(`Write Dr. ${D.name} an email`); return L; } }
+  let L = (MRV_PAGE_SUGS[pid] || []).slice();
+  if (secViewOnly()) L = L.filter(q => !/email|write|call|campaign|offer|target|inbox|revenue|mailer/i.test(q));
+  return L;
+}
 const MRV_DOING = { search_pages: 'Looking through the pages…', open_page: 'Opening the page…', ask_data: 'Looking at the data…', find_doctors: 'Finding the doctor…', doctor_summary: 'Reading up on the doctor…',
   list_doctors: 'Building the group…', daily10: 'Checking today’s Daily 10…', insights: 'Reading Insights…', queue_emails: 'Getting the emails ready…', propose_action: 'Getting that ready…' };
 function mrvCardHTMLc(it) {
@@ -11734,14 +11956,17 @@ function mrvCardHTMLc(it) {
   return '';
 }
 function mrvThreadHTML() {
-  const sugs = secViewOnly() ? MRV_SUGS_PROD : MRV_SUGS_ADMIN;
+  const here = mrvSugsHere(), sugs = [...new Set(here.concat(secViewOnly() ? MRV_SUGS_PROD : MRV_SUGS_ADMIN))].slice(0, 6);
   const items = MRVC.items.map(it => it.who === 'me' ? `<div class="mrv-m me">${it.html}</div>`
     : it.who === 'card' ? `<div class="mrv-m him">${mrvCardHTMLc(it)}</div>` : it.who === 'act' ? `<div class="mrv-m act">${it.html}</div>`
     : it.who === 'sys' ? (it.html ? `<div class="mrv-m sys">${it.html}</div>` : '') : `<div class="mrv-m him">${it.html}</div>`).join('');
   return `<div class="mrv-thread" aria-live="polite">${MRVC.items.length ? '' : `<div class="mrv-hello">${mrvFace(56)}<div><b>Hi${mrvSender() ? ' ' + esc(mrvSender().split(' ')[0]) : ''}, I’m Mr. Vitality.</b> Ask me where anything is, or anything about your data${secViewOnly() ? '' : ' — and I’ll write emails and set things up for you to confirm'}.</div></div>
-      <div class="mrv-sugs">${sugs.map(s => `<button type="button" class="aud-chip" data-mrv-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
+      <div class="mrv-sugs">${sugs.map(s => `<button type="button" class="aud-chip" data-mrv-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+      ${MRVC.past.length ? `<div class="mrv-past"><span class="text-mut">Earlier:</span>${MRVC.past.slice(0, 3).map((c, i) => `<button type="button" class="btn-text" data-mrv-resume="${i}" title="Pick this chat back up">↩ ${esc(c.title.length > 60 ? c.title.slice(0, 57) + '…' : c.title)}</button>`).join('')}</div>` : ''}`}
+
     ${items}${MRVC.busy ? `<div class="mrv-m him mrv-typing"><span class="s3-spin" aria-hidden="true"></span> ${esc(MRV_DOING[MRVC.doing] || 'Thinking…')}</div>` : ''}${MRV.how ? `<div class="mrv-m sys">${mrvHowHTML()}</div>` : ''}</div>
-    <form class="mrv-in" data-mrv-form><textarea rows="1" maxlength="1500" placeholder="Ask Mr. Vitality…" aria-label="Ask Mr. Vitality" data-mrv-text></textarea><button type="submit" class="btn-primary" ${MRVC.busy ? 'disabled' : ''} aria-label="Send">➤</button></form>`;
+    ${MRVC.items.length ? `<div class="mrv-here" aria-label="New chat, or a question for this page"><button type="button" class="aud-chip mrv-new" data-mrv-new ${MRVC.busy ? 'disabled' : ''} title="Start over — this chat stays under Earlier">＋ New chat</button>${MRVC.busy ? '' : here.slice(0, 3).map(q => `<button type="button" class="aud-chip" data-mrv-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
+    <form class="mrv-in" data-mrv-form><textarea rows="1" maxlength="1500" placeholder="Ask me anything — where to find something, or about your data…" aria-label="Ask Mr. Vitality" data-mrv-text></textarea><button type="submit" class="btn-primary" ${MRVC.busy ? 'disabled' : ''} aria-label="Send">➤</button></form>`;
 }
 function mrvRepaint() {
   document.querySelectorAll('[data-mrv-host]').forEach(h => {
@@ -11763,11 +11988,12 @@ function mrvMount() {
   }
   mrvRepaint();
 }
-function mrvOpen(q) { MRVC.open = true; const p = document.getElementById('mrvPanel'); if (p) p.hidden = false; mrvRepaint(); const t = p && p.querySelector('[data-mrv-text]'); if (t) t.focus(); if (q) mrvSend(q); }
+function mrvOpen(q) { if (!MRVC.open && MRVC.items.length && !MRVC.busy) mrvNewChat();   // DL193: a fresh chat each time he's opened
+  MRVC.open = true; const p = document.getElementById('mrvPanel'); if (p) p.hidden = false; mrvRepaint(); const t = p && p.querySelector('[data-mrv-text]'); if (t) t.focus(); if (q) mrvSend(q); }
 function mrvClose() { MRVC.open = false; const p = document.getElementById('mrvPanel'); if (p) p.hidden = true; mrvRepaint(); }
 // one set of handlers for the panel, the Coach page and his cards anywhere
 document.addEventListener('click', async ev => {
-  const t = ev.target && ev.target.closest && ev.target.closest('[data-mrv-ask],[data-mrv-go],[data-mrv-dr],[data-mrv-coach],[data-mrv-ok],[data-mrv-no],[data-mrv-close],[data-mrv-full],[data-mrv-how],[data-mrv-open],[data-mrv-review]');
+  const t = ev.target && ev.target.closest && ev.target.closest('[data-mrv-ask],[data-mrv-go],[data-mrv-dr],[data-mrv-coach],[data-mrv-ok],[data-mrv-no],[data-mrv-close],[data-mrv-full],[data-mrv-how],[data-mrv-open],[data-mrv-review],[data-mrv-new],[data-mrv-resume]');
   if (!t) return;
   if (t.closest('#panel-mktaud') && t.hasAttribute('data-mrv-how')) return;   // the Audiences card has its own
   ev.preventDefault();
@@ -11776,6 +12002,8 @@ document.addEventListener('click', async ev => {
   if (t.dataset.mrvDr) { APP.selectedDoctorId = t.dataset.mrvDr; switchTab('docdetail'); return; }
   if (t.hasAttribute('data-mrv-coach')) { const A = MRVC.lastAsk; if (A) { COACH.tpl = A.tplKey; COACH.bucket = coachTplGet(A.tplKey).bucket; COACH.p = Object.assign({}, COACH.p, A.p); coachAsk(A.asked); } switchTab('coach'); setTimeout(() => { const b = document.querySelector('#panel-coach .coach-builder'); if (b) { b.open = true; b.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, 80); return; }
   if (t.hasAttribute('data-mrv-close')) return mrvClose();
+  if (t.hasAttribute('data-mrv-new')) { mrvNewChat(); mrvRepaint(); const x = (t.closest('[data-mrv-host]') || document).querySelector('[data-mrv-text]'); if (x) x.focus(); return; }   // DL193
+  if (t.dataset.mrvResume != null) { mrvResume(+t.dataset.mrvResume); return; }
   if (t.hasAttribute('data-mrv-full')) { mrvClose(); switchTab('coach'); return; }
   if (t.hasAttribute('data-mrv-how')) { MRV.how = !MRV.how; return mrvRepaint(); }
   if (t.dataset.mrvOpen != null) return mrvOpen(t.dataset.mrvOpen || '');
@@ -11848,8 +12076,7 @@ document.addEventListener('click', async ev => {
   if (t.id === 'mrvD10Go') return mrvD10Write(t);
   const id = APP.selectedDoctorId; if (!id) return;
   if (t.dataset.mrvDd === 'call') { MRV.ddTalk = MRV.ddTalk === id ? null : id; const c = document.getElementById('mrvDD'); if (c) c.outerHTML = mrvDDHTML(id); return; }
-  if (t.dataset.mrvDd === 'email') { t.disabled = true; const r = await mrvWriteOne(id, mrvGoalFor(id), '').catch(() => null); t.disabled = false; if (!r) return toast('Mr. Vitality couldn’t write this one', 'err');
-    mailCompose({ drId: id, subject: r.subject, body: r.body, mrvOffer: r.offer && r.offer.cat && r.offer.kind !== 'feature' ? r.offer : null, note: `🦷😎 Written by Mr. Vitality${r.writer === 'claude' ? ' with Claude' : ''}${r.offer && r.offer.cat ? ' · the idea: ' + r.offer.cat : ''} — read it over and make it yours before you send.${r.warn ? ' ' + r.warn : ''}` }); }
+  if (t.dataset.mrvDd === 'email') mailCompose({ drId: id, mrvAuto: true });   // DL193: he writes it in the composer
 });
 
 function renderMktAud() {
@@ -12028,8 +12255,10 @@ function renderMktMat() {
   const nLive = groups.reduce((t, g) => t + MAT_KINDS.filter(([k]) => (used.get(g + '/' + k) || []).some(mkcOpen)).length, 0);
   el.innerHTML = head + `${MKT.missing ? '<div class="empty-state">Flyers switch on with the database update (DL138).</div>' : ''}
     <div class="text-mut mat-sum">${fmtN((MKT.list || []).length)} flyer${(MKT.list || []).length === 1 ? '' : 's'} and ${fmtN(Object.keys(MKT_PL_FILES).length)} price lists · ${fmtN(nLive)} in a running campaign</div>
-    <div class="mat-groups"><section class="card mat-g" id="mat-promo"><div class="mat-gh"><h3>Campaign flyers</h3><select id="matAddFly" class="gf-select" aria-label="Add a flyer to a campaign"><option value="">⬆ Add a flyer to a campaign…</option>${MKTC.camps.filter(c => !c.archived).map(c => `<option value="${c.id}">${esc(mkcKindOf(mkcKind(c))[1] + ' ' + c.name)}${(c.material || []).some(m => /^promo\//.test(m)) ? ' (replace)' : ''}</option>`).join('')}</select></div>
-      ${(MKT.promos || []).length ? `<div class="mat-tiles">${MKT.promos.map(p => tile('promo', p.slug, matLabel('promo/' + p.slug).replace(/ · Flyer$/, ''))).join('')}</div>` : '<div class="text-mut">No campaign flyers yet — pick a campaign above, or use “Add the campaign’s flyer” on its page.</div>'}</section>${groups.map(g => `<section class="card mat-g" id="mat-${esc(g)}"><h3>${esc(mktGroupLabel(g))}</h3><div class="mat-tiles">${MAT_KINDS.filter(([k]) => k !== 'pl' || MKT_PL_FILES[g]).map(([k, l]) => tile(g, k, l)).join('')}</div></section>`).join('')}</div>`;
+    <div class="mat-groups">${(() => { const F = scnFiles();   // DL193: the Scanner Program — our current scanner offer
+      return `<section class="card mat-g" id="mat-scanner"><h3>🔬 Scanner Program</h3><div class="mat-tiles">${SCN_PARTS.map(([k, l]) => tile('promo', 'scanner-program-' + k, l)).join('')}</div>
+        ${F.length ? '' : '<div class="text-mut">Not uploaded yet — 📣 Manage flyers → Scanner Program, or the 🔬 Scanner Program button in any email.</div>'}</section>`; })()}<section class="card mat-g" id="mat-promo"><div class="mat-gh"><h3>Campaign flyers</h3><select id="matAddFly" class="gf-select" aria-label="Add a flyer to a campaign"><option value="">⬆ Add a flyer to a campaign…</option>${MKTC.camps.filter(c => !c.archived).map(c => `<option value="${c.id}">${esc(mkcKindOf(mkcKind(c))[1] + ' ' + c.name)}${(c.material || []).some(m => /^promo\//.test(m)) ? ' (replace)' : ''}</option>`).join('')}</select></div>
+      ${(MKT.promos || []).filter(p => !/^scanner-program-/.test(p.slug)).length ? `<div class="mat-tiles">${MKT.promos.filter(p => !/^scanner-program-/.test(p.slug)).map(p => tile('promo', p.slug, matLabel('promo/' + p.slug).replace(/ · Flyer$/, ''))).join('')}</div>` : '<div class="text-mut">No campaign flyers yet — pick a campaign above, or use “Add the campaign’s flyer” on its page.</div>'}</section>${groups.map(g => `<section class="card mat-g" id="mat-${esc(g)}"><h3>${esc(mktGroupLabel(g))}</h3><div class="mat-tiles">${MAT_KINDS.filter(([k]) => k !== 'pl' || MKT_PL_FILES[g]).map(([k, l]) => tile(g, k, l)).join('')}</div></section>`).join('')}</div>`;
   const af = el.querySelector('#matAddFly'); if (af) af.onchange = () => { const c = MKTC.camps.find(x => x.id === +af.value); af.value = ''; if (c) mkcFlyerUpload(c); };   // DL158
   el.querySelector('#matManage').onclick = () => mktManage().then(() => mktLoad(true)).then(() => renderMktMat()).catch(() => {});
   el.querySelectorAll('[data-mat-view]').forEach(b => b.onclick = () => matView(b.dataset.matView));
@@ -12509,6 +12738,14 @@ async function mktManage() {
                 ${confirmDel === x.path ? `<button type="button" class="d10-sm mkt-del" data-mkdelok="${esc(x.path)}">Remove?</button>` : `<button type="button" class="d10-sm" data-mkdel="${esc(x.path)}" title="${esc('Remove ' + lab)}">Remove</button>`}</div>`
             : `<label class="d10-sm mkt-up mkt-add" title="${esc('Upload ' + lab)}">＋ Upload<input type="file" hidden accept=".pdf,.png,.jpg,.jpeg" data-mkup="${esc(id)}"></label>`}</td>`; }).join('')}</tr>`).join('')}
         </tbody></table></div>`}
+      ${!MKT.list || MKT.missing ? '' : (() => { const F = scnFiles();   // DL193: the Scanner Program — its own row, attached all at once in an email
+        return `<div class="mkt-scn"><div><b>🔬 Scanner Program</b> <span class="text-mut">— our current scanner offer (3Shape TRIOS membership). In an email, one click attaches all of it.</span></div>
+          <div class="rmk-wrap"><table class="rmk-tbl mkt-tbl"><thead><tr>${SCN_PARTS.map(([, l]) => `<th>${esc(l)}</th>`).join('')}</tr></thead><tbody><tr>${SCN_PARTS.map(([k, l]) => { const x = F.find(p => p.k === k), lab = 'Scanner Program ' + l.toLowerCase();
+            return `<td class="mkt-cell">${busy === 'scn/' + k || busy === '*' ? '<span class="text-mut">Working…</span>' : x ? `<div class="mkt-f">📄 ${esc(x.ext.toUpperCase())} · ${esc(mailKB(x.size))}</div>
+              <div class="mkt-a"><button type="button" class="d10-sm" data-scnopen="${esc(x.path)}" title="${esc('Open the ' + lab)}">Open</button>
+                <label class="d10-sm mkt-up" title="${esc('Replace the ' + lab)}">Replace<input type="file" hidden accept=".pdf,.png,.jpg,.jpeg" data-scnup="${k}"></label>
+                ${confirmDel === x.path ? `<button type="button" class="d10-sm mkt-del" data-scndelok="${esc(x.path)}">Remove?</button>` : `<button type="button" class="d10-sm" data-scndel="${esc(x.path)}" title="${esc('Remove the ' + lab)}">Remove</button>`}</div>`
+              : `<label class="d10-sm mkt-up mkt-add" title="${esc('Upload the ' + lab)}">＋ Upload<input type="file" hidden accept=".pdf,.png,.jpg,.jpeg" data-scnup="${k}"></label>`}</td>`; }).join('')}</tr></tbody></table></div></div>`; })()}
       <div class="iss-foot"><span class="iss-msg${msg && msg.err ? ' err' : ''}" id="mktMsg">${msg ? esc(msg.text) : `${fmtN(n)} piece${n === 1 ? '' : 's'}`}</span><button type="button" class="btn-text" id="mktClose">Close</button></div></div>`;
     ov.querySelector('#mktX').onclick = close; ov.querySelector('#mktClose').onclick = close;
     ov.querySelectorAll('input[data-mkup]').forEach(inp => inp.onchange = () => upload(inp.dataset.mkup, inp.files && inp.files[0]));
@@ -12518,6 +12755,21 @@ async function mktManage() {
     const bk = ov.querySelector('#mktBulk'); if (bk) bk.onchange = () => planFiles([...(bk.files || [])]);
     const px = ov.querySelector('#mktPlanX'); if (px) px.onclick = () => { plan = null; msg = null; paint(); };
     const pgo = ov.querySelector('#mktPlanGo'); if (pgo) pgo.onclick = saveAll;
+    // DL193: the Scanner Program's three spots
+    ov.querySelectorAll('input[data-scnup]').forEach(inp => inp.onchange = async () => { const f = inp.files && inp.files[0], k = inp.dataset.scnup; if (!f || busy) return;
+      busy = 'scn/' + k; msg = { text: `Uploading the Scanner Program ${scnLabel(k).toLowerCase()}…` }; paint();
+      let r; try { r = await scnUpload([f], k); } catch (e) { r = { saved: [], bad: [String((e && e.message) || e)] }; }
+      busy = ''; msg = r.saved.length ? { text: `Scanner Program ${scnLabel(k).toLowerCase()} saved — it goes out with the 🔬 Scanner Program button.` } : { err: 1, text: 'Couldn’t upload it: ' + r.bad.join(' · ') }; paint(); });
+    ov.querySelectorAll('[data-scndel]').forEach(b => b.onclick = () => { confirmDel = b.dataset.scndel; msg = { text: 'Click “Remove?” to remove it for everyone.' }; paint(); });
+    ov.querySelectorAll('[data-scndelok]').forEach(b => b.onclick = async () => { const path = b.dataset.scndelok; if (busy || !MKT_PROMO_RE.test(path)) return;
+      busy = '*'; confirmDel = ''; paint();
+      try { const { error } = await db().remove([path]); if (error) throw error; msg = { text: 'Removed from the Scanner Program.' }; } catch (e) { msg = { err: 1, text: 'Couldn’t remove it: ' + ((e && e.message) || e) }; }
+      busy = ''; await refresh(); });
+    ov.querySelectorAll('[data-scnopen]').forEach(b => b.onclick = async () => { const path = b.dataset.scnopen, m = path.match(MKT_PROMO_RE); if (!m) return;
+      try { const { data, error } = await db().download(path); if (error || !data) throw error || new Error('not found');
+        const u = URL.createObjectURL(data), a = document.createElement('a'); a.href = u; a.download = `Vitality Dental Arts - Scanner Program - ${scnLabel(m[1].replace(/^scanner-program-/, ''))}.${m[2]}`;
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+      catch (e) { msg = { err: 1, text: 'Couldn’t open it: ' + ((e && e.message) || e) }; paint(); } });
   };
   // several files: where each goes, from its name — shown first, saved on "Save all"
   function planFiles(fs) {
