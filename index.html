@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.18-DL186</title>
+<title>Lab Sales Dashboard v2026.12.18-DL187</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2312,6 +2312,19 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .inx-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--inx-gap); align-items: stretch; }
 .inx-grid > .s2 { grid-column: span 2; } .inx-grid > .s3 { grid-column: span 3; }
 .inx-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--inx-gap); }
+.inx-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--inx-gap); margin: 0 0 var(--inx-gap); }
+@media (max-width: 1180px) { .inx-row3 { grid-template-columns: 1fr 1fr; } } @media (max-width: 760px) { .inx-row3 { grid-template-columns: 1fr; } }
+.inx-pw { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: center; padding: 4px 0 4px; }
+.inx-pc { position: relative; width: 150px; height: 150px; }
+.inx-pmid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
+.inx-pmid b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; } .inx-pmid small { font-size: 11px; color: var(--dim); }
+.inx-pl { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.inx-pl li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; font-size: 12.5px; }
+.inx-pl li i { width: 10px; height: 10px; border-radius: 3px; align-self: center; }
+.inx-pn { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .inx-pl li b { font-variant-numeric: tabular-nums; }
+.inx-pl li small { grid-column: 2 / 4; color: var(--dim); font-size: 11.5px; margin-top: -2px; font-variant-numeric: tabular-nums; }
+.inx-cap { margin: 10px 0 0; font-size: 12.5px; color: var(--ink, #12303a); line-height: 1.5; }
+@media (max-width: 420px) { .inx-pw { grid-template-columns: 1fr; justify-items: center; } }
 @media (max-width: 1180px) { .inx-grid { grid-template-columns: 1fr 1fr; } .inx-grid > .s2, .inx-grid > .s3 { grid-column: span 1; } .inx-row2, .inx-row2.r-wide { grid-template-columns: 1fr; } }
 @media (max-width: 760px) { .inx-grid, .inx-two { grid-template-columns: 1fr; } }
 .inx-card { background: var(--card, #fff); border: 1px solid var(--border, #e3e8ee); border-radius: 14px; padding: 14px 16px 8px; min-width: 0; }
@@ -3742,7 +3755,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL186 · 2026-12-18';
+const BUILD_ID = 'DL187 · 2026-12-18';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -5663,7 +5676,7 @@ function commonChartOpts() {
       legend: {
         labels: {
           color: c.text,
-          font: { family: 'Segoe UI, sans-serif', size: 11, weight: '600' },
+          font: { family: "'Segoe UI', -apple-system, system-ui, BlinkMacSystemFont, sans-serif", size: 11, weight: '600' },
           boxWidth: 12,
           boxHeight: 12,
           padding: 14
@@ -5674,16 +5687,16 @@ function commonChartOpts() {
         titleColor: '#ffffff',
         bodyColor: '#e3f1f3',
         borderColor: 'rgba(255,255,255,.18)', borderWidth: 1,
-        titleFont: { family: 'Segoe UI, sans-serif', size: 12.5, weight: '700' },
-        bodyFont: { family: 'Segoe UI, sans-serif', size: 11.5 },
+        titleFont: { family: "'Segoe UI', -apple-system, system-ui, BlinkMacSystemFont, sans-serif", size: 12.5, weight: '700' },
+        bodyFont: { family: "'Segoe UI', -apple-system, system-ui, BlinkMacSystemFont, sans-serif", size: 11.5 },
         padding: 11,
         cornerRadius: 10,
         boxPadding: 5, usePointStyle: true
       }
     },
     scales: {
-      x: { ticks: { color: c.muted, font: { family: 'Segoe UI', size: 10 } }, grid: { color: c.grid, drawBorder: false } },
-      y: { ticks: { color: c.muted, font: { family: 'Segoe UI', size: 10 } }, grid: { color: c.grid, drawBorder: false }, beginAtZero: true }
+      x: { ticks: { color: c.muted, font: { family: "'Segoe UI', -apple-system, system-ui, BlinkMacSystemFont, sans-serif", size: 10 } }, grid: { color: c.grid, drawBorder: false } },   // DL187: a sans-serif fallback (Mac showed Times)
+      y: { ticks: { color: c.muted, font: { family: "'Segoe UI', -apple-system, system-ui, BlinkMacSystemFont, sans-serif", size: 10 } }, grid: { color: c.grid, drawBorder: false }, beginAtZero: true }
     }
   };
 }
@@ -8262,7 +8275,7 @@ const inxItem = (o) => Object.assign({ tone: 'good', name: '', badge: '', detail
 /* DL186 (Dec 18): "can we fix the spacing and such it looks sloppy can we also add charts and graphs" — each line is a name,
    one short detail and a figure with its change; the trends moved into charts: week by week for the lab, a bridge of what
    moved revenue, products now vs before and their remake rates, output a day and cases that came back for each person. */
-const inxTone = v => v == null ? 'good' : v > 0.004 ? 'good' : v < -0.004 ? 'bad' : '';
+const inxTone = v => v == null ? 'good' : v >= 0.005 ? 'good' : v <= -0.005 ? 'bad' : 'n';   // as inxPct: under half a percent is "no change", grey
 function inxDoctorLists(S) {
   const lab = S.labRate, P = S.P, D = S.docs.filter(d => d.c.rev > 0 || d.p.rev > 0), Q = (() => { try { return quietInfo(); } catch (e) { return new Map(); } })();
   const dead = id => { try { return isDead(id); } catch (e) { return false; } };
@@ -8349,16 +8362,21 @@ async function inxEmpLoad(P0) {
   finally { INX.empLoading = false; }
 }
 
+/* DL187 (Dec 18): "show the products that each employee mostly works on in the period" — the production log's products,
+   by product type (as the invoices group them), units each */
+function inxMix(acc) { const m = new Map(); Object.entries(acc.products || {}).forEach(([p, u]) => { const c = inxCat(p) || 'Other'; m.set(c, (m.get(c) || 0) + (+u || 0)); });
+  return [...m.entries()].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); }
+const inxMostly = acc => { const m = inxMix(acc), t = m.reduce((a, x) => a + x[1], 0); return m.length && t ? `mostly ${m[0][0]} (${Math.round(m[0][1] / t * 100)}%)` : ''; };
 function inxEmployeeLists(X) {
   const E = X.emps, R = INX.emp, perDay = a => a.dayCount ? a.units / a.dayCount : 0;
   const mk = (e, o) => inxItem(Object.assign({ name: e.name, id: e.id, link: { emp: e.id }, badge: e.c && e.c.dept && e.c.dept !== '—' ? e.c.dept : '' }, o));
   const stars = E.filter(e => e.c.units > 0 && (e.p.dayCount < 3 || perDay(e.c) >= 0.95 * perDay(e.p))).sort((a, b) => b.c.units - a.c.units).slice(0, 6)
-    .map(e => { const ch = e.p.dayCount >= 3 ? inxChg(perDay(e.c), perDay(e.p)) : null; return mk(e, { detail: `${fmtN(e.c.dayCount)} day${e.c.dayCount === 1 ? '' : 's'} · ${perDay(e.c).toFixed(1)} units a day`, val: fmtN(e.c.units) + ' units', chg: ch == null ? '' : inxPct(ch) + ' a day', chgTone: inxTone(ch), score: e.c.units }); });
+    .map(e => { const ch = e.p.dayCount >= 3 ? inxChg(perDay(e.c), perDay(e.p)) : null; return mk(e, { detail: [`${perDay(e.c).toFixed(1)} units a day`, inxMostly(e.c)].filter(Boolean).join(' · '), val: fmtN(e.c.units) + ' units', chg: ch == null ? '' : inxPct(ch) + (Math.abs(ch) < 0.005 ? '' : ' a day'), chgTone: inxTone(ch), score: e.c.units }); });
   const both = E.filter(e => e.c.dayCount >= 5 && e.p.dayCount >= 5 && perDay(e.p) > 0);
   const rising = both.filter(e => perDay(e.c) >= 1.15 * perDay(e.p)).sort((a, b) => (perDay(b.c) - perDay(b.p)) * b.c.dayCount - (perDay(a.c) - perDay(a.p)) * a.c.dayCount).slice(0, 6)
-    .map(e => mk(e, { detail: `${perDay(e.c).toFixed(1)} units a day · was ${perDay(e.p).toFixed(1)}`, val: fmtN(e.c.units) + ' units', chg: inxPct(inxChg(perDay(e.c), perDay(e.p))) + ' a day', chgTone: 'good', score: (perDay(e.c) - perDay(e.p)) * e.c.dayCount }));
+    .map(e => mk(e, { detail: [`${perDay(e.c).toFixed(1)} a day · was ${perDay(e.p).toFixed(1)}`, inxMostly(e.c)].filter(Boolean).join(' · '), val: fmtN(e.c.units) + ' units', chg: inxPct(inxChg(perDay(e.c), perDay(e.p))) + ' a day', chgTone: 'good', score: (perDay(e.c) - perDay(e.p)) * e.c.dayCount }));
   const slipping = both.filter(e => perDay(e.c) <= 0.85 * perDay(e.p)).sort((a, b) => (perDay(b.p) - perDay(b.c)) * b.c.dayCount - (perDay(a.p) - perDay(a.c)) * a.c.dayCount).slice(0, 6)
-    .map(e => mk(e, { tone: 'bad', detail: `${perDay(e.c).toFixed(1)} units a day · was ${perDay(e.p).toFixed(1)} · ${fmtN(e.c.dayCount)} days`, val: fmtN(e.c.units) + ' units', chg: inxPct(inxChg(perDay(e.c), perDay(e.p))) + ' a day', chgTone: 'bad', score: (perDay(e.p) - perDay(e.c)) * e.c.dayCount }));
+    .map(e => mk(e, { tone: 'bad', detail: [`${perDay(e.c).toFixed(1)} a day · was ${perDay(e.p).toFixed(1)}`, inxMostly(e.c)].filter(Boolean).join(' · '), val: fmtN(e.c.units) + ' units', chg: inxPct(inxChg(perDay(e.c), perDay(e.p))) + ' a day', chgTone: 'bad', score: (perDay(e.p) - perDay(e.c)) * e.c.dayCount }));
   let remakes = [], best = [], labRm = null, rows = [];
   if (R) {
     const L = R.lab.c || {}; labRm = L.cases ? ((+L.remade || 0) - (+L.remade_dr || 0)) / L.cases : null;
@@ -8396,22 +8414,40 @@ function inxCardHTML(title, sub, items, empty, cls) {
 }
 function inxKpi(label, cur, prev, fmt, opts) {
   opts = opts || {}; const ch = opts.pts ? (cur != null && prev != null ? cur - prev : null) : inxChg(cur, prev);
-  const good = ch == null || Math.abs(ch) < 0.0005 ? 'n' : (opts.lowerBetter ? ch < 0 : ch > 0) ? 'good' : 'bad';
+  const good = ch == null || Math.abs(ch) < (opts.pts ? 0.0005 : 0.005) ? 'n' : (opts.lowerBetter ? ch < 0 : ch > 0) ? 'good' : 'bad';   // DL187: "no change" is grey
   const chTxt = ch == null ? '' : opts.pts ? (Math.abs(ch) < 0.0005 ? 'no change' : (ch > 0 ? '▲ ' : '▼ ') + Math.abs(ch * 100).toFixed(1) + ' pts') : inxPct(ch);
   return `<div class="inx-kpi"><div class="inx-kl">${label}</div><div class="inx-kv">${cur == null ? '—' : fmt(cur)}</div>
     <div class="inx-ks">${chTxt ? `<span class="inx-chg c-${good}">${chTxt}</span>` : ''}<span>${prev == null ? 'nothing before to compare' : 'vs ' + fmt(prev)}</span></div></div>`;
 }
-const inxChartCard = (id, title, sub, legend, h, extra) => `<section class="inx-card inx-chart${extra ? ' ' + extra : ''}"><header class="inx-chd"><h4>${title}</h4>${sub ? `<p>${sub}</p>` : ''}</header>
-  ${legend ? `<div class="inx-legend">${legend}</div>` : ''}<div class="inx-cv" style="height:${h || 260}px"><canvas id="${id}" role="img" aria-label="${esc(title)}"></canvas></div></section>`;
+const inxChartCard = (id, title, sub, legend, h, extra, cap) => `<section class="inx-card inx-chart${extra ? ' ' + extra : ''}"><header class="inx-chd"><h4>${title}</h4>${sub ? `<p>${sub}</p>` : ''}</header>
+  ${legend ? `<div class="inx-legend">${legend}</div>` : ''}<div class="inx-cv" style="height:${h || 260}px"><canvas id="${id}" role="img" aria-label="${esc(title)}"></canvas></div>${cap ? `<p class="inx-cap">${cap}</p>` : ''}</section>`;
 const inxSw = (c, l, dash) => `<span class="inx-lg"><i style="${dash ? `border-top:2px dashed ${c};height:0;border-radius:0` : `background:${c}`}"></i>${esc(l)}</span>`;
 // a dashed reference line (the lab's rate) across a horizontal bar chart
 const inxRefLine = (v, label) => ({ id: 'inxRef', afterDatasetsDraw(ch) { const x = ch.scales.x; if (!x || v == null) return; const px = x.getPixelForValue(v), a = ch.chartArea, c = ch.ctx;
   c.save(); c.strokeStyle = BRAND.ink; c.globalAlpha = 0.55; c.setLineDash([4, 4]); c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, a.top); c.lineTo(px, a.bottom); c.stroke();
-  c.setLineDash([]); c.globalAlpha = 0.9; c.fillStyle = BRAND.ink; c.font = '600 11px Segoe UI, sans-serif'; c.textAlign = px > a.right - 70 ? 'right' : 'left'; c.fillText(label, px + (px > a.right - 70 ? -5 : 5), a.top - 6); c.restore(); } });
+  c.setLineDash([]); c.globalAlpha = 0.9; c.fillStyle = BRAND.ink; c.font = "600 11px 'Segoe UI', -apple-system, system-ui, BlinkMacSystemFont, sans-serif"; c.textAlign = px > a.right - 70 ? 'right' : 'left'; c.fillText(label, px + (px > a.right - 70 ? -5 : 5), a.top - 6); c.restore(); } });
+// slices: [[name, value, color]] — at most 6 (the rest folds into "Everything else"); fmt shows a value (amounts follow the login)
+function inxBridgeNums(S) { let nw = 0, gr = 0, sh = 0, st = 0;
+  S.docs.forEach(d => { const c = d.c.rev, p = d.p.rev; if (p <= 0 && c > 0) nw += c; else if (c <= 0 && p > 0) st -= p; else if (c > p) gr += c - p; else if (c < p) sh += c - p; });
+  const P0 = S.lab.p.rev, P1 = S.lab.c.rev; return { P0, P1, nw, gr, sh, st, other: (P1 - P0) - (nw + gr + sh + st) }; }
+function inxPie(list, n) { n = n || 5; const L = list.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); if (L.length <= n + 1) return L;
+  return L.slice(0, n).concat([['Everything else', L.slice(n).reduce((a, x) => a + x[1], 0)]]); }
+function inxPieHTML(id, title, sub, slices, fmt, center) {
+  const tot = slices.reduce((a, x) => a + x[1], 0);
+  return `<section class="inx-card inx-chart inx-pie"><header class="inx-chd"><h4>${title}</h4>${sub ? `<p>${sub}</p>` : ''}</header>
+    ${tot ? `<div class="inx-pw"><div class="inx-pc"><canvas id="${id}" role="img" aria-label="${esc(title)}"></canvas><div class="inx-pmid"><b>${esc(center != null ? center : fmt(tot))}</b><small>total</small></div></div>
+      <ul class="inx-pl">${slices.map(x => `<li><i style="background:${x[2]}"></i><span class="inx-pn" title="${esc(x[0])}">${esc(x[0])}</span><b>${Math.round(x[1] / tot * 100)}%</b><small>${esc(fmt(x[1]))}</small></li>`).join('')}</ul></div>`
+      : '<div class="inx-none">Nothing in this period.</div>'}</section>`;
+}
+function inxPieDraw(id, label, slices, fmt) {
+  if (!document.getElementById(id) || !slices.length) return; const tot = slices.reduce((a, x) => a + x[1], 0);
+  makeChart(id, { type: 'doughnut', data: { labels: slices.map(x => x[0]), datasets: [{ label, data: slices.map(x => x[1]), backgroundColor: slices.map(x => x[2]), borderWidth: 2, borderColor: '#fff', hoverOffset: 4 }] },
+    options: { maintainAspectRatio: false, cutout: '64%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.label}: ${fmt(c.parsed)} (${Math.round(c.parsed / tot * 100)}%)` } } } } });
+}
 function inxCharts(S, Dl, Pl, X, El) {
   if (typeof Chart === 'undefined') return;
   const base = commonChartOpts(), cc = chartColors(), money = finOk();
-  const tick = { color: cc.muted, font: { family: 'Segoe UI', size: 11 } }, grid = { color: BRAND.grid, drawBorder: false };
+  const tick = { color: cc.muted, font: { family: "'Segoe UI', -apple-system, system-ui, BlinkMacSystemFont, sans-serif", size: 11 } }, grid = { color: BRAND.grid, drawBorder: false };
   const k = v => Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : Math.abs(v) >= 1e3 ? Math.round(v / 1e3) + 'K' : Math.round(v);
   const usd = v => (v < 0 ? '−$' : '$') + k(Math.abs(v));
   const short = s => { s = String(s || ''); return s.length > 24 ? s.slice(0, 23) + '…' : s; };
@@ -8432,13 +8468,14 @@ function inxCharts(S, Dl, Pl, X, El) {
   }
   // 2 · what moved revenue: the period before → new doctors, grew, shrank, stopped → this period
   if (document.getElementById('inxBridge')) {
-    let nw = 0, gr = 0, sh = 0, st = 0; S.docs.forEach(d => { const c = d.c.rev, p = d.p.rev; if (p <= 0 && c > 0) nw += c; else if (c <= 0 && p > 0) st -= p; else if (c > p) gr += c - p; else if (c < p) sh += c - p; });
-    const P0 = S.lab.p.rev, P1 = S.lab.c.rev, other = (P1 - P0) - (nw + gr + sh + st);
+    const { P0, P1, nw, gr, sh, st, other } = inxBridgeNums(S);
     const steps = [['The period before', P0, 'total'], ['New doctors', nw], ['Sent more', gr], ['Sent less', sh], ['Stopped sending', st]].concat(Math.abs(other) > 0.005 * Math.max(1, P0) ? [['No doctor on the line', other]] : []).concat([['This period', P1, 'total']]);
     let run = 0; const bars = steps.map(([l, v, t]) => { if (t) { run = v; return [0, v]; } const a = run; run += v; return [a, run]; });
     const colors = steps.map(([l, v, t]) => t ? BRAND.tealData : v >= 0 ? BRAND.good : BRAND.crit);
-    makeChart('inxBridge', { type: 'bar', data: { labels: steps.map(s => s[0]), datasets: [{ label: 'Revenue', data: bars, backgroundColor: colors, borderRadius: 4, borderSkipped: false, maxBarThickness: 54 }] },
-      options: opts({ scales: { x: { ticks: Object.assign({}, tick, { maxRotation: 0, autoSkip: false, callback: function (v) { const l = this.getLabelForValue(v); return l.split(' ').length > 2 ? [l.split(' ').slice(0, 2).join(' '), l.split(' ').slice(2).join(' ')] : l; } }), grid: { display: false } },
+    const lbls = { id: 'inxBridgeLbl', afterDatasetsDraw(ch) { if (!money) return; const m = ch.getDatasetMeta(0), c = ch.ctx; c.save(); c.font = "700 11.5px 'Segoe UI', -apple-system, system-ui, BlinkMacSystemFont, sans-serif"; c.fillStyle = BRAND.ink; c.textAlign = 'center'; c.textBaseline = 'bottom';
+      m.data.forEach((bar, i) => { const st = steps[i], y = Math.min(bar.y, bar.base); c.fillText(st[2] ? usd(st[1]) : (st[1] >= 0 ? '+' : '') + usd(st[1]), bar.x, y - 4); }); c.restore(); } };
+    makeChart('inxBridge', { plugins: [lbls], type: 'bar', data: { labels: steps.map(s => s[0]), datasets: [{ label: 'Revenue', data: bars, backgroundColor: colors, borderRadius: 4, borderSkipped: false, maxBarThickness: 54 }] },
+      options: opts({ layout: { padding: { top: 22 } }, scales: { x: { ticks: Object.assign({}, tick, { maxRotation: 0, autoSkip: false, callback: function (v) { const l = this.getLabelForValue(v); return l.split(' ').length > 2 ? [l.split(' ').slice(0, 2).join(' '), l.split(' ').slice(2).join(' ')] : l; } }), grid: { display: false } },
         y: { beginAtZero: false, ticks: Object.assign({}, tick, { maxTicksLimit: 5, callback: v => usd(v) }), grid } },
         plugins: { tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { label: c => { const s = steps[c.dataIndex]; return ' ' + (s[2] ? usd(s[1]) : (s[1] >= 0 ? '+' : '') + usd(s[1])); } } }) } }) });
   }
@@ -8466,6 +8503,19 @@ function inxCharts(S, Dl, Pl, X, El) {
       options: opts({ indexAxis: 'y', onClick: (ev, el) => { if (el && el.length) { PROD.employee = top[el[0].index].id; PROD.edDept = null; switchTab('empdetail'); } },
         scales: { x: { beginAtZero: true, ticks: Object.assign({}, tick, { maxTicksLimit: 5 }), grid }, y: { ticks: Object.assign({}, tick, { autoSkip: false }), grid: { display: false } } },
         plugins: { tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { title: it => top[it[0].dataIndex].name, label: c => ` ${c.dataset.label.replace('Units a day — ', '')}: ${c.parsed.x.toFixed(1)} a day` } }) } }) });
+  }
+  // 7 · the pies (their slices were worked out with the page: INX._pies)
+  (INX._pies || []).forEach(p => inxPieDraw(p.id, p.label, p.slices, p.fmt));
+  // 8 · employees: what each person works on — their units by product type, the lab's top 5 types and everything else
+  if (X && document.getElementById('inxEmpMix')) {
+    const top = X.emps.filter(e => e.c.units > 0).sort((a, b) => b.c.units - a.c.units).slice(0, 12), types = (INX._mixTypes || []);
+    const mixes = top.map(e => new Map(inxMix(e.c)));
+    const ds = types.map((t, i) => ({ label: t, data: mixes.map(m => { const tot = [...m.values()].reduce((a, x) => a + x, 0); return tot ? +((m.get(t) || 0) / tot * 100).toFixed(1) : 0; }), backgroundColor: catColor(i), borderWidth: 0, borderSkipped: false, borderRadius: 0, maxBarThickness: 16 }))
+      .concat([{ label: 'Everything else', data: mixes.map(m => { const tot = [...m.values()].reduce((a, x) => a + x, 0), mine = types.reduce((a, t) => a + (m.get(t) || 0), 0); return tot ? +((tot - mine) / tot * 100).toFixed(1) : 0; }), backgroundColor: BRAND.other, borderWidth: 0, borderSkipped: false, borderRadius: 0, maxBarThickness: 16 }]);
+    makeChart('inxEmpMix', { type: 'bar', data: { labels: top.map(e => short(e.name)), datasets: ds },
+      options: opts({ indexAxis: 'y', onClick: (ev, el) => { if (el && el.length) { PROD.employee = top[el[0].index].id; PROD.edDept = null; switchTab('empdetail'); } },
+        scales: { x: { stacked: true, max: 100, ticks: Object.assign({}, tick, { maxTicksLimit: 6, callback: v => v + '%' }), grid }, y: { stacked: true, ticks: Object.assign({}, tick, { autoSkip: false }), grid: { display: false } } },
+        plugins: { tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { title: it => top[it[0].dataIndex].name, label: c => { const m = mixes[c.dataIndex], u = c.dataset.label === 'Everything else' ? null : (m.get(c.dataset.label) || 0); return ` ${c.dataset.label}: ${c.parsed.x.toFixed(0)}%${u != null ? ' · ' + fmtN(u) + ' units' : ''}`; } } }) } }) });
   }
   // 6 · employees: cases they worked on that came back, against the lab's rate
   if (El && El.rmRows.length && El.labRm != null && document.getElementById('inxEmpRm')) {
@@ -8498,6 +8548,25 @@ function renderInsights() {
   const newDocs = S.docs.filter(d => d.first && d.first >= +P.a).length, newDocsP = S.docs.filter(d => d.first && d.first >= +P.pa && d.first <= +P.pb).length;
   const nUp = S.docs.filter(d => d.c.rev > d.p.rev && d.p.rev > 0).length, nDown = S.docs.filter(d => d.c.rev < d.p.rev && d.c.rev > 0).length, nStop = S.docs.filter(d => d.c.rev <= 0 && d.p.rev > 0).length;
   const metricSeg = seg([['rev', 'Revenue'], ['cases', 'Cases'], ['units', 'Units'], ['rm', 'Remake rate']], INX.metric, 'data-inx-m');
+  // DL187: pies — revenue by product and by doctor list, and how the doctors moved; production's units by product type
+  INX._pies = [];
+  const pie = (id, label, slices, fmt) => { INX._pies.push({ id, label, slices, fmt }); return slices; };
+  const colorize = L => L.map((x, i) => [x[0], x[1], x[0] === 'Everything else' ? BRAND.other : catColor(i)]);
+  const pieProd = pie('inxPieProd', 'Revenue by product', colorize(inxPie(S.cats.map(c => [c.name, c.c.rev]))), fmtUSD);
+  const tierOf = d => d.first && d.first >= +P.a ? 'New this period' : isGolden(d.id) ? 'Golden List' : isSilver(d.id) ? 'Silver List' : 'Everyone else';
+  const tierSum = new Map(); S.docs.forEach(d => { if (d.c.rev > 0) tierSum.set(tierOf(d), (tierSum.get(tierOf(d)) || 0) + d.c.rev); });
+  const pieTier = pie('inxPieTier', 'Revenue by doctor list', [['Golden List', BRAND.cat[4]], ['Silver List', BRAND.cat[1]], ['New this period', BRAND.cat[0]], ['Everyone else', BRAND.other]].map(([n, c]) => [n, tierSum.get(n) || 0, c]).filter(x => x[1] > 0), fmtUSD);
+  const mv = { 'New': 0, 'Sent more': 0, 'About the same': 0, 'Sent less': 0, 'Stopped': 0 };
+  S.docs.forEach(d => { const c = d.c.rev, p = d.p.rev; if (c <= 0 && p <= 0) return; if (p <= 0) mv['New']++; else if (c <= 0) mv['Stopped']++; else if (c >= 1.1 * p) mv['Sent more']++; else if (c <= 0.9 * p) mv['Sent less']++; else mv['About the same']++; });
+  const pieMove = pie('inxPieMove', 'Doctors', [['New', BRAND.cat[0]], ['Sent more', BRAND.good], ['About the same', BRAND.neutral], ['Sent less', BRAND.warn], ['Stopped', BRAND.crit]].map(([n, c]) => [n, mv[n], c]).filter(x => x[1] > 0), n => fmtN(n));
+  let pieMix = [];
+  if (X) { const mix = inxMix(X.lab.c); INX._mixTypes = mix.filter(x => x[0] !== 'Other').slice(0, 5).map(x => x[0]);
+    const rest = mix.filter(x => !INX._mixTypes.includes(x[0])).reduce((a, x) => a + x[1], 0);
+    pieMix = pie('inxPieMix', 'Units by product', INX._mixTypes.map((t, i) => [t, (mix.find(x => x[0] === t) || [0, 0])[1], catColor(i)]).concat(rest > 0 ? [['Everything else', rest, BRAND.other]] : []), n => fmtN(n) + ' units'); }
+  const B = S.hasPrev ? inxBridgeNums(S) : null, sgn = v => (v >= 0 ? '+' : '−') + fmtUSD(Math.abs(v));
+  const bridgeCap = !B ? '' : finOk()
+    ? `Revenue went from ${fmtUSD(B.P0)} to ${fmtUSD(B.P1)} (${sgn(B.P1 - B.P0)}): new doctors ${sgn(B.nw)}, doctors who sent more ${sgn(B.gr)}, doctors who sent less ${sgn(B.sh)}, doctors who stopped ${sgn(B.st)}.`
+    : `Revenue ${B.P1 >= B.P0 ? 'rose' : 'fell'} ${Math.abs(Math.round((B.P1 - B.P0) / Math.max(1, B.P0) * 100))}%; the biggest move: ${[['new doctors', B.nw], ['doctors who sent more', B.gr], ['doctors who sent less', B.sh], ['doctors who stopped', B.st]].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))[0][0]}.`;
   const sec = (title, sub, body) => `<section class="inx-sec"><div class="inx-sh"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${body}</section>`;
   // the employees part
   const prodPart = !show('employees') ? '' : !X ? sec('Employees', '', `<div class="empty-state">${PROD.loading ? 'Loading production…' : PROD.error ? esc(PROD.error) : 'No production data yet.'}</div>`) : (() => {
@@ -8518,6 +8587,10 @@ function renderInsights() {
         ${INX.emp && El.rmRows.length ? inxChartCard('inxEmpRm', 'Cases that came back', `work ${esc(INX.emp.R.cur)} · lab-side remakes${INX.emp.days ? ` within ${INX.emp.days} days` : ''}`, inxSw(BRAND.tealData, 'Share of their cases') + inxSw(BRAND.ink, 'The lab', true), 300)
           : `<section class="inx-card inx-chart"><header class="inx-chd"><h4>Cases that came back</h4></header><div class="inx-none">${rmNote || 'Loading…'}</div></section>`}
       </div>
+      <div class="inx-row2 r-wide">
+        ${inxChartCard('inxEmpMix', 'What each person works on', 'the 12 busiest people · share of their units by product type · click a bar for Employee Detail', (INX._mixTypes || []).map((t, i) => inxSw(catColor(i), t)).join('') + inxSw(BRAND.other, 'Everything else'), 330)}
+        ${inxPieHTML('inxPieMix', 'Units by product', 'the whole lab, this period', pieMix, n => fmtN(n) + ' units', fmtN(pieMix.reduce((a, x) => a + x[1], 0)))}
+      </div>
       ${INX.emp ? `<p class="inx-note">“Came back” counts the cases a person worked on that were remade for a lab-side reason. Doctor-side reasons are left out. Remakes take time to come in, so this looks at work from ${esc(INX.emp.R.cur)} (${INX_RM_DAYS} days behind the period) against ${esc(INX.emp.R.prev)}. It’s a lead to look into, not proof of fault.</p>` : ''}
       <div class="inx-grid">
         ${inxCardHTML('Stars', 'the most units, holding or rising', El.stars, '', 's2')}
@@ -8527,7 +8600,7 @@ function renderInsights() {
         ${inxCardHTML('Focus on', 'what to do about it', El.focus, '', 's2')}
         <section class="inx-card s2"><header class="inx-chd"><h4>By department</h4><p>units, this period vs before</p></header>
           <table class="inx-tbl"><thead><tr><th>Department</th><th class="num">Units</th><th class="num">Before</th><th class="num">Change</th></tr></thead><tbody>
-          ${El.depts.slice(0, 9).map(d => `<tr><td><a href="#" class="inx-a" data-inx-dept="${esc(d.name)}">${esc(d.name)}</a></td><td class="num">${fmtN(d.c.units)}</td><td class="num">${hasP ? fmtN(d.p.units) : '—'}</td><td class="num">${hasP ? `<span class="inx-chg c-${d.c.units >= d.p.units ? 'good' : 'bad'}">${inxPct(inxChg(d.c.units, d.p.units))}</span>` : '—'}</td></tr>`).join('')}</tbody></table></section>
+          ${El.depts.slice(0, 9).map(d => `<tr><td><a href="#" class="inx-a" data-inx-dept="${esc(d.name)}">${esc(d.name)}</a></td><td class="num">${fmtN(d.c.units)}</td><td class="num">${hasP ? fmtN(d.p.units) : '—'}</td><td class="num">${hasP ? `<span class="inx-chg c-${inxTone(inxChg(d.c.units, d.p.units))}">${inxPct(inxChg(d.c.units, d.p.units))}</span>` : '—'}</td></tr>`).join('')}</tbody></table></section>
       </div>`); })();
   el.innerHTML = head(`The good and the bad from your doctors, products and production: <b>${esc(P.label.toLowerCase())}</b> (${esc(P.cur)}) against the ${fmtN(P.days)} days before (${esc(P.prev)}). Invoices through ${esc(fmtDate(S.md))}${X ? `; production through ${esc(egFmtD(X.hi))}` : ''}.`) + `
     ${show('doctors') || show('products') ? `
@@ -8545,8 +8618,13 @@ function renderInsights() {
     <div class="inx-row2 r-wide">
       <section class="inx-card inx-chart"><header class="inx-chd inx-chd2"><div><h4>Week by week</h4><p>the last ${INX_W} weeks, each ending on the day shown</p></div>${metricSeg}</header>
         <div class="inx-legend">${inxSw(BRAND.tealData, 'This period')}${inxSw(BRAND.cat[1], 'The period before')}${inxSw(BRAND.other, 'Earlier')}</div>
-        <div class="inx-cv" style="height:260px"><canvas id="inxWeek" role="img" aria-label="Week by week"></canvas></div></section>
-      ${S.hasPrev ? inxChartCard('inxBridge', 'What moved revenue', `${esc(P.prev)} → ${esc(P.cur)}, doctor by doctor`, inxSw(BRAND.tealData, 'Total') + inxSw(BRAND.good, 'Up') + inxSw(BRAND.crit, 'Down'), 260) : ''}
+        <div class="inx-cv" style="height:318px"><canvas id="inxWeek" role="img" aria-label="Week by week"></canvas></div></section>
+      ${S.hasPrev ? inxChartCard('inxBridge', 'What moved revenue', `${esc(P.prev)} → ${esc(P.cur)}, doctor by doctor`, inxSw(BRAND.tealData, 'Total') + inxSw(BRAND.good, 'Up') + inxSw(BRAND.crit, 'Down'), 240, '', esc(bridgeCap)) : ''}
+    </div>
+    <div class="inx-row3">
+      ${inxPieHTML('inxPieProd', 'Revenue by product', 'this period · the 5 biggest product types', pieProd, fmtUSD)}
+      ${inxPieHTML('inxPieTier', 'Revenue by doctor list', 'this period · Golden, Silver, new and everyone else', pieTier, fmtUSD)}
+      ${S.hasPrev ? inxPieHTML('inxPieMove', 'How the doctors moved', 'doctors who sent work in either period · 10% either way is “about the same”', pieMove, n => fmtN(n), fmtN(pieMove.reduce((a, x) => a + x[1], 0))) : ''}
     </div>` : ''}
     ${v === 'all' ? sec('What stands out', 'the biggest positives and negatives across doctors, products and employees', `<div class="inx-two">
       <section class="inx-card inx-good"><header class="inx-chd"><h4>Going well</h4></header>${good.length ? `<ol class="inx-list">${good.map((it, i) => inxRowHTML(it, i, { lvl: true })).join('')}</ol>` : '<div class="inx-none">Nothing stands out.</div>'}</section>
@@ -12298,7 +12376,7 @@ function renderOverview() {
     options: {
       ...co,
       interaction: { mode: 'index', intersect: false },
-      plugins: { ...co.plugins, tooltip: { ...co.plugins.tooltip, footerColor: '#ffffff', footerFont: { family: 'Segoe UI, sans-serif', size: 11.5, weight: '600' }, footerMarginTop: 8,
+      plugins: { ...co.plugins, tooltip: { ...co.plugins.tooltip, footerColor: '#ffffff', footerFont: { family: "'Segoe UI', -apple-system, system-ui, BlinkMacSystemFont, sans-serif", size: 11.5, weight: '600' }, footerMarginTop: 8,
         callbacks: {   // DL105: dollars, and how the month ties to Pilot's "Invoiced"
           label: c => c.dataset.yAxisID === 'y' ? ` Revenue (billed): ${fmtUSDc(c.parsed.y)}` : ` Units: ${fmtN(c.parsed.y)}`,
           footer: items => { const m = months[items[0].dataIndex]; if (!m) return [];
@@ -28407,7 +28485,7 @@ const DLR_LABELS = {
 };
 function dlrChartOpts() {
   const b = commonChartOpts();
-  b.plugins.legend = { position: 'bottom', labels: Object.assign({}, b.plugins.legend.labels, { boxWidth: 9, boxHeight: 9, usePointStyle: true, pointStyle: 'circle', padding: 12, font: { family: 'Segoe UI, sans-serif', size: 11 } }) };
+  b.plugins.legend = { position: 'bottom', labels: Object.assign({}, b.plugins.legend.labels, { boxWidth: 9, boxHeight: 9, usePointStyle: true, pointStyle: 'circle', padding: 12, font: { family: "'Segoe UI', -apple-system, system-ui, BlinkMacSystemFont, sans-serif", size: 11 } }) };
   b.layout = { padding: { top: 18, right: 8 } };
   b.scales.x = Object.assign({}, b.scales.x, { stacked: true, grid: { display: false } });
   b.scales.y = Object.assign({}, b.scales.y, { stacked: true });
