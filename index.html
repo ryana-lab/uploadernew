@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.18-DL183</title>
+<title>Lab Sales Dashboard v2026.12.18-DL184</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2283,6 +2283,21 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .crm-side-h { font-size: 13px; font-weight: 800; margin: 10px 0 4px; } .crm-side > .crm-side-h:first-of-type { margin-top: 8px; }
 .crm-tel { display: inline-block; font-weight: 700; font-size: 13.5px; color: var(--accent-ink); text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent); background: var(--card); margin-bottom: 8px; }
 .crm-last { font-size: 12.5px; color: var(--dim); line-height: 1.45; } .crm-last b { color: var(--ink); }
+.xo-mk { display: inline-flex; align-items: center; gap: 2px; font-size: 11.5px; color: var(--dim); white-space: nowrap; margin-left: 4px; }
+.xo-mk.on { color: #1f7a4d; font-weight: 600; }
+.xo-b { border: 1px solid var(--border, #dfe3ea); background: #fff; border-radius: 6px; padding: 0 5px; font-size: 12px; line-height: 20px; cursor: pointer; }
+.xo-b:hover, .xo-b:focus-visible { border-color: #2a9d8f; background: #eefaf8; }
+.xo-b:disabled { opacity: .5; cursor: default; }
+.xo-how { font-size: 12.5px; margin: 4px 0 12px; line-height: 1.5; }
+.xo-kpis { margin-bottom: 14px; }
+.xo-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; margin-bottom: 14px; }
+@media (max-width: 1000px) { .xo-grid { grid-template-columns: 1fr; } }
+.xo-tbl td, .xo-tbl th { font-size: 12.5px; }
+.xo-prow { cursor: pointer; } .xo-prow:hover td { background: #f4f8fb; }
+.xo-res { font-size: 12px; white-space: nowrap; } .xo-res.ok { color: #1f7a4d; font-weight: 600; } .xo-res.wait { color: #8a6d1d; } .xo-res.no { color: var(--dim); }
+.xs-aud { margin-left: 8px; font-weight: 600; }
+.aud-off { background: #eefaf8; }
+.aud-ofoc { flex-basis: 100%; font-size: 12px; margin-top: 2px; }
 .crm-ins { margin: 4px 0; } .crm-ins li { font-size: 12.5px; } .crm-addnote { font-size: 12px; white-space: nowrap; padding: 0 2px; }
 .crm-side-notes .d10-notes { margin-top: 0; }
 @media (max-width: 760px) { .crm-cols { grid-template-columns: 1fr; gap: 10px; } .crm-side { order: -1; max-height: 34vh; margin-top: 6px; } }
@@ -3665,7 +3680,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL183 · 2026-12-18';
+const BUILD_ID = 'DL184 · 2026-12-18';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -8750,7 +8765,7 @@ function mailInsights0(id) {
       const text = o.type === 'lapsed' ? 'Stopped sending: ' + o.why
         : o.type === 'colleague' ? `${none} — ${csDr(ev.colleague || '')} at ${ev.practice || 'their practice'} sends us ${c}.`
         : `${none}${ev.anchor ? ` — they send us ${ev.anchor}` : ''}.`;
-      out.push({ ic: o.type === 'lapsed' ? '↩' : '➕', k: 'cs-' + o.type, score: o.type === 'lapsed' ? 75 : 50, text, say }); }); } catch (e) {}
+      out.push({ ic: o.type === 'lapsed' ? '↩' : '➕', k: 'cs-' + o.type, score: o.type === 'lapsed' ? 75 : 50, text, say, xo: xsItemOf(o, csCapMap(C), md0) }); }); } catch (e) {}   // DL184: xo — the offer, to note it
   // revenue and remakes, the last 90 days vs the 90 before
   try { const md = getMaxDate(), end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), a = new Date(+end - 90 * 864e5), b = new Date(+end - 180 * 864e5);
     const { R, P } = drRemakeWins(id, b, a, end), now = R.rev, before = P.rev;
@@ -8778,7 +8793,8 @@ const insLast = D => String((D && D.name) || '').replace(/^\s*dr\.?\s+/i, '').tr
 const insBody = (id, say) => say ? `Hi Dr. ${insLast(docDir().get(id))},\n\n${say}\n\n` : '';
 function insListHTML(id, list, attr) {
   const vo = secViewOnly();
-  return `<ul class="ins-list">${list.map(x => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span>${esc(x.text)}</span>${x.say && !vo
+  if (!vo && list.some(x => x.xo) && !XO.loaded && !XO.loading) xoLoad().then(xoRepaint).catch(() => {});   // DL184
+  return `<ul class="ins-list">${list.map(x => `<li><span class="mail-ins-ic" aria-hidden="true">${x.ic}</span><span>${esc(x.text)}${x.xo && !vo ? ' ' + xoMarkHTML(id, x.xo) : ''}</span>${x.say && !vo
     ? `<button type="button" class="btn-text ins-use" ${attr}="${esc(id)}" data-ins-say="${esc(x.say)}" title="Start an email to them with this sentence">✉ Use in an email</button>` : '<span></span>'}</li>`).join('')}</ul>`;
 }
 /* DL142: ✨ SUGGESTED EMAIL — "when in the dr detail … it generates a recommended email based on the status of the account and those
@@ -9048,6 +9064,7 @@ async function mailCompose(o) {
       : short ? `Sent — but only ${fmtN(+gotAtt)} of the ${fmtN(nAtt)} attachments went: the email service on the server still needs its update (DL138)`
       : viaGmail ? 'Sent from your Gmail' : 'Sent — replies will come to your email', short ? 9000 : 0);   // DL131; DL135: attachments; DL138: marketing
     if (D) mailLogSalesly(D, st.subject);
+    if (D) xoFromText(D.id, st.body, 'email');   // DL184: an offer sentence in the email → offered
     await mailLoad(true);
     if (o.onSent) { try { o.onSent(r.data, { subject: st.subject }); } catch (e) {} }
     if (D) dltEmailedLocally(D.id, st.subject);   // DL152: any email to a doctor on the Daily 10 counts
@@ -9660,8 +9677,8 @@ async function mkcAutoSync(force) {
     for (const c of L) {
       const a = AUD.saved.find(x => x.id === +mkcSt(c).auto_aud); if (!a) continue;
       const have = new Set(MKTC.members.filter(m => m.campaign_id === c.id && m.kind === 'doctor').map(m => m.dr_id));
-      const add = audEval(a.rules).map(x => x.id).filter(id => !have.has(id));
-      if (add.length) tot += (await mkcAddDoctors(c.id, add, 'Audience · ' + a.name)).added;
+      const ev = audEval(a.rules), add = ev.map(x => x.id).filter(id => !have.has(id));
+      if (add.length) tot += (await mkcAddDoctors(c.id, add, 'Audience · ' + a.name, audOffOf(Object.assign(audDefault(), a.rules), ev.filter(x => !have.has(x.id))))).added;
     }
     if (tot) mkcRerender();
   } finally { MKC_AUTO.running = false; }
@@ -10090,8 +10107,11 @@ function mkcAudOptions(sel) {
     + (AUD.saved.length ? `<optgroup label="A saved audience">${AUD.saved.map(a => `<option value="a:${a.id}"${sel === 'a:' + a.id ? ' selected' : ''}>${esc(a.name)} (${fmtN(audEval(a.rules || {}).length)})</option>`).join('')}</optgroup>` : '');
 }
 const mkcAudIds = v => !v ? [] : v.startsWith('g:') ? mkcGroupDocs(v.slice(2)) : v.startsWith('a:') ? audEval((AUD.saved.find(a => String(a.id) === v.slice(2)) || {}).rules || {}).map(x => x.id) : [];
+// DL184: a saved audience built on Cross Selling offers → its offers, to go with the doctors onto a campaign
+const mkcAudOff = v => { if (!v || !v.startsWith('a:')) return null; const a = AUD.saved.find(x => String(x.id) === v.slice(2)); if (!a || !a.rules || !a.rules.offer) return null;
+  const R = Object.assign(audDefault(), a.rules); return audOffOf(R, audEval(R)); };
 // add doctors to a campaign (those already on it are skipped) — DL156: through the database, so two people adding at once can't collide
-async function mkcAddDoctors(cid, ids, source) {
+async function mkcAddDoctors(cid, ids, source, off) {   // DL184: off — { offers: Map(id → offer items), focus } from an offer audience
   const camp = MKTC.camps.find(x => x.id === cid), G = camp ? mkcGroupsOf(camp) : [];   // DL161: only its dental groups
   const dir = docDir(), uniq = [...new Set(ids)].filter(id => id && mkcInGroups(id, G)), have = new Set(MKTC.members.filter(m => m.campaign_id === cid && m.kind === 'doctor').map(m => m.dr_id));
   const rows = uniq.filter(id => !have.has(id)).map(id => { const d = dir.get(id) || {}; return { dr_id: id, dr_name: d.name || null, practice: d.practice || null }; });
@@ -10106,7 +10126,13 @@ async function mkcAddDoctors(cid, ids, source) {
     for (let f = 0; f < 60000; f += 1000) { const { data, error } = await db.from('mkt_campaign_members').select('*').eq('campaign_id', cid).order('id').range(f, f + 999); if (error) break; got.push(...(data || [])); if (!data || data.length < 1000) break; }
     if (got.length) MKTC.members = MKTC.members.filter(m => m.campaign_id !== cid).concat(got);
   }
-  MKTC.ver++; return { added: n, already: uniq.length - n };
+  MKTC.ver++;
+  if (off && off.offers && off.offers.size) {   // DL184: note what each doctor is being offered, from the day the campaign starts
+    const st = camp && camp.start_date ? new Date(camp.start_date + 'T12:00:00') : null, at = st && st > new Date() ? st : new Date();
+    const items = []; rows.forEach(r => (off.offers.get(r.dr_id) || []).forEach(it => items.push({ id: r.dr_id, it })));   // the newly added ones
+    if (items.length) await xoLog(items, 'campaign', { campaign: cid, at: at.toISOString(), focus: off.focus || null });
+  }
+  return { added: n, already: uniq.length - n };
 }
 /* DL156 (Dec 16): "anything Jason is marking or that has been visited within the last 2 weeks that is not apart of the winter
    conference list finds it way to the rep outreach & going forward anything that is locked into the daily 10 tags to the daily
@@ -10180,7 +10206,7 @@ async function mkcOdoo() {
             material: gg && MKT_PL_FILES[gg] ? [gg + '/pl'] : [] }).select('*').single();
           if (r.error) return paint(['Stopped: ' + (/duplicate|23505/.test(r.error.message + (r.error.code || '')) ? 'there’s already a campaign called “' + mkcOdooName(g) + '”' : r.error.message), 1]);
           MKTC.camps.unshift(r.data); c = r.data; made++; }
-        if (p.aud && !MKTC.members.some(m => m.campaign_id === c.id)) { const a = await mkcAddDoctors(c.id, mkcAudIds(p.aud)); docs += a.added; }
+        if (p.aud && !MKTC.members.some(m => m.campaign_id === c.id)) { const a = await mkcAddDoctors(c.id, mkcAudIds(p.aud), null, mkcAudOff(p.aud)); docs += a.added; }
       }
       MKTC.ver++; close(); toast(`Imported from Odoo: ${made ? fmtN(made) + ' new' : ''}${made && upd ? ', ' : ''}${upd ? fmtN(upd) + ' updated' : ''}${docs ? ` · ${fmtN(docs)} doctors added to track` : ''}`);
       MKTC.kind = 'email'; MKTC.sel = null; mkcRerender();
@@ -10206,14 +10232,14 @@ async function mkcAudPick(c) {
   ov.querySelector('#mkaX').onclick = close; ov.querySelector('#mkaCancel').onclick = close;
   ov.querySelector('#mkaGo').onclick = e => { e.preventDefault(); close(); switchTab('mktaud'); };
   ov.querySelector('#mkaAdd').onclick = async () => { const v = ov.querySelector('#mkaSel').value, m = ov.querySelector('#mkaMsg'); if (!v) { m.textContent = 'Pick who to add.'; m.classList.add('err'); return; }
-    ov.querySelector('#mkaAdd').disabled = true; m.textContent = 'Adding…'; const a = await mkcAddDoctors(c.id, mkcAudIds(v)); close();
+    ov.querySelector('#mkaAdd').disabled = true; m.textContent = 'Adding…'; const a = await mkcAddDoctors(c.id, mkcAudIds(v), null, mkcAudOff(v)); close();
     toast(`${fmtN(a.added)} doctor${a.added === 1 ? '' : 's'} added${a.already ? ` · ${fmtN(a.already)} already on it` : ''}`); mkcRerender(); };
 }
 
 // ══ Audiences ══
 const AUD = { loaded: false, loading: null, err: '', saved: [], sel: null, rules: null, conf: '', name: '', show: 100, tagTo: '' };
 const AUD_LISTS = [['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Golden + Silver'], ['all', 'Active ($2K+ a year)'], ['every', 'Everyone (a case in 2 years)']];
-const audDefault = () => ({ list: 'both', groups: [], tags: [], match: 'rows', ctags: [], cmatch: 'any', state: '', email: false, address: false, sku: '', since: '' });
+const audDefault = () => ({ list: 'both', groups: [], tags: [], match: 'rows', ctags: [], cmatch: 'any', state: '', email: false, address: false, sku: '', since: '', offer: null });
 // DL157: doctors with an invoice line whose SKU or product name has this text, since a day → Map(drId → { n, last })
 function audOrdered(q, since) {
   q = String(q || '').trim().toLowerCase(); if (!q) return null;
@@ -10256,6 +10282,7 @@ function audEval(R) {
     if (ctags.length) { const t = funTagsOf(id); if (R.cmatch === 'all' ? !ctags.every(x => t.includes(x)) : !ctags.some(x => t.includes(x))) return false; }
     return true; });
   const ord = audOrdered(R.sku, R.since); if (ord) ids = ids.filter(id => ord.has(id));   // DL157
+  const OM = R.offer ? audOffers(R.offer) : null; if (OM) ids = ids.filter(id => OM.has(id));   // DL184
   const hits = new Map();
   if (tags.length && ids.length) {
     const C = dltCandidates({ pool: ids, list: 'all' });
@@ -10266,14 +10293,65 @@ function audEval(R) {
       const ok = R.match === 'all' ? h.length === tags.length : R.match === 'any' ? h.length > 0 : rows.every(L => L.some(k => c.hit[k]));
       if (!ok) return false; hits.set(id, c.hit); return true; });
   }
-  return ids.map(id => ({ id, d: dir.get(id), hit: hits.get(id) || null, ord: ord ? ord.get(id) : null })).sort((a, b) => (b.d.rev12 || 0) - (a.d.rev12 || 0));
+  return ids.map(id => ({ id, d: dir.get(id), hit: hits.get(id) || null, ord: ord ? ord.get(id) : null, offers: OM ? OM.get(id) : null })).sort((a, b) => (b.d.rev12 || 0) - (a.d.rev12 || 0));
 }
+/* DL184 (Dec 18): "I am trying to make it to where we can eventually pair these with specific campaigns / what might be future
+   audiences" — an audience can be the doctors Cross Selling has an offer for: a line, a product, a kind, a confidence. The focus
+   it was made under is kept with it, so an "Implants month" audience stays implants when next month's focus is crowns. */
+function audOffers(O) {
+  if (!getMaxDate()) return new Map();
+  const fo = O.focus || null, C = csCompute(fo), k = '_audOff:' + JSON.stringify([O.line || 'all', O.cat || '', O.kind || 'all', O.conf || 'all']) + '|' + C.key;
+  if (APP.derived && APP.derived[k]) return APP.derived[k];
+  const out = new Map();
+  csOfferDocs(fo).forEach((L, id) => { const m = L.filter(it => (!O.line || O.line === 'all' || it.line === O.line) && (!O.cat || it.cat === O.cat)
+    && (!O.kind || O.kind === 'all' || it.kind === O.kind) && (!O.conf || O.conf === 'all' || (XS_CONF_RANK[it.conf] || 0) >= (XS_CONF_RANK[O.conf] || 0)));
+    if (m.length) out.set(id, m); });
+  if (APP.derived) APP.derived[k] = out; return out;
+}
+// the lab's focus as it is now, to keep with an audience; its name and a one-line description
+const csFocusSnap = () => { const f = csFocus(), o = { preset: f.preset, min: f.min }; if (f.lines) o.lines = Object.assign({}, f.lines); if (f.products) o.products = f.products.slice(); return o; };
+const csFocusName = o => { const p = csFocus(o).preset; return CS_SUPERS.includes(p) ? p + ' month' : CS_FOCUS_PRESETS[p] || 'Our mix'; };
+function csFocusDesc(o) {
+  if (!getMaxDate()) return csFocusName(o);
+  const F = csCompute(o).focus; return csFocusName(o) + ' · ' + CS_SUPERS.map(s => s + ' ' + Math.round((F.line[s] || 0) * 100) + '%').join(' · ') + ` · ${F.on.size} product${F.on.size === 1 ? '' : 's'}`;
+}
+const audOfferTxt = O => !O ? '' : '🎯 offer' + [O.line && O.line !== 'all' ? O.line : '', O.cat || '', O.kind && O.kind !== 'all' && XS_KIND[O.kind] ? XS_KIND[O.kind].label : '',
+  O.conf === 'High' ? 'high confidence' : O.conf === 'Medium' ? 'medium confidence +' : ''].filter(Boolean).map(t => ' ' + t).join(' ·') + ` (${csFocusName(O.focus)})`;
+// the builder's "Cross-sell offer" row
+function audOfferRowHTML(R, chip) {
+  const O = R.offer;
+  if (!O) return `<div class="aud-row"><div class="aud-l">Cross-sell offer</div><div class="aud-chips">${chip(false, 'data-aud-off="on"', '🎯 Has a Cross Selling offer', 'Doctors Cross Selling has an offer for — worked out with today’s focus, which is kept with the audience')}<span class="text-mut aud-any">any</span></div></div>`;
+  let prods = [];
+  try { const F = csCompute(O.focus || null).focus; prods = [...F.on].filter(c => !O.line || O.line === 'all' || F.supOf(c) === O.line); } catch (e) {}
+  if (O.cat && !prods.includes(O.cat)) prods.unshift(O.cat);
+  const same = csFocusKey(O.focus || null) === csFocusKey();
+  return `<div class="aud-row"><div class="aud-l">Cross-sell offer</div><div class="aud-chips">
+      ${['all'].concat(CS_SUPERS).map(s => chip((O.line || 'all') === s, `data-aud-ol="${esc(s)}"`, s === 'all' ? 'Any line' : esc(s))).join('')}
+      <select id="audOCat" class="gf-select" aria-label="Product offered"><option value="">Any product</option>${prods.map(c => `<option${O.cat === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <select id="audOKind" class="gf-select" aria-label="Kind of offer"><option value="all">Any kind</option>${Object.keys(XS_KIND).map(k => `<option value="${k}"${O.kind === k ? ' selected' : ''}>${esc(XS_KIND[k].label)}</option>`).join('')}</select>
+      ${chip((O.conf || 'all') === 'all', 'data-aud-oc="all"', 'Any confidence')}${chip(O.conf === 'Medium', 'data-aud-oc="Medium"', 'Medium +')}${chip(O.conf === 'High', 'data-aud-oc="High"', 'High only')}
+      <button type="button" class="btn-text" id="audOffX">✕ Clear</button>
+      <div class="text-mut aud-ofoc">Worked out with the focus kept in this audience: <b>${esc(csFocusDesc(O.focus || null))}</b>${same ? '' : ` · <button type="button" class="btn-text" id="audOffNow" title="${esc('Today’s focus: ' + csFocusDesc(null))}">↻ Use today’s focus</button>`}</div></div></div>`;
+}
+function audOfferBind(el, set) {
+  const $ = q => el.querySelector(q);
+  el.querySelectorAll('[data-aud-off]').forEach(b => b.onclick = () => set(r => { r.offer = { focus: csFocusSnap(), line: 'all', cat: '', kind: 'all', conf: 'all' }; }));
+  el.querySelectorAll('[data-aud-ol]').forEach(b => b.onclick = () => set(r => { r.offer.line = b.dataset.audOl;
+    if (r.offer.cat && r.offer.line !== 'all') { try { const F = csCompute(r.offer.focus || null).focus; if (F.supOf(r.offer.cat) !== r.offer.line) r.offer.cat = ''; } catch (e) {} } }));
+  el.querySelectorAll('[data-aud-oc]').forEach(b => b.onclick = () => set(r => { r.offer.conf = b.dataset.audOc; }));
+  const oc = $('#audOCat'); if (oc) oc.onchange = () => set(r => { r.offer.cat = oc.value; });
+  const ok = $('#audOKind'); if (ok) ok.onchange = () => set(r => { r.offer.kind = ok.value; });
+  const ox = $('#audOffX'); if (ox) ox.onclick = () => set(r => { r.offer = null; });
+  const on = $('#audOffNow'); if (on) on.onclick = () => set(r => { r.offer.focus = csFocusSnap(); });
+}
+// what goes with the doctors when an offer audience is added to a campaign: each doctor's offers (up to 3) and the focus's name
+const audOffOf = (R, list) => !R || !R.offer ? null : { focus: csFocusName(R.offer.focus), offers: new Map(list.filter(x => x.offers && x.offers.length).map(x => [x.id, x.offers.slice(0, 3)])) };
 const audSummary = R => { R = Object.assign(audDefault(), R || {}); const L = (AUD_LISTS.find(x => x[0] === R.list) || [])[1] || '';
   const tl = k => (DLT_T[k] || {}).label, tg = R.tags.filter(k => DLT_T[k]);
   const tagTxt = !tg.length ? '' : R.match === 'all' ? tg.map(tl).join(' + ') : R.match === 'any' ? tg.map(tl).join(' or ')
     : [...new Set(tg.map(k => DLT_T[k].g))].map(g => { const L = tg.filter(k => DLT_T[k].g === g).map(tl); return L.length > 1 ? '(' + L.join(' or ') + ')' : L[0]; }).join(' and ');   // DL160
   return [L, R.groups.length ? R.groups.join(' / ') : '', tagTxt,
-    R.ctags.length ? 'tagged ' + R.ctags.join(R.cmatch === 'all' ? ' + ' : ' or ') : '', R.sku ? `ordered “${R.sku}”${R.since ? ' since ' + fmtDateShort(new Date(R.since + 'T12:00:00')) : ''}` : '', R.state, R.email ? 'with an email' : '', R.address ? 'with an address' : ''].filter(Boolean).join(' · '); };
+    R.ctags.length ? 'tagged ' + R.ctags.join(R.cmatch === 'all' ? ' + ' : ' or ') : '', audOfferTxt(R.offer), R.sku ? `ordered “${R.sku}”${R.since ? ' since ' + fmtDateShort(new Date(R.since + 'T12:00:00')) : ''}` : '', R.state, R.email ? 'with an email' : '', R.address ? 'with an address' : ''].filter(Boolean).join(' · '); };
 function renderMktAud() {
   const el = document.getElementById('panel-mktaud'); if (!el) return;
   const head = (acts) => `<div class="section-header"><div><div class="section-title">Audiences</div><div class="section-sub">Pick doctors by list, dental group and what’s going on with them. Save the group, add it to a campaign, tag them, or export it — for a mailer, a mass email or the reps.</div></div><div class="section-actions">${acts || ''}</div></div>`;
@@ -10305,6 +10383,7 @@ function renderMktAud() {
       ${ctags.length ? `<div class="aud-row"><div class="aud-l">Your tags <span class="aud-m">${chip(R.cmatch === 'any', 'data-aud-cmatch="any"', 'any')}${chip(R.cmatch === 'all', 'data-aud-cmatch="all"', 'all')}</span></div><div class="aud-chips">${ctags.map(t => chip(R.ctags.includes(t), `data-aud-c="${esc(t)}"`, '🏷 ' + esc(t))).join('')}</div></div>` : ''}
       <div class="aud-row"><div class="aud-l">Ordered</div><div class="aud-chips"><input id="audSku" class="iss-psearch aud-sku" maxlength="60" placeholder="SKU or product — e.g. PAW26" value="${esc(R.sku || '')}" aria-label="SKU or product ordered">
         <label class="aud-since">since <input type="date" id="audSince" class="iss-psearch" value="${esc(R.since || '')}" aria-label="Ordered since"></label>${R.sku ? `<button type="button" class="btn-text" id="audSkuX">✕ Clear</button>` : '<span class="text-mut aud-any">any</span>'}</div></div>
+      ${audOfferRowHTML(R, chip)}
       <div class="aud-row"><div class="aud-l">Also</div><div class="aud-chips"><select id="audState" class="gf-select" aria-label="State"><option value="">Any state</option>${states.map(s => `<option${R.state === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
         ${chip(R.email, 'data-aud-f="email"', '✉ Has an email')}${chip(R.address, 'data-aud-f="address"', '📬 Has a street address')}</div></div>
     </div>
@@ -10321,7 +10400,7 @@ function renderMktAud() {
       ${list.length ? `<div class="rmk-wrap"><table class="rmk-tbl aud-tbl"><thead><tr><th>Doctor</th><th>Group</th><th>Why</th><th class="num">12 months</th><th>Last case</th><th>Email</th></tr></thead><tbody>
         ${list.slice(0, AUD.show).map(x => `<tr><td><a href="#" class="mkc-dr" data-dr="${esc(x.id)}">${goldMark(x.id)}${esc(x.d.name)}</a><div class="rmk-sub">${esc([x.d.practice, x.d.state].filter(Boolean).join(' · '))}</div></td>
           <td>${esc(x.d.group || 'Independent')}</td>
-          <td>${x.ord ? `<span class="aud-why" title="Last ${esc(fmtDateShort(new Date(x.ord.last + 'T12:00:00')))}">🧾 ${[...x.ord.codes.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => esc(k) + ' ×' + fmtN(n)).join(' · ')}</span> ` : ''}${x.hit ? R.tags.filter(k => x.hit[k]).map(k => `<span class="aud-why" title="${esc(x.hit[k][1])}">${DLT_T[k].icon} ${esc(DLT_T[k].label)}</span>`).join(' ') : x.ord ? '' : '<span class="text-mut">—</span>'}</td>
+          <td>${x.offers ? x.offers.slice(0, 3).map(it => `<span class="aud-why aud-off" title="${esc(it.why + ' · ' + it.conf + ' confidence')}">🎯 ${esc(it.cat)}</span>`).join(' ') + ' ' : ''}${x.ord ? `<span class="aud-why" title="Last ${esc(fmtDateShort(new Date(x.ord.last + 'T12:00:00')))}">🧾 ${[...x.ord.codes.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => esc(k) + ' ×' + fmtN(n)).join(' · ')}</span> ` : ''}${x.hit ? R.tags.filter(k => x.hit[k]).map(k => `<span class="aud-why" title="${esc(x.hit[k][1])}">${DLT_T[k].icon} ${esc(DLT_T[k].label)}</span>`).join(' ') : x.ord || x.offers ? '' : '<span class="text-mut">—</span>'}</td>
           <td class="num">${fmtUSD(x.d.rev12 || 0)}</td><td>${x.d.last ? esc(fmtDateShort(x.d.last)) : '—'}</td>
           <td>${ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e)) ? '✓' : '<span class="text-mut">—</span>'}</td></tr>`).join('')}</tbody></table></div>
         ${list.length > AUD.show ? `<button class="btn-text aud-more" id="audMore">Show ${fmtN(Math.min(200, list.length - AUD.show))} more of ${fmtN(list.length - AUD.show)}</button>` : ''}`
@@ -10340,6 +10419,7 @@ function renderMktAud() {
   const skuIn = $('#audSku'); skuIn.onchange = () => set(r => { r.sku = skuIn.value.trim(); }); skuIn.onkeydown = e => { if (e.key === 'Enter') skuIn.blur(); };   // DL157
   $('#audSince').onchange = e => set(r => { r.since = e.target.value; });
   const skx = $('#audSkuX'); if (skx) skx.onclick = () => set(r => { r.sku = ''; r.since = ''; });
+  audOfferBind(el, set);   // DL184
   $('#audReset').onclick = () => { AUD.rules = audDefault(); AUD.sel = null; AUD.conf = ''; renderMktAud(); };
   el.querySelectorAll('[data-aud-open]').forEach(b => b.onclick = () => { const a = AUD.saved.find(x => x.id === +b.dataset.audOpen); if (!a) return; AUD.sel = a.id; AUD.rules = Object.assign(audDefault(), JSON.parse(JSON.stringify(a.rules || {}))); AUD.conf = ''; renderMktAud(); });
   el.querySelectorAll('[data-aud-del]').forEach(b => b.onclick = () => { AUD.conf = 'd' + b.dataset.audDel; renderMktAud(); });
@@ -10350,9 +10430,9 @@ function renderMktAud() {
     sk.onclick = () => { const nm = n.value.trim().replace(/\s+/g, ' '); if (!nm) return n.focus(); const ex = AUD.saved.find(a => a.name.toLowerCase() === nm.toLowerCase()); audSave(nm, ex ? ex.id : null); }; }
   const sn = $('#audSaveNo'); if (sn) sn.onclick = () => { AUD.conf = ''; renderMktAud(); };
   $('#audCamp').onchange = async e => { const v = e.target.value; e.target.value = ''; if (!v || !list.length) return;
-    const ids = list.map(x => x.id);
-    if (v === 'new') return mkcEdit(null, async c => { const a = await mkcAddDoctors(c.id, ids); toast(`Campaign created with ${fmtN(a.added)} doctors`); renderMktAud(); }, 'mailer');
-    const c = MKTC.camps.find(x => x.id === +v); if (!c) return; const a = await mkcAddDoctors(c.id, ids);
+    const ids = list.map(x => x.id), off = audOffOf(R, list);   // DL184: the offers go with them, to see if they land
+    if (v === 'new') return mkcEdit(null, async c => { const a = await mkcAddDoctors(c.id, ids, null, off); toast(`Campaign created with ${fmtN(a.added)} doctors`); renderMktAud(); }, 'mailer');
+    const c = MKTC.camps.find(x => x.id === +v); if (!c) return; const a = await mkcAddDoctors(c.id, ids, null, off);
     toast(`${fmtN(a.added)} added to “${c.name}”${a.already ? ` · ${fmtN(a.already)} were already on it` : ''}`); };
   const tb = $('#audTagB'); if (tb) tb.onclick = () => { AUD.conf = 'tag'; renderMktAud(); const t = $('#audTag'); if (t) t.focus(); };
   const tn = $('#audTagNo'); if (tn) tn.onclick = () => { AUD.conf = ''; renderMktAud(); };
@@ -10362,6 +10442,8 @@ function renderMktAud() {
     return { Doctor: x.d.name, Practice: x.d.practice || '', 'Dental group': x.d.group || '', Address: ad.address || '', City: ad.city || x.d.city || '', State: ad.state || x.d.state || '',
       Email: ctcAddrs(x.d.email).find(e => CTC_EMAIL.test(e)) || '', Phone: x.d.phone || '', 'Revenue (12 months)': Math.round(x.d.rev12 || 0), 'Last case': x.d.last ? isoDate(x.d.last) : '',
       'Codes ordered': x.ord ? [...x.ord.codes.entries()].map(([k, n]) => `${k} x${n}`).join('; ') : '',
+      ...(R.offer ? { Offer: x.offers && x.offers[0] ? x.offers[0].cat : '', 'Other offers': x.offers ? x.offers.slice(1, 3).map(it => it.cat).join('; ') : '',
+        'What to say': x.offers && x.offers[0] ? (x.offers[0].say || x.offers[0].why) : '' } : {}),   // DL184
       Why: [x.ord ? `Ordered ${R.sku} x${x.ord.n}, last ${x.ord.last}` : ''].concat(x.hit ? R.tags.filter(k => x.hit[k]).map(k => DLT_T[k].label) : []).filter(Boolean).join('; ') }; }));
   const mo = $('#audMore'); if (mo) mo.onclick = () => { AUD.show += 200; renderMktAud(); };
   el.querySelectorAll('.mkc-dr').forEach(a => a.onclick = e => { e.preventDefault(); APP.selectedDoctorId = a.dataset.dr; switchTab('docdetail'); });
@@ -17761,10 +17843,11 @@ const csSuperOf = c => !c || /bridge/i.test(c.cat || '') ? null : c.cat === 'Sur
 const csIsTarget = name => { if (!String(name || '').trim()) return null; const c = coachCat(name); return CS_GROUPS.has(c.group) && !CS_SKIP_CATS.has(c.cat) && !/bridge/i.test(c.cat) ? c : null; };
 
 /* ── the engine: one pass over the lines, then the opportunities ─────────────── */
-function csCompute() {
+function csCompute(fo) {   // DL184: fo — a focus kept with an audience, instead of the lab's current one
   const rows = rawByGroupState(), md = getMaxDate();
-  const key = [rows.length, md && +md, CS.months, APP.filters && APP.filters.state, APP.filters && APP.filters.group, csFocusKey()].join('|');   // DL183: + the focus
+  const key = [rows.length, md && +md, CS.months, APP.filters && APP.filters.state, APP.filters && APP.filters.group, csFocusKey(fo)].join('|');   // DL183: + the focus
   if (CS.cache && CS.cache.key === key) return CS.cache;
+  if (fo && CS.alt && CS.alt.has(key)) return CS.alt.get(key);
   const DAY = 864e5, end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59);
   const wStart = new Date(md.getFullYear(), md.getMonth() - CS.months, md.getDate() + 1);
   const pStart = new Date(md.getFullYear(), md.getMonth() - 2 * CS.months, md.getDate() + 1);
@@ -17809,7 +17892,7 @@ function csCompute() {
   const catShare = new Map(); let labRev = 0;
   prodStats.forEach(P => { const v = Math.max(0, P.rev); labRev += v; catShare.set(P.cat, (catShare.get(P.cat) || 0) + v); });
   catShare.forEach((v, k) => catShare.set(k, labRev ? v / labRev : 0));
-  const FW = csFocusWeights(catShare, prodStats);
+  const FW = csFocusWeights(catShare, prodStats, fo);
   // who is active, what each sends, where they practise
   const active = [];
   for (const d of docs.values()) {
@@ -17971,9 +18054,10 @@ function csCompute() {
     P.share = catListedRev.get(P.cat) ? Math.max(0, P.rev) / catListedRev.get(P.cat) : 0;
     P.suggestible = suggestible.has(P.cat);
   });
-  CS.cache = { key, focus: FW, catShare, opps, wins, active, N, nA, cats, medSpend, triosMed, wStart, end, catStats, pracRev, atPractice, nLines, prodStats,
+  const res = { key, focus: FW, catShare, opps, wins, active, N, nA, cats, medSpend, triosMed, wStart, end, catStats, pracRev, atPractice, nLines, prodStats,
                practices: livePr.filter(x => x.value > 0).sort((a, b) => b.value - a.value), NP, pA };
-  return CS.cache;
+  if (fo) { CS.alt = CS.alt || new Map(); CS.alt.set(key, res); if (CS.alt.size > 3) CS.alt.delete(CS.alt.keys().next().value); return res; }   // DL184
+  return (CS.cache = res);
 }
 
 /* ── the page: three compact cards on top (Products · Doctors · Practices, top 5
@@ -18032,16 +18116,16 @@ const csCapAny = () => true;
    all push the same thing — and a campaign can match the month's focus. */
 const CS_FOCUS_PRESETS = { mix: 'Our mix', Crowns: 'Crowns', Implants: 'Implants', Removables: 'Removables', custom: 'Custom' };
 const CS_FOCUS_DEFAULT_MIN = 2;   // % of our work
-function csFocus() {
-  const f = (SETTINGS && SETTINGS.cs_focus) || {};
+function csFocus(o) {   // DL184: o — a focus kept with an audience
+  const f = o || (SETTINGS && SETTINGS.cs_focus) || {};
   return { preset: CS_FOCUS_PRESETS[f.preset] ? f.preset : 'mix', lines: f.lines && typeof f.lines === 'object' ? f.lines : null,
            products: Array.isArray(f.products) ? f.products : null, min: +f.min > 0 ? +f.min : CS_FOCUS_DEFAULT_MIN, by: f.by || '', at: f.at || '' };
 }
-const csFocusKey = () => { const f = csFocus(); return JSON.stringify([f.preset, f.lines, f.products, f.min]); };
+const csFocusKey = o => { const f = csFocus(o); return JSON.stringify([f.preset, f.lines, f.products, f.min]); };
 const csPathOK = (a, c) => !!a && !!c && (a === c || (a !== 'Removables' && c !== 'Removables'));   // same line, or crowns ↔ implants
 // the weights: per line (0–1) and per product category (0 = not suggested)
-function csFocusWeights(catShare, prodStats) {
-  const f = csFocus(), sup = new Map(), grp = new Map();
+function csFocusWeights(catShare, prodStats, o) {
+  const f = csFocus(o), sup = new Map(), grp = new Map();
   prodStats.forEach(P => { if (P.cat) { if (!sup.has(P.cat)) sup.set(P.cat, P.sup); if (!grp.has(P.cat)) grp.set(P.cat, P.group); } });
   const supOf = c => sup.get(c) || csSuperOf(coachCat(c)) || null, groupOf = c => grp.get(c) || coachCat(c).group;
   const lineShare = {}; catShare.forEach((v, c) => { const s = supOf(c); if (s) lineShare[s] = (lineShare[s] || 0) + v; });
@@ -18555,23 +18639,41 @@ const XS_KIND = {
   digital:   { icon: '', label: 'Go digital',         long: 'Move them to digital' } };
 const XS_CONF_RANK = { High: 3, Medium: 2, Low: 1 };
 // every offer, per doctor, with capacity applied — cached per capacity / state / months
+// DL184: one offer as Cross Selling shows it — what it is, why, how sure, what it's worth, what to say
+function xsItemOf(o, M, md) {
+  const ev = o.evidence || {}; let kind = o.type === 'lapsed' ? 'winback' : o.type, why, conf, how;
+  if (o.type === 'lapsed') { const last = ev.last ? new Date(ev.last) : null;
+    why = `Sent ${csK(ev.yearly)} of it a year — nothing since ${last ? csDay(last) : 'a while'}.`;
+    conf = last && (md - last) / 864e5 <= 240 ? 'High' : 'Medium'; how = `half of the ${csK(ev.yearly)} a year they used to send`; }
+  else if (o.type === 'colleague') { why = `${csDr(ev.colleague)} at ${ev.practice} sends ${csK(ev.colleagueRev)} a year of it.`; conf = 'High'; how = 'a likely share of what their colleague sends'; }
+  else if (o.type === 'similar') { why = o.p >= 0.95 ? `Nearly every doctor who sends ${ev.anchor} also sends it (${Math.round(o.p * 100)}%).` : `${Math.max(1, Math.round(o.p * 10))} in 10 doctors who send ${ev.anchor} also send it.`;
+    conf = o.p >= 0.55 ? 'High' : o.p >= 0.35 ? 'Medium' : 'Low'; how = `${Math.round(o.p * 100)}% likely × about ${csK(ev.typical)} a year that a doctor like them sends`; }
+  else { why = o.why || 'Their cases still come in on impressions.'; conf = 'Medium'; how = 'what similar doctors send once digital'; }
+  return { kind, cat: o.cat, line: (M.get(o.cat) || {}).sup || '', group: (M.get(o.cat) || {}).group || '', value: o.value, conf, why, how, say: o.say || '' };
+}
+// DL184: every doctor's offers under a focus (the lab's, or one kept with an audience) — all states; the win-backs of a line
+// they tapered off included, as on Cross Selling. → Map(drId → [items], best first, one per product)
+function csOfferDocs(fo) {
+  const C = csCompute(fo), k = '_offDocs'; if (C[k]) return C[k];
+  const M = csCapMap(C), md = getMaxDate(), by = new Map(), F = C.focus;
+  const add = (id, it) => (by.get(id) || by.set(id, []).get(id)).push(it);
+  C.opps.forEach(o => { if (o.d && o.d.id) add(o.d.id, xsItemOf(o, M, md)); });
+  csFindings().taper.forEach(f => { const sup = csSuperOf({ group: f.line, cat: '' }); const w = !sup ? 1 : [...F.on].some(c => F.groupOf(c) === f.line) ? (F.line[sup] || 0) : 0;
+    if (w <= 0 || !f.d || !f.d.id) return; const L = by.get(f.d.id) || [];
+    if (L.some(it => it.kind === 'winback' && it.group === f.line)) return; const line = fdLine(f.line);
+    add(f.d.id, { kind: 'winback', cat: f.line, line: sup || '', group: f.line, value: 0.5 * f.value * w, conf: 'Medium',
+      why: `Sent ${f.early} ${line.toLowerCase()} cases in their first 90 days, ${f.recent} in the last 90.`, how: 'half of the yearly work they stopped sending',
+      say: `${csDr(f.d.name)} started sending us ${line.toLowerCase()} and then slowed right down — ask how those first cases went and what would bring that work back.` }); });
+  by.forEach((L, id) => { const seen = new Map(); L.sort((a, b) => b.value - a.value).forEach(it => { if (!seen.has(it.cat)) seen.set(it.cat, it); }); by.set(id, [...seen.values()]); });
+  return (C[k] = by);
+}
 function xsBuild(C) {
-  const ck = csFocusKey() + '|' + CS.state + '|' + CS.months;
+  const ck = C.key + '|' + CS.state;   // DL184: the focus is in C.key
   if (C._xs && C._xs.ck === ck) return C._xs;
   const M = csCapMap(C), byDoc = new Map(), md = getMaxDate();
   const docOf = d => { let x = byDoc.get(d.id); if (!x) { x = { id: d.id, name: d.name, practice: d.main || d.practice || '', city: d.city || '', state: d.state || '', last: d.last || null,
       rev: d.rev || 0, phone: d.phone || '', email: d.email || '', list: [] }; byDoc.set(d.id, x); } return x; };
-  csOpps(C).forEach(o => {
-    const ev = o.evidence || {}; let kind = o.type === 'lapsed' ? 'winback' : o.type, why, conf, how;
-    if (o.type === 'lapsed') { const last = ev.last ? new Date(ev.last) : null;
-      why = `Sent ${csK(ev.yearly)} of it a year — nothing since ${last ? csDay(last) : 'a while'}.`;
-      conf = last && (md - last) / 864e5 <= 240 ? 'High' : 'Medium'; how = `half of the ${csK(ev.yearly)} a year they used to send`; }
-    else if (o.type === 'colleague') { why = `${csDr(ev.colleague)} at ${ev.practice} sends ${csK(ev.colleagueRev)} a year of it.`; conf = 'High'; how = 'a likely share of what their colleague sends'; }
-    else if (o.type === 'similar') { why = o.p >= 0.95 ? `Nearly every doctor who sends ${ev.anchor} also sends it (${Math.round(o.p * 100)}%).` : `${Math.max(1, Math.round(o.p * 10))} in 10 doctors who send ${ev.anchor} also send it.`;
-      conf = o.p >= 0.55 ? 'High' : o.p >= 0.35 ? 'Medium' : 'Low'; how = `${Math.round(o.p * 100)}% likely × about ${csK(ev.typical)} a year that a doctor like them sends`; }
-    else { why = o.why || 'Their cases still come in on impressions.'; conf = 'Medium'; how = 'what similar doctors send once digital'; }
-    docOf(o.d).list.push({ kind, cat: o.cat, line: (M.get(o.cat) || {}).sup || '', group: (M.get(o.cat) || {}).group || '', value: o.value, conf, why, how, say: o.say || '' });
-  });
+  csOpps(C).forEach(o => docOf(o.d).list.push(xsItemOf(o, M, md)));
   // a line they started and then tapered off → a win back (unless already covered by one in that line)
   csFindingsCap().taper.forEach(f => {
     if (CS.state !== 'all' && f.d.state !== CS.state) return;
@@ -18626,9 +18728,9 @@ function xsDetailHTML(r) {
   return `<div class="xs-det">
     <div class="xs-say"><div class="xs-lbl">What to say</div><div class="xs-quote">“${esc(b.say || b.why)}”</div><button type="button" class="btn-text xs-copy" data-say="${esc(b.say || b.why)}">⧉ Copy</button></div>
     <div class="xs-lbl">Every offer for ${esc(csDr(x.name))} <span class="text-mut">· ≈ ${csK(x.total)} a year in all</span></div>
-    <table class="xs-tbl"><thead><tr><th>Offer</th><th>Kind</th><th>Why</th><th>Confidence</th><th class="num">≈ a year</th></tr></thead><tbody>
+    <table class="xs-tbl"><thead><tr><th>Offer</th><th>Kind</th><th>Why</th><th>Confidence</th><th class="num">≈ a year</th>${secViewOnly() ? '' : '<th>Offered</th>'}</tr></thead><tbody>
       ${x.list.map(it => `<tr class="${xsPass(it) ? '' : 'xs-dim'}"><td><b>${esc(it.cat)}</b><div class="text-mut" style="font-size:11px">${esc(it.line)}</div></td><td>${xsKindChip(it.kind)}</td>
-        <td>${esc(it.why)}</td><td>${xsConf(it.conf)}</td><td class="num" title="${esc(it.how)}">${csK(it.value)}</td></tr>`).join('')}</tbody></table>
+        <td>${esc(it.why)}</td><td>${xsConf(it.conf)}</td><td class="num" title="${esc(it.how)}">${csK(it.value)}</td>${secViewOnly() ? '' : `<td>${xoMarkHTML(x.id, it)}</td>`}</tr>`).join('')}</tbody></table>
     <div class="xs-facts">${x.last ? 'Last case ' + esc(csDay(x.last)) + ' · ' : ''}${csK(x.rev)} sent in the last ${CS.months} months${x.phone && sbPhone(x.phone) ? ' · <a href="tel:' + esc(String(x.phone).replace(/[^0-9+]/g, '')) + '">' + esc(sbPhone(x.phone)) + '</a>' : ''}
       <button type="button" class="btn-text xs-dd" data-id="${esc(x.id)}">Doctor Detail ↗</button></div></div>`;
 }
@@ -18645,6 +18747,185 @@ function xsPractices(C) {
   const FD = csFindingsCap(), split = new Map(); FD.split.forEach(f => split.set(f.practice, f));
   const q = XS.pq.trim().toLowerCase();
   return csPracs(C).filter(x => !q || (x.name + ' ' + x.city).toLowerCase().includes(q)).map(x => ({ x, split: split.get(x.name) || null }));
+}
+/* ══ DL184 (Dec 18): 📈 DID IT LAND? ═══════════════════════════════════════════════════════════════════════════════════
+   "track whether offers land" — what we offered whom, how and when (xs_offers), then whether they sent it in the 90 days after:
+   their first case of it and what that product came to in those 90 days. Offers are noted when an offer audience goes onto a
+   campaign, when an email says one of a doctor's offer sentences, when a call or visit is logged with one (＋ Note), and with the
+   📞 ✉ 🚗 "Offered it?" buttons by each offer on Cross Selling, Doctor Detail and the Daily 10. Compared with how often any active
+   doctor who wasn't sending a product starts it within 90 days — not a controlled test: the doctors we offer are picked because
+   they're likely to add it. Admins only (the table is). */
+const XO = { loaded: false, loading: null, rows: [], err: '', missing: false, ver: 0, res: 'all', via: 'all', cat: '', show: 50, del: null };
+const XO_VIA = { campaign: ['📣', 'Campaign'], email: ['✉', 'Email'], call: ['📞', 'Call'], visit: ['🚗', 'Visit'], text: ['💬', 'Text'], manual: ['✓', 'Other'] };
+const XO_DAYS = 90;
+async function xoLoad(force) {
+  if (secViewOnly() || !pgUser || (XO.loaded && !force)) return; if (XO.loading) return XO.loading;
+  XO.loading = (async () => { const db = pgClient(); if (!db) return; const got = [];
+    for (let f = 0; f < 50000; f += 1000) {
+      const { data, error } = await db.from('xs_offers').select('*').order('offered_at', { ascending: false }).order('id', { ascending: false }).range(f, f + 999);
+      if (error) { XO.missing = /relation|does not exist|schema cache|PGRST205|42P01/i.test((error.message || '') + (error.code || '')); XO.err = XO.missing ? '' : error.message; XO.loaded = true; return; }
+      got.push(...(data || [])); if (!data || data.length < 1000) break; }
+    XO.rows = got; XO.loaded = true; XO.err = ''; XO.missing = false; XO.ver++; XO._ix = null; XO._res = null; })();
+  try { await XO.loading; } finally { XO.loading = null; }
+}
+// items: [{ id, it }] — it: an offer as Cross Selling builds it (xsItemOf)
+async function xoLog(items, via, o) {
+  o = o || {}; if (!items || !items.length || secViewOnly()) return 0; const db = pgClient(); if (!db) return 0;
+  const dir = docDir(), rows = items.filter(x => x && x.id && x.it && x.it.cat).map(({ id, it }) => { const d = dir.get(id) || {};
+    return { dr_id: id, dr_name: d.name || null, practice: d.practice || null, cat: it.cat, line: it.line || null, kind: it.kind || null, conf: it.conf || null, est_value: Math.round(it.value || 0) }; });
+  let n = 0;
+  for (let i = 0; i < rows.length; i += 2000) {
+    const { data, error } = await db.rpc('xs_offer_log', { p_rows: rows.slice(i, i + 2000), p_via: via, p_campaign: o.campaign || null, p_at: o.at || null, p_focus: o.focus || csFocusName(null) });
+    if (error) { if (!/xs_offer_log|schema cache|Could not find the function|PGRST202/i.test((error.message || '') + (error.code || ''))) toast('Couldn’t note the offer: ' + error.message, 'err'); return n; }
+    n += +data || 0; }
+  await xoLoad(true); return n;
+}
+// the latest time a product was noted as offered to a doctor (the last 120 days)
+function xoLast(id, cat) {
+  if (!XO._ix) { XO._ix = new Map(); const cut = Date.now() - 120 * 864e5;
+    XO.rows.forEach(r => { if (+new Date(r.offered_at) < cut) return; const k = r.dr_id + '\t' + r.cat, o = XO._ix.get(k); if (!o || r.offered_at > o.offered_at) XO._ix.set(k, r); }); }
+  return XO._ix.get(id + '\t' + cat) || null;
+}
+function xoItemFor(id, cat) {
+  try { const L = csOfferDocs(null).get(id) || []; const it = L.find(x => x.cat === cat); if (it) return it; } catch (e) {}
+  try { const x = mailInsights(id).find(x => x.xo && x.xo.cat === cat); if (x) return x.xo; } catch (e) {}
+  return null;
+}
+// ✓ Offered Dec 18 📞 — or "Offered it?" 📞 ✉ 🚗 to note it
+function xoMarkHTML(id, it) {
+  if (!it || !it.cat || secViewOnly() || !pgUser || XO.missing) return '';
+  const r = XO.loaded ? xoLast(id, it.cat) : null, a = `data-xo-mk="${esc(id)}" data-xo-cat="${esc(it.cat)}"`;
+  if (r) return `<span class="xo-mk on" ${a} title="${esc('Noted as offered' + (r.created_by_name ? ' by ' + r.created_by_name : '') + ' — Cross Selling ▸ Did it land? shows whether they send it')}">✓ Offered ${esc(fmtDateShort(new Date(r.offered_at)))} ${XO_VIA[r.via] ? XO_VIA[r.via][0] : ''}</span>`;
+  return `<span class="xo-mk" ${a}>Offered it? ${['call', 'email', 'visit'].map(v => `<button type="button" class="xo-b" data-xo-via="${v}" title="${esc(XO_VIA[v][1] + ' — note that you offered ' + it.cat)}" aria-label="${esc('Offered ' + it.cat + ' by ' + XO_VIA[v][1].toLowerCase())}">${XO_VIA[v][0]}</button>`).join('')}</span>`;
+}
+const xoRepaint = () => document.querySelectorAll('[data-xo-mk]').forEach(el => { const it = xoItemFor(el.dataset.xoMk, el.dataset.xoCat); if (it) el.outerHTML = xoMarkHTML(el.dataset.xoMk, it); });
+document.addEventListener('click', async ev => {
+  const b = ev.target && ev.target.closest && ev.target.closest('[data-xo-via]'); if (!b) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const mk = b.closest('[data-xo-mk]'); if (!mk) return; const id = mk.dataset.xoMk, cat = mk.dataset.xoCat, it = xoItemFor(id, cat);
+  if (!it) return toast('That offer isn’t on their list any more', 'err');
+  mk.querySelectorAll('button').forEach(x => x.disabled = true);
+  const n = await xoLog([{ id, it }], b.dataset.xoVia); xoRepaint();
+  if (n) toast(`Noted: ${cat} offered by ${XO_VIA[b.dataset.xoVia][1].toLowerCase()} — Cross Selling ▸ Did it land? follows it`);
+  else if (XO.missing) toast('Offer tracking switches on with the database update', 'err');
+  else mk.querySelectorAll('button').forEach(x => x.disabled = false);
+});
+// an email or a logged call that says one of the doctor's offer sentences counts as offering it
+function xoFromText(id, text, via, at) {
+  if (!id || !text || secViewOnly()) return;
+  let L = []; try { L = mailInsights(id).filter(x => x.xo && ((x.say && text.includes(x.say)) || (x.text && text.includes(x.text)))); } catch (e) {}
+  if (L.length) xoLog(L.map(x => ({ id, it: x.xo })), via, at ? { at } : null).catch(() => {});
+}
+// what a product category is, for an invoice line (memoized per product name)
+const XO_CAT = new Map();
+function xoCatOf(p) { let v = XO_CAT.get(p); if (v === undefined) { const c = csIsTarget(p), g = c ? null : coachCat(p); v = { cat: c ? c.cat : '', group: (c && c.group) || (g && g.group) || '' }; XO_CAT.set(p, v); } return v; }
+function xoResults() {
+  const md = getMaxDate(), raw = APP.raw || [], k = XO.ver + '|' + raw.length + '|' + (md ? +md : 0);
+  if (XO._res && XO._res.k === k) return XO._res;
+  const DAY = 864e5, want = new Set(XO.rows.map(r => r.dr_id)), lines = new Map();
+  for (const r of raw) { if (!r || !r.anchorDate || !want.has(r.drId)) continue; const c = xoCatOf(r.product); if (!c.cat && !c.group) continue;
+    (lines.get(r.drId) || lines.set(r.drId, []).get(r.drId)).push({ t: +r.anchorDate, cat: c.cat, group: c.group, rev: r.netCost || 0 }); }
+  const out = XO.rows.map(r => {
+    const at = new Date(r.offered_at), from = new Date(at.getFullYear(), at.getMonth(), at.getDate(), 23, 59, 59, 999), to = +from + XO_DAYS * DAY;
+    let first = null, rev = 0;
+    (lines.get(r.dr_id) || []).forEach(x => { if ((x.cat === r.cat || x.group === r.cat) && x.t > +from && x.t <= to) { rev += x.rev; if (!first || x.t < first) first = x.t; } });
+    const state = first ? 'landed' : md && +md >= to ? 'missed' : 'open';
+    return { r, at, first: first ? new Date(first) : null, rev, state, left: state === 'open' ? Math.max(1, Math.ceil((to - Math.max(md ? +md : 0, +from)) / DAY)) : 0 };
+  });
+  return (XO._res = { k, out, md });
+}
+// how often any active doctor who wasn't sending a product starts it within 90 days (9 monthly starting points in the last year)
+function xoBase(cats) {
+  const md = getMaxDate(), raw = APP.raw || [], key = [...cats].sort().join('|') + '#' + raw.length + '#' + (md ? +md : 0);
+  if (XO._base && XO._base.key === key) return XO._base.rate; const rate = new Map(); if (!md || !cats.size) return rate;
+  const DAY = 864e5, all = new Map(), per = new Map();
+  for (const r of raw) { if (!r || !r.drId || !r.anchorDate) continue; const t = +r.anchorDate;
+    (all.get(r.drId) || all.set(r.drId, []).get(r.drId)).push(t);
+    const c = xoCatOf(r.product); [c.cat, c.group].forEach(k => { if (k && cats.has(k)) { const pk = r.drId + '\t' + k; (per.get(pk) || per.set(pk, []).get(pk)).push(t); } }); }
+  all.forEach(a => a.sort((x, y) => x - y)); per.forEach(a => a.sort((x, y) => x - y));
+  const has = (a, lo, hi) => { if (!a) return false; let l = 0, h = a.length; while (l < h) { const m = (l + h) >> 1; if (a[m] <= lo) l = m + 1; else h = m; } return l < a.length && a[l] <= hi; };
+  const end = +new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), T = [];
+  for (let m = 0; m < 9; m++) T.push(end - XO_DAYS * DAY - m * 30 * DAY);
+  cats.forEach(cat => { let el = 0, st = 0;
+    T.forEach(t => all.forEach((a, id) => { if (!has(a, t - 90 * DAY, t)) return; const pa = per.get(id + '\t' + cat); if (has(pa, t - 365 * DAY, t)) return; el++; if (has(pa, t, t + XO_DAYS * DAY)) st++; }));
+    rate.set(cat, el ? st / el : null); });
+  XO._base = { key, rate }; return rate;
+}
+const xoPct = (n, d) => d ? Math.round(n / d * 100) + '%' : '—';
+function xoCampName(id) { const c = typeof MKTC !== 'undefined' && MKTC.camps ? MKTC.camps.find(x => x.id === id) : null; return c ? c.name : 'a campaign'; }
+function xoViaLabel(r) { const v = XO_VIA[r.via] || XO_VIA.manual; return r.via === 'campaign' && r.campaign_id ? v[0] + ' ' + xoCampName(r.campaign_id) : v[0] + ' ' + v[1]; }
+function xoRender(body) {
+  if (secViewOnly()) { body.innerHTML = '<div class="cs-empty">Offer results are for admins.</div>'; return; }
+  if (!XO.loaded) { body.innerHTML = '<div class="cs-empty">Loading the offers…</div>'; xoLoad().then(() => { if (XS.view === 'results' && document.getElementById('xsBody')) renderCrossSell(); }); return; }
+  if (XO.missing) { body.innerHTML = '<div class="cs-empty">Offer tracking switches on with the database update (DL184).</div>'; return; }
+  if (XO.err) { body.innerHTML = `<div class="cs-empty">Couldn’t read the offers: ${esc(XO.err)}</div>`; return; }
+  if (typeof MKTC !== 'undefined' && !MKTC.loaded && !MKTC.loading && XO.rows.some(r => r.campaign_id)) mkcLoad().then(() => { if (XS.view === 'results') renderCrossSell(); }).catch(() => {});
+  const R = xoResults(), all = R.out;
+  const how = `<div class="xo-how text-mut">An offer is noted when an offer audience goes onto a campaign (from the day it starts), when an email says one of the doctor’s offer sentences, when a call or visit is logged with one (＋ Note), or with 📞 ✉ 🚗 “Offered it?” by an offer here, on Doctor Detail or the Daily 10. It <b>landed</b> if they sent that product within ${XO_DAYS} days — counted from the invoices loaded${R.md ? ', up to ' + esc(fmtDate(R.md)) : ''}.</div>`;
+  if (!all.length) { body.innerHTML = `<div class="xs-head"><span>Did it land? — what we offered, and whether they sent it</span></div>${how}<div class="cs-empty">No offers noted yet.</div>`; return; }
+  const tally = L => { const t = { n: L.length, landed: 0, missed: 0, open: 0, rev: 0, docs: new Set() }; L.forEach(x => { t[x.state]++; t.rev += x.rev; t.docs.add(x.r.dr_id); }); t.done = t.landed + t.missed; return t; };
+  const T = tally(all), cats = new Set(all.map(x => x.r.cat)), base = xoBase(cats);
+  const by = (f) => { const m = new Map(); all.forEach(x => { const k = f(x); (m.get(k) || m.set(k, []).get(k)).push(x); }); return [...m.entries()].map(([k, L]) => ({ k, L, t: tally(L) })); };
+  const P = by(x => x.r.cat).sort((a, b) => b.t.n - a.t.n), V = by(x => x.r.via === 'campaign' ? 'c:' + (x.r.campaign_id || '') : x.r.via).sort((a, b) => b.t.n - a.t.n);
+  const M = by(x => x.at.getFullYear() + '-' + String(x.at.getMonth() + 1).padStart(2, '0')).sort((a, b) => a.k < b.k ? 1 : -1);
+  const top = L => { const m = new Map(); L.forEach(x => { const f = x.r.focus || '—'; m.set(f, (m.get(f) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1])[0][0]; };
+  const rateCell = t => `<td class="num"><b>${xoPct(t.landed, t.done)}</b>${t.done ? `<small class="text-mut"> of ${fmtN(t.done)}</small>` : ''}</td>`;
+  const kpi = (l, v, sub) => `<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div><div class="kpi-sub">${sub}</div></div>`;
+  const list = all.filter(x => (XO.res === 'all' || x.state === XO.res) && (XO.via === 'all' || (XO.via.startsWith('c:') ? x.r.via === 'campaign' && 'c:' + x.r.campaign_id === XO.via : x.r.via === XO.via)) && (!XO.cat || x.r.cat === XO.cat));
+  const res = x => x.state === 'landed' ? `<span class="xo-res ok">✓ First case ${esc(fmtDateShort(x.first))} · ${fmtUSD(x.rev)} in ${XO_DAYS} days</span>`
+    : x.state === 'open' ? `<span class="xo-res wait">⏳ ${fmtN(x.left)} day${x.left === 1 ? '' : 's'} to go</span>` : `<span class="xo-res no">✗ Not in ${XO_DAYS} days</span>`;
+  const pill = (g, v, l) => `<button type="button" class="xs-pill${XO[g] === v ? ' on' : ''}" data-xog="${g}" data-v="${esc(v)}">${l}</button>`;
+  body.innerHTML = `
+    <div class="xs-head"><span>Did it land? — what we offered, and whether they sent it within ${XO_DAYS} days</span><button type="button" class="btn-text" id="xoReload">↻ Refresh</button></div>
+    ${how}
+    <div class="rmk-kpis xo-kpis">
+      ${kpi('Offers noted', fmtN(T.n), `${fmtN(T.docs.size)} doctor${T.docs.size === 1 ? '' : 's'}`)}
+      ${kpi('Landed', xoPct(T.landed, T.done), `${fmtN(T.landed)} sent it · ${fmtN(T.missed)} didn’t, in ${XO_DAYS} days`)}
+      ${kpi('New work', fmtUSD(T.rev), `what the products offered came to in their first ${XO_DAYS} days`)}
+      ${kpi('Waiting', fmtN(T.open), `their ${XO_DAYS} days aren’t up yet`)}
+    </div>
+    <div class="xo-grid">
+      <div><div class="xs-lbl">By product</div><div class="rmk-wrap"><table class="rmk-tbl xo-tbl"><thead><tr><th>Product</th><th class="num">Offered</th><th class="num">Landed</th><th class="num" title="How often any active doctor who wasn’t sending it starts it within ${XO_DAYS} days — not a controlled test: the doctors we offer are picked because they’re likely to add it">Any doctor</th><th class="num">New work</th></tr></thead><tbody>
+        ${P.map(g => `<tr class="xo-prow" data-cat="${esc(g.k)}"><td><b>${esc(g.k)}</b></td><td class="num">${fmtN(g.t.n)}</td>${rateCell(g.t)}<td class="num text-mut">${base.get(g.k) == null ? '—' : (base.get(g.k) * 100 < 1 ? '<1%' : Math.round(base.get(g.k) * 100) + '%')}</td><td class="num">${fmtUSD(g.t.rev)}</td></tr>`).join('')}</tbody></table></div></div>
+      <div><div class="xs-lbl">By how</div><div class="rmk-wrap"><table class="rmk-tbl xo-tbl"><thead><tr><th>How</th><th class="num">Offered</th><th class="num">Landed</th><th class="num">New work</th></tr></thead><tbody>
+        ${V.map(g => `<tr><td>${esc(xoViaLabel(g.L[0].r))}</td><td class="num">${fmtN(g.t.n)}</td>${rateCell(g.t)}<td class="num">${fmtUSD(g.t.rev)}</td></tr>`).join('')}</tbody></table></div>
+        <div class="xs-lbl">By month</div><div class="rmk-wrap"><table class="rmk-tbl xo-tbl"><thead><tr><th>Month</th><th>Focus</th><th class="num">Offered</th><th class="num">Landed</th></tr></thead><tbody>
+        ${M.map(g => `<tr><td>${esc(new Date(g.k + '-15T12:00:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' }))}</td><td class="text-mut">${esc(top(g.L))}</td><td class="num">${fmtN(g.t.n)}</td>${rateCell(g.t)}</tr>`).join('')}</tbody></table></div></div>
+    </div>
+    <div class="xs-filters">
+      <div class="xs-fg"><span class="xs-fl">Result</span>${pill('res', 'all', 'All')}${pill('res', 'landed', '✓ Landed')}${pill('res', 'open', '⏳ Waiting')}${pill('res', 'missed', '✗ Didn’t')}</div>
+      <div class="xs-fg"><label class="coach-f"><span>How</span><select class="gf-select" id="xoVia"><option value="all">Any way</option>${V.map(g => `<option value="${esc(g.k)}"${XO.via === g.k ? ' selected' : ''}>${esc(xoViaLabel(g.L[0].r))}</option>`).join('')}</select></label>
+        <label class="coach-f"><span>Product</span><select class="gf-select" id="xoCat"><option value="">Any product</option>${P.map(g => `<option${XO.cat === g.k ? ' selected' : ''}>${esc(g.k)}</option>`).join('')}</select></label></div>
+    </div>
+    <div class="rmk-wrap"><table class="rmk-tbl xo-tbl xo-list"><thead><tr><th>Doctor</th><th>Offered</th><th>How</th><th>When</th><th>Result</th><th></th></tr></thead><tbody>
+      ${list.slice(0, XO.show).map(x => `<tr><td><a href="#" class="xo-dr" data-dr="${esc(x.r.dr_id)}">${goldMark(x.r.dr_id)}${esc(x.r.dr_name || (docDir().get(x.r.dr_id) || {}).name || 'Doctor')}</a><div class="rmk-sub">${esc(x.r.practice || '')}</div></td>
+        <td><b>${esc(x.r.cat)}</b>${x.r.kind && XS_KIND[x.r.kind] ? `<div class="rmk-sub">${esc(XS_KIND[x.r.kind].label)}${x.r.conf ? ' · ' + esc(x.r.conf) : ''}</div>` : ''}</td>
+        <td>${esc(xoViaLabel(x.r))}${x.r.created_by_name ? `<div class="rmk-sub">${esc(x.r.created_by_name)}</div>` : ''}</td><td>${esc(fmtDateShort(x.at))}</td><td>${res(x)}</td>
+        <td>${XO.del === x.r.id ? `<button type="button" class="btn-text xo-delok" data-id="${x.r.id}">Remove?</button>` : `<button type="button" class="aud-x xo-del" data-id="${x.r.id}" aria-label="Remove this offer" title="Remove — noted by mistake">✕</button>`}</td></tr>`).join('') || '<tr><td colspan="6" class="cs-empty">None match.</td></tr>'}
+    </tbody></table></div>
+    ${list.length > XO.show ? `<button type="button" class="btn-text xs-morebtn" id="xoMore">Show ${fmtN(Math.min(100, list.length - XO.show))} more of ${fmtN(list.length - XO.show)}</button>` : ''}`;
+  body.querySelectorAll('[data-xog]').forEach(b => b.onclick = () => { XO[b.dataset.xog] = b.dataset.v; XO.show = 50; renderCrossSell(); });
+  body.querySelector('#xoVia').onchange = e => { XO.via = e.target.value; XO.show = 50; renderCrossSell(); };
+  body.querySelector('#xoCat').onchange = e => { XO.cat = e.target.value; XO.show = 50; renderCrossSell(); };
+  body.querySelectorAll('.xo-prow').forEach(tr => tr.onclick = () => { XO.cat = XO.cat === tr.dataset.cat ? '' : tr.dataset.cat; XO.show = 50; renderCrossSell(); });
+  body.querySelector('#xoReload').onclick = async () => { await xoLoad(true); renderCrossSell(); };
+  const mo = body.querySelector('#xoMore'); if (mo) mo.onclick = () => { XO.show += 100; renderCrossSell(); };
+  body.querySelectorAll('.xo-dr').forEach(a => a.onclick = e => { e.preventDefault(); APP.selectedDoctorId = a.dataset.dr; switchTab('docdetail'); });
+  body.querySelectorAll('.xo-del').forEach(b => b.onclick = () => { XO.del = +b.dataset.id; renderCrossSell(); });
+  body.querySelectorAll('.xo-delok').forEach(b => b.onclick = async () => { b.disabled = true;
+    const { error } = await pgClient().from('xs_offers').delete().eq('id', +b.dataset.id);
+    if (error) { toast('Couldn’t remove it: ' + error.message, 'err'); b.disabled = false; return; }
+    XO.del = null; await xoLoad(true); toast('Offer removed'); renderCrossSell(); });
+}
+// 👥 the offers Cross Selling is showing → an audience (the focus kept with it), ready to save and put on a campaign
+function xsToAudience() {
+  const fo = csFocusSnap(), O = { focus: fo, line: XS.line, cat: XS.cat, kind: XS.kind, conf: XS.conf };
+  const list = { all: 'every', gs: 'both', golden: 'golden', silver: 'silver' }[XS.list] || 'every';
+  AUD.rules = Object.assign(audDefault(), { list, state: CS.state !== 'all' ? CS.state : '', offer: O });
+  AUD.sel = null; AUD.show = 100; AUD.conf = 'save';
+  AUD.name = [csFocusName(fo), XS.cat || (XS.line !== 'all' ? XS.line : ''), XS.kind !== 'all' && XS_KIND[XS.kind] ? XS_KIND[XS.kind].label : '', XS.conf === 'High' ? 'high confidence' : ''].filter(Boolean).join(' · ')
+    + ' offers — ' + new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  switchTab('mktaud');
 }
 function renderCrossSell() {
   const el = document.getElementById('panel-crosssell'); if (!el) return;
@@ -18679,10 +18960,12 @@ function renderCrossSell() {
       ${kpi('Top product to push', topCat ? esc(topCat[0]) : '—', topCat ? `${fmtN(topCat[1].n)} doctors could add it · ≈ ${csK(topCat[1].v)} a year` : '', topCat ? 'top' : '')}
     </div>
     <details class="xs-cap"${CS.capOpen ? ' open' : ''}><summary>🎯 Focus — ${capLine} <span class="text-mut">· change</span></summary>${csCapHTML(C)}</details>
-    <div class="xs-views">${[['list', 'Opportunities'], ['product', 'By product'], ['practice', 'By practice']].map(([v, l]) => `<button type="button" class="xs-view${XS.view === v ? ' on' : ''}" data-view="${v}">${l}</button>`).join('')}</div>
+    <div class="xs-views">${[['list', 'Opportunities'], ['product', 'By product'], ['practice', 'By practice']].concat(secViewOnly() ? [] : [['results', '📈 Did it land?']]).map(([v, l]) => `<button type="button" class="xs-view${XS.view === v ? ' on' : ''}" data-view="${v}">${l}</button>`).join('')}</div>
     <div class="card" id="xsBody"></div>`;
   const body = document.getElementById('xsBody');
-  if (XS.view === 'list') {
+  if (XS.view === 'results' && !secViewOnly()) xoRender(body);   // DL184
+  else if (XS.view === 'list') {
+    if (!XO.loaded && !secViewOnly()) xoLoad().then(() => { if (XS.view === 'list' && XS.open) xoRepaint(); }).catch(() => {});
     const rows = xsRows(B);
     body.innerHTML = `
       <div class="xs-filters">
@@ -18694,7 +18977,7 @@ function renderCrossSell() {
           <label class="coach-f"><span>Sort</span>${sel('xsSort', [['value', 'Biggest offer'], ['priority', 'Golden & Silver first'], ['quiet', 'Gone quiet first'], ['confidence', 'Most confident']], XS.sort)}</label>
           ${XS.cat ? `<span class="xs-catf">Product: <b>${esc(XS.cat)}</b> <button type="button" class="btn-text" id="xsCatX">✕</button></span>` : ''}</div>
       </div>
-      <div class="xs-head"><span>${fmtN(rows.length)} doctor${rows.length === 1 ? '' : 's'} · ≈ ${csK(rows.reduce((t, r) => t + r.best.value, 0))} a year in their best offers</span><span class="text-mut">Click a doctor for every offer and what to say</span></div>
+      <div class="xs-head"><span>${fmtN(rows.length)} doctor${rows.length === 1 ? '' : 's'} · ≈ ${csK(rows.reduce((t, r) => t + r.best.value, 0))} a year in their best offers</span><span class="text-mut">Click a doctor for every offer and what to say${secViewOnly() ? '' : ` <button type="button" class="btn-text xs-aud" id="xsAud" title="These doctors and offers as an audience on the Audiences page — the focus is kept with it; save it, then add it to a campaign">👥 Make an audience</button>`}</span></div>
       <div class="xs-list">${rows.slice(0, XS.limit).map(xsRowHTML).join('') || '<div class="cs-empty">No offers match these filters.</div>'}</div>
       ${rows.length > XS.limit ? `<button type="button" class="btn-text xs-morebtn" id="xsMore">Show ${Math.min(25, rows.length - XS.limit)} more of ${fmtN(rows.length - XS.limit)}</button>` : ''}`;
     body.querySelectorAll('.xs-pill').forEach(b => b.onclick = () => { XS[b.dataset.g] = b.dataset.v; XS.limit = 25; XS.open = null; renderCrossSell(); });
@@ -18706,6 +18989,7 @@ function renderCrossSell() {
     body.querySelectorAll('.xs-copy').forEach(b => b.onclick = e => { e.stopPropagation(); try { navigator.clipboard.writeText(b.dataset.say); toast('Copied'); } catch (er) {} });
     body.querySelectorAll('.xs-dd').forEach(b => b.onclick = e => { e.stopPropagation(); APP.selectedDoctorId = b.dataset.id; switchTab('docdetail'); });
     const more = document.getElementById('xsMore'); if (more) more.onclick = () => { XS.limit += 25; renderCrossSell(); };
+    const xa = document.getElementById('xsAud'); if (xa) xa.onclick = () => xsToAudience();   // DL184
   } else if (XS.view === 'product') {
     const P = xsProducts(B);
     body.innerHTML = `
@@ -30245,12 +30529,15 @@ function crmOpen(offices, onSaved, startKind, opts) {   // DL109: startKind 'vis
     const db = typeof pgClient === 'function' ? pgClient() : null;
     if (!db || !(await pgSession())) { msg.textContent = 'Sign in on the Salesly Bridge tab first.'; return; }
     btn.disabled = true; msg.textContent = 'Saving…';
+    const noteTxt = ov.querySelector('#crmNote').value, dateTxt = ov.querySelector('#crmDate').value || null;
     const { data, error } = await db.rpc('log_office_contact', { p_office: String(o.id), p_kind: kind, p_color: color,
-      p_note: ov.querySelector('#crmNote').value, p_date: ov.querySelector('#crmDate').value || null });
+      p_note: noteTxt, p_date: dateTxt });
     if (error) { btn.disabled = false; msg.textContent = /log_office_contact|function|schema cache/i.test(error.message || '') ? 'Run salesly_log_contact.sql in Supabase once to turn this on.' : 'Couldn’t save: ' + error.message; return; }
     o.visits = SLF.parseVisits(data || '');
     if (typeof SV !== 'undefined' && SV) SV.loaded = false;   // Sales Visits re-reads offices next time
     if (typeof LC !== 'undefined') { LC.loaded = false; LC.map = null; }   // DL104: so is everyone's last contact
+    if (drId && ov._xoAdd) { const items = ov._xoAdd.filter(a => noteTxt.includes(a.t)).map(a => ({ id: drId, it: a.it }));   // DL184
+      if (items.length) xoLog(items, XO_VIA[kind] ? kind : 'manual', dateTxt ? { at: dateTxt + 'T12:00:00' } : null).catch(() => {}); }
     close(); toast(`${crmIcon(kind)} Logged — reps see it in Salesly on their next sync`);
     if (onSaved) onSaved(o, data);
   };
@@ -30302,7 +30589,8 @@ function crmSideHTML(id, offices, opts) {
     ov.querySelectorAll('.crm-addnote').forEach(b => b.onclick = () => { const x = list[+b.dataset.ix], ta = ov.querySelector('#crmNote'); if (!x || !ta) return;
       // Salesly keeps , | ~ out of visit notes (log_office_contact turns them into spaces): "$1,464" → "$1464", other commas → ";"
       const t = String(x.text).replace(/(\d),(?=\d{3}\b)/g, '$1').replace(/\s*[,|~]\s*/g, '; ');
-      ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + t; b.textContent = '✓ Added'; b.disabled = true; ta.focus(); });
+      ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' : '') + t; b.textContent = '✓ Added'; b.disabled = true; ta.focus();
+      if (x.xo) (ov._xoAdd = ov._xoAdd || []).push({ t, it: x.xo }); });   // DL184: an offer put in the note → offered
     if (typeof FUN !== 'undefined' && FUN.meta && !FUN.meta.loaded) Promise.resolve(funLoadMeta()).catch(() => {}).then(() => {
       const el = ov.querySelector('.crm-side-notes'); if (el && document.body.contains(ov)) el.innerHTML = notesHTML(); });
   };

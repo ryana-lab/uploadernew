@@ -214,7 +214,7 @@ async function copy() {
   if (t && t.paused) { log(t.reason === 'storage' ? 'Copying is paused: storage is at 90 GB with the spend cap on (see the storage note in the dashboard).' : 'Copying is switched off (app setting scan_copy_on).');
     await report('copy', { paused: t.reason || true, released: rel.released, deleted: rel.deleted }); return; }
   const R = ((t && t.remakes) || []).filter(r => !REQUESTS_ONLY || r.resync);
-  const c = { remakes: R.length, checked: 0, found: 0, copied: 0, reused: 0, bytes: 0, skippedBig: 0, unreadable: 0, failed: 0, stoppedEarly: false,
+  const c = { remakes: R.length, checked: 0, found: 0, copied: 0, reused: 0, bytes: 0, skippedBig: 0, overLimit: 0, unreadable: 0, failed: 0, stoppedEarly: false,
               asked: R.filter(r => r.resync).length, released: rel.released, deleted: rel.deleted, requestsOnly: REQUESTS_ONLY };
   for (const r of R) {
     if (Date.now() - t0 > BUDGET_MS) { c.stoppedEarly = true; break; }
@@ -240,7 +240,10 @@ async function copy() {
           if (raw.length > MAX_BYTES) { c.skippedBig++; continue; }
           let clean; try { clean = scrub(raw, extOf(f)); } catch { c.unreadable++; continue; }
           const path = `${r.dir}/${randomUUID()}.${extOf(f)}`;
-          await upload(path, clean);
+          try { await upload(path, clean); }
+          catch (e) {   // DL184: bigger than the project's upload limit (Storage → Settings) — say so, with its size, rather than "failed"
+            if (e && e.status === 400 && /EntityTooLarge|too large/i.test(String(e.message))) { c.overLimit++; log(`  a ${mb(clean.length)} scan is over the storage upload limit — raise it in Supabase → Storage → Settings (the bucket allows 300 MB)`); continue; }
+            throw e; }
           let added;
           try { added = await rpc('remake_scan_add', { p_remake_id: r.remake, p_side: side, p_source_id: id, p_file_id: fid, p_version: ver, p_label: labels[i], p_ext: extOf(f), p_path: path }); }
           catch (e) { await removeObject(path); throw e; }
@@ -254,7 +257,7 @@ async function copy() {
     }
   }
   log(`${DRY ? 'Dry run — nothing copied. ' : ''}${REQUESTS_ONLY ? 'Only remakes asked for again. ' : ''}Remakes to check: ${c.remakes}${c.asked ? ` (${c.asked} asked for again)` : ''}; checked ${c.checked}${c.stoppedEarly ? ' (time budget reached — the rest next run)' : ''}.`);
-  log(`  New scan files found: ${c.found}; copied ${c.copied} (${mb(c.bytes)}); already stored for another remake: ${c.reused}; over 300 MB: ${c.skippedBig}; not readable as STL/PLY: ${c.unreadable}; failed: ${c.failed}`);
+  log(`  New scan files found: ${c.found}; copied ${c.copied} (${mb(c.bytes)}); already stored for another remake: ${c.reused}; over 300 MB: ${c.skippedBig}; over the upload limit: ${c.overLimit}; not readable as STL/PLY: ${c.unreadable}; failed: ${c.failed}`);
   await report('copy', { ...c, dry: DRY });
   if (c.failed && !c.copied && !c.reused) process.exitCode = 1;
 }
