@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.18-DL188</title>
+<title>Lab Sales Dashboard v2026.12.18-DL189</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2310,6 +2310,9 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .inx-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--inx-gap); margin: 0 0 var(--inx-gap); }
 .inx-row2.r-wide { grid-template-columns: 1.35fr 1fr; }
 .inx-row1 { margin: 0 0 var(--inx-gap); }
+#panel-insights.inx-busy .inx-grid, #panel-insights.inx-busy .inx-sec { opacity: .55; transition: opacity .15s; pointer-events: none; }
+#panel-insights.inx-busy .inx-kpis { opacity: .55; transition: opacity .15s; }
+.inx-loading { display: flex; align-items: center; gap: 10px; padding: 40px 0; color: var(--dim); font-size: 14px; }
 .inx-sec > .inx-kpis { margin-top: 2px; } .inx-kvs { font-size: 16px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 8px 0 8px; }
 .inx-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--inx-gap); align-items: stretch; }
 .inx-grid > .s2 { grid-column: span 2; } .inx-grid > .s3 { grid-column: span 3; }
@@ -3760,7 +3763,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL188 · 2026-12-18';
+const BUILD_ID = 'DL189 · 2026-12-18';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -8307,9 +8310,29 @@ function inxDoctorLists(S) {
     .forEach(d => { const q = Q.get(d.id); focus.push(mk(d, { tone: 'bad', act: 'Check in', detail: `no case in ${fmtN(q.bd)} business days · sent ${fmtUSD(d.p.rev)} the period before`, val: fmtN(q.bd) + ' days', chg: 'quiet', chgTone: 'bad', score: d.p.rev })); });
   return { stars, rising, slipping, remakes, focus: focus.slice(0, 6) };
 }
+// DL189: the 🎯 Focus's products without running all of Cross Selling (1–2 s with every doctor's ideas): the same window, the
+// same share of our work per product and the same rule (csFocusWeights) — or Cross Selling's own answer when it is current
+function inxFocusOn() {
+  const rows = rawByGroupState(), md = getMaxDate(); if (!md) return new Set();
+  const key = [rows.length, +md, CS.months, APP.filters && APP.filters.state, APP.filters && APP.filters.group, csFocusKey()].join('|');
+  if (CS.cache && CS.cache.key === key && CS.cache.focus) return CS.cache.focus.on;
+  if (INX._focus && INX._focus.key === key) return INX._focus.on;
+  const end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), wStart = new Date(md.getFullYear(), md.getMonth() - CS.months, md.getDate() + 1);
+  const prod = new Map(), memo = new Map();
+  for (const r of rows) {
+    if (!r || !r.drId || !r.anchorDate || r.anchorDate < wStart || r.anchorDate > end) continue;
+    const pn = String(r.product || '').trim(); if (!pn || /bridge/i.test(pn)) continue;
+    let pc = memo.get(pn); if (pc === undefined) { const c = coachCat(pn), sup = csSuperOf(c); pc = sup ? { cat: c.cat, group: c.group, sup, rev: 0 } : null; memo.set(pn, pc); if (pc) prod.set(pn, pc); }
+    if (pc) pc.rev += r.netCost || 0;
+  }
+  const share = new Map(); let tot = 0;
+  prod.forEach(P => { const v = Math.max(0, P.rev); tot += v; share.set(P.cat, (share.get(P.cat) || 0) + v); });
+  share.forEach((v, k) => share.set(k, tot ? v / tot : 0));
+  const on = csFocusWeights(share, prod).on; INX._focus = { key, on }; return on;
+}
 function inxProductLists(S) {
   const lab = S.labRate, C = S.cats.filter(c => c.c.rev > 0 || c.p.rev > 0);
-  let on = null; try { on = csCompute().focus.on; } catch (e) {}
+  let on = null; try { on = inxFocusOn(); } catch (e) {}
   const mk = (c, o) => inxItem(Object.assign({ name: c.name, id: c.name }, o));
   const dl = c => { const n = c.c.docs.size, dn = n - c.p.docs.size; return `${fmtN(n)} doctor${n === 1 ? '' : 's'} (${dn >= 0 ? '+' : '−'}${fmtN(Math.abs(dn))})`; };
   const stars = C.filter(c => c.c.rev > 0 && (inxChg(c.c.rev, c.p.rev) == null || inxChg(c.c.rev, c.p.rev) >= -0.05)).sort((a, b) => b.c.rev - a.c.rev).slice(0, 6)
@@ -8353,18 +8376,45 @@ function inxProd() {
 const INX_RM_DAYS = 30;
 const inxRmPeriod = P => { const sh = d => new Date(+d - INX_RM_DAYS * INX_DAY), f = d => fmtDateShort(d);
   const R = { a: sh(P.a), b: sh(P.b), pa: sh(P.pa), pb: sh(P.pb) }; R.cur = `${f(R.a)} – ${f(R.b)}`; R.prev = `${f(R.pa)} – ${f(R.pb)}`; return R; };
-async function inxEmpLoad(P0) {
-  const P = inxRmPeriod(P0), key = isoDate(P.a) + '|' + isoDate(P.b) + '|' + isoDate(P.pa) + '|' + isoDate(P.pb);
-  if (INX.empKey === key && (INX.emp || INX.empErr)) return; if (INX.empLoading === key) return;
+const inxEmpKey = P0 => { const P = inxRmPeriod(P0); return [P.a, P.b, P.pa, P.pb].map(isoDate).join('|'); };
+// DL189: is this period's remakes-by-person in hand? (from memory if it was loaded before — switching back is instant)
+function inxEmpReady(P0) {
+  const key = inxEmpKey(P0); if (INX.empKey === key && (INX.emp || INX.empErr)) return true;
+  const hit = INX._empCache && INX._empCache.get(key); if (hit) { INX.emp = hit; INX.empKey = key; INX.empErr = ''; return true; }
+  return false;
+}
+const inxEmpWait = P0 => Promise.race([inxEmpLoad(P0).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
+async function inxEmpLoad(P0) {   // → true when it brought in something new
+  const P = inxRmPeriod(P0), key = inxEmpKey(P0);
+  if (inxEmpReady(P0)) return false;
+  if (INX._empP && INX._empP.key === key) return INX._empP.p;   // already on its way: wait for that one
   INX.empLoading = key; INX.empErr = '';
-  try {
-    const db = pgClient(); if (!db) throw new Error('Sign in first');
-    const get = async (a, b) => { const { data, error } = await db.rpc('lab_employee_insights', { p_from: isoDate(a), p_to: isoDate(b) }); if (error) throw error; return data; };   // p_days: the database's own default (30)
-    const [c, p] = await Promise.all([get(P.a, P.b), get(P.pa, P.pb)]);
-    const map = d => new Map(((d && d.rows) || []).map(x => [String(x[0]), { dept: x[1], n: +x[2] || 0, rm: +x[3] || 0, dr: +x[4] || 0 }]));
-    INX.emp = { c: map(c), p: map(p), lab: { c: (c && c.lab) || {}, p: (p && p.lab) || {} }, R: P, days: (c && +c.days) || null }; INX.empKey = key;
-  } catch (e) { INX.emp = null; INX.empKey = key; INX.empErr = /lab_employee_insights|schema cache|Could not find|PGRST202/i.test((e && e.message) + (e && e.code)) ? 'missing' : (e && e.message) || String(e); }
-  finally { INX.empLoading = false; }
+  const p = (async () => {
+    try {
+      const db = pgClient(); if (!db) throw new Error('Sign in first');
+      const get = async (a, b) => { const { data, error } = await db.rpc('lab_employee_insights', { p_from: isoDate(a), p_to: isoDate(b) }); if (error) throw error; return data; };   // p_days: the database's own default (30)
+      // DL189: which products came back, per person (an older database hasn't it: the chart then shows one bar each)
+      const mixQ = db.rpc('lab_employee_remake_products', { p_from: isoDate(P.a), p_to: isoDate(P.b) }).then(r => r.error ? null : r.data, () => null);
+      const [c, pr, mx] = await Promise.all([get(P.a, P.b), get(P.pa, P.pb), mixQ]);
+      const map = d => new Map(((d && d.rows) || []).map(x => [String(x[0]), { dept: x[1], n: +x[2] || 0, rm: +x[3] || 0, dr: +x[4] || 0 }]));
+      const E = { c: map(c), p: map(pr), lab: { c: (c && c.lab) || {}, p: (pr && pr.lab) || {} }, R: P, days: (c && +c.days) || null, mix: inxRmMix(mx) };
+      if (INX.empLoading === key || INX.empKey !== key) { INX.emp = E; INX.empKey = key; INX.empErr = ''; }
+      (INX._empCache = INX._empCache || new Map()).set(key, E); if (INX._empCache.size > 8) INX._empCache.delete(INX._empCache.keys().next().value);
+      return true;
+    } catch (e) { INX.emp = null; INX.empKey = key; INX.empErr = /lab_employee_insights|schema cache|Could not find|PGRST202/i.test((e && e.message) + (e && e.code)) ? 'missing' : (e && e.message) || String(e); return true; }
+    finally { if (INX.empLoading === key) INX.empLoading = false; if (INX._empP && INX._empP.key === key) INX._empP = null; }
+  })();
+  INX._empP = { key, p }; return p;
+}
+// DL189: per person, per product type (as the invoices group them): cases worked, how many came back (whole), and their
+// share of the person's remakes (a case with two of their products gives each half) — and the lab's rate per type
+function inxRmMix(d) {
+  if (!d || !Array.isArray(d.rows)) return null;
+  const by = new Map(), lab = new Map();
+  d.rows.forEach(([emp, prod, n, rm, f]) => { const c = inxCat(prod) || 'Other', m = by.get(String(emp)) || new Map(), x = m.get(c) || { n: 0, rm: 0, f: 0 };
+    x.n += +n || 0; x.rm += +rm || 0; x.f += +f || 0; m.set(c, x); by.set(String(emp), m); });
+  (d.lab || []).forEach(([prod, n, rm]) => { const c = inxCat(prod) || 'Other', x = lab.get(c) || { n: 0, rm: 0 }; x.n += +n || 0; x.rm += +rm || 0; lab.set(c, x); });
+  return { by, lab };
 }
 
 /* DL187 (Dec 18): "show the products that each employee mostly works on in the period" — the production log's products,
@@ -8383,13 +8433,15 @@ function inxEmployeeLists(X) {
   const slipping = both.filter(e => perDay(e.c) <= 0.85 * perDay(e.p)).sort((a, b) => (perDay(b.p) - perDay(b.c)) * b.c.dayCount - (perDay(a.p) - perDay(a.c)) * a.c.dayCount).slice(0, 6)
     .map(e => mk(e, { tone: 'bad', detail: [`${perDay(e.c).toFixed(1)} a day · was ${perDay(e.p).toFixed(1)}`, inxMostly(e.c)].filter(Boolean).join(' · '), val: fmtN(e.c.units) + ' units', chg: inxPct(inxChg(perDay(e.c), perDay(e.p))) + ' a day', chgTone: 'bad', score: (perDay(e.p) - perDay(e.c)) * e.c.dayCount }));
   let remakes = [], best = [], labRm = null, rows = [];
+  // DL189: the product that came back most for this person
+  const rmMost = id => { const m = R && R.mix && R.mix.by.get(id); if (!m) return ''; const t = [...m.entries()].filter(x => x[1].rm > 0).sort((a, b) => b[1].f - a[1].f)[0]; return t ? ` · most were ${t[0]} (${fmtN(t[1].rm)})` : ''; };
   if (R) {
     const L = R.lab.c || {}; labRm = L.cases ? ((+L.remade || 0) - (+L.remade_dr || 0)) / L.cases : null;
     rows = [...R.c.entries()].map(([name, x]) => { const e = E.find(z => z.id === name) || { id: name, name, c: { dept: x.dept } }; const lab = x.rm - x.dr, pr = R.p.get(name);
       return { e, n: x.n, lab, rate: x.n ? lab / x.n : 0, prate: pr && pr.n >= 40 ? (pr.rm - pr.dr) / pr.n : null, dr: x.dr }; }).filter(x => x.n >= 40);
     if (labRm != null) {
       remakes = rows.filter(x => x.lab >= 5 && x.rate >= Math.max(1.5 * labRm, labRm + 0.02)).sort((a, b) => (b.lab - labRm * b.n) - (a.lab - labRm * a.n)).slice(0, 5)
-        .map(x => mk(x.e, { tone: 'bad', detail: `${fmtN(x.lab)} of ${fmtN(x.n)} cases came back${x.prate != null ? ' · was ' + inxPts(x.prate) : ''}${x.dr ? ` · ${fmtN(x.dr)} doctor-side not counted` : ''}`, val: inxPts(x.rate), chg: 'lab ' + inxPts(labRm), chgTone: '', score: (x.lab - labRm * x.n) * 300 }));
+        .map(x => mk(x.e, { tone: 'bad', detail: `${fmtN(x.lab)} of ${fmtN(x.n)} cases came back${rmMost(x.e.id)}${x.prate != null ? ' · was ' + inxPts(x.prate) : ''}${x.dr ? ` · ${fmtN(x.dr)} doctor-side not counted` : ''}`, val: inxPts(x.rate), chg: 'lab ' + inxPts(labRm), chgTone: '', score: (x.lab - labRm * x.n) * 300 }));
       best = rows.filter(x => x.n >= 120 && x.rate <= 0.6 * labRm).sort((a, b) => a.rate - b.rate || b.n - a.n).slice(0, 3)
         .map(x => mk(x.e, { detail: `${fmtN(x.lab)} of ${fmtN(x.n)} cases came back`, val: inxPts(x.rate), chg: 'lab ' + inxPts(labRm), chgTone: 'good', score: (labRm - x.rate) * x.n * 300, better: true }));
     }
@@ -8550,26 +8602,54 @@ function inxCharts(S, Dl, Pl, X, El) {
         scales: { x: { stacked: true, max: 100, ticks: Object.assign({}, tick, { maxTicksLimit: 6, callback: v => v + '%' }), grid }, y: { stacked: true, ticks: Object.assign({}, tick, { autoSkip: false }), grid: { display: false } } },
         plugins: { tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { title: it => top[it[0].dataIndex].name, label: c => { const m = mixes[c.dataIndex], u = c.dataset.label === 'Everything else' ? null : (m.get(c.dataset.label) || 0); return ` ${c.dataset.label}: ${c.parsed.x.toFixed(0)}%${u != null ? ' · ' + fmtN(u) + ' units' : ''}`; } } }) } }) });
   }
-  // 6 · employees: cases they worked on that came back, against the lab's rate
+  // 6 · employees: cases they worked on that came back, against the lab's rate — DL189: split by the products they work on
+  //     ("so we can hover and see which ones actually come back"), in the same colors as What each person works on
   if (El && El.rmRows.length && El.labRm != null && document.getElementById('inxEmpRm')) {
-    const top = El.rmRows.slice().sort((a, b) => b.rate - a.rate).slice(0, 14);
-    makeChart('inxEmpRm', { type: 'bar', data: { labels: top.map(x => short(x.e.name)), datasets: [{ label: 'Came back', data: top.map(x => +(x.rate * 100).toFixed(1)), backgroundColor: BRAND.tealData, borderRadius: 3, maxBarThickness: 14 }] },
-      options: opts({ indexAxis: 'y', scales: { x: { beginAtZero: true, ticks: Object.assign({}, tick, { maxTicksLimit: 5, callback: v => v + '%' }), grid }, y: { ticks: Object.assign({}, tick, { autoSkip: false }), grid: { display: false } } },
-        plugins: { tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { title: it => top[it[0].dataIndex].e.name, label: c => { const x = top[c.dataIndex]; return ` ${c.parsed.x.toFixed(1)}% · ${fmtN(x.lab)} of ${fmtN(x.n)} cases`; } } }) } }),
+    const top = El.rmRows.slice().sort((a, b) => b.rate - a.rate).slice(0, 14), M = INX.emp && INX.emp.mix, types = INX._mixTypes || [];
+    const pct = (a, n) => n ? (a / n * 100).toFixed(1) + '%' : '—';
+    const tip = Object.assign({}, base.plugins.tooltip, { callbacks: {
+      title: it => { const x = top[it[0].dataIndex]; return `${x.e.name}: ${inxPts(x.rate)} came back (${fmtN(x.lab)} of ${fmtN(x.n)} cases)`; },
+      label: c => { const x = top[c.dataIndex], g = x.mix && x.mix.get(c.dataset.label); if (!g) return ` ${c.dataset.label}`;
+        return ` ${c.dataset.label}: ${fmtN(g.rm)} of ${fmtN(g.n)} came back (${pct(g.rm, g.n)})${g.ln ? ' · lab ' + pct(g.lrm, g.ln) : ''}`; },
+      footer: () => 'Click for Employee Detail' } });
+    let ds, legend = false;
+    if (M) {
+      // each person's types: the lab's top 5 and everything else, whole counts for the tooltip, their share of the bar
+      top.forEach(x => { const m = M.by.get(x.e.id) || M.by.get(x.e.name) || new Map(), g = new Map(), tot = [...m.values()].reduce((a, y) => a + y.f, 0);
+        m.forEach((y, c) => { const k = types.includes(c) ? c : 'Everything else', z = g.get(k) || { n: 0, rm: 0, f: 0, ln: 0, lrm: 0 }; z.n += y.n; z.rm += y.rm; z.f += y.f; g.set(k, z); });
+        M.lab.forEach((y, c) => { const k = types.includes(c) ? c : 'Everything else', z = g.get(k); if (z) { z.ln += y.n; z.lrm += y.rm; } });
+        x.mix = g; x.tot = tot; });
+      ds = types.concat(['Everything else']).map((t, i) => ({ label: t, data: top.map(x => { const z = x.mix.get(t); return x.tot > 0 ? (z ? +(x.rate * 100 * z.f / x.tot).toFixed(2) : 0) : t === 'Everything else' ? +(x.rate * 100).toFixed(1) : 0; }),
+        backgroundColor: t === 'Everything else' ? BRAND.other : catColor(i), borderWidth: 0, borderSkipped: false, borderRadius: 0, maxBarThickness: 14 }));
+      tip.filter = it => it.raw > 0; tip.itemSort = (a, b) => b.raw - a.raw;
+    } else ds = [{ label: 'Came back', data: top.map(x => +(x.rate * 100).toFixed(1)), backgroundColor: BRAND.tealData, borderRadius: 3, maxBarThickness: 14 }];
+    if (!M) tip.callbacks = Object.assign({}, tip.callbacks, { label: c => { const x = top[c.dataIndex]; return ` ${c.parsed.x.toFixed(1)}% · ${fmtN(x.lab)} of ${fmtN(x.n)} cases`; } });
+    makeChart('inxEmpRm', { type: 'bar', data: { labels: top.map(x => short(x.e.name)), datasets: ds },
+      options: opts({ indexAxis: 'y', interaction: { mode: 'index', axis: 'y', intersect: false },
+        onClick: (ev, el) => { if (el && el.length) { PROD.employee = top[el[0].index].e.id; PROD.edDept = null; switchTab('empdetail'); } },
+        scales: { x: { stacked: true, beginAtZero: true, ticks: Object.assign({}, tick, { maxTicksLimit: 5, callback: v => v + '%' }), grid }, y: { stacked: true, ticks: Object.assign({}, tick, { autoSkip: false }), grid: { display: false } } },
+        plugins: { legend: { display: legend }, tooltip: tip } }),
       plugins: [inxRefLine(El.labRm * 100, 'Lab ' + inxPts(El.labRm))] });
   }
 }
 function renderInsights() {
   const el = document.getElementById('panel-insights'); if (!el) return;
+  // DL189: the first time, the page frame shows at once and the numbers are worked out a moment later (the tab doesn't freeze)
+  if (!INX._shown) { INX._shown = true; el.innerHTML = `<div class="section-header"><div><div class="section-title">Insights</div><div class="section-sub">Working out the insights…</div></div></div><div class="inx-loading"><span class="s3-spin" aria-hidden="true"></span> Reading your doctors, products and production</div>`;
+    setTimeout(() => { if (el.classList.contains('active')) renderInsights(); else INX._shown = false; }, 40); return; }
   const seg = (L, cur, attr) => `<div class="inx-seg" role="group">${L.map(([k, l]) => `<button type="button" class="${cur === k ? 'on' : ''}" aria-pressed="${cur === k}" ${attr}="${k}">${l}</button>`).join('')}</div>`;
   const head = sub => `<div class="section-header"><div><div class="section-title">Insights</div><div class="section-sub">${sub}</div></div></div>
     <div class="inx-toolbar"><div class="inx-tg"><span class="inx-tl">Period</span>${seg(INX_RANGES, INX.range, 'data-inx-r')}</div><div class="inx-tg"><span class="inx-tl">Show</span>${seg(INX_VIEWS, INX.view, 'data-inx-v')}</div></div>`;
   const S = inxSales();
   if (!S) { el.innerHTML = head('The good and the bad from your doctors, products and production.') + '<div class="empty-state">Load data first.</div>'; inxBind(el); return; }
   const P = S.P, L = S.lab;
-  if (!PROD.loaded && !PROD.loading && !PROD.error && pgUser) prodLoadAll().then(() => { if (document.getElementById('panel-insights').classList.contains('active')) renderInsights(); }).catch(() => {});
-  const X = inxProd(); if (X && pgUser) inxEmpLoad(X.P).then(() => { const p = document.getElementById('panel-insights'); if (p && p.classList.contains('active') && !p.dataset.inxEmp) { p.dataset.inxEmp = '1'; renderInsights(); } });
-  const v = INX.view, show = k => v === 'all' || v === k;
+  // DL189: "when switching between last 30 last 90 on the doctor tab on insights it loads then loads again" — the Doctors and
+  // Products views don't use production or remakes by person, so they don't fetch them (or redraw when they arrive); the
+  // views that do redraw once, only if what came in is still what they show
+  const v = INX.view, show = k => v === 'all' || v === k, needX = v === 'all' || v === 'employees', live = () => { const p = document.getElementById('panel-insights'); return p && p.classList.contains('active') && (INX.view === 'all' || INX.view === 'employees'); };
+  if (needX && !PROD.loaded && !PROD.loading && !PROD.error && pgUser) prodLoadAll().then(async ok => { if (!ok || !live()) return; const X2 = inxProd(); if (X2) await inxEmpWait(X2.P); if (live()) renderInsights(); }).catch(() => {});
+  const X = needX ? inxProd() : null;
+  if (X && pgUser && !inxEmpReady(X.P)) { const k = inxEmpKey(X.P); inxEmpLoad(X.P).then(got => { const X2 = live() && inxProd(); if (got && X2 && inxEmpKey(X2.P) === k) renderInsights(); }); }
   const Dl = inxDoctorLists(S), Pl = inxProductLists(S), El = X ? inxEmployeeLists(X) : null;
   // what stands out: the biggest positives and negatives across all three
   const pool = [].concat(Dl.stars.slice(0, 2), Dl.rising, Dl.slipping, Dl.remakes, Pl.rising, Pl.slipping, Pl.remakes, Pl.better, El ? [].concat(El.rising, El.slipping, El.remakes, El.best) : [])
@@ -8617,7 +8697,8 @@ function renderInsights() {
       </div>
       <div class="inx-row2">
         ${inxChartCard('inxEmpDay', 'Units a day', hasP ? 'the 12 busiest people · this period vs before · click a bar for Employee Detail' : 'the 12 busiest people', hasP ? inxSw(BRAND.other, 'The period before') + inxSw(BRAND.tealData, 'This period') : '', 300)}
-        ${INX.emp && El.rmRows.length ? inxChartCard('inxEmpRm', 'Cases that came back', `work ${esc(INX.emp.R.cur)} · lab-side remakes${INX.emp.days ? ` within ${INX.emp.days} days` : ''}`, inxSw(BRAND.tealData, 'Share of their cases') + inxSw(BRAND.ink, 'The lab', true), 300)
+        ${INX.emp && El.rmRows.length ? inxChartCard('inxEmpRm', 'Cases that came back', `work ${esc(INX.emp.R.cur)} · lab-side remakes${INX.emp.days ? ` within ${INX.emp.days} days` : ''}${INX.emp.mix ? ' · by the products they work on · hover a bar to see which ones came back' : ''}`,
+            (INX.emp.mix ? (INX._mixTypes || []).map((t, i) => inxSw(catColor(i), t)).join('') + inxSw(BRAND.other, 'Everything else') : inxSw(BRAND.tealData, 'Share of their cases')) + inxSw(BRAND.ink, 'The lab', true), 300)
           : `<section class="inx-card inx-chart"><header class="inx-chd"><h4>Cases that came back</h4></header><div class="inx-none">${rmNote || 'Loading…'}</div></section>`}
       </div>
       <div class="inx-row2 r-wide">
@@ -8709,8 +8790,14 @@ function renderInsights() {
   inxCharts(S, Dl, Pl, X, El);
 }
 function inxBind(el) {
-  el.querySelectorAll('[data-inx-r]').forEach(b => b.onclick = () => { INX.range = b.dataset.inxR; delete el.dataset.inxEmp; renderInsights(); });
-  el.querySelectorAll('[data-inx-v]').forEach(b => b.onclick = () => { INX.view = b.dataset.inxV; renderInsights(); });
+  // DL189: on the views with remakes by person, bring them in first (up to 2.5 s) so the page draws once, not twice
+  const prep = async (b, attr) => {
+    const X = (INX.view === 'all' || INX.view === 'employees') && pgUser ? inxProd() : null;
+    if (X && !inxEmpReady(X.P)) { INX._busy = true; el.querySelectorAll(`[${attr}]`).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); el.classList.add('inx-busy');
+      try { await inxEmpWait(X.P); } finally { INX._busy = false; el.classList.remove('inx-busy'); } }
+    if (el.classList.contains('active')) renderInsights(); };
+  el.querySelectorAll('[data-inx-r]').forEach(b => b.onclick = () => { if (INX._busy) return; INX.range = b.dataset.inxR; prep(b, 'data-inx-r'); });
+  el.querySelectorAll('[data-inx-v]').forEach(b => b.onclick = () => { if (INX._busy) return; INX.view = b.dataset.inxV; prep(b, 'data-inx-v'); });
   el.querySelectorAll('[data-inx-m]').forEach(b => b.onclick = () => { INX.metric = b.dataset.inxM; renderInsights(); });
   el.querySelectorAll('[data-inx-dr]').forEach(a => a.onclick = e => { e.preventDefault(); APP.selectedDoctorId = a.dataset.inxDr; switchTab('docdetail'); });
   el.querySelectorAll('[data-inx-emp]').forEach(a => a.onclick = e => { e.preventDefault(); PROD.employee = a.dataset.inxEmp; PROD.edDept = null; switchTab('empdetail'); });
@@ -15995,6 +16082,34 @@ async function prodLoadAll(force) {
   PROD._loadP = prodLoadAllInner();
   return PROD._loadP;
 }
+/* DL189 (Dec 18): "employees tab and the insights takes forever to load" — the task log was ~45 MB of JSON in 16 pages, one
+   after another. Now one call says where to cut it, then the pages come 4 at a time, packed: names once per page, rows as
+   numbers pointing at them. Each row is rebuilt into exactly the shape the pages read (as ptask_fetch_rows gave it). */
+async function prodLoadPacked(db, out, missingFn) {
+  const b = await rpcRetry(db, 'ptask_page_bounds', { p_size: 8000 });
+  if (b.error) { if (missingFn(b.error)) return false; throw Object.assign(new Error(b.error.message || 'The database refused the request'), { pg: b.error }); }
+  if (!b.data || typeof b.data !== 'object') return false;   // not the answer we expect: the old way
+  const B = b.data, cuts = [0].concat(B.bounds || []); if (+B.hi > cuts[cuts.length - 1]) cuts.push(+B.hi);
+  const ranges = []; for (let i = 1; i < cuts.length; i++) ranges.push([cuts[i - 1], cuts[i]]);
+  const pages = new Array(ranges.length); let next = 0;
+  const base = Date.UTC(2026, 0, 1), dstr = n => { const d = new Date(base + n * 864e5); return String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + String(d.getUTCDate()).padStart(2, '0') + '/' + d.getUTCFullYear(); };
+  const iso = sec => sec == null ? null : new Date(sec * 1000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const worker = async () => { while (next < ranges.length) { const k = next++; const [lo, hi] = ranges[k];
+    const r = await rpcRetry(db, 'ptask_fetch_packed', { p_from: lo, p_to: hi });
+    if (r.error) throw Object.assign(new Error(r.error.message || 'The database refused the request'), { pg: r.error });
+    pages[k] = r.data; } };
+  await Promise.all(Array.from({ length: Math.min(4, ranges.length) }, worker));
+  pages.forEach(pg => { if (!pg || !pg.rows) return; const D = pg.dict || {}, at = (k, i) => (D[k] && D[k][i]) || '', days = new Map();
+    pg.rows.forEach(x => { const [day, e, d, w, a, tk, tn, cs, p, pt, u, pm, sid, sn, sl, c, st, rs, ck] = x;
+      let sd = days.get(day); if (sd === undefined) { sd = dstr(day); days.set(day, sd); }
+      const r = { employee: at('e', e), department: at('d', d), workstation: at('w', w), attribution: at('a', a), scan_in_date: sd, task_id: tk || '', task_name: at('tn', tn),
+        case_number: cs || '', product_name: at('p', p), product_type: at('pt', pt), units: u == null ? '' : String(u), planned_minutes: pm == null ? '' : String(pm),
+        subtask_id: sid || '', subtask_name: at('sn', sn), step_label: at('sl', sl), is_completed: c == null ? '' : c ? 'True' : 'False', started_at: iso(st), resolved_at: iso(rs), checked_at: iso(ck) };
+      r.total_units = r.units; r.cases_touched = r.case_number ? 1 : 0; r.tasks_scanned_in = 1; r.tasks_completed = c ? 1 : 0;
+      r.step = r.step_label || r.subtask_name || r.task_name || '';
+      out.push(r); }); });
+  return true;
+}
 async function prodLoadAllInner() {
   const db = pgClient();
   if (!db) return false;
@@ -16003,10 +16118,12 @@ async function prodLoadAllInner() {
   try {
     if (!(await pgSessionValid())) { PROD.error = PG_SESSION_MSG; pgSessionExpired(); return false; }
     const rows = [];
+    // DL189: the task log, packed and in parallel pages (falls back to the old one-page-at-a-time read if the database hasn't it yet)
+    const packed = await prodLoadPacked(db, rows, missingFn);
     // Pull both shapes: the newer task/subtask export and anything loaded under
     // the older daily rollup, so history from before the format change survives.
     for (const src of [
-      { rpc: 'ptask_fetch_rows', task: true },
+      ...(packed ? [] : [{ rpc: 'ptask_fetch_rows', task: true }]),
       { rpc: 'prod_fetch_rows',  task: false }
     ]) {
       let after = 0;
