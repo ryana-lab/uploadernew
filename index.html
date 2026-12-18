@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.18-DL189</title>
+<title>Lab Sales Dashboard v2026.12.18-DL191</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2312,6 +2312,47 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .inx-row1 { margin: 0 0 var(--inx-gap); }
 #panel-insights.inx-busy .inx-grid, #panel-insights.inx-busy .inx-sec { opacity: .55; transition: opacity .15s; pointer-events: none; }
 #panel-insights.inx-busy .inx-kpis { opacity: .55; transition: opacity .15s; }
+/* DL190: Mr. Vitality */
+.mrv-card { padding: 16px 18px; }
+.mrv-h { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.mrv-face { flex: none; filter: drop-shadow(0 2px 4px rgba(16,44,52,.16)); }
+.mrv-hi { display: flex; flex-direction: column; gap: 2px; flex: 1 1 280px; min-width: 0; font-size: 13.5px; }
+.mrv-name { font-size: 16px; letter-spacing: -.01em; }
+.mrv-w { font-size: 12.5px; }
+.mrv-howb { padding: 0; font-size: 12.5px; }
+.mrv-acts { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.mrv-acts .btn-text.on { background: var(--accent-soft); }
+.mrv-n { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 9px; background: var(--accent); color: #fff; font-size: 11.5px; font-weight: 600; text-align: center; }
+.mrv-how { margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--accent-soft); font-size: 13px; line-height: 1.5; }
+.mrv-how ol { margin: 6px 0 0 18px; padding: 0; } .mrv-how li { margin: 3px 0; }
+.mrv-sec { margin-top: 14px; }
+.mrv-tbl td, .mrv-dtbl td { vertical-align: top; }
+.mrv-ta { white-space: nowrap; text-align: right; } .mrv-ta .btn-text, .mrv-ta .btn-primary { margin-left: 4px; }
+.mrv-go { padding: 5px 12px; font-size: 12.5px; }
+.mrv-batch { border-top: 1px solid var(--line, rgba(16,44,52,.1)); padding: 10px 0; }
+.mrv-batch:first-child { border-top: 0; }
+.mrv-bh { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.mrv-bt { background: none; border: 0; padding: 2px 0; font: inherit; color: inherit; cursor: pointer; text-align: left; flex: 1 1 300px; }
+.mrv-bt::before { content: '▸ '; color: var(--dim); } .mrv-batch.on .mrv-bt::before { content: '▾ '; }
+.mrv-cnt { font-size: 12.5px; color: var(--dim); }
+.mrv-conf { font-size: 12.5px; }
+.mrv-batch .rmk-wrap { max-height: 520px; overflow: auto; margin-top: 8px; }
+.mrv-subj { font-weight: 600; } .mrv-prev { max-width: 520px; }
+.mrv-st { white-space: nowrap; font-size: 12.5px; }
+.mrv-s-sent td { opacity: .62; } .mrv-s-skipped td { opacity: .5; }
+.mrv-box { width: min(620px, 100%); }
+.mrv-dh { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.mrv-dt { font-size: 17px; font-weight: 700; }
+.mrv-who { margin: 4px 0 12px; font-size: 13.5px; }
+.mrv-f { margin: 0 0 12px; } .mrv-l { display: block; font-size: 12.5px; font-weight: 600; color: var(--dim); margin-bottom: 5px; }
+.mrv-gt { font-size: 12.5px; margin-top: 4px; }
+.mrv-note { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; }
+.mrv-wl { font-size: 12.5px; color: var(--dim); margin: 2px 0 10px; }
+.mrv-cmp { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 0 0 12px; border-radius: 12px; background: var(--accent-soft); }
+.mrv-cmp-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.mrv-cmp-r { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .mrv-cmp-r b { margin-right: 4px; font-size: 13.5px; }
+.mrv-cmp-r input { flex: 1 1 220px; min-width: 0; }
+.mrv-msg { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 0 0 10px; }
 .inx-loading { display: flex; align-items: center; gap: 10px; padding: 40px 0; color: var(--dim); font-size: 14px; }
 .inx-sec > .inx-kpis { margin-top: 2px; } .inx-kvs { font-size: 16px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 8px 0 8px; }
 .inx-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--inx-gap); align-items: stretch; }
@@ -3763,7 +3804,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL189 · 2026-12-18';
+const BUILD_ID = 'DL191 · 2026-12-18';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -8383,6 +8424,11 @@ function inxEmpReady(P0) {
   const hit = INX._empCache && INX._empCache.get(key); if (hit) { INX.emp = hit; INX.empKey = key; INX.empErr = ''; return true; }
   return false;
 }
+// the dashboard's admin logins (public.reps, role admin), by name — they're left out of "came back"
+const inxNm = s => String(s || '').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, ' ').replace(/[^a-z]+/g, ' ').trim();
+const inxIsAdmin = name => !!(INX._adm && INX._adm.has(inxNm(name)));
+async function inxAdmLoad(db) { if (INX._adm) return;
+  try { const { data, error } = await db.from('reps').select('name,role').eq('role', 'admin'); if (!error) INX._adm = new Set((data || []).map(r => inxNm(r.name)).filter(Boolean)); } catch (e) {} }
 const inxEmpWait = P0 => Promise.race([inxEmpLoad(P0).catch(() => {}), new Promise(r => setTimeout(r, 2500))]);
 async function inxEmpLoad(P0) {   // → true when it brought in something new
   const P = inxRmPeriod(P0), key = inxEmpKey(P0);
@@ -8395,7 +8441,7 @@ async function inxEmpLoad(P0) {   // → true when it brought in something new
       const get = async (a, b) => { const { data, error } = await db.rpc('lab_employee_insights', { p_from: isoDate(a), p_to: isoDate(b) }); if (error) throw error; return data; };   // p_days: the database's own default (30)
       // DL189: which products came back, per person (an older database hasn't it: the chart then shows one bar each)
       const mixQ = db.rpc('lab_employee_remake_products', { p_from: isoDate(P.a), p_to: isoDate(P.b) }).then(r => r.error ? null : r.data, () => null);
-      const [c, pr, mx] = await Promise.all([get(P.a, P.b), get(P.pa, P.pb), mixQ]);
+      const [c, pr, mx] = await Promise.all([get(P.a, P.b), get(P.pa, P.pb), mixQ, inxAdmLoad(db)]);
       const map = d => new Map(((d && d.rows) || []).map(x => [String(x[0]), { dept: x[1], n: +x[2] || 0, rm: +x[3] || 0, dr: +x[4] || 0 }]));
       const E = { c: map(c), p: map(pr), lab: { c: (c && c.lab) || {}, p: (pr && pr.lab) || {} }, R: P, days: (c && +c.days) || null, mix: inxRmMix(mx) };
       if (INX.empLoading === key || INX.empKey !== key) { INX.emp = E; INX.empKey = key; INX.empErr = ''; }
@@ -8411,15 +8457,19 @@ async function inxEmpLoad(P0) {   // → true when it brought in something new
 function inxRmMix(d) {
   if (!d || !Array.isArray(d.rows)) return null;
   const by = new Map(), lab = new Map();
-  d.rows.forEach(([emp, prod, n, rm, f]) => { const c = inxCat(prod) || 'Other', m = by.get(String(emp)) || new Map(), x = m.get(c) || { n: 0, rm: 0, f: 0 };
+  d.rows.forEach(([emp, prod, n, rm, f]) => { const c = inxProdName(prod), m = by.get(String(emp)) || new Map(), x = m.get(c) || { n: 0, rm: 0, f: 0 };
     x.n += +n || 0; x.rm += +rm || 0; x.f += +f || 0; m.set(c, x); by.set(String(emp), m); });
-  (d.lab || []).forEach(([prod, n, rm]) => { const c = inxCat(prod) || 'Other', x = lab.get(c) || { n: 0, rm: 0 }; x.n += +n || 0; x.rm += +rm || 0; lab.set(c, x); });
+  (d.lab || []).forEach(([prod, n, rm]) => { const c = inxProdName(prod), x = lab.get(c) || { n: 0, rm: 0 }; x.n += +n || 0; x.rm += +rm || 0; lab.set(c, x); });
   return { by, lab };
 }
 
 /* DL187 (Dec 18): "show the products that each employee mostly works on in the period" — the production log's products,
    by product type (as the invoices group them), units each */
-function inxMix(acc) { const m = new Map(); Object.entries(acc.products || {}).forEach(([p, u]) => { const c = inxCat(p) || 'Other'; m.set(c, (m.get(c) || 0) + (+u || 0)); });
+// DL191 (Dec 18): "this needs to show the actual product not the arbitrary product category you decide" — production's own
+// product names (as the production log has them), no grouping
+const INX_NOPROD = 'No product';
+const inxProdName = p => { const t = String(p || '').replace(/\s+/g, ' ').trim(); return !t || /^(—|-|\(?no product\)?)$/i.test(t) ? INX_NOPROD : t; };
+function inxMix(acc) { const m = new Map(); Object.entries(acc.products || {}).forEach(([p, u]) => { const c = inxProdName(p); m.set(c, (m.get(c) || 0) + (+u || 0)); });
   return [...m.entries()].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); }
 const inxMostly = acc => { const m = inxMix(acc), t = m.reduce((a, x) => a + x[1], 0); return m.length && t ? `mostly ${m[0][0]} (${Math.round(m[0][1] / t * 100)}%)` : ''; };
 function inxEmployeeLists(X) {
@@ -8437,7 +8487,8 @@ function inxEmployeeLists(X) {
   const rmMost = id => { const m = R && R.mix && R.mix.by.get(id); if (!m) return ''; const t = [...m.entries()].filter(x => x[1].rm > 0).sort((a, b) => b[1].f - a[1].f)[0]; return t ? ` · most were ${t[0]} (${fmtN(t[1].rm)})` : ''; };
   if (R) {
     const L = R.lab.c || {}; labRm = L.cases ? ((+L.remade || 0) - (+L.remade_dr || 0)) / L.cases : null;
-    rows = [...R.c.entries()].map(([name, x]) => { const e = E.find(z => z.id === name) || { id: name, name, c: { dept: x.dept } }; const lab = x.rm - x.dr, pr = R.p.get(name);
+    // DL191: "admin roles do not need their 'case that came back' measured just production employees"
+    rows = [...R.c.entries()].filter(([name]) => !inxIsAdmin(name)).map(([name, x]) => { const e = E.find(z => z.id === name) || { id: name, name, c: { dept: x.dept } }; const lab = x.rm - x.dr, pr = R.p.get(name);
       return { e, n: x.n, lab, rate: x.n ? lab / x.n : 0, prate: pr && pr.n >= 40 ? (pr.rm - pr.dr) / pr.n : null, dr: x.dr }; }).filter(x => x.n >= 40);
     if (labRm != null) {
       remakes = rows.filter(x => x.lab >= 5 && x.rate >= Math.max(1.5 * labRm, labRm + 0.02)).sort((a, b) => (b.lab - labRm * b.n) - (a.lab - labRm * a.n)).slice(0, 5)
@@ -8673,7 +8724,7 @@ function renderInsights() {
   S.docs.forEach(d => { const c = d.c.rev, p = d.p.rev; if (c <= 0 && p <= 0) return; if (p <= 0) mv['New']++; else if (c <= 0) mv['Stopped']++; else if (c >= 1.1 * p) mv['Sent more']++; else if (c <= 0.9 * p) mv['Sent less']++; else mv['About the same']++; });
   const pieMove = pie('inxPieMove', 'Doctors', [['New', BRAND.cat[0]], ['Sent more', BRAND.good], ['About the same', BRAND.neutral], ['Sent less', BRAND.warn], ['Stopped', BRAND.crit]].map(([n, c]) => [n, mv[n], c]).filter(x => x[1] > 0), n => fmtN(n));
   let pieMix = [];
-  if (X) { const mix = inxMix(X.lab.c); INX._mixTypes = mix.filter(x => x[0] !== 'Other').slice(0, 5).map(x => x[0]);
+  if (X) { const mix = inxMix(X.lab.c); INX._mixTypes = mix.filter(x => x[0] !== INX_NOPROD).slice(0, 5).map(x => x[0]);
     const rest = mix.filter(x => !INX._mixTypes.includes(x[0])).reduce((a, x) => a + x[1], 0);
     pieMix = pie('inxPieMix', 'Units by product', INX._mixTypes.map((t, i) => [t, (mix.find(x => x[0] === t) || [0, 0])[1], catColor(i)]).concat(rest > 0 ? [['Everything else', rest, BRAND.other]] : []), n => fmtN(n) + ' units'); }
   const B = S.hasPrev ? inxBridgeNums(S) : null, sgn = v => (v >= 0 ? '+' : '−') + fmtUSD(Math.abs(v));
@@ -8705,7 +8756,7 @@ function renderInsights() {
         ${inxChartCard('inxEmpMix', 'What each person works on', 'the 12 busiest people · share of their units by product type · click a bar for Employee Detail', (INX._mixTypes || []).map((t, i) => inxSw(catColor(i), t)).join('') + inxSw(BRAND.other, 'Everything else'), 330)}
         ${inxPieHTML('inxPieMix', 'Units by product', 'the whole lab, this period', pieMix, n => fmtN(n) + ' units', fmtN(pieMix.reduce((a, x) => a + x[1], 0)))}
       </div>
-      ${INX.emp ? `<p class="inx-note">“Came back” counts the cases a person worked on that were remade for a lab-side reason. Doctor-side reasons are left out. Remakes take time to come in, so this looks at work from ${esc(INX.emp.R.cur)} (${INX_RM_DAYS} days behind the period) against ${esc(INX.emp.R.prev)}. It’s a lead to look into, not proof of fault.</p>` : ''}
+      ${INX.emp ? `<p class="inx-note">“Came back” counts the cases a person worked on that were remade for a lab-side reason. Doctor-side reasons are left out, and so are the dashboard’s admins — production staff only. Remakes take time to come in, so this looks at work from ${esc(INX.emp.R.cur)} (${INX_RM_DAYS} days behind the period) against ${esc(INX.emp.R.prev)}. It’s a lead to look into, not proof of fault.</p>` : ''}
       <div class="inx-grid">
         ${inxCardHTML('Stars', 'the most units, holding or rising', El.stars, '', 's2')}
         ${inxCardHTML('Rising', 'more units a day than before', El.rising, hasP ? 'No one is up 15% or more a day.' : 'Nothing before this period to compare with.', 's2')}
@@ -9624,6 +9675,7 @@ async function mailCompose(o) {
           return `<label class="mail-tplins"><input type="checkbox" id="mailTplIns" ${st.tplIns ? 'checked' : ''}> With a template, add what we know about ${esc(D.name)} (${n} sentence${n === 1 ? '' : 's'}, after the greeting)</label>`; })()}
         <div class="mail-note mail-fillnote">Names fill in by themselves: write to a doctor and “Save as template” — their name becomes <code>{last_name}</code> (also <code>{first_name}</code>, <code>{practice}</code>), so the template fills in for whoever you email next. <code>{insights}</code> puts what we know about each doctor in a set place.</div></div>`}
       ${o.queue ? `<div class="mail-queue" role="status"><b>Email ${o.queue.i} of ${o.queue.n}</b> from ${esc(o.queue.from || 'today’s Daily 10')} — read it over, then <b>${o.queue.i < o.queue.n ? 'Send & next' : 'Send'}</b>. Sent ones are marked Emailed.</div>` : ''}
+      ${D && D.id && !reply && !secViewOnly() ? mrvComposeHTML(st, D.id) : ''}
       ${st.note && !reply ? `<div class="mail-sugnote">${esc(st.note)}</div>` : ''}
       <div class="mail-f"><label for="mailSubj">Subject</label><input id="mailSubj" class="iss-psearch" maxlength="300" value="${esc(st.subject)}" ${reply ? 'readonly' : ''}></div>
       <div class="mail-f"><label for="mailBody">Message</label><textarea id="mailBody" rows="9" maxlength="20000" placeholder="Write your message…">${esc(st.body)}</textarea>${mailSigHTML(st.body)}</div>
@@ -9692,6 +9744,20 @@ async function mailCompose(o) {
       if (drafted) { st.sugAsk = true; paint(); const y = ov.querySelector('#mailSugYes'); if (y) y.focus(); } else sugApply(); };
     const sgy = ov.querySelector('#mailSugYes'); if (sgy) sgy.onclick = () => { keep(); sugApply(); };
     const sgn = ov.querySelector('#mailSugNo'); if (sgn) sgn.onclick = () => { keep(); st.sugAsk = false; paint(); };
+    // DL190: "can the ai bot be expanded to the daily 10 / any email being sent out" — Mr. Vitality writes this one
+    const mrvN = () => { const n = ov.querySelector('#mrvCNote'); if (n) st.mrvNote = n.value; };
+    ov.querySelectorAll('[data-mrv-cg]').forEach(b => b.onclick = () => { keep(); mrvN(); st.mrvGoal = b.dataset.mrvCg; paint(); });
+    const mw = ov.querySelector('#mrvCWrite'); if (mw) mw.onclick = async () => { keep(); mrvN(); st.mrvNote = String(st.mrvNote || '').trim();
+      if (st.mrvGoal === 'promo' && !st.mrvNote) return paint({ err: 1, text: 'Write the news or promotion for Mr. Vitality first.' });
+      st.mrvBusy = true; paint({ text: '🦷😎 Mr. Vitality is writing…' });
+      let r = null; try { r = await mrvWriteOne(D.id, st.mrvGoal, st.mrvNote); } catch (e) {}
+      st.mrvBusy = false; if (!document.body.contains(ov)) return;
+      if (!r) return paint({ err: 1, text: 'Mr. Vitality couldn’t write this one.' });
+      st.mrvUndo = { subject: st.subject, body: st.body, note: st.note, off: st.mrvOffer }; st.subject = r.subject; st.body = r.body; st.tpl = null; st.sugAsk = false;
+      st.mrvOffer = r.offer && r.offer.cat && r.offer.kind !== 'feature' ? r.offer : null;
+      st.note = `🦷😎 Written by Mr. Vitality${r.writer === 'claude' ? ' with Claude' : ''}${st.mrvOffer ? ' · the idea: ' + st.mrvOffer.cat : ''} — read it over and make it yours before you send.`;
+      paint(r.warn ? { text: r.warn } : null); };
+    const mu = ov.querySelector('#mrvCUndo'); if (mu) mu.onclick = () => { keep(); const u = st.mrvUndo; if (!u) return; st.subject = u.subject; st.body = u.body; st.note = u.note; st.mrvOffer = u.off; st.mrvUndo = null; paint(); };
     ov.querySelectorAll('[data-ins]').forEach(b => b.onclick = () => { const x = ins[+b.dataset.ins]; if (!x || !x.say) return; keep();
       const ta = ov.querySelector('#mailBody'), pos = ta && document.activeElement === ta ? ta.selectionStart : null, t = st.body;
       if (!t.trim()) { const last = D ? String(D.name || '').replace(/^\s*dr\.?\s+/i, '').trim().split(/\s+/).pop() : ''; st.body = `Hi Dr. ${last},\n\n${x.say}\n\n`; }
@@ -9753,6 +9819,7 @@ async function mailCompose(o) {
       : viaGmail ? 'Sent from your Gmail' : 'Sent — replies will come to your email', short ? 9000 : 0);   // DL131; DL135: attachments; DL138: marketing
     if (D) mailLogSalesly(D, st.subject);
     if (D) xoFromText(D.id, st.body, 'email');   // DL184: an offer sentence in the email → offered
+    if (D && st.mrvOffer) xoLog([{ id: D.id, it: st.mrvOffer }], 'email').catch(() => {});   // DL190: the idea Mr. Vitality wrote in
     await mailLoad(true);
     if (o.onSent) { try { o.onSent(r.data, { subject: st.subject }); } catch (e) {} }
     if (D) dltEmailedLocally(D.id, st.subject);   // DL152: any email to a doctor on the Daily 10 counts
@@ -11040,6 +11107,321 @@ const audSummary = R => { R = Object.assign(audDefault(), R || {}); const L = (A
     : [...new Set(tg.map(k => DLT_T[k].g))].map(g => { const L = tg.filter(k => DLT_T[k].g === g).map(tl); return L.length > 1 ? '(' + L.join(' or ') + ')' : L[0]; }).join(' and ');   // DL160
   return [L, R.groups.length ? R.groups.join(' / ') : '', tagTxt,
     R.ctags.length ? 'tagged ' + R.ctags.join(R.cmatch === 'all' ? ' + ' : ' or ') : '', audOfferTxt(R.offer), R.sku ? `ordered “${R.sku}”${R.since ? ' since ' + fmtDateShort(new Date(R.since + 'T12:00:00')) : ''}` : '', R.state, R.email ? 'with an email' : '', R.address ? 'with an address' : ''].filter(Boolean).join(' · '); };
+/* ══ DL190 (Dec 18): Mr. Vitality 🦷😎 ══
+   "a sales / marketing bot that targets the silver list and generates pre-populated emails for jason or a rep that way they
+   can knock out custom emails based on ai insights to those groups, audiences, dental group … be able to see what type of
+   groups we may target … the audiences tab is a good place to start … an Ai bot thats called Mr. Vitality that is a tooth
+   emoji with sunglasses". Who to target (the Silver and Golden lists, the biggest dental groups, saved audiences — how many,
+   and the best product ideas for each); then he writes one email per doctor — with Claude when the lab's API key is set
+   (the mr-vitality function, under a monthly cap), else from built-in templates — kept as drafts (public.mrv_drafts); a rep
+   reads each over in the ✉ composer and sends it, and the offer in it is noted. What goes to Claude: the doctor's last name,
+   practice, city, group, how the account is doing (status, rhythm, trend in %), what they send and the product suggested —
+   never a patient, a case number, an email address or a dollar amount. */
+const MRV = { loaded: false, loading: null, missing: false, err: '', drafts: [], ai: null, spent: null, cap: null, model: '', fn: true,
+  who: false, whoReady: false, showDrafts: false, openBatch: null, busy: false, how: false, conf: '' };
+const MRV_MAX = 100;   // doctors a run
+const MRV_GOALS = [['xsell', '➕ Suggest a product', 'A product they don’t send us yet, tied to work they already trust us with'],
+  ['thanks', '🙏 Thank them', 'Thanks first, with a light product idea'], ['checkin', '👋 Check in', 'Their cases slowed or stopped: ask how we can do better'],
+  ['promo', '📣 News or a promotion', 'What you write in the note, made to fit each doctor']];
+const mrvGoalLabel = g => ((MRV_GOALS.find(x => x[0] === g) || [])[1] || '').replace(/^\S+\s/, '');
+const mrvFace = (px = 40) => `<svg class="mrv-face" width="${px}" height="${px}" viewBox="0 0 64 64" aria-hidden="true">
+  <path d="M13 11c6-6 13-4 19-1 6-3 13-5 19 1 6 6 5 15 2 24-2 6-3 12-4 18-1 5-6 6-8 1l-3-10c-1-3-3-5-6-5s-5 2-6 5l-3 10c-2 5-7 4-8-1-1-6-2-12-4-18-3-9-4-18 2-24z" fill="#fff" stroke="#1597a8" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M12 23.5l3.5-1.2M52 23.5l-3.5-1.2" stroke="#1d2430" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="15" y="20" width="15" height="10" rx="4.5" fill="#1d2430"/><rect x="34" y="20" width="15" height="10" rx="4.5" fill="#1d2430"/>
+  <path d="M30 23.5q2-1.6 4 0" stroke="#1d2430" stroke-width="2.4" fill="none"/>
+  <path d="M18 22.6l4.5 0M37 22.6l4.5 0" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+  <path d="M25.5 37.5q6.5 5 13 0" stroke="#1597a8" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`;
+const mrvMoney = v => '$' + (+v || 0).toFixed(2);
+const mrvSender = () => String((typeof MAIL !== 'undefined' && MAIL.myName) || (SEC.info && SEC.info.name) || '').trim();   // as the ✉ composer signs
+async function mrvLoad(force) {
+  if ((MRV.loaded && !force) || MRV.loading) return MRV.loading;
+  MRV.loading = (async () => { const db = pgClient(); if (!db) { MRV.loaded = true; return; }
+    const { data, error } = await db.from('mrv_drafts').select('*').order('created_at', { ascending: false }).order('id').limit(3000);
+    if (error) { MRV.missing = /relation|does not exist|schema cache|PGRST205|42P01/i.test((error.message || '') + (error.code || '')); MRV.err = MRV.missing ? '' : error.message; }
+    else { MRV.drafts = (data || []).concat(MRV.drafts.filter(x => x.id < 0)); MRV.err = ''; MRV.missing = false; }
+    MRV.loaded = true; })();
+  try { await MRV.loading; } finally { MRV.loading = null; }
+}
+// does he write with Claude (the function is there and the key is set), and how much of the cap is used
+async function mrvStatus(force) {
+  if (MRV.ai !== null && !force) return;
+  const r = await mailInvoke('mr-vitality', { mode: 'status' });
+  if (r.error || !r.data) { MRV.ai = false; MRV.fn = false; return; }
+  MRV.fn = true; MRV.ai = !!r.data.ai; MRV.spent = r.data.spent; MRV.cap = r.data.cap; MRV.model = r.data.model || '';
+}
+const mrvWriterTxt = () => MRV.ai ? `✍ Writes with Claude${MRV.cap != null ? ` · ${mrvMoney(MRV.spent)} of his ${mrvMoney(MRV.cap)} limit used in the last 31 days` : ''}`
+  : `✍ Writes from built-in templates · <button type="button" class="btn-text mrv-howb" data-mrv-how aria-expanded="${MRV.how}">write with Claude?</button>`;
+const mrvHowHTML = () => !MRV.how ? '' : `<div class="mrv-how"><b>To have Mr. Vitality write with Claude</b> (your Max plan’s monthly API credit pays for it — about 1¢ an email or less):
+  <ol><li>On claude.ai in a web browser: <b>Settings → Billing</b> → claim your <b>monthly API credits</b> and link (or create) a Claude Console organization.</li>
+  <li>In the Claude Console (platform.claude.com): <b>API keys → Create key</b>. Don’t add a card, don’t buy credits and leave auto-reload off — then it can only ever use the monthly credit.</li>
+  <li>In Supabase: <b>Edge Functions → Secrets</b> → add <code>ANTHROPIC_API_KEY</code> with that key. Never paste the key in a chat or an email.</li>
+  <li>Come back here — he switches to Claude by himself. He also stops on his own at ${mrvMoney(MRV.cap != null ? MRV.cap : 90)} in any 31 days.</li></ol></div>`;
+// an offer's "why", without dollar amounts (they never go into an email or to Claude)
+const mrvClean = s => String(s || '').replace(/\$\s?\d[\d,.]*\s*[KkMm]?\b(\s+a\s+year)?/g, '').replace(/\s+([.,;—])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+function mrvWhy(it) { const w = String((it && it.why) || '');
+  if (it.kind === 'winback' && /^Sent .*? a year/.test(w)) return w.replace(/^Sent .*? a year\s*—?\s*/, 'They used to send it regularly; ');
+  if (it.kind === 'colleague') return w.replace(/ sends .*? a year of it\./, ' already sends it to us.');
+  return w; }
+// Cross Selling's picture of a doctor (what they send), when it has one
+function mrvCsDoc(id) { let C; try { C = csCompute(); } catch (e) { return null; }
+  if (!C._mrvById) { const m = new Map(); (C.active || []).forEach(d => m.set(d.id, d)); (C.opps || []).forEach(o => { if (o.d && !m.has(o.d.id)) m.set(o.d.id, o.d); }); C._mrvById = m; }
+  return C._mrvById.get(id) || null; }
+// what Claude is told about one doctor — no patient, no case number, no email address, no dollar amount
+function mrvFacts(id, offer, ref) {
+  const D = docDir().get(id) || {}, st = (getDoctorStatusMap()[id] || {}).status; let q = null, trend = '';
+  try { q = quietInfo().get(id); } catch (e) {}
+  try { const md = getMaxDate(), end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), a = new Date(+end - 90 * 864e5), b = new Date(+end - 180 * 864e5), { R, P } = drRemakeWins(id, b, a, end);
+    if (P.rev > 0) { const ch = (R.rev - P.rev) / P.rev; trend = Math.abs(ch) < 0.1 ? 'about the same as the 90 days before' : `${ch > 0 ? 'up' : 'down'} ${Math.abs(Math.round(ch * 100))}% on the 90 days before`; }
+    else if (R.rev > 0) trend = 'started or came back in the last 90 days'; } catch (e) {}
+  const cd = mrvCsDoc(id), sends = cd && cd.cats ? [...cd.cats.values()].filter(x => x.rev > 0).sort((x, y) => y.rev - x.rev).slice(0, 4).map(x => x.cat) : [];
+  return { ref, last: insLast(D), practice: D.practice || '', city: D.city || '', state: D.state || '', group: D.group && D.group !== 'Independent' ? D.group : '',
+    status: STATUS_META[st] ? STATUS_META[st].label : '', rhythm: q && q.last ? `last case ${fmtN(q.bd)} business day${q.bd === 1 ? '' : 's'} ago${q.usual ? `; they usually send one every ${fmtN(q.usual)}` : ''}` : '',
+    trend: trend ? 'their work with us: ' + trend : '', sends, offer: offer && offer.cat ? { cat: offer.cat, why: mrvClean(mrvWhy(offer)), say: mrvClean(offer.say || '') } : null, extra: [] };
+}
+// the product idea, said to the doctor — Cross Selling's own lines ("…ask who does their X today") are notes for the rep, never email text
+function mrvIdea(it, pick) {
+  const cat = it.cat, w = String(it.why || '');
+  if (it.kind === 'colleague') { const m = w.match(/^(.+?) at (.+?) sends/); if (m) return `${m[1]} at your practice already sends us ${cat} — we’d love to take care of yours too.`; }
+  if (it.kind === 'similar') { const m = w.match(/who sends? (.+?) also sends?/); if (m) return `Since you already trust us with your ${m[1]} work, I’d love to show you what we can do with ${cat} too.`; }
+  if (it.kind === 'winback') return pick([`It’s been a while since we’ve seen any ${cat} from you, and I’d love the chance to take care of that work again.`,
+    `We’d love to be doing your ${cat} work again — and if anything fell short last time, I’d really like to hear about it.`]);
+  return pick([`I’d love to show you what we can do with ${cat} — it goes hand in hand with the work you already send us.`, `Have you thought about sending us your ${cat} cases too? I think you’d like the results.`,
+    `I’d love the chance to take care of your ${cat} work as well.`]);
+}
+// the built-in writer: the same goals, from what we know about them (the same pieces as the ✉ suggested emails)
+function mrvTemplate(c, S) {
+  const id = c.x.id, D = c.x.d || {}, last = insLast(D), it = c.offer, cat = it && it.cat;
+  const h = [...String(id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), pick = arr => arr[h % arr.length];
+  let base = null; try { base = mailSuggest(id); } catch (e) {}
+  const note = String(S.note || '').trim();
+  const idea = !cat ? '' : mrvIdea(it, pick);
+  const close = pick(['Would you like to try it on your next case? Just reply here and I’ll set it up.', 'If you’d like, I can send over the details or set up a pickup — just reply here.', 'Happy to answer any questions — just reply here or give me a call.']);
+  let subject, paras;
+  if (S.goal === 'thanks') { subject = pick([`Thank you, Dr. ${last}`, `A quick thank-you, Dr. ${last}`]);
+    paras = [pick(['Thank you for trusting us with your cases — it means a lot to our whole team.', 'I wanted to say thank you for the work you send us. We don’t take it for granted.']),
+      idea, note, 'If there’s ever anything we could do better, just reply here or give me a call.']; }
+  else if (S.goal === 'checkin') { subject = base ? base.subject : `Checking in, Dr. ${last}`; paras = [base ? base.body.replace(/^Hi Dr\.[^\n]*\n\n/, '').trim() : 'I wanted to check in and see how everything is going.', note]; }
+  else if (S.goal === 'promo') { subject = `News from Vitality Dental Arts, Dr. ${last}`; paras = [pick(['I wanted to share some news with you first.', 'Some quick news I thought you’d want to hear.']), note, idea, close]; }
+  else { subject = cat ? pick([`An idea for your ${cat} cases, Dr. ${last}`, `${cat}: something to try, Dr. ${last}`]) : (base ? base.subject : `Checking in, Dr. ${last}`);
+    paras = [pick(['Thank you for the cases you send us — we really enjoy working with your office.', 'I hope things are going well at the practice.']), idea, note, close]; }
+  return { c, subject, body: `Hi Dr. ${last},\n\n${paras.filter(Boolean).join('\n\n')}\n\n`, writer: 'template' };
+}
+// a run: one email per doctor (with Claude 10 at a time, else from templates), saved as drafts → { batch, n, note }
+async function mrvGenerate(use, S, label, prog) {
+  const batch = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  let OD = new Map(); try { OD = csOfferDocs(null); } catch (e) {}
+  const offerOf = x => { const L = x.offers || OD.get(x.id) || []; return S.feature ? (L.find(it => it.cat === S.feature) || { cat: S.feature, kind: 'feature' }) : L[0] || null; };
+  const items = use.map((x, i) => ({ x, ref: 'd' + i, offer: offerOf(x) })), out = []; let warn = '';
+  if (!MAIL.loaded) await mailLoad().catch(() => {});   // the sender's name
+  if (MRV.ai) {
+    for (let i = 0; i < items.length; i += 10) {
+      const chunk = items.slice(i, i + 10); prog(`Writing ${fmtN(Math.min(i + 10, items.length))} of ${fmtN(items.length)} with Claude…`);
+      const r = await mailInvoke('mr-vitality', { mode: 'write', goal: S.goal, feature: S.feature, note: S.note, sender: mrvSender(), audience: label, doctors: chunk.map(c => mrvFacts(c.x.id, c.offer, c.ref)) });
+      const e = r.error || (r.data && !r.data.ok && r.data.error) || '';
+      if (e) {
+        if (e === 'no_key') MRV.ai = false;
+        if (e === 'cap' && r.data) { MRV.spent = r.data.spent; MRV.cap = r.data.cap; }
+        warn = e === 'no_key' ? '' : e === 'cap' ? `Mr. Vitality reached his ${mrvMoney(MRV.cap)} limit for the last 31 days, so ${i ? 'the rest' : 'these'} are from the built-in templates.`
+          : `Claude couldn’t write ${i ? 'the rest' : 'these'} (${e}), so they’re from the built-in templates.`;
+        items.slice(i).forEach(c => out.push(mrvTemplate(c, S))); break;
+      }
+      if (r.data.spent != null) MRV.spent = r.data.spent; if (r.data.cap != null) MRV.cap = r.data.cap;
+      const got = new Map((r.data.emails || []).map(m => [m.ref, m]));
+      chunk.forEach(c => { const m = got.get(c.ref); out.push(m ? { c, subject: m.subject, body: m.body.replace(/\s+$/, '') + '\n\n', writer: 'claude' } : mrvTemplate(c, S)); });
+    }
+  } else { prog('Writing…'); items.forEach(c => out.push(mrvTemplate(c, S))); }
+  const rows = out.map(o => ({ batch, audience: label, goal: S.goal, feature: S.feature || '', dr_id: o.c.x.id, dr_name: (o.c.x.d || {}).name || '', practice: (o.c.x.d || {}).practice || '',
+    subject: o.subject, body: o.body, writer: o.writer,
+    offer: o.c.offer && o.c.offer.cat && o.c.offer.kind !== 'feature' ? { cat: o.c.offer.cat, line: o.c.offer.line || '', kind: o.c.offer.kind || '', conf: o.c.offer.conf || '', value: Math.round(o.c.offer.value || 0) } : null }));
+  prog('Saving the drafts…');
+  const db = pgClient(); let saved = false;
+  if (db && !MRV.missing) {
+    let ok = true;
+    for (let i = 0; i < rows.length && ok; i += 200) { const { error } = await db.rpc('mrv_save', { p_rows: rows.slice(i, i + 200) });
+      if (error) { ok = false; if (!/mrv_save|schema cache|Could not find the function|PGRST202/i.test((error.message || '') + (error.code || ''))) warn = 'The drafts couldn’t be saved (' + error.message + ') — they’re kept on this page until you reload.'; } }
+    if (ok) { saved = true; await mrvLoad(true); }
+  }
+  if (!saved) { let k = Math.min(0, ...MRV.drafts.map(x => x.id)) - 1; const now = new Date().toISOString();
+    rows.forEach(r => MRV.drafts.unshift(Object.assign({ id: k--, status: 'draft', created_at: now, created_by_name: mrvSender() }, r)));
+    if (!warn) warn = 'The drafts are kept on this page until you reload — saving them switches on with the database update.'; }
+  return { batch, n: rows.length, warn };
+}
+// the "write emails" dialog: for these doctors (an audience, a group), a goal, a product, a note
+function mrvWriteDlg(list, label, goal) {
+  if (MRV.busy) return;
+  const dir = docDir(), hasMail = id => ctcAddrs((dir.get(id) || {}).email).some(e => CTC_EMAIL.test(e));
+  const withE = list.filter(x => hasMail(x.id)), use = withE.slice(0, MRV_MAX);
+  if (!use.length) { toast('None of these doctors has an email address on file', 'err'); return; }
+  let OD = new Map(); try { OD = csOfferDocs(null); } catch (e) {}
+  const cats = new Map(); use.forEach(x => (x.offers || OD.get(x.id) || []).forEach(it => cats.set(it.cat, (cats.get(it.cat) || 0) + 1)));
+  const S = { goal: goal || 'xsell', feature: '', note: '' }; let msg = '', busy = false;
+  document.getElementById('mrvDlg')?.remove();
+  const ov = document.createElement('div'); ov.id = 'mrvDlg'; ov.className = 'iss-ov'; const prevFocus = document.activeElement;
+  const close = () => { if (busy) return; ov.remove(); document.removeEventListener('keydown', onKey, true); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (e) {} };
+  const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } };
+  const draw = () => {
+    const est = MRV.ai ? use.length * 0.008 : 0;
+    ov.innerHTML = `<div class="iss-box mrv-box" role="dialog" aria-modal="true" aria-labelledby="mrvT">
+      <div class="mrv-dh">${mrvFace(46)}<div><div class="mrv-dt" id="mrvT">Mr. Vitality</div><div class="text-mut">Emails for <b>${esc(label)}</b></div></div></div>
+      <p class="mrv-who">${fmtN(use.length)} doctor${use.length === 1 ? '' : 's'} with an email${withE.length > use.length ? ` — the first ${MRV_MAX} by revenue of ${fmtN(withE.length)} (run me again for the rest)` : ''}${list.length > withE.length ? ` · ${fmtN(list.length - withE.length)} have no email on file` : ''}</p>
+      <div class="mrv-f"><div class="mrv-l">What for</div><div class="aud-chips">${MRV_GOALS.map(([k, l, t]) => `<button type="button" class="aud-chip${S.goal === k ? ' on' : ''}" data-mrv-g="${k}" aria-pressed="${S.goal === k}" title="${esc(t)}">${esc(l)}</button>`).join('')}</div>
+        <div class="text-mut mrv-gt">${esc((MRV_GOALS.find(x => x[0] === S.goal) || [])[2] || '')}</div></div>
+      <div class="mrv-f"><label class="mrv-l" for="mrvFeat">Product</label><select id="mrvFeat" class="gf-select"><option value="">Each doctor’s best idea (from Cross Selling)</option>
+        ${[...cats.entries()].sort((a, b) => b[1] - a[1]).map(([c, n]) => `<option value="${esc(c)}"${S.feature === c ? ' selected' : ''}>${esc(c)} — an idea for ${fmtN(n)}</option>`).join('')}</select></div>
+      <div class="mrv-f"><label class="mrv-l" for="mrvNote">Note for him</label><textarea id="mrvNote" class="iss-psearch mrv-note" maxlength="600" rows="3" placeholder="${S.goal === 'promo' ? 'The promotion or news — e.g. “Free zirconia upgrade on implant crowns through January 31”' : 'Anything to mention (optional) — e.g. our new pickup days'}">${esc(S.note)}</textarea></div>
+      <div class="mrv-wl">${MRV.ai ? `✍ He writes with Claude — about ${mrvMoney(est)} for these${MRV.cap != null ? ` · ${mrvMoney(MRV.spent)} of his ${mrvMoney(MRV.cap)} limit used in the last 31 days` : ''}` : '✍ He writes from built-in templates (no AI) — read each one over before you send it.'}</div>
+      ${msg ? `<div class="mrv-msg" role="status">${msg}</div>` : ''}
+      <div class="iss-foot"><button type="button" class="btn-text" id="mrvCancel">Cancel</button><button type="button" class="btn-primary" id="mrvWrite" ${busy ? 'disabled' : ''}>✍ Write ${fmtN(use.length)} email${use.length === 1 ? '' : 's'}</button></div></div>`;
+    const $ = s => ov.querySelector(s), keep = () => { const n = $('#mrvNote'); if (n) S.note = n.value; };
+    ov.querySelectorAll('[data-mrv-g]').forEach(b => b.onclick = () => { keep(); S.goal = b.dataset.mrvG; msg = ''; draw(); });
+    $('#mrvFeat').onchange = e => { S.feature = e.target.value; };
+    $('#mrvCancel').onclick = close;
+    $('#mrvWrite').onclick = async () => { keep(); S.note = S.note.trim();
+      if (S.goal === 'promo' && !S.note) { msg = 'Write the promotion or news in the note first.'; draw(); $('#mrvNote').focus(); return; }
+      busy = true; MRV.busy = true; const b = $('#mrvWrite'); b.disabled = true;
+      const say = t => { let m = ov.querySelector('.mrv-msg'); if (!m) { m = document.createElement('div'); m.className = 'mrv-msg'; m.setAttribute('role', 'status'); ov.querySelector(".iss-foot").before(m); } m.innerHTML = `<span class="s3-spin" aria-hidden="true"></span> ${esc(t)}`; };
+      let res = null;
+      try { res = await mrvGenerate(use, S, label, say); } catch (e) { msg = 'Something went wrong: ' + esc((e && e.message) || String(e)); }
+      busy = false; MRV.busy = false;
+      if (!res) { draw(); return; }
+      close(); MRV.showDrafts = true; MRV.openBatch = res.batch; renderMktAud();
+      toast(`🦷😎 ${fmtN(res.n)} email${res.n === 1 ? '' : 's'} written — read them over and send${res.warn ? '. ' + res.warn : ''}`, res.warn ? 9000 : 'ok');
+      setTimeout(() => { const c = document.getElementById('mrvCard'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); };
+  };
+  document.body.appendChild(ov); document.addEventListener('keydown', onKey, true); ov.onclick = e => { if (e.target === ov) close(); };
+  draw(); setTimeout(() => { const b = ov.querySelector('[data-mrv-g].on'); if (b) b.focus(); }, 30);
+  if (MRV.ai === null) mrvStatus().then(() => { if (!busy && document.getElementById('mrvDlg')) { const n = ov.querySelector('#mrvNote'); if (n) S.note = n.value; draw(); } });
+}
+// who to target: the lists, the biggest dental groups and the saved audiences — how many, the best ideas, what he'd do
+function mrvTargets() {
+  const k = '_mrvT:' + AUD.saved.map(a => a.id + (a.updated_at || '')).join(',') + '|' + (APP.raw || []).length + '|' + csFocusKey(); if (APP.derived && APP.derived[k]) return APP.derived[k];
+  let OD = new Map(); try { OD = csOfferDocs(null); } catch (e) {}
+  const dir = docDir(), mail = id => ctcAddrs((dir.get(id) || {}).email).some(e => CTC_EMAIL.test(e));
+  const sum = (name, kind, rules, goal, extra) => { const list = audEval(rules), tops = new Map(); let nOff = 0;
+    list.forEach(x => { const L = OD.get(x.id); if (L && L.length) { nOff++; tops.set(L[0].cat, (tops.get(L[0].cat) || 0) + 1); } });
+    return Object.assign({ name, kind, rules, goal, n: list.length, nMail: list.filter(x => mail(x.id)).length, rev: list.reduce((a, x) => a + (x.d.rev12 || 0), 0), nOff,
+      top: [...tops.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3) }, extra || {}); };
+  const out = [sum('Silver List', 'silver', { list: 'silver' }, 'xsell'), sum('Golden List', 'golden', { list: 'golden' }, 'thanks')];
+  const byG = new Map(); audEval({ list: 'all' }).forEach(x => { const g = x.d.group; if (g && g !== 'Independent') byG.set(g, (byG.get(g) || 0) + 1); });
+  [...byG.entries()].filter(x => x[1] >= 3).sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([g]) => out.push(sum(g, 'group', { list: 'all', groups: [g] }, 'xsell')));
+  AUD.saved.forEach(a => { const R = Object.assign(audDefault(), JSON.parse(JSON.stringify(a.rules || {}))); out.push(sum(a.name, 'saved', R, R.offer ? 'xsell' : 'checkin', { audId: a.id })); });
+  if (APP.derived) APP.derived[k] = out; return out;
+}
+const MRV_KIND = { silver: '🥈 List', golden: '⭐ List', group: '🏢 Dental group', saved: '💾 Saved audience' };
+const mrvSays = t => !t.n ? 'Nobody in it right now.' : t.goal === 'thanks' ? `Thank them${t.top.length ? ` — and ${fmtN(t.top[0][1])} could try ${t.top[0][0]}` : ''}.`
+  : t.top.length ? `${fmtN(t.top[0][1])} of them could send us ${t.top[0][0]} — start there.` : 'Check in with them.';
+function mrvWhoHTML() {
+  if (!MRV.whoReady) return `<div class="mrv-sec"><div class="inx-loading"><span class="s3-spin" aria-hidden="true"></span> Mr. Vitality is looking over your doctors…</div></div>`;
+  const T = mrvTargets();
+  return `<div class="mrv-sec"><div class="rmk-wrap"><table class="rmk-tbl mrv-tbl"><thead><tr><th>Group</th><th class="num">Doctors</th><th class="num">12 months</th><th>Best ideas</th><th>Mr. Vitality says</th><th></th></tr></thead><tbody>
+    ${T.map((t, i) => `<tr><td><b>${esc(t.name)}</b><div class="rmk-sub">${MRV_KIND[t.kind] || ''}</div></td>
+      <td class="num">${fmtN(t.n)}<div class="rmk-sub">${fmtN(t.nMail)} with an email</div></td><td class="num">${fmtUSD(t.rev)}</td>
+      <td>${t.top.length ? t.top.map(([c, n]) => `<span class="aud-why aud-off" title="${esc(`${n} of them: ${c} is their best idea`)}">🎯 ${esc(c)} <small>${fmtN(n)}</small></span>`).join(' ') : '<span class="text-mut">—</span>'}</td>
+      <td>${esc(mrvSays(t))}</td>
+      <td class="mrv-ta"><button type="button" class="btn-text" data-mrv-show="${i}" title="Show them in the builder below">Show them</button><button type="button" class="btn-primary mrv-go" data-mrv-t="${i}" ${t.nMail ? '' : 'disabled'}>✍ Write</button></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+function mrvDraftsHTML() {
+  if (MRV.err) return `<div class="mrv-sec"><div class="empty-state">${esc(MRV.err)}</div></div>`;
+  const B = new Map(); MRV.drafts.forEach(x => (B.get(x.batch) || B.set(x.batch, []).get(x.batch)).push(x));
+  if (!B.size) return `<div class="mrv-sec"><div class="text-mut">No drafts yet — pick a group in 🎯 Who to target, or build one below and press ✍ Write emails.</div></div>`;
+  const when = s => { try { return fmtDateShort(new Date(s)); } catch (e) { return ''; } };
+  return `<div class="mrv-sec">${[...B.entries()].slice(0, 12).map(([b, L]) => { const f = L[0], open = L.filter(x => x.status === 'draft').length, sent = L.filter(x => x.status === 'sent').length, sk = L.filter(x => x.status === 'skipped').length, on = MRV.openBatch === b;
+    return `<div class="mrv-batch${on ? ' on' : ''}"><div class="mrv-bh"><button type="button" class="mrv-bt" data-mrv-b="${esc(b)}" aria-expanded="${on}"><b>${esc(f.audience || 'Doctors')}</b> · ${esc(mrvGoalLabel(f.goal))}${f.feature ? ' · ' + esc(f.feature) : ''}
+        <span class="text-mut"> · ${f.writer === 'claude' ? 'Claude' : 'templates'} · ${esc(f.created_by_name || '')} ${esc(when(f.created_at))}</span></button>
+      <span class="mrv-cnt">${open ? `<b>${fmtN(open)}</b> to send` : 'all done'}${sent ? ` · ${fmtN(sent)} sent` : ''}${sk ? ` · ${fmtN(sk)} not sending` : ''}</span>
+      ${open ? `<button type="button" class="btn-primary" data-mrv-q="${esc(b)}">▶ Review &amp; send ${fmtN(open)}</button>` : ''}
+      ${MRV.conf === 'clr' + b ? `<span class="mrv-conf">Clear the ${fmtN(open + sk)} unsent? <button type="button" class="btn-text" data-mrv-clrok="${esc(b)}">Yes, clear</button><button type="button" class="btn-text" data-mrv-clrno>Keep</button></span>`
+        : open + sk ? `<button type="button" class="btn-text" data-mrv-clr="${esc(b)}" title="Delete this batch’s drafts that weren’t sent (sent ones stay as the record)">🗑 Clear unsent</button>` : ''}</div>
+      ${on ? `<div class="rmk-wrap"><table class="rmk-tbl mrv-dtbl"><tbody>${L.map(x => `<tr class="mrv-s-${x.status}"><td><a href="#" class="mkc-dr" data-dr="${esc(x.dr_id)}">${esc(x.dr_name || x.dr_id)}</a><div class="rmk-sub">${esc(x.practice || '')}</div></td>
+        <td><div class="mrv-subj">${esc(x.subject)}</div><div class="rmk-sub mrv-prev">${esc(String(x.body || '').replace(/^Hi Dr\.[^\n]*\n+/, '').slice(0, 160))}…</div></td>
+        <td>${x.offer && x.offer.cat ? `<span class="aud-why aud-off">🎯 ${esc(x.offer.cat)}</span>` : ''}</td>
+        <td class="mrv-st">${x.status === 'sent' ? `✓ Sent${x.sent_by_name ? ' by ' + esc(x.sent_by_name) : ''}` : x.status === 'skipped' ? 'Not sending' : 'Draft'}</td>
+        <td class="mrv-ta">${x.status === 'draft' ? `<button type="button" class="btn-text" data-mrv-one="${x.id}">✉ Review</button><button type="button" class="btn-text" data-mrv-skip="${x.id}">Don’t send</button>`
+          : x.status === 'skipped' ? `<button type="button" class="btn-text" data-mrv-back="${x.id}">Put back</button>` : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`; }).join('')}</div>`;
+}
+function mrvCardHTML(n) {
+  const open = MRV.drafts.filter(x => x.status === 'draft').length;
+  return `<div class="card mrv-card" id="mrvCard"><div class="mrv-h">${mrvFace(48)}<div class="mrv-hi"><b class="mrv-name">Mr. Vitality</b>
+      <span>Tell me who, and I’ll write the emails — you read each one over and send it.</span><span class="mrv-w text-mut">${MRV.ai === null ? '✍ …' : mrvWriterTxt()}</span></div>
+    <div class="mrv-acts"><button type="button" class="btn-text${MRV.who ? ' on' : ''}" id="mrvWho" aria-expanded="${MRV.who}">🎯 Who to target</button>
+      <button type="button" class="btn-text${MRV.showDrafts ? ' on' : ''}" id="mrvDr" aria-expanded="${MRV.showDrafts}">📬 Drafts${open ? ` <span class="mrv-n">${fmtN(open)}</span>` : ''}</button>
+      <button type="button" class="btn-primary" id="mrvGo" ${n ? '' : 'disabled'} title="The doctors in the builder below">✍ Write emails for the ${fmtN(n)} below</button></div></div>
+    ${mrvHowHTML()}${MRV.who ? mrvWhoHTML() : ''}${MRV.showDrafts ? mrvDraftsHTML() : ''}</div>`;
+}
+// the composer's Mr. Vitality row: what for, a note, write it
+const mrvGoalFor = id => { const st = (getDoctorStatusMap()[id] || {}).status; if (st === 'inactive' || st === 'falloff') return 'checkin'; if (st === 'new') return 'thanks';
+  let L = []; try { L = csOfferDocs(null).get(id) || []; } catch (e) {} return L.length ? 'xsell' : 'thanks'; };
+function mrvComposeHTML(st, id) {
+  if (!st.mrvGoal) st.mrvGoal = mrvGoalFor(id);
+  return `<div class="mrv-cmp">${mrvFace(28)}<div class="mrv-cmp-b"><div class="mrv-cmp-r"><b>Mr. Vitality</b>${MRV_GOALS.map(([k, l, t]) => `<button type="button" class="aud-chip${st.mrvGoal === k ? ' on' : ''}" data-mrv-cg="${k}" aria-pressed="${st.mrvGoal === k}" title="${esc(t)}">${esc(l)}</button>`).join('')}</div>
+    <div class="mrv-cmp-r"><input id="mrvCNote" class="iss-psearch" maxlength="600" aria-label="Note for Mr. Vitality" placeholder="${st.mrvGoal === 'promo' ? 'The news or promotion to share' : 'Anything to mention (optional)'}" value="${esc(st.mrvNote || '')}">
+      <button type="button" class="btn-primary" id="mrvCWrite" ${st.mrvBusy ? 'disabled' : ''}>${st.mrvBusy ? 'Writing…' : '🦷😎 Write it for me'}</button>${st.mrvUndo && !st.mrvBusy ? '<button type="button" class="btn-text" id="mrvCUndo">↶ Undo</button>' : ''}</div></div></div>`;
+}
+// one email, for the composer → { subject, body, writer, offer, warn }
+async function mrvWriteOne(id, goal, note) {
+  const d = docDir().get(id); if (!d) return null;
+  let L = []; try { L = csOfferDocs(null).get(id) || []; } catch (e) {}
+  const c = { x: { id, d }, ref: 'd0', offer: L[0] || null }, S = { goal, feature: '', note }; let warn = '';
+  if (MRV.ai === null) await mrvStatus().catch(() => { MRV.ai = false; });
+  if (!MAIL.loaded) await mailLoad().catch(() => {});
+  if (MRV.ai) {
+    const r = await mailInvoke('mr-vitality', { mode: 'write', goal, feature: '', note, sender: mrvSender(), audience: '', doctors: [mrvFacts(id, c.offer, 'd0')] });
+    const e = r.error || (r.data && !r.data.ok && r.data.error) || '';
+    if (!e) { if (r.data.spent != null) MRV.spent = r.data.spent; const m = (r.data.emails || [])[0];
+      if (m) return { subject: m.subject, body: m.body.replace(/\s+$/, '') + '\n\n', writer: 'claude', offer: c.offer };
+      warn = 'Claude didn’t answer for this one, so it’s from the built-in template.'; }
+    else { if (e === 'no_key') MRV.ai = false; if (e === 'cap' && r.data) { MRV.spent = r.data.spent; MRV.cap = r.data.cap; }
+      warn = e === 'no_key' ? '' : e === 'cap' ? `Mr. Vitality reached his ${mrvMoney(MRV.cap)} limit for the last 31 days, so this one is from the built-in template.` : `Claude couldn’t write it (${e}), so it’s from the built-in template.`; }
+  }
+  const t = mrvTemplate(c, S); return { subject: t.subject, body: t.body, writer: 'template', offer: c.offer, warn };
+}
+async function mrvSet(x, status, subject) {
+  const prev = x.status; x.status = status; if (status === 'sent') { x.sent_by_name = mrvSender(); x.sent_at = new Date().toISOString(); }
+  if (x.id < 0) return true;
+  const { error } = await pgClient().rpc('mrv_set', { p_id: x.id, p_status: status, p_subject: subject || null, p_body: null });
+  if (error) { if (/mrv_set|schema cache|Could not find the function|PGRST202/i.test((error.message || '') + (error.code || ''))) return true;   // before the database update: on this page only
+    if (status !== 'sent') x.status = prev; toast('Couldn’t save that: ' + error.message, 'err'); return false; }
+  return true;
+}
+// review & send: the composer, one after another (or just one); each sent one is marked and its offer noted
+function mrvQueue(batch, onlyId) {
+  const L = MRV.drafts.filter(x => x.batch === batch && x.status === 'draft' && (!onlyId || x.id === onlyId));
+  if (!L.length) { toast('Nothing left to send here'); return; }
+  let k = -1, sent = 0, later = 0, stopped = false; const label = L[0].audience || 'Mr. Vitality';
+  const done = () => { if (L.length > 1 || sent) toast(`🦷😎 ${fmtN(sent)} sent${later ? ` · ${fmtN(later)} left for later` : ''}${stopped ? ' — stopped' : ''}`, 'ok'); if (document.getElementById('panel-mktaud').classList.contains('active')) renderMktAud(); };
+  const step = () => { k++; const x = L[k]; if (!x) { done(); return; }
+    if (x.status !== 'draft') { step(); return; }
+    const q = L.length > 1 ? { i: k + 1, n: L.length, from: '🦷😎 Mr. Vitality · ' + label } : null;
+    mailCompose({ drId: x.dr_id, subject: x.subject, body: x.body, queue: q,
+      note: `🦷😎 Written by Mr. Vitality${x.writer === 'claude' ? ' with Claude' : ''}${x.offer && x.offer.cat ? ' · the idea: ' + x.offer.cat : ''} — read it over and make it yours before you send.`,
+      onSent: (d, s) => { sent++; mrvSet(x, 'sent', s && s.subject).catch(() => {}); if (x.offer && x.offer.cat) xoLog([{ id: x.dr_id, it: x.offer }], 'email').catch(() => {});
+        if (q) setTimeout(step, 350); else done(); },
+      onSkip: q ? () => { later++; setTimeout(step, 350); } : null, onClose: q ? () => { stopped = true; done(); } : null });
+  };
+  step();
+}
+function mrvBind(el, list, R, sel) {
+  const $ = s => el.querySelector(s), rer = () => renderMktAud();
+  const w = $('#mrvWho'); if (w) w.onclick = () => { MRV.who = !MRV.who; rer(); if (MRV.who && !MRV.whoReady) setTimeout(() => { try { mrvTargets(); } catch (e) {} MRV.whoReady = true; rer(); }, 30); };
+  const d = $('#mrvDr'); if (d) d.onclick = () => { MRV.showDrafts = !MRV.showDrafts; rer(); };
+  const g = $('#mrvGo'); if (g) g.onclick = () => mrvWriteDlg(list, sel ? sel.name : (audSummary(R) || 'these doctors'), R.list === 'golden' && !R.offer ? 'thanks' : 'xsell');
+  el.querySelectorAll('[data-mrv-how]').forEach(b => b.onclick = () => { MRV.how = !MRV.how; rer(); });
+  el.querySelectorAll('[data-mrv-show]').forEach(b => b.onclick = () => { const t = mrvTargets()[+b.dataset.mrvShow]; if (!t) return;
+    AUD.rules = Object.assign(audDefault(), JSON.parse(JSON.stringify(t.rules))); AUD.sel = t.audId || null; AUD.conf = ''; AUD.show = 100; rer();
+    setTimeout(() => { const r = el.querySelector('.aud-res'); if (r) r.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); });
+  el.querySelectorAll('[data-mrv-t]').forEach(b => b.onclick = () => { const t = mrvTargets()[+b.dataset.mrvT]; if (!t) return; mrvWriteDlg(audEval(t.rules), t.name, t.goal); });
+  el.querySelectorAll('[data-mrv-b]').forEach(b => b.onclick = () => { MRV.openBatch = MRV.openBatch === b.dataset.mrvB ? null : b.dataset.mrvB; rer(); });
+  el.querySelectorAll('[data-mrv-q]').forEach(b => b.onclick = () => mrvQueue(b.dataset.mrvQ));
+  el.querySelectorAll('[data-mrv-one]').forEach(b => b.onclick = () => { const x = MRV.drafts.find(y => y.id === +b.dataset.mrvOne); if (x) mrvQueue(x.batch, x.id); });
+  el.querySelectorAll('[data-mrv-skip]').forEach(b => b.onclick = async () => { const x = MRV.drafts.find(y => y.id === +b.dataset.mrvSkip); if (x && await mrvSet(x, 'skipped')) rer(); });
+  el.querySelectorAll('[data-mrv-back]').forEach(b => b.onclick = async () => { const x = MRV.drafts.find(y => y.id === +b.dataset.mrvBack); if (x && await mrvSet(x, 'draft')) rer(); });
+  el.querySelectorAll('[data-mrv-clr]').forEach(b => b.onclick = () => { MRV.conf = 'clr' + b.dataset.mrvClr; rer(); });
+  el.querySelectorAll('[data-mrv-clrno]').forEach(b => b.onclick = () => { MRV.conf = ''; rer(); });
+  el.querySelectorAll('[data-mrv-clrok]').forEach(b => b.onclick = async () => { const bt = b.dataset.mrvClrok, L = MRV.drafts.filter(x => x.batch === bt && x.status !== 'sent');
+    if (L.some(x => x.id > 0)) { const { error } = await pgClient().rpc('mrv_clear', { p_batch: bt }); if (error) { toast('Couldn’t clear them: ' + error.message, 'err'); return; } }
+    MRV.drafts = MRV.drafts.filter(x => !(x.batch === bt && x.status !== 'sent')); MRV.conf = ''; toast(`Cleared ${fmtN(L.length)} unsent draft${L.length === 1 ? '' : 's'}`); rer(); });
+}
 function renderMktAud() {
   const el = document.getElementById('panel-mktaud'); if (!el) return;
   const head = (acts) => `<div class="section-header"><div><div class="section-title">Audiences</div><div class="section-sub">Pick doctors by list, dental group and what’s going on with them. Save the group, add it to a campaign, tag them, or export it — for a mailer, a mass email or the reps.</div></div><div class="section-actions">${acts || ''}</div></div>`;
@@ -11048,6 +11430,10 @@ function renderMktAud() {
   if (!LC.loaded && !LC.loading && !LC.error) lcLoad().then(() => { if (document.getElementById('panel-mktaud').classList.contains('active')) renderMktAud(); });
   if (typeof FUN !== 'undefined' && FUN.meta && !FUN.meta.loaded && !FUN.meta.loading) Promise.resolve(funLoadMeta()).then(() => { if (document.getElementById('panel-mktaud').classList.contains('active')) renderMktAud(); }).catch(() => {});
   if (!MKTC.loaded && !MKTC.loading) mkcLoad().catch(() => {});
+  // DL190: Mr. Vitality's drafts, and whether he writes with Claude
+  const reAud = () => { if (document.getElementById('panel-mktaud').classList.contains('active') && !document.getElementById('mrvDlg')) renderMktAud(); };
+  if (!MRV.loaded && !MRV.loading) mrvLoad().then(reAud).catch(() => {});
+  if (MRV.ai === null && !MRV._st) { MRV._st = true; mrvStatus().then(reAud).catch(() => { MRV.ai = false; }); }
   if (!AUD.rules) AUD.rules = audDefault();
   const R = AUD.rules, dir = docDir(), list = audEval(R);
   const dirV = [...dir.values()], groups = [...new Set(dirV.map(d => d.group || 'Independent'))].sort((a, b) => (a === 'Independent') - (b === 'Independent') || a.localeCompare(b));
@@ -11060,6 +11446,7 @@ function renderMktAud() {
   const camps = MKTC.camps.filter(c => !c.archived);
   el.innerHTML = head(`<button class="btn-text" id="audReset">↺ Start over</button>`) + `
     ${AUD.err ? `<div class="empty-state">${esc(AUD.err)}</div>` : ''}
+    ${mrvCardHTML(list.length)}
     <div class="card aud-saved"><div class="aud-h">Saved audiences</div>${AUD.saved.length ? `<div class="aud-chips">${AUD.saved.map(a => `<span class="aud-sv${AUD.sel === a.id ? ' on' : ''}"><button type="button" data-aud-open="${a.id}" title="${esc(audSummary(a.rules))}">${esc(a.name)} <small>${fmtN(audEval(a.rules).length)}</small></button>${AUD.conf === 'd' + a.id ? `<button type="button" class="aud-x del" data-aud-delok="${a.id}">Delete?</button>` : `<button type="button" class="aud-x" data-aud-del="${a.id}" aria-label="Delete ${esc(a.name)}">✕</button>`}</span>`).join('')}</div>`
       : '<div class="text-mut">None yet — pick doctors below and 💾 Save it.</div>'}</div>
     <div class="card aud-b">
@@ -11084,6 +11471,7 @@ function renderMktAud() {
           <select id="audCamp" class="gf-select" aria-label="Add them to a campaign"><option value="">＋ Add to a campaign…</option>${camps.map(c => `<option value="${c.id}">${esc(mkcKindOf(mkcKind(c))[1] + ' ' + c.name)}</option>`).join('')}<option value="new">＋ A new campaign…</option></select>
           ${AUD.conf === 'tag' ? `<input id="audTag" class="iss-psearch" list="audTagL" maxlength="40" placeholder="Tag" value="${esc(AUD.tagTo)}"><datalist id="audTagL">${(typeof funAllTags === 'function' ? funAllTags() : []).map(t => `<option value="${esc(t)}">`).join('')}</datalist><button class="btn-primary" id="audTagOk">Tag ${fmtN(list.length)}</button><button class="btn-text" id="audTagNo">Cancel</button>`
             : `<button class="btn-text" id="audTagB">🏷 Tag them</button>`}
+          <button class="btn-text" id="audMrv" title="Mr. Vitality writes one email per doctor — you read each one over and send it" ${list.length ? '' : 'disabled'}>🦷😎 Write emails</button>
           <button class="btn-text" id="audMI" title="Box labels for these doctors: your UPS Mail Innovations template, 250 a file">📦 UPS MI file</button><button class="btn-text" id="audCSV">⬇ CSV</button></div></div>
       ${list.length ? `<div class="rmk-wrap"><table class="rmk-tbl aud-tbl"><thead><tr><th>Doctor</th><th>Group</th><th>Why</th><th class="num">12 months</th><th>Last case</th><th>Email</th></tr></thead><tbody>
         ${list.slice(0, AUD.show).map(x => `<tr><td><a href="#" class="mkc-dr" data-dr="${esc(x.id)}">${goldMark(x.id)}${esc(x.d.name)}</a><div class="rmk-sub">${esc([x.d.practice, x.d.state].filter(Boolean).join(' · '))}</div></td>
@@ -11108,6 +11496,8 @@ function renderMktAud() {
   $('#audSince').onchange = e => set(r => { r.since = e.target.value; });
   const skx = $('#audSkuX'); if (skx) skx.onclick = () => set(r => { r.sku = ''; r.since = ''; });
   audOfferBind(el, set);   // DL184
+  mrvBind(el, list, R, sel);   // DL190
+  const am = $('#audMrv'); if (am) am.onclick = () => { const g = el.querySelector('#mrvGo'); if (g) g.click(); };
   $('#audReset').onclick = () => { AUD.rules = audDefault(); AUD.sel = null; AUD.conf = ''; renderMktAud(); };
   el.querySelectorAll('[data-aud-open]').forEach(b => b.onclick = () => { const a = AUD.saved.find(x => x.id === +b.dataset.audOpen); if (!a) return; AUD.sel = a.id; AUD.rules = Object.assign(audDefault(), JSON.parse(JSON.stringify(a.rules || {}))); AUD.conf = ''; renderMktAud(); });
   el.querySelectorAll('[data-aud-del]').forEach(b => b.onclick = () => { AUD.conf = 'd' + b.dataset.audDel; renderMktAud(); });
@@ -24264,6 +24654,37 @@ async function rpcRetry(db, name, args, tries) {
   }
   return last;
 }
+/* DL191 (Dec 18): "everything is taking too long to load again please ensure load times are improved" — every open built
+   all ~214,000 lines into JSON again, 22 pages one after another (≈0.45 s each in the database, more when several people
+   open it at once). The database now builds the pages once after each Pilot load (lab.invoice_snap, exactly
+   lab_fetch_rows_v3's rows), and they come 4 at a time. Used only when the set is current (nothing changed since it was
+   built) and complete (every page, the same number of lines as lab_summary); else → false, and the usual read runs. */
+async function labPullSnap(db, out, total, btn) {
+  const { data: info, error } = await db.rpc('lab_snap_info');
+  if (error || !info || !info.fresh || !Array.isArray(info.pages) || !info.pages.length || +info.rows !== +total) return false;
+  const P = info.pages, got = new Array(P.length); let next = 0, n = 0, bad = null;
+  const one = async k => { for (let i = 0; i < 2; i++) {   // one retry for a busy moment; a changed set is not retried
+      const r = await db.rpc('lab_snap_page', { p_ver: info.ver, p_page: P[k].page });
+      if (!r.error) return r.data;
+      if (/SNAP_STALE|ready-made pages changed|Admins only|JWT|permission/i.test((r.error.message || '') + (r.error.hint || '')) || i) throw r.error;
+      await new Promise(ok => setTimeout(ok, 1200)); } };
+  const worker = async () => { while (next < P.length && !bad) { const k = next++;
+    try { const d = await one(k); const cols = d && d.cols, rr = d && d.rows;
+      if (!Array.isArray(cols) || !Array.isArray(rr) || rr.length !== +P[k].n) throw new Error('page ' + k + ' came back incomplete');
+      const nc = cols.length, L = new Array(rr.length);
+      for (let i = 0; i < rr.length; i++) { const a = rr[i], o = {};
+        for (let c = 0; c < nc; c++) { let v = a[c] === undefined ? null : a[c]; if (typeof v === 'string' && cols[c] !== 'Case_Number') v = strIntern(v); o[cols[c]] = v; }
+        L[i] = o; }
+      got[k] = L; n += L.length;
+      const pct = Math.min(90, Math.round(n / total * 90));
+      if (btn) btn.textContent = '⬇ ' + Math.round(n / total * 100) + '%';
+      try { showProgress('Loading from database', pct, n.toLocaleString() + ' / ' + total.toLocaleString() + ' rows', pct + '%'); } catch (e) {}
+    } catch (e) { bad = e; } } };
+  await Promise.all(Array.from({ length: Math.min(4, P.length) }, worker));
+  if (bad || n !== +total || got.some(x => !x)) return false;
+  for (const L of got) for (const g of L) { DB_ROWS.add(g); out.push(g); }   // DL107: came from the database — never sent back to it
+  return true;
+}
 async function labPullAll(opts) {
   opts = opts || {};
   const db = pgClient();
@@ -24293,7 +24714,11 @@ async function labPullAll(opts) {
     try { showProgress('Loading from database', 5, total.toLocaleString() + ' rows', '5%'); } catch (e) {}
 
     const rows = []; let after = 0, pageSize = LAB_V3 ? LAB_PAGE_V3 : LAB_PAGE;
-    for (;;) {
+    // DL191: the database's ready-made pages, 4 at a time — the same lines; anything off and it reads the usual way below
+    let snapped = false;
+    try { snapped = await labPullSnap(db, rows, total, btn); } catch (e) { snapped = false; }
+    if (!snapped) rows.length = 0;
+    if (!snapped) for (;;) {
       let data = null, error = null;
       if (LAB_V3) {
         ({ data, error } = await rpcRetry(db, 'lab_fetch_rows_v3', { p_after: after, p_limit: LAB_PAGE_V3 }));
