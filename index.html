@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.18-DL193</title>
+<title>Lab Sales Dashboard v2026.12.18-DL194</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -3854,7 +3854,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL193 · 2026-12-18';
+const BUILD_ID = 'DL194 · 2026-12-18';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -9793,7 +9793,7 @@ async function mailCompose(o) {
       <div class="mail-f"><label>To doctor</label>${D ? `<div class="mail-dr">${goldMark(D.id)}<b>${esc(D.name)}</b><span>${esc([D.practice, [D.city, D.state].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>${mailDrExtraHTML(D)}${reply ? '' : '<button type="button" class="d10-sm" id="mailDrX">Change</button>'}</div>`
         : `<input id="mailQ" class="iss-psearch" placeholder="Search a doctor, practice or city…" value="${esc(q)}" autocomplete="off">
            <div class="mail-hits">${hits.map(d => `<button type="button" class="mail-hit" data-id="${esc(d.id)}">${goldMark(d.id)}<b>${esc(d.name)}</b> <span>${esc([d.practice, d.state].filter(Boolean).join(' · '))}${d.email ? '' : ' · no email on file'}</span></button>`).join('')}</div>`}</div>
-      ${D && D.id && !reply && !secViewOnly() ? mrvComposeHTML(st, D.id, D) : ''}
+      ${!reply && !secViewOnly() ? mrvComposeHTML(st, D && D.id, D) : ''}
       ${(() => { if (!D) return ''; if (insFor !== D.id) { insFor = D.id; ins = mailInsights(D.id); } if (!ins.length) return '';
         // DL143: ✨ Suggested email here too — a draft already written is replaced only when asked
         const sug = '';   // DL193: Mr. Vitality writes the email (his bar above)
@@ -9834,7 +9834,9 @@ async function mailCompose(o) {
     const skp = ov.querySelector('#mailSkip'); if (skp) skp.onclick = () => { ended = true; close(); if (o.onSkip) { try { o.onSkip(); } catch (e) {} } };   // DL146
     const cn = ov.querySelector('#mailConn'); if (cn) cn.onclick = () => { keep(); mailConnect(); };
     const qi = ov.querySelector('#mailQ'); if (qi) { qi.oninput = () => { keep(); q = qi.value; const pos = qi.selectionStart; paint(); const n = ov.querySelector('#mailQ'); n.focus(); n.setSelectionRange(pos, pos); }; }
-    ov.querySelectorAll('.mail-hit').forEach(b => b.onclick = () => { keep(); D = dir.get(b.dataset.id); st.to = st.to || (D && D.email) || ''; if (D && D.email) st.to = D.email; paint(); });
+    ov.querySelectorAll('.mail-hit').forEach(b => b.onclick = () => { keep(); mrvN();
+      if (!mrvEdited()) { if (st.mrvLast) { st.subject = ''; st.body = ''; st.mrvLast = null; st.mrvOffer = null; } st.mrvAutoDone = false; st.mrvBlank = false; }   // DL193: he writes for the doctor picked (his untouched draft for another goes)
+      D = dir.get(b.dataset.id); st.to = st.to || (D && D.email) || ''; if (D && D.email) st.to = D.email; paint(); });
     const dx = ov.querySelector('#mailDrX'); if (dx) dx.onclick = () => { keep(); D = null; insFor = null; paint(); };
     // DL142: a template's button fills in the subject and message; ✕ → "Delete … for everyone?" (templates are shared) →
     // hidden for everyone (active = false — nothing is erased, so one deleted by mistake can be brought back)
@@ -9903,6 +9905,7 @@ async function mailCompose(o) {
       mrvTake(r); paint(r.warn ? { text: r.warn } : null); };
     ov.querySelectorAll('[data-mrv-cg]').forEach(b => b.onclick = () => { keep(); mrvN(); st.mrvGoal = b.dataset.mrvCg;
       if (st.mrvGoal === 'promo' && !String(st.mrvNote || '').trim()) { paint(); const n = ov.querySelector('#mrvCNote'); if (n) n.focus(); return; }
+      if (!D || !D.id) { paint(); const qq = ov.querySelector('#mailQ'); if (qq) qq.focus(); return; }   // DL193: no doctor yet — he writes once one is picked
       if (mrvEdited()) { st.mrvAsk = true; paint(); const y = ov.querySelector('#mrvCYes'); if (y) y.focus(); } else mrvGo(); });
     const mw = ov.querySelector('#mrvCWrite'); if (mw) mw.onclick = () => { keep(); mrvN(); if (mrvEdited()) { st.mrvAsk = true; paint(); const y = ov.querySelector('#mrvCYes'); if (y) y.focus(); } else mrvGo(); };
     const mrvCn = ov.querySelector('#mrvCNote'); if (mrvCn) mrvCn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const w = ov.querySelector('#mrvCWrite'); if (w) w.click(); } });
@@ -11559,9 +11562,11 @@ function mrvCardHTML(n) {
 const mrvGoalFor = id => { const st = (getDoctorStatusMap()[id] || {}).status; if (st === 'inactive' || st === 'falloff') return 'checkin'; if (st === 'new') return 'thanks';
   let L = []; try { L = csOfferDocs(null).get(id) || []; } catch (e) {} return L.length ? 'xsell' : 'thanks'; };
 function mrvComposeHTML(st, id, D) {
-  if (!st.mrvGoal) st.mrvGoal = mrvGoalFor(id);
-  const last = insLast(D || docDir().get(id) || {});
-  const status = st.mrvBusy ? `<span class="s3-spin" aria-hidden="true"></span> is writing to Dr. ${esc(last)}…`
+  if (!st.mrvGoal && id) st.mrvGoal = mrvGoalFor(id);
+  const last = id ? insLast(D || docDir().get(id) || {}) : '';
+  // DL193 ("mr vitality is not in the new email on the inbox"): he's there from the start — pick the doctor and he writes it
+  const status = !id ? `will write it as soon as you pick the doctor above${st.mrvGoal ? ` — ${esc(mrvGoalLabel(st.mrvGoal).toLowerCase())}` : ' — choose what it’s for first if you like'}.`
+    : st.mrvBusy ? `<span class="s3-spin" aria-hidden="true"></span> is writing to Dr. ${esc(last)}…`
     : st.mrvReady ? `has a draft ready. <button type="button" class="btn-text" id="mrvCUse">Use it</button><button type="button" class="btn-text" id="mrvCDrop">Keep mine</button>`
     : st.mrvAsk ? `Replace what you’ve written with a new draft? <button type="button" class="btn-text mail-sugyes" id="mrvCYes">Replace</button><button type="button" class="btn-text" id="mrvCKeep">Keep mine</button>`
     : st.mrvLast ? `wrote this${st.mrvWriter === 'claude' ? ' with Claude' : ''}${st.mrvOffer ? ` · the idea: ${esc(st.mrvOffer.cat)}` : ''} — read it over and make it yours.`
@@ -11570,9 +11575,9 @@ function mrvComposeHTML(st, id, D) {
     <div class="mrv-cmp-r mrv-cmp-st" aria-live="polite"><b>Mr. Vitality</b> ${status}</div>
     <div class="mrv-cmp-r">${MRV_GOALS.map(([k, l, t]) => `<button type="button" class="aud-chip${st.mrvGoal === k ? ' on' : ''}" data-mrv-cg="${k}" aria-pressed="${st.mrvGoal === k}" title="${esc(t)} — writes it this way" ${st.mrvBusy ? 'disabled' : ''}>${esc(l)}</button>`).join('')}</div>
     <div class="mrv-cmp-r"><input id="mrvCNote" class="iss-psearch" maxlength="600" aria-label="Note for Mr. Vitality" placeholder="${st.mrvGoal === 'promo' ? 'The news or promotion to share, then ↻' : 'Anything to mention? (optional) — then ↻'}" value="${esc(st.mrvNote || '')}">
-      <button type="button" class="btn-text" id="mrvCWrite" ${st.mrvBusy ? 'disabled' : ''} title="Write it again with your note">↻ ${st.mrvLast ? 'Rewrite' : 'Write it'}</button>
+      ${id ? `<button type="button" class="btn-text" id="mrvCWrite" ${st.mrvBusy ? 'disabled' : ''} title="Write it again with your note">↻ ${st.mrvLast ? 'Rewrite' : 'Write it'}</button>` : ''}
       ${st.mrvUndo && !st.mrvBusy ? '<button type="button" class="btn-text" id="mrvCUndo">↶ Undo</button>' : ''}
-      ${(st.mrvLast || st.body.trim()) && !st.mrvBusy ? '<button type="button" class="btn-text" id="mrvCBlank" title="Clear the subject and message and write your own">Start blank</button>' : ''}</div></div></div>`;
+      ${id && (st.mrvLast || st.body.trim()) && !st.mrvBusy ? '<button type="button" class="btn-text" id="mrvCBlank" title="Clear the subject and message and write your own">Start blank</button>' : ''}</div></div></div>`;
 }
 // one email, for the composer → { subject, body, writer, offer, warn }
 async function mrvWriteOne(id, goal, note, extra) {
