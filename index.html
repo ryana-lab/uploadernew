@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.18-DL191</title>
+<title>Lab Sales Dashboard v2026.12.18-DL192</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2348,6 +2348,44 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .mrv-gt { font-size: 12.5px; margin-top: 4px; }
 .mrv-note { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; }
 .mrv-wl { font-size: 12.5px; color: var(--dim); margin: 2px 0 10px; }
+/* DL192: Ask Mr. Vitality */
+.mrv-fab { position: fixed; right: 22px; bottom: 22px; z-index: 90; width: 62px; height: 62px; border-radius: 50%; border: 1px solid var(--glass-border, rgba(16,44,52,.12));
+  background: #fff; box-shadow: 0 10px 28px rgba(16,44,52,.22); display: grid; place-items: center; cursor: pointer; transition: transform .15s; }
+.mrv-fab:hover { transform: translateY(-2px) scale(1.04); } .mrv-fab:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.mrv-fab[hidden] { display: none; }
+.mrv-panel { position: fixed; right: 16px; top: 16px; bottom: 16px; width: min(430px, calc(100vw - 32px)); z-index: 92; display: flex; flex-direction: column;
+  background: rgba(255,255,255,.97); border: 1px solid var(--glass-border, rgba(16,44,52,.12)); border-radius: 20px; box-shadow: var(--shadow-pop, 0 18px 50px rgba(16,44,52,.25)); overflow: hidden; }
+.mrv-panel[hidden] { display: none; }
+.mrv-ph { display: flex; align-items: center; gap: 10px; padding: 12px 12px 10px 16px; border-bottom: 1px solid rgba(16,44,52,.08); }
+.mrv-pt { flex: 1; display: flex; flex-direction: column; line-height: 1.25; } .mrv-pt b { font-size: 15px; } .mrv-pt span { font-size: 12px; }
+.mrv-pb { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.mrv-coach { padding: 0; overflow: hidden; } .mrv-coach .mrv-big { height: min(68vh, 720px); }
+.mrv-thread { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 14px 6px; display: flex; flex-direction: column; gap: 10px; }
+.mrv-hello { display: flex; gap: 12px; align-items: center; font-size: 14px; line-height: 1.45; padding: 4px 2px 6px; }
+.mrv-sugs { display: flex; flex-wrap: wrap; gap: 6px; }
+.mrv-m { max-width: 92%; font-size: 13.5px; line-height: 1.5; }
+.mrv-m.me { align-self: flex-end; background: var(--accent); color: #fff; padding: 8px 12px; border-radius: 14px 14px 4px 14px; white-space: pre-wrap; }
+.mrv-m.him { align-self: flex-start; background: rgba(16,44,52,.05); padding: 9px 12px; border-radius: 14px 14px 14px 4px; }
+.mrv-m.him p { margin: 0 0 6px; } .mrv-m.him p:last-child { margin-bottom: 0; } .mrv-m.him ul { margin: 4px 0 6px 18px; padding: 0; }
+.mrv-m.act { align-self: center; font-size: 12px; color: var(--dim); } .mrv-m.sys { align-self: stretch; max-width: 100%; font-size: 12.5px; color: var(--dim); }
+.mrv-typing { display: flex; align-items: center; gap: 8px; color: var(--dim); }
+.mrv-foot { font-size: 12px; color: var(--dim); border-top: 1px dashed rgba(16,44,52,.15); padding-top: 6px; margin-top: 6px !important; }
+.mrv-tw { overflow-x: auto; margin: 6px 0; } .mrv-t { border-collapse: collapse; font-size: 12px; width: 100%; }
+.mrv-t th, .mrv-t td { text-align: left; padding: 3px 8px 3px 0; border-bottom: 1px solid rgba(16,44,52,.08); white-space: nowrap; } .mrv-t th { color: var(--dim); font-weight: 600; }
+.mrv-pl { list-style: none; margin: 4px 0; padding: 0; } .mrv-pl li { margin: 0 0 8px; } .mrv-how2 { font-size: 12px; color: var(--dim); margin: 2px 0; }
+.mrv-acts2 { margin-top: 4px; } .mrv-acts2 .btn-text, .mrv-pl .btn-text { padding-left: 0; }
+.mrv-cd { display: flex; flex-direction: column; gap: 6px; } .mrv-cd.done { color: var(--ink); }
+.mrv-cdb { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.mrv-in { display: flex; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid rgba(16,44,52,.08); align-items: flex-end; }
+.mrv-in textarea { flex: 1; resize: none; min-height: 40px; max-height: 120px; border: 1px solid rgba(16,44,52,.18); border-radius: 12px; padding: 9px 12px; font: inherit; font-size: 14px; }
+.mrv-in .btn-primary { height: 40px; min-width: 44px; border-radius: 12px; }
+.mrv-strip { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 16px; }
+.mrv-strip .mrv-st { flex: 1 1 320px; font-size: 13.5px; line-height: 1.45; min-width: 0; }
+.mrv-talk { flex-basis: 100%; font-size: 13.5px; line-height: 1.5; } .mrv-talk ul { margin: 4px 0 6px 18px; padding: 0; } .mrv-talk li { margin: 3px 0; }
+details.coach-builder > summary { cursor: pointer; font-weight: 600; font-size: 13.5px; color: var(--dim); padding: 6px 2px 10px; }
+details.coach-builder[open] > summary { color: var(--ink); }
+@media (max-width: 700px) { .mrv-panel { inset: 0; width: auto; border-radius: 0; } .mrv-fab { right: 14px; bottom: 14px; width: 54px; height: 54px; } }
+@media print { .mrv-fab, .mrv-panel { display: none !important; } }
 .mrv-cmp { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 0 0 12px; border-radius: 12px; background: var(--accent-soft); }
 .mrv-cmp-b { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; }
 .mrv-cmp-r { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .mrv-cmp-r b { margin-right: 4px; font-size: 13.5px; }
@@ -3027,7 +3065,7 @@ html.m #d10Pick { padding-bottom: 84px; }
           <button class="tab-btn" data-tab="timeline">Client Timeline</button>
           <button class="tab-btn" data-tab="map">State Map</button>
           <button class="tab-btn" data-tab="prospects">Prospect Map</button>
-          <button class="tab-btn" data-tab="coach">Coach</button>
+          <button class="tab-btn" data-tab="coach">Mr. Vitality</button>
         </div></div>
       </div>
       <div class="nav-sec" data-sec="production">
@@ -3804,7 +3842,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL191 · 2026-12-18';
+const BUILD_ID = 'DL192 · 2026-12-18';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -6549,6 +6587,7 @@ function switchTab(tab) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
   navSync(tab);   // DL129: the tab's sidebar group opens
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+  try { mrvMount(); } catch (e) {}   // DL192: Mr. Vitality on every page
   UI.switching = true; try { renderTab(tab); } finally { UI.switching = false; }
   uiReveal(document.getElementById('panel-' + tab)); uiMobileSync();   // DL99
   NAV_CURRENT = { type: 'tab', tab, doctorId: APP.selectedDoctorId, product: APP.selectedProduct };
@@ -7706,7 +7745,7 @@ function renderDaily10() {
       ${n ? `<div><div class="d10-strip" style="--n:${n}" aria-hidden="true">${items.map(r => `<i class="s-${esc(r.status)}" title="${esc(r.dr_name || '')}: ${esc(r.status === 'todo' ? 'not yet' : DLT_STATUS[r.status][0])}"></i>`).join('')}</div>
         <div class="d10-count"><b>${reached}</b> of ${n} reached${items.filter(r => r.status === 'noanswer').length ? ' · ' + items.filter(r => r.status === 'noanswer').length + ' no answer' : ''}${items.filter(r => r.status === 'skipped').length ? ' · ' + items.filter(r => r.status === 'skipped').length + ' skipped' : ''} · ${open} to go</div></div>` : ''}</div>`;
   const showPicker = !n || DLT.editing;
-  el.innerHTML = head(sub) + hero + cbkD10HTML() + (showPicker ? '<div class="card" id="d10Pick"></div>' : '') +
+  el.innerHTML = head(sub) + hero + (n && !showPicker ? mrvD10HTML(items) : '') + cbkD10HTML() + (showPicker ? '<div class="card" id="d10Pick"></div>' : '') +
     (n ? `<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="chart-title" style="margin:0">Today’s list</div>
         <span class="text-mut" style="font-size:12px">Biggest stake first · reasons from the last 30 business days and 90 days</span>
         <span style="margin-left:auto;display:flex;gap:6px">${!showPicker && items.some(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email) ? `<button class="btn-primary d10-qbtn" id="d10EmailAll" title="Goes through each account not yet reached that has an email address: its email is written and ready — read it over, then Send & next">✉ Email them one by one (${items.filter(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email).length})</button>` : ''}${!showPicker ? `<button class="btn-text" id="d10Add" aria-expanded="${!!DLT.adding}">${DLT.adding ? 'Close' : '＋ Add someone'}</button>` : ''}${!showPicker && open ? `<button class="btn-text" id="d10Redo" title="Pick again — only the ones not marked yet are replaced">↺ Pick again</button>` : ''}</span></div>
@@ -9627,7 +9666,7 @@ async function mailCompose(o) {
   const reply = o.threadId ? MAIL.threads.find(t => t.id === o.threadId) : null;
   if (reply && !D && reply.dr_id) D = dir.get(reply.dr_id) || { id: reply.dr_id, name: reply.dr_name, practice: reply.practice, email: '' };
   let q = o.query || '', busy = false;
-  const st = { to: reply ? reply.to_email : (o.email || (D && D.email) || ''), subject: reply ? reply.subject : (o.subject || ''), body: o.body || '', att: [], insOpen: true, mktG: '', note: o.note || '', insBlock: o.insBlock || '',
+  const st = { to: reply ? reply.to_email : (o.email || (D && D.email) || ''), subject: reply ? reply.subject : (o.subject || ''), body: o.body || '', att: [], insOpen: true, mktG: '', note: o.note || '', insBlock: o.insBlock || '', mrvOffer: o.mrvOffer || null,
     tplIns: (() => { try { return localStorage.getItem('vda_tpl_ins') !== '0'; } catch (e) { return true; } })() };
   let insFor = null, ins = [];   // DL135: what we know about the doctor chosen
   // DL138: marketing material — pick a group, then its pieces (and its price list) appear as buttons
@@ -11167,7 +11206,7 @@ function mrvCsDoc(id) { let C; try { C = csCompute(); } catch (e) { return null;
   if (!C._mrvById) { const m = new Map(); (C.active || []).forEach(d => m.set(d.id, d)); (C.opps || []).forEach(o => { if (o.d && !m.has(o.d.id)) m.set(o.d.id, o.d); }); C._mrvById = m; }
   return C._mrvById.get(id) || null; }
 // what Claude is told about one doctor — no patient, no case number, no email address, no dollar amount
-function mrvFacts(id, offer, ref) {
+function mrvFacts(id, offer, ref, extra) {
   const D = docDir().get(id) || {}, st = (getDoctorStatusMap()[id] || {}).status; let q = null, trend = '';
   try { q = quietInfo().get(id); } catch (e) {}
   try { const md = getMaxDate(), end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), a = new Date(+end - 90 * 864e5), b = new Date(+end - 180 * 864e5), { R, P } = drRemakeWins(id, b, a, end);
@@ -11176,7 +11215,8 @@ function mrvFacts(id, offer, ref) {
   const cd = mrvCsDoc(id), sends = cd && cd.cats ? [...cd.cats.values()].filter(x => x.rev > 0).sort((x, y) => y.rev - x.rev).slice(0, 4).map(x => x.cat) : [];
   return { ref, last: insLast(D), practice: D.practice || '', city: D.city || '', state: D.state || '', group: D.group && D.group !== 'Independent' ? D.group : '',
     status: STATUS_META[st] ? STATUS_META[st].label : '', rhythm: q && q.last ? `last case ${fmtN(q.bd)} business day${q.bd === 1 ? '' : 's'} ago${q.usual ? `; they usually send one every ${fmtN(q.usual)}` : ''}` : '',
-    trend: trend ? 'their work with us: ' + trend : '', sends, offer: offer && offer.cat ? { cat: offer.cat, why: mrvClean(mrvWhy(offer)), say: mrvClean(offer.say || '') } : null, extra: [] };
+    trend: trend ? 'their work with us: ' + trend : '', sends, offer: offer && offer.cat ? { cat: offer.cat, why: mrvClean(mrvWhy(offer)), say: mrvClean(offer.say || '') } : null,
+    extra: (extra || []).map(x => mrvClean(x)).filter(Boolean).slice(0, 3) };
 }
 // the product idea, said to the doctor — Cross Selling's own lines ("…ask who does their X today") are notes for the rep, never email text
 function mrvIdea(it, pick) {
@@ -11211,26 +11251,33 @@ async function mrvGenerate(use, S, label, prog) {
   const batch = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   let OD = new Map(); try { OD = csOfferDocs(null); } catch (e) {}
   const offerOf = x => { const L = x.offers || OD.get(x.id) || []; return S.feature ? (L.find(it => it.cat === S.feature) || { cat: S.feature, kind: 'feature' }) : L[0] || null; };
-  const items = use.map((x, i) => ({ x, ref: 'd' + i, offer: offerOf(x) })), out = []; let warn = '';
+  const items = use.map((x, i) => ({ x, ref: 'd' + i, offer: offerOf(x), goal: S.goal === 'auto' ? (x.goal || mrvGoalFor(x.id)) : S.goal, extra: x.extra || [] })), out = []; let warn = '';
   if (!MAIL.loaded) await mailLoad().catch(() => {});   // the sender's name
+  const tpl = c => mrvTemplate(c, Object.assign({}, S, { goal: c.goal }));
   if (MRV.ai) {
-    for (let i = 0; i < items.length; i += 10) {
-      const chunk = items.slice(i, i + 10); prog(`Writing ${fmtN(Math.min(i + 10, items.length))} of ${fmtN(items.length)} with Claude…`);
-      const r = await mailInvoke('mr-vitality', { mode: 'write', goal: S.goal, feature: S.feature, note: S.note, sender: mrvSender(), audience: label, doctors: chunk.map(c => mrvFacts(c.x.id, c.offer, c.ref)) });
+    // 10 at a time, one goal per call (the Daily 10 mixes them)
+    const chunks = []; [...new Set(items.map(c => c.goal))].forEach(g => { const L = items.filter(c => c.goal === g); for (let i = 0; i < L.length; i += 10) chunks.push(L.slice(i, i + 10)); });
+    let done = 0, stop = false;
+    for (const chunk of chunks) {
+      if (stop) { chunk.forEach(c => out.push(tpl(c))); continue; }
+      prog(`Writing ${fmtN(Math.min(done + chunk.length, items.length))} of ${fmtN(items.length)} with Claude…`);
+      const r = await mailInvoke('mr-vitality', { mode: 'write', goal: chunk[0].goal, feature: S.feature, note: S.note, sender: mrvSender(), audience: label, doctors: chunk.map(c => mrvFacts(c.x.id, c.offer, c.ref, c.extra)) });
       const e = r.error || (r.data && !r.data.ok && r.data.error) || '';
       if (e) {
         if (e === 'no_key') MRV.ai = false;
         if (e === 'cap' && r.data) { MRV.spent = r.data.spent; MRV.cap = r.data.cap; }
-        warn = e === 'no_key' ? '' : e === 'cap' ? `Mr. Vitality reached his ${mrvMoney(MRV.cap)} limit for the last 31 days, so ${i ? 'the rest' : 'these'} are from the built-in templates.`
-          : `Claude couldn’t write ${i ? 'the rest' : 'these'} (${e}), so they’re from the built-in templates.`;
-        items.slice(i).forEach(c => out.push(mrvTemplate(c, S))); break;
+        warn = e === 'no_key' ? '' : e === 'cap' ? `Mr. Vitality reached his ${mrvMoney(MRV.cap)} limit for the last 31 days, so ${done ? 'the rest' : 'these'} are from the built-in templates.`
+          : `Claude couldn’t write ${done ? 'the rest' : 'these'} (${e}), so they’re from the built-in templates.`;
+        chunk.forEach(c => out.push(tpl(c))); stop = true; continue;
       }
       if (r.data.spent != null) MRV.spent = r.data.spent; if (r.data.cap != null) MRV.cap = r.data.cap;
       const got = new Map((r.data.emails || []).map(m => [m.ref, m]));
-      chunk.forEach(c => { const m = got.get(c.ref); out.push(m ? { c, subject: m.subject, body: m.body.replace(/\s+$/, '') + '\n\n', writer: 'claude' } : mrvTemplate(c, S)); });
+      chunk.forEach(c => { const m = got.get(c.ref); out.push(m ? { c, subject: m.subject, body: m.body.replace(/\s+$/, '') + '\n\n', writer: 'claude' } : tpl(c)); });
+      done += chunk.length;
     }
-  } else { prog('Writing…'); items.forEach(c => out.push(mrvTemplate(c, S))); }
-  const rows = out.map(o => ({ batch, audience: label, goal: S.goal, feature: S.feature || '', dr_id: o.c.x.id, dr_name: (o.c.x.d || {}).name || '', practice: (o.c.x.d || {}).practice || '',
+    const pos = new Map(items.map((c, i) => [c.ref, i])); out.sort((a, b) => pos.get(a.c.ref) - pos.get(b.c.ref));
+  } else { prog('Writing…'); items.forEach(c => out.push(tpl(c))); }
+  const rows = out.map(o => ({ batch, audience: label, goal: o.c.goal, feature: S.feature || '', dr_id: o.c.x.id, dr_name: (o.c.x.d || {}).name || '', practice: (o.c.x.d || {}).practice || '',
     subject: o.subject, body: o.body, writer: o.writer,
     offer: o.c.offer && o.c.offer.cat && o.c.offer.kind !== 'feature' ? { cat: o.c.offer.cat, line: o.c.offer.line || '', kind: o.c.offer.kind || '', conf: o.c.offer.conf || '', value: Math.round(o.c.offer.value || 0) } : null }));
   prog('Saving the drafts…');
@@ -11422,6 +11469,389 @@ function mrvBind(el, list, R, sel) {
     if (L.some(x => x.id > 0)) { const { error } = await pgClient().rpc('mrv_clear', { p_batch: bt }); if (error) { toast('Couldn’t clear them: ' + error.message, 'err'); return; } }
     MRV.drafts = MRV.drafts.filter(x => !(x.batch === bt && x.status !== 'sent')); MRV.conf = ''; toast(`Cleared ${fmtN(L.length)} unsent draft${L.length === 1 ? '' : 's'}`); rer(); });
 }
+/* DL192: Mr. Vitality's guide to every page — what it shows, how to use it, what people call it (from the SOP, kept current) */
+const MRV_GUIDE = {
+  overview: { s: 'Sales', about: 'The home page: revenue, cases, active doctors, remake rate, on-hold rate and turnaround for whatever the filters at the top select, with trends.', how: 'Use the bar at the top — Range (30D, 90D, 6M, 1Y, All) or From/To dates, a State and a dental Group — to change what every page counts. Production logins see dollar amounts as $•••.', kw: 'home dashboard summary kpi totals revenue cases trend filters dates' },
+  sales: { s: 'Sales', about: 'Sales Hub tells the churn story: doctors who were new and lost, won back and lost again, or established and lost — with the revenue at stake.', how: 'Pick how many days of silence count as churn; click any group to see its doctors.', kw: 'slipping lost churn risk revenue at stake who is slipping' },
+  insights: { s: 'Sales', about: 'Insights: the good and the bad from doctors, products and production for a period — KPIs, stars, rising, slipping, remakes, what to focus on, charts (product trends, revenue by product, units a day, cases that came back, what each person works on).', how: 'Pick a Period (last 30/90 days, month/quarter/year to date) and Show (Everything, Doctors, Products, Employees). Click a doctor, product or person to open their page. “Cases that came back” counts production staff only, lab-side remakes, looking 30 days behind.', kw: 'stars rising slipping trends kpis focus best worst performance employees products doctors charts' },
+  daily10: { s: 'Sales', admin: true, about: 'Daily 10: each rep’s call list for the day — who to reach and why (trending down, winback, going quiet, late cases, remakes, stopped a product…).', how: 'Choose the list (Golden, Silver, both, all $2K+), tick what to target, set state/group/how many, then 🔒 Lock in today’s 10. Work each account: 📞 Called, ✉ Emailed, 🚗 Visited, voicemail, no answer or skipped, with a note. ✉ Review & send drafts an email; 📅 Call back… schedules a call-back; ＋ Why they sent less tags reasons. Mr. Vitality can write all of today’s emails in one go.', kw: 'call list today targets who to call reps calls daily list lock' },
+  callbacks: { s: 'Sales', admin: true, about: 'Call-backs: the calls you promised — overdue, today, the week ahead, on a month calendar. Only you see yours.', how: 'Mark one Done with a note, Move it, or cancel it. Add one with 📅 Call back… on a Daily 10 card, Doctor Detail or Sales Visit Detail. With Gmail connected and the calendar allowed, each call-back is on your Google Calendar.', kw: 'call back callback reminder calendar follow up schedule' },
+  inbox: { s: 'Sales', admin: true, about: 'Inbox: every email sent from the dashboard and every reply from doctors.', how: 'Filter Needs a reply, Waiting on them or Done; just yours or everyone’s; search by doctor or practice. Click a conversation to read and reply in the same thread. ✉ New email opens the email window (templates, saved addresses, price lists, flyers, attachments). With Gmail connected, emails go from your mailbox and replies show here in about 5 minutes.', kw: 'email emails replies messages gmail send write template conversation' },
+  marketing: { s: 'Marketing', admin: true, about: 'Campaigns: mailers, mass emails, rep outreach, conferences & events and DSO marketing — each measured from its start date (revenue and cases since vs the same days before).', how: 'Click a campaign for who it reached, who responded (new, returning, already active), revenue before and since, its material and doctors. Add doctors from a saved audience, an uploaded list (CSV/Excel) or one by one. Email and DSO campaigns can send from the dashboard (up to 50 a run).', kw: 'campaign mailer mass email outreach event conference dso marketing' },
+  mktres: { s: 'Marketing', admin: true, about: 'Results: every campaign side by side — what went out, opens and clicks, and the cases and revenue since each started.', how: 'Click one for its close-up; export the table as CSV.', kw: 'campaign results roi opens clicks performance compare' },
+  mktaud: { s: 'Marketing', admin: true, about: 'Audiences: build a group of doctors by list, dental group and what’s going on (trending down, winbacks, product codes ordered, Cross Selling offers…), layering as many as you need. Mr. Vitality lives here too: Who to target, writing emails for a group, and Drafts to review & send.', how: 'Pick Who, Dental group, What’s going on, Ordered (SKU), Cross-sell offer, state/email/address. Then 💾 Save, ＋ Add to a campaign, 🏷 Tag them, 📦 UPS MI file, ⬇ CSV, or 🦷😎 Write emails.', kw: 'audience group segment list target filter build save tag export who to target drafts write emails' },
+  mktmat: { s: 'Marketing', admin: true, about: 'Material: price lists and flyers in circulation — each group’s price list, crown/implant/removable flyers and each campaign’s flyer.', how: 'Click one to see it full size or download it.', kw: 'price list flyer pdf material brochure' },
+  mktmi: { s: 'Marketing', admin: true, about: 'UPS Mail Innovations: makes the MI template file for WorldShip box labels — from an uploaded list, a campaign or a saved audience (250 boxes a file).', how: 'Choose one box per office or per doctor, check service / package / billing / weight (MID · IRR · SHP · 1 by default), type a file name (letters and numbers) and download. In WorldShip: Import-Export → Batch Import → your MI map.', kw: 'ups labels boxes worldship mail innovations shipping mailer' },
+  docgrid: { s: 'Doctors', about: 'Doctor Grid: every doctor as a card — revenue, cases, average case, remake rate, turnaround and last contact.', how: 'Search by name, practice, email or city; sort; switch to a table. The ! marks flag accounts not contacted in 5, 10, 15 or 20+ days. Click a doctor for Doctor Detail.', kw: 'doctors accounts customers clients list search all doctors' },
+  golden: { s: 'Doctors', about: 'Golden List: the Diamond (top) accounts, shown like the grid.', how: '＋ Add a doctor to add one; mark a dead account to take it off.', kw: 'golden diamond top accounts best customers vip' },
+  silver: { s: 'Doctors', about: 'Silver List: the next tier of accounts, shown like the grid — Mr. Vitality’s favourite group to grow into Golden.', how: '＋ Add a doctor to add one; mark a dead account to take it off.', kw: 'silver second tier accounts grow' },
+  docdetail: { s: 'Doctors', about: 'Doctor Detail: one doctor’s full profile — revenue and products over time, turnaround, remakes, their Pilot price list, saved emails and phones, notes and reasons tagged, Cross Selling ideas and offers, campaigns, and for admins the cases in the lab now.', how: 'Open it by clicking any doctor anywhere. ✉ New email, 📅 Call back…, ＋ Note; Mr. Vitality can write an email, give call talking points or sum the doctor up.', kw: 'doctor profile account detail one doctor history price list contact notes' },
+  prodgrid: { s: 'Products', about: 'Product Grid: every product — revenue, cases, units, average price, remake rate and turnaround, by category.', how: 'Click one for Product Detail.', kw: 'products catalog skus prices units' },
+  proddetail: { s: 'Products', about: 'Product Detail: one product’s monthly trend, top prescribers (doctors) and remake reasons.', how: 'Open it from the Product Grid or by clicking a product elsewhere.', kw: 'product trend prescribers who sends product' },
+  remakes: { s: 'Products', about: 'Remakes: the remake rate overall, per doctor and per product (no-charge remakes by default), 💡 What stands out (last 30 days), and a calendar of remakes by day.', how: 'Click a doctor’s name for their remakes; click a day for its remade cases; open a remake for what stands out, notes, photos, links and its 3D scans (upper/lower/bite, kept 7 days — ↻ Get them again from Pilot after that). Admins see case numbers; anyone can add notes, photos and links.', kw: 'remake remakes redo quality returns rate reasons scans 3d stl' },
+  holds: { s: 'Products', about: 'Holds: every case put on hold in Pilot — on hold now, how long holds last, top reasons, a calendar by day and 💡 What stands out (doctors with many holds, reasons on the rise, long holds, past ship-by).', how: 'Click a day, name, practice, reason or count for the holds behind it, with the Pilot case #, product, reason, how long and ship-by date. Case numbers open the case in Pilot (production logins see them here too).', kw: 'hold holds on hold waiting stuck reasons ship by' },
+  svgrid: { s: 'Field', about: 'Sales Visits: each rep’s Salesly visits on a calendar, the offices visited and accounts closed.', how: 'Click a visit or office for Sales Visit Detail.', kw: 'visits field reps salesly calendar offices' },
+  svdetail: { s: 'Field', about: 'Sales Visit Detail: one office’s or doctor’s visits, notes and outcomes, with 📅 Call back… for offices and doctors.', how: 'Open it from Sales Visits.', kw: 'visit detail office notes' },
+  repprog: { s: 'Field', about: 'Rep Progress: visits logged against each rep’s goals.', how: 'Pick the rep and period.', kw: 'rep goals progress targets visits quota' },
+  status: { s: 'Clients', about: 'Retention: every doctor by status — current, new, winback, falloff, inactive — and who moved in and out since the last check. It ignores the date filter on purpose (it needs full history).', how: 'Click a segment to see its doctors; export any segment.', kw: 'retention status active inactive falloff winback new segments' },
+  churn: { s: 'Clients', about: 'Churn: every doctor who stopped sending, the day they churned, the most likely reason and the revenue a year lost — and whether they came back.', how: 'Sort and filter; click a doctor for Doctor Detail.', kw: 'churn lost stopped left why reasons' },
+  issues: { s: 'Clients', about: 'Client Issues: doctors tagged with reasons they sent less (remakes, turnaround, price, product-based…) and the products involved.', how: 'Tag reasons from the Daily 10 (＋ Why they sent less), Doctor Detail or here; filter by reason or product.', kw: 'issues reasons complaints tagged why sent less problems' },
+  crosssell: { s: 'Clients', about: 'Cross Selling: who to talk to and what to offer — each suggestion backed by what they, their colleagues and similar doctors send. Ideas stay inside a line (crowns, implants, removables) or go crowns ↔ implants.', how: '🎯 Focus sets what the suggestions push this month (our mix, a line’s month, sliders, top products). Click a doctor for every offer and what to say; 📞 ✉ 🚗 note an offer as made. 👥 Make an audience from the offers; 📈 Did it land? shows which offers turned into cases within 90 days. Download the Action plan (Excel).', kw: 'cross sell upsell offer suggestions what to offer focus products opportunities action plan did it land' },
+  funnel: { s: 'Clients', about: 'Sales Funnel: new doctors from their first case to their 2nd, 3rd, 5th and 10th — and current clients who send few cases.', how: 'Tag reasons and notes as you go.', kw: 'funnel new doctors onboarding first case conversion' },
+  timeline: { s: 'Clients', about: 'Client Timeline: one doctor’s history laid out over time — cases, products, contacts and events.', how: 'Pick a doctor (or open it from Doctor Detail).', kw: 'timeline history over time doctor events' },
+  map: { s: 'Clients', about: 'State Map: where doctors are and how much they send, by state.', how: 'Click a state to filter; plan visits from the map.', kw: 'map states where geography territory' },
+  prospects: { s: 'Clients', about: 'Prospect Map: prospects (offices that don’t send yet) on a map, to plan visits.', how: 'Zoom and click an office for its details.', kw: 'prospects leads map new offices territory visits' },
+  coach: { s: 'Clients', about: 'Mr. Vitality (the Coach page): ask anything about the dashboard or your data in plain words — the same rules as every page. With Claude switched on he also looks things up across pages, queues emails and proposes actions for you to confirm.', how: 'Type a question, or pick one of the suggestions. Underneath, “Build a question yourself” has the classic question builder (cases, remakes, turnaround, holds, doctors, practices, groups, products, scanners, production).', kw: 'coach ask question help assistant chat mr vitality ai' },
+  daily: { s: 'Production', about: 'Daily Report: the last business day from Pilot’s cases — late cases by ship-by date, holds, remakes — with the previous week at the end. Fills in from the morning Pilot pull. One of two places production logins see case numbers.', how: 'Pick the day; click through to cases.', kw: 'daily report yesterday late cases production report' },
+  empgrid: { s: 'Production', about: 'Employee Grid: every production person — units, cases, units a day, units a case, completed %, by department, for a date range; cards or charts.', how: 'Pick dates (latest day, this/last week, this/last month, last 30/90 days, all), a department and the measure; ⬇ Excel report; click a person for Employee Detail.', kw: 'employees production staff technicians output units department workers' },
+  empdetail: { s: 'Production', about: 'Employee Detail: one person’s production — tasks and steps, units over time, products worked on, what’s open.', how: 'Open it from the Employee Grid or Insights → Employees.', kw: 'employee person technician detail tasks' },
+  reports: { s: 'Admin', admin: true, about: 'Reports: the emailed business-day reports (customer, product and status changes, days/weeks/months/quarters) and who gets them; sent at 11 am Chicago time.', how: 'Pick a report to preview, change recipients, or send one now.', kw: 'reports email reports scheduled 11am recipients' },
+  bridge: { s: 'Admin', admin: true, about: 'Salesly Bridge: the connection to Salesly and the database — loading data, two-step login status (✓ on, ✓ via Google, not set up), last sign-ins and the access log (who viewed what).', how: 'Admins check two-step login and the access log here; data loads and syncs are listed.', kw: 'admin settings salesly bridge two step login 2fa access log security users sync' },
+};
+
+/* ══ DL192 (Dec 18): Ask Mr. Vitality — on every page, and the Coach page is his ══
+   "can we make him almost a chat bot that can access each page, maybe even ask questions about where to find things but then
+   also queue up emails and operate as our ai agent? I want him to be a selling point for this dashboard" · "can he run the
+   coach tab too as that was my initial goal for that page — lets have him on every page and know the ins and outs of each tab".
+   Without Claude he answers from the page guide (MRV_GUIDE) and the Coach question engine (the same rules as every page).
+   With Claude (the mr-vitality function, under its cap) he reasons with tools that run HERE on the data already loaded —
+   nothing new leaves the dashboard but what a tool returns: doctors' and practices' names, products and figures; never a
+   patient, a case number, an email address or a phone number. He never sends or changes anything himself: emails, call-backs,
+   audiences, campaigns and tags are cards the person clicks. Production logins: no emails, actions or dollar amounts.
+   The conversation lives in this page only (nothing is stored). */
+const MRVC = { open: false, items: [], msgs: [], busy: false, n: 0, note: '', saidFoot: false };
+const mrvTabBtn = id => document.querySelector(`.tab-btn[data-tab="${id}"]`);
+function mrvPages() {
+  const seen = new Set(), out = [];
+  document.querySelectorAll('.tab-btn[data-tab]').forEach(b => { const id = b.dataset.tab; if (seen.has(id) || !MRV_GUIDE[id]) return; seen.add(id);
+    const G = MRV_GUIDE[id]; if (G.admin && secViewOnly()) return;
+    if (b.hidden || b.closest('[hidden]') || getComputedStyle(b).display === 'none') return;
+    out.push({ id, label: id === 'coach' ? 'Mr. Vitality' : b.textContent.replace(/\s+/g, ' ').trim(), section: G.s, about: G.about, how: G.how, kw: G.kw }); });
+  return out;
+}
+const MRV_STOP = new Set('a an the of to in on for and or is are do does i my me we our you it this that what where how which who can see show find page tab with by from at be get'.split(' '));
+const mrvToks = s => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(/\s+/).filter(w => w && !MRV_STOP.has(w)).map(w => w.length > 4 ? w.replace(/(ing|ed|es|s)$/, '') : w);
+function mrvSearchPages(q, n) {
+  const want = mrvToks(q); if (!want.length) return [];
+  return mrvPages().map(p => { const L = new Set(mrvToks(p.label)), K = new Set(mrvToks(p.kw)), T = new Set(mrvToks(p.about + ' ' + p.how));
+    const sc = want.reduce((a, w) => a + (L.has(w) ? 4 : 0) + (K.has(w) ? 2 : 0) + (T.has(w) ? 1 : 0), 0); return { p, sc }; })
+    .filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, n || 4).map(x => x.p);
+}
+const mrvPageText = p => `${p.label} (menu: ${p.section}) — ${p.about} How: ${p.how}`;
+const mrvPlain = h => String(h == null ? '' : h).replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+  .replace(/&#0?39;|&rsquo;|&#x27;/g, '’').replace(/&quot;/g, '"').replace(/•[0-9a-f]{6,}/gi, '').replace(/\s+/g, ' ').trim();
+const mrvNoMoney = s => finOk() ? s : String(s).replace(/\$\s?\d[\d,.]*\s*[KkMm]?/g, '$•••');
+const MRV_HIDE_COL = /email|phone|case_?no|casenum|casekey|^case$|caseNumber/i;
+
+// ── the tools (Claude asks; they run here) ──
+async function mrvAskData(q) {
+  let parsed; try { parsed = coachParse(q, {}); } catch (e) { return { miss: true, text: 'The question engine couldn’t read that.' }; }
+  const meaningful = parsed.chips.filter(c => !['range', 'measures', 'spell', 'choices', 'tpl'].includes(c.k)).length;
+  if (parsed.tpl === 'build' && parsed.defaulted && !meaningful && !parsed.choices.length) { const sug = coachSuggest(q, 5); return { miss: true, sug, text: 'That didn’t match the data. Questions it can answer, for example: ' + sug.join(' | ') }; }
+  const tpl = coachTplGet(parsed.tpl), p = coachNLApply(parsed, []);
+  if (tpl.key === 'production' && !PROD.loaded) { try { await prodLoadAll(); } catch (e) {} }
+  let res; try { res = tpl.kind === 'explore' ? cxExplore(tpl, p) : coachRun(tpl.key, p); } catch (e) { return { miss: true, text: 'The question engine couldn’t answer that: ' + ((e && e.message) || e) }; }
+  const asked = coachPhrase(tpl.key, p), cols = (res.cols || []).filter(([k]) => !MRV_HIDE_COL.test(k));
+  const rows = (res.rows || []).slice(0, 15).map(r => cols.map(([k, l]) => l + ': ' + mrvPlain(coachCell(r[k], k, res.fmts))).join('; '));
+  const text = `Asked: ${asked}\n${mrvPlain(res.headline)}\n${(res.how || []).slice(0, 4).map(h => 'Rule: ' + mrvPlain(h)).join('\n')}\n${rows.length ? 'Top rows:\n' + rows.join('\n') : 'No rows.'}${(res.rows || []).length > 15 ? `\n(${res.rows.length} rows in all.)` : ''}`;
+  return { text, res, asked, tplKey: tpl.key, p, cols };
+}
+const mrvTier = id => isGolden(id) ? 'Golden List' : isSilver(id) ? 'Silver List' : '';
+function mrvFindDocs(q, n) {
+  const t = String(q || '').toLowerCase().replace(/\bdr\.?\s+/g, '').trim(), W = mrvToks(t); if (!t) return [];
+  return [...docDir().values()].map(d => { const nm = String(d.name || '').toLowerCase(), pr = String(d.practice || '').toLowerCase(), pl = String([d.city, d.state, d.group].join(' ')).toLowerCase();
+    let sc = nm === t ? 20 : nm.includes(t) ? 10 : 0; sc += W.filter(w => nm.split(/\W+/).includes(w)).length * 4 + (pr.includes(t) ? 6 : 0) + W.filter(w => pr.includes(w)).length + W.filter(w => pl.includes(w)).length * 0.5;
+    return { d, sc: sc + (d.rev12 || 0) / 1e7 }; }).filter(x => x.sc >= 1).sort((a, b) => b.sc - a.sc).slice(0, n || 8).map(x => x.d);
+}
+const mrvDocLine = d => { const st = (getDoctorStatusMap()[d.id] || {}).status;
+  return [d.id, 'Dr. ' + d.name, d.practice || '', [d.city, d.state].filter(Boolean).join(', '), d.group && d.group !== 'Independent' ? d.group : 'Independent', mrvTier(d.id), STATUS_META[st] ? STATUS_META[st].label : '',
+    d.last ? 'last case ' + fmtDateShort(d.last) : '', finOk() ? '12 months ' + fmtUSD(d.rev12 || 0) : ''].filter(Boolean).join(' | '); };
+function mrvDocSummary(id) {
+  const D = docDir().get(id); if (!D) return 'No doctor with that id — use find_doctors first.';
+  let L = []; try { L = csOfferDocs(null).get(id) || []; } catch (e) {}
+  const f = mrvFacts(id, L[0] || null, 'x'), out = [mrvDocLine(D)];
+  if (f.rhythm) out.push('Rhythm: ' + f.rhythm); if (f.trend) out.push(f.trend.replace(/^their/, 'Their'));
+  if (f.sends.length) out.push('Sends us mostly: ' + f.sends.join(', '));
+  if (L.length) out.push('Product ideas (Cross Selling): ' + L.slice(0, 3).map(it => `${it.cat} — ${mrvNoMoney(mrvClean(mrvWhy(it)))}`).join(' · '));
+  try { mailInsights(id).slice(0, 6).forEach(x => out.push('Known: ' + mrvNoMoney(mrvPlain(x.text)))); } catch (e) {}
+  try { if (typeof CBK !== 'undefined' && CBK.loaded && !secViewOnly()) CBK.rows.filter(c => c.dr_id === id && c.status === 'open').slice(0, 3).forEach(c => out.push('Call-back due ' + fmtDateShort(new Date(c.due_at)) + (c.note ? ': ' + c.note : ''))); } catch (e) {}
+  return out.join('\n');
+}
+const mrvGroupNames = () => [...new Set([...docDir().values()].map(d => d.group).filter(g => g && g !== 'Independent'))];
+function mrvRules(g) {
+  g = g || {}; const R = audDefault(); R.list = ['golden', 'silver', 'both', 'all', 'every'].includes(g.list) ? g.list : 'both';
+  if (g.group) { const m = mrvGroupNames().find(x => x.toLowerCase() === String(g.group).toLowerCase()) || mrvGroupNames().find(x => x.toLowerCase().includes(String(g.group).toLowerCase())); R.groups = m ? [m] : [String(g.group)]; }
+  if (g.state) R.state = String(g.state).toUpperCase().slice(0, 2);
+  if (g.situation && DLT_T[g.situation]) R.tags = [g.situation];
+  if (g.offer_product) R.offer = { focus: csFocusSnap(), line: 'all', cat: String(g.offer_product), kind: 'all', conf: 'all' };
+  return R;
+}
+const mrvGroupLabel = (g, R) => audSummary(R) || 'these doctors';
+function mrvListText(R, limit) {
+  const list = audEval(R), mail = list.filter(x => ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e))).length;
+  const top = list.slice(0, Math.min(25, limit || 12)).map(x => mrvDocLine(x.d) + (x.hit ? ' | ' + Object.keys(x.hit).filter(k => DLT_T[k] && x.hit[k]).map(k => DLT_T[k].label).join(', ') : '') + (x.offers ? ' | offer: ' + x.offers.slice(0, 2).map(o => o.cat).join(', ') : ''));
+  return `${audSummary(R)}: ${fmtN(list.length)} doctors, ${fmtN(mail)} with an email${finOk() ? ', ' + fmtUSD(list.reduce((a, x) => a + (x.d.rev12 || 0), 0)) + ' over 12 months' : ''}.\n` + top.join('\n');
+}
+async function mrvInsightsText(view, period) {
+  const keep = INX.range; INX.range = ['30', '90', 'mtd', 'qtd', 'ytd'].includes(String(period)) ? String(period) : '30';
+  try {
+    const S = inxSales(); if (!S) return 'Load data first.';
+    const sec = (t, L) => L && L.length ? `${t}: ` + L.slice(0, 5).map(x => `${x.name}${x.val ? ' (' + mrvPlain(x.val) + ')' : ''}${x.chg ? ' ' + mrvPlain(x.chg) : ''}${x.detail ? ' — ' + mrvPlain(x.detail) : ''}`).join(' · ') : '';
+    let parts = [`Period: ${S.P.label}`];
+    if (view === 'products') { const P = inxProductLists(S); parts.push(sec('Stars', P.stars), sec('Rising', P.rising), sec('Slipping', P.slipping), sec('Remakes', P.remakes), sec('Focus', P.focus)); }
+    else if (view === 'employees') { if (!PROD.loaded) { try { await prodLoadAll(); } catch (e) {} } const X = inxProd(); if (!X) return 'No production log loaded.';
+      try { await inxEmpWait(X.P); } catch (e) {} const E = inxEmployeeLists(X); parts.push(sec('Stars', E.stars), sec('Rising', E.rising), sec('Slipping', E.slipping), sec('Remakes (production staff)', E.remakes), sec('Fewest remakes', E.best)); }
+    else { const D = inxDoctorLists(S); parts.push(sec('Stars', D.stars), sec('Rising', D.rising), sec('Slipping', D.slipping), sec('Remakes', D.remakes), sec('Focus', D.focus)); }
+    return mrvNoMoney(parts.filter(Boolean).join('\n'));
+  } finally { INX.range = keep; }
+}
+async function mrvDaily10Text() {
+  if (secViewOnly()) return 'The Daily 10 is for admins.';
+  if (!DLT.loaded) { try { await dltLoad(); } catch (e) {} }
+  if (!DLT.items.length) return 'No Daily 10 locked in yet today — it’s on Sales → Daily 10.';
+  return `Daily 10 for ${dltDayTxt(DLT.day)}:\n` + DLT.items.map(r => `${r.dr_id} | Dr. ${r.dr_name} | ${r.practice || ''} | ${r.status === 'todo' ? 'not reached yet' : (DLT_STATUS[r.status] || [r.status])[0]} | why: ${mrvPlain(String(r.why || '').replace(/\n/g, ' · '))}`).join('\n');
+}
+// the card actions (nothing happens until the person clicks)
+function mrvDocsFor(inp) {
+  if (Array.isArray(inp.doctor_ids) && inp.doctor_ids.length) { const dir = docDir(); return { list: inp.doctor_ids.map(id => ({ id, d: dir.get(id) })).filter(x => x.d), label: '' }; }
+  if (inp.doctor_id) { const d = docDir().get(inp.doctor_id); return { list: d ? [{ id: inp.doctor_id, d }] : [], label: '' }; }
+  if (inp.group) { const R = mrvRules(inp.group); return { list: audEval(R), label: audSummary(R), R }; }
+  return { list: [], label: '' };
+}
+const MRV_TOOLS = {
+  search_pages: ({ query }) => { const L = mrvSearchPages(query, 4); return L.length ? L.map(p => `[${p.id}] ${mrvPageText(p)}`).join('\n') : 'No page matches that — pages: ' + mrvPages().map(p => p.label).join(', '); },
+  open_page: ({ page, doctor_id }) => {
+    if (doctor_id) { const d = docDir().get(doctor_id); if (!d) return 'No doctor with that id.'; APP.selectedDoctorId = doctor_id; switchTab('docdetail'); mrvAdd({ who: 'act', html: `↗ Opened Doctor Detail — <b>Dr. ${esc(d.name)}</b>` }); return 'Opened Doctor Detail for Dr. ' + d.name; }
+    const P = mrvPages().find(x => x.id === page); if (!P) return 'There is no page “' + page + '” for this login.';
+    switchTab(page); mrvAdd({ who: 'act', html: `↗ Opened <b>${esc(P.label)}</b>` }); return 'Opened ' + P.label; },
+  ask_data: async ({ question }) => (await mrvAskData(question)).text,
+  find_doctors: ({ query, limit }) => { const L = mrvFindDocs(query, Math.min(15, limit || 8)); return L.length ? L.map(mrvDocLine).join('\n') : 'No doctor matches “' + query + '”.'; },
+  doctor_summary: ({ doctor_id }) => mrvDocSummary(doctor_id),
+  list_doctors: ({ group, limit }) => mrvListText(mrvRules(group), limit),
+  daily10: () => mrvDaily10Text(),
+  insights: ({ view, period }) => mrvInsightsText(view || 'doctors', period),
+  queue_emails: inp => {
+    if (secViewOnly()) return 'Emails are for admins.';
+    const { list, label, R } = mrvDocsFor(inp), goal = ['xsell', 'thanks', 'checkin', 'promo'].includes(inp.goal) ? inp.goal : 'xsell';
+    if (!list.length) return 'No doctors matched — nothing to write.';
+    if (goal === 'promo' && !String(inp.note || '').trim()) return 'A promotion needs its wording in note — ask the person what to say.';
+    const lab = String(inp.label || label || (list.length === 1 ? 'Dr. ' + list[0].d.name : 'Mr. Vitality')).slice(0, 80);
+    mrvAdd({ who: 'card', kind: 'emails', list, label: lab, S: { goal, feature: String(inp.feature_product || ''), note: String(inp.note || '').slice(0, 600) } });
+    const mail = list.filter(x => ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e))).length;
+    return `Shown to the person to confirm: write ${Math.min(MRV_MAX, mail)} email draft(s) for ${lab} (${mrvGoalLabel(goal)}). ${mail < list.length ? (list.length - mail) + ' have no email on file. ' : ''}Nothing is written until they click.`; },
+  propose_action: async inp => {
+    if (secViewOnly()) return 'Actions are for admins.';
+    const a = inp.action, { list, label, R } = mrvDocsFor(inp);
+    if (a === 'callback') { const x = list[0]; if (!x) return 'Which doctor? Use find_doctors first.'; mrvAdd({ who: 'card', kind: 'callback', x, when: inp.when || '', note: inp.note || '' }); return `Shown to confirm: a call-back with Dr. ${x.d.name}. Nothing is saved until they confirm it in the call-back window.`; }
+    if (a === 'save_audience') { if (!R) return 'An audience needs a group (list, dental group, state, situation, offer).'; const name = String(inp.name || label).slice(0, 80); mrvAdd({ who: 'card', kind: 'audience', R, name, n: list.length }); return `Shown to confirm: save “${name}” (${list.length} doctors) on Audiences — they click Save there.`; }
+    if (a === 'add_to_campaign') { if (!list.length) return 'No doctors matched.'; if (!MKTC.loaded) { try { await mkcLoad(); } catch (e) {} }
+      const want = String(inp.campaign || '').toLowerCase(), c = MKTC.camps.filter(x => !x.archived).find(x => x.name.toLowerCase() === want) || MKTC.camps.filter(x => !x.archived).find(x => x.name.toLowerCase().includes(want));
+      if (!c) return 'No campaign called “' + inp.campaign + '”. Campaigns: ' + MKTC.camps.filter(x => !x.archived).map(x => x.name).join(', ');
+      mrvAdd({ who: 'card', kind: 'campaign', list, c, label }); return `Shown to confirm: add ${list.length} doctors to “${c.name}”.`; }
+    if (a === 'tag') { const tag = String(inp.tag || '').trim().replace(/\s+/g, ' ').slice(0, 40); if (!tag || !list.length) return 'A tag needs its name and doctors.'; mrvAdd({ who: 'card', kind: 'tag', list, tag, label }); return `Shown to confirm: tag ${list.length} doctors “${tag}”.`; }
+    return 'Unknown action.'; },
+};
+async function mrvRunTool(name, inp) { const f = MRV_TOOLS[name]; if (!f) return 'No such tool.'; const out = await f(inp || {}); return String(out == null ? '' : out).slice(0, 9000); }
+
+// ── the conversation ──
+function mrvAdd(it) { it.id = ++MRVC.n; MRVC.items.push(it); if (MRVC.items.length > 120) MRVC.items.splice(0, MRVC.items.length - 120); mrvRepaint(); return it; }
+const mrvFmt = t => esc(String(t || '').trim()).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map(p => {
+  const lines = p.split('\n'); return lines.every(l => /^\s*[-•*]\s+/.test(l)) ? '<ul>' + lines.map(l => '<li>' + l.replace(/^\s*[-•*]\s+/, '') + '</li>').join('') + '</ul>' : '<p>' + lines.join('<br>') + '</p>'; }).join('');
+function mrvTrim(msgs) {
+  let m = msgs.slice(-30); while (m.length && !(m[0].role === 'user' && typeof m[0].content === 'string')) m = m.slice(1);
+  return m;
+}
+async function mrvChatAI() {
+  const cur = (mrvPages().find(p => p.id === (document.querySelector('.tab-panel.active') || { id: '' }).id.replace('panel-', '')) || {}).label || '';
+  for (let round = 0; round < 8; round++) {
+    const r = await mailInvoke('mr-vitality', { mode: 'chat', messages: mrvTrim(MRVC.msgs), page: cur, pages: mrvPages().map(p => ({ id: p.id, label: p.label, section: p.section })),
+      today: new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), name: mrvSender() });
+    const e = r.error || (r.data && !r.data.ok && r.data.error) || '';
+    if (e) { if (e === 'no_key') MRV.ai = false; if (e === 'cap' && r.data) { MRV.spent = r.data.spent; MRV.cap = r.data.cap; } return { fail: e }; }
+    if (r.data.spent != null) MRV.spent = r.data.spent;
+    const content = r.data.content || []; MRVC.msgs.push({ role: 'assistant', content });
+    const text = content.filter(c => c.type === 'text').map(c => c.text).join('\n\n').trim();
+    if (text) mrvAdd({ who: 'him', html: mrvFmt(text) });
+    const uses = content.filter(c => c.type === 'tool_use');
+    if (!uses.length || r.data.stop_reason !== 'tool_use') return { ok: true };
+    const results = [];
+    for (const u of uses) { MRVC.doing = u.name; mrvRepaint(); let out; try { out = await mrvRunTool(u.name, u.input); } catch (er) { out = 'That didn’t work: ' + ((er && er.message) || er); } results.push({ type: 'tool_result', tool_use_id: u.id, content: out || '(nothing)' }); }
+    MRVC.doing = ''; MRVC.msgs.push({ role: 'user', content: results });
+  }
+  return { ok: true };
+}
+// without Claude: the page guide and the Coach question engine
+async function mrvLocal(q) {
+  const t = q.toLowerCase(), nav = /\b(where|how (do|can|would) (i|we)|find|which (page|tab)|what (page|tab)|go to|take me|open|what does|what is the)\b/.test(t);
+  const pages = mrvSearchPages(q, 3); let parts = [], data = null;
+  if (!nav) data = await mrvAskData(q);
+  if (data && !data.miss) {
+    const R = data.res, cols = data.cols.slice(0, 5), rows = (R.rows || []).slice(0, 8);
+    parts.push(`<p>${R.headline}</p>` + (rows.length ? `<div class="mrv-tw"><table class="mrv-t"><thead><tr>${cols.map(c => `<th>${esc(c[1])}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${cols.map(([k]) => `<td>${coachCell(r[k], k, R.fmts)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '')
+      + `<div class="mrv-acts2"><button type="button" class="btn-text" data-mrv-coach="${MRVC.n + 1}">See it all${(R.rows || []).length > 8 ? ` (${fmtN(R.rows.length)} rows)` : ''} ↗</button></div>`);
+    MRVC.lastAsk = { tplKey: data.tplKey, p: data.p, asked: data.asked };
+  }
+  if (!data || data.miss) {
+    const docs = mrvFindDocs(q, 1).filter(d => { const n = String(d.name || '').toLowerCase(); return mrvToks(q).some(w => w.length > 3 && n.split(/\W+/).includes(w)); });
+    if (docs.length) parts.push(`<p>Looking for <b>Dr. ${esc(docs[0].name)}</b>${docs[0].practice ? ' (' + esc(docs[0].practice) + ')' : ''}?</p><div class="mrv-acts2"><button type="button" class="btn-text" data-mrv-dr="${esc(docs[0].id)}">Open Doctor Detail ↗</button></div>`);
+    if (pages.length) parts.push(`<p>${nav ? 'Here’s where to look:' : 'These pages come closest:'}</p><ul class="mrv-pl">${pages.map(p => `<li><b>${esc(p.label)}</b> <span class="text-mut">(${esc(p.section)})</span> — ${esc(p.about)}<div class="mrv-how2">${esc(p.how)}</div><button type="button" class="btn-text" data-mrv-go="${p.id}">Open ${esc(p.label)} ↗</button></li>`).join('')}</ul>`);
+    else if (data && data.sug) parts.push(`<p>I couldn’t match that to the data. Try one of these:</p><div class="mrv-sugs">${data.sug.map(s => `<button type="button" class="aud-chip" data-mrv-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`);
+  }
+  if (/\b(email|e-mail|write|draft)\b/.test(t) && !secViewOnly()) parts.push(`<p>To have me write emails for a group, open <b>Audiences</b> and pick one in 🎯 Who to target — or ✍ Write emails for the doctors you built.</p><div class="mrv-acts2"><button type="button" class="btn-text" data-mrv-go="mktaud">Open Audiences ↗</button></div>`);
+  if (!parts.length) parts.push('<p>I’m not sure about that one. Ask me where something is (“where do I see remakes by doctor?”) or a question about the data (“top 10 doctors by revenue last 90 days”).</p>');
+  if (!MRVC.saidFoot) { MRVC.saidFoot = true; parts.push(`<p class="mrv-foot">I’m answering from the dashboard’s own page guide and question engine.${secViewOnly() ? '' : ` With Claude switched on I can also look things up across pages, sum up doctors, and queue emails and call-backs for you to confirm. <button type="button" class="btn-text mrv-howb" data-mrv-how>How to switch it on</button>`}</p>`); }
+  mrvAdd({ who: 'him', html: parts.join('') });
+}
+async function mrvSend(text) {
+  text = String(text || '').trim(); if (!text || MRVC.busy) return;
+  mrvAdd({ who: 'me', html: esc(text) }); MRVC.busy = true; mrvRepaint();
+  try {
+    if (MRV.ai === null) await mrvStatus().catch(() => { MRV.ai = false; });
+    if (MRV.ai) {
+      const pre = MRVC.note ? MRVC.note + '\n\n' : ''; MRVC.note = '';
+      MRVC.msgs.push({ role: 'user', content: pre + text });
+      const r = await mrvChatAI();
+      if (r.fail) { MRVC.msgs.pop(); mrvAdd({ who: 'sys', html: r.fail === 'cap' ? `I’ve reached my ${mrvMoney(MRV.cap)} limit for the last 31 days, so I’m answering from the page guide and question engine for now.` : r.fail === 'no_key' ? '' : 'Claude couldn’t answer just now (' + esc(r.fail) + ') — here’s what I can tell from the dashboard itself.' }); await mrvLocal(text); }
+    } else await mrvLocal(text);
+  } catch (e) { mrvAdd({ who: 'sys', html: 'Something went wrong: ' + esc((e && e.message) || String(e)) }); }
+  finally { MRVC.busy = false; MRVC.doing = ''; mrvRepaint(); }
+}
+// ── what it looks like: the panel on every page, the Coach page in full ──
+const MRV_SUGS_ADMIN = ['Who should I call today?', 'Which Silver doctors are slipping?', 'Top 10 doctors by revenue last 90 days', 'Where do I see remakes by doctor?', 'Write emails for the Silver List', 'What does Cross Selling do?'];
+const MRV_SUGS_PROD = ['Where do I see my units?', 'Remake rate by product this month', 'Units by employee last week', 'How do I get a 3D scan back?', 'What’s on hold right now?'];
+const MRV_DOING = { search_pages: 'Looking through the pages…', open_page: 'Opening the page…', ask_data: 'Looking at the data…', find_doctors: 'Finding the doctor…', doctor_summary: 'Reading up on the doctor…',
+  list_doctors: 'Building the group…', daily10: 'Checking today’s Daily 10…', insights: 'Reading Insights…', queue_emails: 'Getting the emails ready…', propose_action: 'Getting that ready…' };
+function mrvCardHTMLc(it) {
+  if (it.done) return `<div class="mrv-cd done">${it.done}</div>`;
+  const b = (lbl, cls) => `<button type="button" class="${cls || 'btn-primary'}" data-mrv-ok="${it.id}">${lbl}</button><button type="button" class="btn-text" data-mrv-no="${it.id}">Not now</button>`;
+  if (it.kind === 'emails') { const mail = it.list.filter(x => ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e))).length, n = Math.min(MRV_MAX, mail);
+    return `<div class="mrv-cd"><div><b>✍ Write ${fmtN(n)} email${n === 1 ? '' : 's'}</b> — ${esc(it.label)} · ${esc(mrvGoalLabel(it.S.goal))}${it.S.feature ? ' · ' + esc(it.S.feature) : ''}${it.S.note ? `<div class="text-mut">Mentioning: ${esc(it.S.note)}</div>` : ''}${mail < it.list.length ? `<div class="text-mut">${fmtN(it.list.length - mail)} have no email on file.</div>` : ''}</div>
+      <div class="text-mut">They wait as drafts; you read each one over and send it.</div><div class="mrv-cdb">${n ? b('✍ Write them') : '<span class="text-mut">Nobody to email.</span>'}</div>${it.prog ? `<div class="mrv-msg"><span class="s3-spin"></span> ${esc(it.prog)}</div>` : ''}</div>`; }
+  if (it.kind === 'callback') return `<div class="mrv-cd"><b>📅 A call-back with Dr. ${esc(it.x.d.name)}</b>${it.when ? ' on ' + esc(it.when) : ''}${it.note ? `<div class="text-mut">${esc(it.note)}</div>` : ''}<div class="mrv-cdb">${b('📅 Set it up')}</div></div>`;
+  if (it.kind === 'audience') return `<div class="mrv-cd"><b>💾 Save the audience “${esc(it.name)}”</b> — ${fmtN(it.n)} doctors<div class="text-mut">Opens Audiences with it filled in; you click Save there.</div><div class="mrv-cdb">${b('Open it in Audiences')}</div></div>`;
+  if (it.kind === 'campaign') return `<div class="mrv-cd"><b>＋ Add ${fmtN(it.list.length)} doctors to “${esc(it.c.name)}”</b>${it.label ? ` <span class="text-mut">(${esc(it.label)})</span>` : ''}<div class="mrv-cdb">${b('＋ Add them')}</div></div>`;
+  if (it.kind === 'tag') return `<div class="mrv-cd"><b>🏷 Tag ${fmtN(it.list.length)} doctors “${esc(it.tag)}”</b>${it.label ? ` <span class="text-mut">(${esc(it.label)})</span>` : ''}<div class="mrv-cdb">${b('🏷 Tag them')}</div></div>`;
+  return '';
+}
+function mrvThreadHTML() {
+  const sugs = secViewOnly() ? MRV_SUGS_PROD : MRV_SUGS_ADMIN;
+  const items = MRVC.items.map(it => it.who === 'me' ? `<div class="mrv-m me">${it.html}</div>`
+    : it.who === 'card' ? `<div class="mrv-m him">${mrvCardHTMLc(it)}</div>` : it.who === 'act' ? `<div class="mrv-m act">${it.html}</div>`
+    : it.who === 'sys' ? (it.html ? `<div class="mrv-m sys">${it.html}</div>` : '') : `<div class="mrv-m him">${it.html}</div>`).join('');
+  return `<div class="mrv-thread" aria-live="polite">${MRVC.items.length ? '' : `<div class="mrv-hello">${mrvFace(56)}<div><b>Hi${mrvSender() ? ' ' + esc(mrvSender().split(' ')[0]) : ''}, I’m Mr. Vitality.</b> Ask me where anything is, or anything about your data${secViewOnly() ? '' : ' — and I’ll write emails and set things up for you to confirm'}.</div></div>
+      <div class="mrv-sugs">${sugs.map(s => `<button type="button" class="aud-chip" data-mrv-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>`}
+    ${items}${MRVC.busy ? `<div class="mrv-m him mrv-typing"><span class="s3-spin" aria-hidden="true"></span> ${esc(MRV_DOING[MRVC.doing] || 'Thinking…')}</div>` : ''}${MRV.how ? `<div class="mrv-m sys">${mrvHowHTML()}</div>` : ''}</div>
+    <form class="mrv-in" data-mrv-form><textarea rows="1" maxlength="1500" placeholder="Ask Mr. Vitality…" aria-label="Ask Mr. Vitality" data-mrv-text></textarea><button type="submit" class="btn-primary" ${MRVC.busy ? 'disabled' : ''} aria-label="Send">➤</button></form>`;
+}
+function mrvRepaint() {
+  document.querySelectorAll('[data-mrv-host]').forEach(h => {
+    const ta = h.querySelector('[data-mrv-text]'), keep = ta ? ta.value : '', had = ta && document.activeElement === ta;
+    h.innerHTML = mrvThreadHTML(); const th = h.querySelector('.mrv-thread'); if (th) th.scrollTop = th.scrollHeight;
+    const t2 = h.querySelector('[data-mrv-text]'); if (t2) { t2.value = keep; if (had) t2.focus(); }
+  });
+  const fab = document.getElementById('mrvFab'); if (fab) fab.hidden = MRVC.open || mrvOnCoach() || !mrvCan();
+}
+const mrvOnCoach = () => { const p = document.getElementById('panel-coach'); return !!(p && p.classList.contains('active')); };
+const mrvCan = () => typeof pgUser !== 'undefined' && !!pgUser && !!(APP.raw && APP.raw.length);
+function mrvMount() {
+  if (!document.getElementById('mrvFab')) {
+    const f = document.createElement('button'); f.type = 'button'; f.id = 'mrvFab'; f.className = 'mrv-fab'; f.title = 'Ask Mr. Vitality'; f.setAttribute('aria-label', 'Ask Mr. Vitality'); f.innerHTML = mrvFace(40); f.hidden = true;
+    f.onclick = () => mrvOpen(); document.body.appendChild(f);
+    const p = document.createElement('aside'); p.id = 'mrvPanel'; p.className = 'mrv-panel'; p.setAttribute('aria-label', 'Mr. Vitality'); p.hidden = true;
+    p.innerHTML = `<div class="mrv-ph">${mrvFace(34)}<div class="mrv-pt"><b>Mr. Vitality</b><span class="text-mut">Your dashboard assistant</span></div><button type="button" class="btn-text" data-mrv-full title="Open his full page">⤢</button><button type="button" class="btn-text" data-mrv-close aria-label="Close">✕</button></div><div class="mrv-pb" data-mrv-host></div>`;
+    document.body.appendChild(p);
+  }
+  mrvRepaint();
+}
+function mrvOpen(q) { MRVC.open = true; const p = document.getElementById('mrvPanel'); if (p) p.hidden = false; mrvRepaint(); const t = p && p.querySelector('[data-mrv-text]'); if (t) t.focus(); if (q) mrvSend(q); }
+function mrvClose() { MRVC.open = false; const p = document.getElementById('mrvPanel'); if (p) p.hidden = true; mrvRepaint(); }
+// one set of handlers for the panel, the Coach page and his cards anywhere
+document.addEventListener('click', async ev => {
+  const t = ev.target && ev.target.closest && ev.target.closest('[data-mrv-ask],[data-mrv-go],[data-mrv-dr],[data-mrv-coach],[data-mrv-ok],[data-mrv-no],[data-mrv-close],[data-mrv-full],[data-mrv-how],[data-mrv-open],[data-mrv-review]');
+  if (!t) return;
+  if (t.closest('#panel-mktaud') && t.hasAttribute('data-mrv-how')) return;   // the Audiences card has its own
+  ev.preventDefault();
+  if (t.dataset.mrvAsk) return mrvSend(t.dataset.mrvAsk);
+  if (t.dataset.mrvGo) { switchTab(t.dataset.mrvGo); return; }
+  if (t.dataset.mrvDr) { APP.selectedDoctorId = t.dataset.mrvDr; switchTab('docdetail'); return; }
+  if (t.hasAttribute('data-mrv-coach')) { const A = MRVC.lastAsk; if (A) { COACH.tpl = A.tplKey; COACH.bucket = coachTplGet(A.tplKey).bucket; COACH.p = Object.assign({}, COACH.p, A.p); coachAsk(A.asked); } switchTab('coach'); setTimeout(() => { const b = document.querySelector('#panel-coach .coach-builder'); if (b) { b.open = true; b.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }, 80); return; }
+  if (t.hasAttribute('data-mrv-close')) return mrvClose();
+  if (t.hasAttribute('data-mrv-full')) { mrvClose(); switchTab('coach'); return; }
+  if (t.hasAttribute('data-mrv-how')) { MRV.how = !MRV.how; return mrvRepaint(); }
+  if (t.dataset.mrvOpen != null) return mrvOpen(t.dataset.mrvOpen || '');
+  if (t.dataset.mrvReview) return mrvQueue(t.dataset.mrvReview);
+  const it = MRVC.items.find(x => x.id === +(t.dataset.mrvOk || t.dataset.mrvNo)); if (!it || it.done || it.busy) return;
+  if (t.dataset.mrvNo) { it.done = 'Not now — nothing was done.'; MRVC.note += `(The person said not now to: ${it.kind}.) `; return mrvRepaint(); }
+  it.busy = true;
+  try {
+    if (it.kind === 'emails') {
+      const mail = it.list.filter(x => ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e))).slice(0, MRV_MAX);
+      const res = await mrvGenerate(mail, it.S, it.label, s => { it.prog = s; mrvRepaint(); });
+      it.done = `✓ ${fmtN(res.n)} draft${res.n === 1 ? '' : 's'} written for ${esc(it.label)}${res.warn ? `<div class="text-mut">${esc(res.warn)}</div>` : ''}<div class="mrv-cdb"><button type="button" class="btn-primary" data-mrv-review="${esc(res.batch)}">▶ Review &amp; send</button><button type="button" class="btn-text" data-mrv-go="mktaud">Open Drafts</button></div>`;
+      MRVC.note += `(Confirmed: ${res.n} drafts written for ${it.label}; they're waiting to be reviewed and sent.) `;
+    } else if (it.kind === 'callback') { await cbkOpen({ drId: it.x.id, source: 'mrv', day: /^\d{4}-\d\d-\d\d$/.test(it.when) ? it.when : undefined, note: it.note }); it.done = `📅 The call-back window is open for Dr. ${esc(it.x.d.name)} — save it there.`; MRVC.note += '(Opened the call-back window; the person saves it there.) '; }
+    else if (it.kind === 'audience') { AUD.rules = Object.assign(audDefault(), JSON.parse(JSON.stringify(it.R))); AUD.sel = null; AUD.conf = 'save'; AUD.name = it.name; switchTab('mktaud'); it.done = `💾 Opened Audiences with “${esc(it.name)}” filled in — click Save there.`; MRVC.note += '(Opened Audiences to save it.) '; }
+    else if (it.kind === 'campaign') { const a = await mkcAddDoctors(it.c.id, it.list.map(x => x.id)); it.done = `✓ ${fmtN(a.added)} added to “${esc(it.c.name)}”${a.already ? ` · ${fmtN(a.already)} were already on it` : ''}`; MRVC.note += `(Confirmed: ${a.added} added to ${it.c.name}.) `; }
+    else if (it.kind === 'tag') { await audTag(it.list, it.tag); it.done = `🏷 Tagged ${fmtN(it.list.length)} doctors “${esc(it.tag)}”`; MRVC.note += `(Confirmed: tagged ${it.list.length} doctors ${it.tag}.) `; }
+  } catch (e) { it.done = 'That didn’t work: ' + esc((e && e.message) || String(e)); }
+  finally { it.busy = false; it.prog = ''; mrvRepaint(); }
+});
+document.addEventListener('submit', ev => { const f = ev.target && ev.target.closest && ev.target.closest('[data-mrv-form]'); if (!f) return; ev.preventDefault(); const t = f.querySelector('[data-mrv-text]'); const v = t.value; t.value = ''; mrvSend(v); });
+document.addEventListener('keydown', ev => { const t = ev.target; if (!t || !t.matches || !t.matches('[data-mrv-text]')) return;
+  if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); const v = t.value; t.value = ''; mrvSend(v); }
+  else if (ev.key === 'Escape' && MRVC.open) mrvClose(); });
+
+// ── his cards on the Daily 10 and Doctor Detail ──
+const MRV_D10_GOAL = r => { const tg = r.targets || []; if (tg.some(k => ['up', 'new'].includes(k))) return 'thanks'; if (tg.some(k => ['dropped', 'narrow'].includes(k))) return 'xsell';
+  if (tg.some(k => ['winback', 'quiet', 'falloff', 'inactive', 'down', 'down60', 'down90', 'rmkrecent', 'remakes', 'late', 'tat', 'hold'].includes(k))) return 'checkin'; return mrvGoalFor(r.dr_id); };
+function mrvD10HTML(items) {
+  if (secViewOnly()) return '';
+  const dir = docDir(), todo = items.filter(r => r.status === 'todo' && ctcAddrs((dir.get(r.dr_id) || {}).email).some(e => CTC_EMAIL.test(e)));
+  return `<div class="card mrv-strip">${mrvFace(40)}<div class="mrv-st"><b>Mr. Vitality</b>${todo.length ? ` — I can write today’s emails: one for each of the ${fmtN(todo.length)} account${todo.length === 1 ? '' : 's'} not reached yet that ha${todo.length === 1 ? 's' : 've'} an email, from why they’re on the list. You read each one over and send it.` : ' — everyone with an email has been reached today.'}<span class="mrv-prog" id="mrvD10P"></span></div>
+    <div class="mrv-acts">${todo.length ? `<button type="button" class="btn-primary" id="mrvD10Go">✍ Write today’s ${fmtN(todo.length)}</button>` : ''}<button type="button" class="btn-text" data-mrv-open="Who should I call first today, and what should I say?">💬 Ask me</button></div></div>`;
+}
+async function mrvD10Write(btn) {
+  const dir = docDir(), todo = DLT.items.filter(r => r.status === 'todo' && ctcAddrs((dir.get(r.dr_id) || {}).email).some(e => CTC_EMAIL.test(e)));
+  if (!todo.length || MRV.busy) return; MRV.busy = true; if (btn) btn.disabled = true;
+  const P = document.getElementById('mrvD10P'), say = t => { if (P) P.innerHTML = ` <span class="s3-spin"></span> ${esc(t)}`; };
+  try {
+    const use = todo.map(r => ({ id: r.dr_id, d: dir.get(r.dr_id), goal: MRV_D10_GOAL(r), extra: [mrvClean(String(r.why || '').split('\n')[0] || '')].filter(Boolean) })).filter(x => x.d);
+    const res = await mrvGenerate(use, { goal: 'auto', feature: '', note: '' }, 'Daily 10 · ' + dltDayTxt(DLT.day, { month: 'short', day: 'numeric' }), say);
+    if (P) P.textContent = '';
+    toast(`🦷😎 ${fmtN(res.n)} email${res.n === 1 ? '' : 's'} written — read each one over and send${res.warn ? '. ' + res.warn : ''}`, res.warn ? 9000 : 'ok');
+    mrvQueue(res.batch);
+  } catch (e) { toast('Mr. Vitality couldn’t write them: ' + ((e && e.message) || e), 'err'); if (P) P.textContent = ''; }
+  finally { MRV.busy = false; if (btn) btn.disabled = false; }
+}
+function mrvDDHTML(id) {
+  const D = docDir().get(id); if (!D) return '';
+  const last = insLast(D);
+  return `<div class="card mrv-strip" id="mrvDD">${mrvFace(40)}<div class="mrv-st"><b>Mr. Vitality</b> — about Dr. ${esc(last)}</div>
+    <div class="mrv-acts">${secViewOnly() ? '' : `<button type="button" class="btn-primary" data-mrv-dd="email">✍ Write an email</button><button type="button" class="btn-text" data-mrv-dd="call" aria-expanded="${MRV.ddTalk === id}">📞 Call talking points</button>`}
+      <button type="button" class="btn-text" data-mrv-open="Sum up Dr. ${esc(D.name)} for me — how are they doing and what should we do next?">💬 Sum them up</button></div>
+    ${MRV.ddTalk === id ? `<div class="mrv-talk">${mrvTalkHTML(id)}</div>` : ''}</div>`;
+}
+// talking points for a call: built from what we know (the same pieces as the ✉ suggested email and Cross Selling)
+function mrvTalkHTML(id) {
+  const D = docDir().get(id), last = insLast(D), st = (getDoctorStatusMap()[id] || {}).status; let L = [], ins = [];
+  try { L = csOfferDocs(null).get(id) || []; } catch (e) {} try { ins = mailInsights(id); } catch (e) {}
+  const h = [...String(id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), pick = arr => arr[h % arr.length];
+  const open = st === 'inactive' || st === 'falloff' ? `It’s been a while since we’ve worked on a case together — I wanted to check in personally.` : st === 'new' ? `Thank you for your first cases with us — how did they go?` : st === 'winback' ? `It’s great to be working on your cases again.` : `Thank you for the cases you send us — I wanted to check in and see how everything is going.`;
+  const pts = [['Open', open]];
+  ins.filter(x => x.say).slice(0, 3).forEach(x => pts.push([x.ic + ' Bring up', mrvPlain(x.say)]));
+  if (L[0]) pts.push(['💡 The idea', mrvIdea(L[0], pick) + ` (${mrvNoMoney(mrvClean(mrvWhy(L[0])))})`]);
+  pts.push(['Ask', pick(['Is there anything we could be doing better for you?', 'Do you have any cases coming up we can help with?', 'How have our turnaround and fit been lately?'])]);
+  return `<ul>${pts.map(([k, v]) => `<li><b>${esc(k)}:</b> ${esc(v)}</li>`).join('')}</ul><div class="text-mut">From what we know about Dr. ${esc(last)} — make it yours. After the call, mark it on the Daily 10 or note the offer with 📞 on Cross Selling.</div>`;
+}
+document.addEventListener('click', async ev => {
+  const t = ev.target && ev.target.closest && ev.target.closest('[data-mrv-dd],#mrvD10Go'); if (!t) return; ev.preventDefault();
+  if (t.id === 'mrvD10Go') return mrvD10Write(t);
+  const id = APP.selectedDoctorId; if (!id) return;
+  if (t.dataset.mrvDd === 'call') { MRV.ddTalk = MRV.ddTalk === id ? null : id; const c = document.getElementById('mrvDD'); if (c) c.outerHTML = mrvDDHTML(id); return; }
+  if (t.dataset.mrvDd === 'email') { t.disabled = true; const r = await mrvWriteOne(id, mrvGoalFor(id), '').catch(() => null); t.disabled = false; if (!r) return toast('Mr. Vitality couldn’t write this one', 'err');
+    mailCompose({ drId: id, subject: r.subject, body: r.body, mrvOffer: r.offer && r.offer.cat && r.offer.kind !== 'feature' ? r.offer : null, note: `🦷😎 Written by Mr. Vitality${r.writer === 'claude' ? ' with Claude' : ''}${r.offer && r.offer.cat ? ' · the idea: ' + r.offer.cat : ''} — read it over and make it yours before you send.${r.warn ? ' ' + r.warn : ''}` }); }
+});
+
 function renderMktAud() {
   const el = document.getElementById('panel-mktaud'); if (!el) return;
   const head = (acts) => `<div class="section-header"><div><div class="section-title">Audiences</div><div class="section-sub">Pick doctors by list, dental group and what’s going on with them. Save the group, add it to a campaign, tag them, or export it — for a mailer, a mass email or the reps.</div></div><div class="section-actions">${acts || ''}</div></div>`;
@@ -15147,6 +15577,7 @@ function renderDoctorDetail() {
       <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${mailBtnHTML(APP.selectedDoctorId, '✉ Email', 'btn-primary')}${secViewOnly() ? '' : '<button type="button" class="dd-logbtn" id="ddLogTop" title="Log a call, email or visit in Salesly — with what we know about them beside the note">📝 Log call / email / visit</button><button type="button" class="dd-logbtn" data-cbk-new="' + esc(APP.selectedDoctorId) + '" data-cbk-src="doctor" title="Schedule a call-back: it\u2019s pinned on your Daily 10 that day (and on your Google Calendar)">📅 Call back…</button>'}<button class="btn-text" id="ddExport">⬇ Export Cases</button></div>
     </div>
 
+    ${mrvDDHTML(APP.selectedDoctorId)}
     ${ddInsightsHTML(APP.selectedDoctorId)}
     ${APP.ddPractice ? `<div class="dd-scope-note">Showing <b>${esc((ddPracticeTabs.find(t => t.key === APP.ddPractice) || {}).name || '')}</b> only — every figure, chart and table below covers this office. Click <b>All</b> to go back to the combined view.</div>` : ''}
 
@@ -18750,14 +19181,16 @@ function renderCoach() {
   el.innerHTML = `
     <div class="section-header">
       <div>
-        <div class="section-title">Coach</div>
-        <div class="section-sub">Ask about anything in your data${md ? ' (through ' + esc(coachDay(md)) + ')' : ''} — cases, remakes, turnaround, holds, doctors, practices, groups, products, scanners and production. Every answer uses the same rules as the other tabs.</div>
+        <div class="section-title">Mr. Vitality</div>
+        <div class="section-sub">Your assistant: ask where anything is, or anything about your data${md ? ' (through ' + esc(coachDay(md)) + ')' : ''} — cases, remakes, turnaround, holds, doctors, practices, groups, products, scanners and production, by the same rules as every page. Or build a question yourself underneath.</div>
       </div>
       <div class="section-actions">
         <button class="btn-text" id="coachCats">⬇ Product categories</button>
         <button class="btn-text" id="coachClear"${COACH.history.length ? '' : ' disabled'}>Clear answers</button>
       </div>
     </div>
+    <div class="card mrv-coach"><div class="mrv-pb mrv-big" data-mrv-host></div></div>
+    <details class="coach-builder"${COACH.history.length || COACH.open ? ' open' : ''}><summary>Build a question yourself — the question builder</summary>
     <div class="card coach-nl">
       <div class="coach-nl-row">
         <input id="coachNL" class="coach-nl-input" autocomplete="off" placeholder="Ask Coach anything — e.g. remake rate by doctor last 90 days crowns Heartland" value="${esc(COACH.nlText || '')}">
@@ -18777,7 +19210,9 @@ function renderCoach() {
       <div class="coach-preview" id="coachPreview">${esc(coachPhrase(tpl.key, COACH.p))}</div>
     </div>
     <div id="coachLog">${COACH.history.map(coachAnswerHTML).join('') ||
-      '<div class="coach-empty">Pick a topic, then a suggested question — or build your own and press <b>Ask Coach</b>.</div>'}</div>`;
+      '<div class="coach-empty">Pick a topic, then a suggested question — or build your own and press <b>Ask Coach</b>.</div>'}</div></details>`;
+  mrvMount();   // DL192: Mr. Vitality's chat at the top
+  const cbd = el.querySelector('.coach-builder'); if (cbd) cbd.addEventListener('toggle', () => { COACH.open = cbd.open; });
   el.querySelectorAll('.coach-bucket').forEach(b => b.addEventListener('click', () => { COACH.bucket = b.dataset.b; renderCoach(); }));
   const nl = document.getElementById('coachNL'), nlChips = document.getElementById('coachNLChips');
   const drawChips = () => { nlChips.innerHTML = COACH.nlParsed ? coachNLChipsHTML(COACH.nlParsed, COACH.nlDrop, true) : '<span class="coach-lbl">Type a question, or pick a topic below</span>';
