@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.18-DL187</title>
+<title>Lab Sales Dashboard v2026.12.18-DL188</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2309,6 +2309,8 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .inx-sh h3 { font-size: 19px; font-weight: 800; margin: 0; } .inx-sh p { margin: 0; font-size: 13px; color: var(--dim); }
 .inx-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--inx-gap); margin: 0 0 var(--inx-gap); }
 .inx-row2.r-wide { grid-template-columns: 1.35fr 1fr; }
+.inx-row1 { margin: 0 0 var(--inx-gap); }
+.inx-sec > .inx-kpis { margin-top: 2px; } .inx-kvs { font-size: 16px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 8px 0 8px; }
 .inx-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--inx-gap); align-items: stretch; }
 .inx-grid > .s2 { grid-column: span 2; } .inx-grid > .s3 { grid-column: span 3; }
 .inx-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--inx-gap); }
@@ -2316,8 +2318,11 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 @media (max-width: 1180px) { .inx-row3 { grid-template-columns: 1fr 1fr; } } @media (max-width: 760px) { .inx-row3 { grid-template-columns: 1fr; } }
 .inx-pw { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; align-items: center; padding: 4px 0 4px; }
 .inx-pc { position: relative; width: 150px; height: 150px; }
-.inx-pmid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; }
-.inx-pmid b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; } .inx-pmid small { font-size: 11px; color: var(--dim); }
+.inx-pc canvas { position: relative; z-index: 1; }
+.inx-pmid { position: absolute; inset: 0; z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; text-align: center; padding: 0 30px; }
+.inx-pmid b { font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; } .inx-pmid small { font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.inx-pmid.hov b { font-size: 18px; } .inx-pmn { font-size: 10.5px; font-weight: 700; color: var(--ink, #12303a); line-height: 1.2; max-width: 86px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 1px; }
+.inx-pl li { border-radius: 6px; padding: 2px 4px; margin: 0 -4px; cursor: default; transition: background .12s; } .inx-pl li.on, .inx-pl li:focus-visible { background: #eef6f7; outline: none; }
 .inx-pl { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
 .inx-pl li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; font-size: 12.5px; }
 .inx-pl li i { width: 10px; height: 10px; border-radius: 3px; align-self: center; }
@@ -3755,7 +3760,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL187 · 2026-12-18';
+const BUILD_ID = 'DL188 · 2026-12-18';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -8417,7 +8422,7 @@ function inxKpi(label, cur, prev, fmt, opts) {
   const good = ch == null || Math.abs(ch) < (opts.pts ? 0.0005 : 0.005) ? 'n' : (opts.lowerBetter ? ch < 0 : ch > 0) ? 'good' : 'bad';   // DL187: "no change" is grey
   const chTxt = ch == null ? '' : opts.pts ? (Math.abs(ch) < 0.0005 ? 'no change' : (ch > 0 ? '▲ ' : '▼ ') + Math.abs(ch * 100).toFixed(1) + ' pts') : inxPct(ch);
   return `<div class="inx-kpi"><div class="inx-kl">${label}</div><div class="inx-kv">${cur == null ? '—' : fmt(cur)}</div>
-    <div class="inx-ks">${chTxt ? `<span class="inx-chg c-${good}">${chTxt}</span>` : ''}<span>${prev == null ? 'nothing before to compare' : 'vs ' + fmt(prev)}</span></div></div>`;
+    <div class="inx-ks">${chTxt ? `<span class="inx-chg c-${good}">${chTxt}</span>` : ''}<span>${opts.note ? esc(opts.note) : prev == null ? 'nothing before to compare' : 'vs ' + fmt(prev)}</span></div></div>`;
 }
 const inxChartCard = (id, title, sub, legend, h, extra, cap) => `<section class="inx-card inx-chart${extra ? ' ' + extra : ''}"><header class="inx-chd"><h4>${title}</h4>${sub ? `<p>${sub}</p>` : ''}</header>
   ${legend ? `<div class="inx-legend">${legend}</div>` : ''}<div class="inx-cv" style="height:${h || 260}px"><canvas id="${id}" role="img" aria-label="${esc(title)}"></canvas></div>${cap ? `<p class="inx-cap">${cap}</p>` : ''}</section>`;
@@ -8435,14 +8440,25 @@ function inxPie(list, n) { n = n || 5; const L = list.filter(x => x[1] > 0).sort
 function inxPieHTML(id, title, sub, slices, fmt, center) {
   const tot = slices.reduce((a, x) => a + x[1], 0);
   return `<section class="inx-card inx-chart inx-pie"><header class="inx-chd"><h4>${title}</h4>${sub ? `<p>${sub}</p>` : ''}</header>
-    ${tot ? `<div class="inx-pw"><div class="inx-pc"><canvas id="${id}" role="img" aria-label="${esc(title)}"></canvas><div class="inx-pmid"><b>${esc(center != null ? center : fmt(tot))}</b><small>total</small></div></div>
-      <ul class="inx-pl">${slices.map(x => `<li><i style="background:${x[2]}"></i><span class="inx-pn" title="${esc(x[0])}">${esc(x[0])}</span><b>${Math.round(x[1] / tot * 100)}%</b><small>${esc(fmt(x[1]))}</small></li>`).join('')}</ul></div>`
+    ${tot ? `<div class="inx-pw"><div class="inx-pc"><div class="inx-pmid" id="${id}Mid" data-total="${esc(center != null ? center : fmt(tot))}"><b>${esc(center != null ? center : fmt(tot))}</b><small>total</small></div><canvas id="${id}" role="img" aria-label="${esc(title)}"></canvas></div>
+      <ul class="inx-pl" id="${id}Leg">${slices.map((x, i) => `<li data-i="${i}" tabindex="0"><i style="background:${x[2]}"></i><span class="inx-pn" title="${esc(x[0])}">${esc(x[0])}</span><b>${Math.round(x[1] / tot * 100)}%</b><small>${esc(fmt(x[1]))}</small></li>`).join('')}</ul></div>`
       : '<div class="inx-none">Nothing in this period.</div>'}</section>`;
 }
+/* DL188 (Dec 18): "can we fix the overlay here it is hard to read" — no pop-up box over a small ring: the slice you point at
+   (or its line in the legend) shows its name, share and amount in the middle, and its legend line lights up */
 function inxPieDraw(id, label, slices, fmt) {
   if (!document.getElementById(id) || !slices.length) return; const tot = slices.reduce((a, x) => a + x[1], 0);
-  makeChart(id, { type: 'doughnut', data: { labels: slices.map(x => x[0]), datasets: [{ label, data: slices.map(x => x[1]), backgroundColor: slices.map(x => x[2]), borderWidth: 2, borderColor: '#fff', hoverOffset: 4 }] },
-    options: { maintainAspectRatio: false, cutout: '64%', plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.label}: ${fmt(c.parsed)} (${Math.round(c.parsed / tot * 100)}%)` } } } } });
+  const mid = document.getElementById(id + 'Mid'), leg = document.getElementById(id + 'Leg');
+  const show = i => { if (!mid) return; leg && leg.querySelectorAll('li').forEach(li => li.classList.toggle('on', +li.dataset.i === i));
+    if (i == null || !slices[i]) { mid.classList.remove('hov'); mid.innerHTML = `<b>${esc(mid.dataset.total)}</b><small>total</small>`; return; }
+    const x = slices[i]; mid.classList.add('hov'); mid.innerHTML = `<span class="inx-pmn">${esc(x[0])}</span><b>${Math.round(x[1] / tot * 100)}%</b><small>${esc(fmt(x[1]))}</small>`; };
+  const ch = makeChart(id, { type: 'doughnut', data: { labels: slices.map(x => x[0]), datasets: [{ label, data: slices.map(x => x[1]), backgroundColor: slices.map(x => x[2]), borderWidth: 2, borderColor: '#fff', hoverOffset: 5 }] },
+    options: { maintainAspectRatio: false, cutout: '66%', layout: { padding: 5 }, plugins: { legend: { display: false }, tooltip: { enabled: false } },
+      onHover: (e, els) => show(els && els.length ? els[0].index : null) } });
+  if (ch && ch.canvas) ch.canvas.addEventListener('mouseleave', () => show(null));
+  if (leg && ch) leg.querySelectorAll('li').forEach(li => { const i = +li.dataset.i;
+    const on = () => { ch.setActiveElements([{ datasetIndex: 0, index: i }]); ch.update('none'); show(i); }, off = () => { ch.setActiveElements([]); ch.update('none'); show(null); };
+    li.onmouseenter = on; li.onfocus = on; li.onmouseleave = off; li.onblur = off; });
 }
 function inxCharts(S, Dl, Pl, X, El) {
   if (typeof Chart === 'undefined') return;
@@ -8503,6 +8519,23 @@ function inxCharts(S, Dl, Pl, X, El) {
       options: opts({ indexAxis: 'y', onClick: (ev, el) => { if (el && el.length) { PROD.employee = top[el[0].index].id; PROD.edDept = null; switchTab('empdetail'); } },
         scales: { x: { beginAtZero: true, ticks: Object.assign({}, tick, { maxTicksLimit: 5 }), grid }, y: { ticks: Object.assign({}, tick, { autoSkip: false }), grid: { display: false } } },
         plugins: { tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { title: it => top[it[0].dataIndex].name, label: c => ` ${c.dataset.label.replace('Units a day — ', '')}: ${c.parsed.x.toFixed(1)} a day` } }) } }) });
+  }
+  // 9 · doctors: the biggest movers, up and down (revenue change)
+  if (document.getElementById('inxMovers')) {
+    const ch = S.docs.filter(d => d.c.rev > 0 || d.p.rev > 0).map(d => ({ d, v: d.c.rev - d.p.rev }));
+    const up = ch.filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 6), dn = ch.filter(x => x.v < 0).sort((a, b) => a.v - b.v).slice(0, 6).reverse(), L2 = up.concat(dn);
+    makeChart('inxMovers', { type: 'bar', data: { labels: L2.map(x => short(x.d.name)), datasets: [{ label: 'Revenue change', data: L2.map(x => Math.round(x.v)), backgroundColor: L2.map(x => x.v >= 0 ? BRAND.good : BRAND.crit), borderRadius: 3, maxBarThickness: 14 }] },
+      options: opts({ indexAxis: 'y', onClick: (ev, el) => { if (el && el.length) { APP.selectedDoctorId = L2[el[0].index].d.id; switchTab('docdetail'); } },
+        scales: { x: { ticks: Object.assign({}, tick, { maxTicksLimit: 6, callback: v => usd(v) }), grid }, y: { ticks: Object.assign({}, tick, { autoSkip: false }), grid: { display: false } } },
+        plugins: { tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { title: it => L2[it[0].dataIndex].d.name, label: c => { const x = L2[c.dataIndex].d; return ` ${usd(x.p.rev)} → ${usd(x.c.rev)} (${c.parsed.x >= 0 ? '+' : ''}${usd(c.parsed.x)})`; } } }) } }) });
+  }
+  // 10 · products: the 5 biggest product types, week by week (the same colours as the pie)
+  if (document.getElementById('inxProdTrend')) {
+    const top = S.cats.filter(c => c.c.rev > 0).sort((a, b) => b.c.rev - a.c.rev).slice(0, 5), lbl = Array.from({ length: INX_W }, (_, i) => fmtDateShort(new Date(endT - (INX_W - 1 - i) * 7 * INX_DAY)));
+    makeChart('inxProdTrend', { type: 'line', data: { labels: lbl, datasets: top.map((c, i) => ({ label: 'Revenue — ' + c.name, data: Array.from(c.wk).map(v => Math.round(v)), borderColor: catColor(i), backgroundColor: catColor(i), borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: 0.3 })) },
+      options: opts({ interaction: { mode: 'index', intersect: false },
+        scales: { x: { ticks: Object.assign({}, tick, { autoSkip: true, maxTicksLimit: 9, maxRotation: 0 }), grid: { display: false } }, y: { beginAtZero: true, ticks: Object.assign({}, tick, { maxTicksLimit: 5, callback: v => usd(v) }), grid } },
+        plugins: { tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { title: it => 'Week ending ' + it[0].label, label: c => ` ${c.dataset.label.replace('Revenue — ', '')}: ${usd(c.parsed.y)}` } }) } }) });
   }
   // 7 · the pies (their slices were worked out with the page: INX._pies)
   (INX._pies || []).forEach(p => inxPieDraw(p.id, p.label, p.slices, p.fmt));
@@ -8603,7 +8636,7 @@ function renderInsights() {
           ${El.depts.slice(0, 9).map(d => `<tr><td><a href="#" class="inx-a" data-inx-dept="${esc(d.name)}">${esc(d.name)}</a></td><td class="num">${fmtN(d.c.units)}</td><td class="num">${hasP ? fmtN(d.p.units) : '—'}</td><td class="num">${hasP ? `<span class="inx-chg c-${inxTone(inxChg(d.c.units, d.p.units))}">${inxPct(inxChg(d.c.units, d.p.units))}</span>` : '—'}</td></tr>`).join('')}</tbody></table></section>
       </div>`); })();
   el.innerHTML = head(`The good and the bad from your doctors, products and production: <b>${esc(P.label.toLowerCase())}</b> (${esc(P.cur)}) against the ${fmtN(P.days)} days before (${esc(P.prev)}). Invoices through ${esc(fmtDate(S.md))}${X ? `; production through ${esc(egFmtD(X.hi))}` : ''}.`) + `
-    ${show('doctors') || show('products') ? `
+    ${v === 'all' ? `
     <div class="inx-kpis">
       ${inxKpi('Revenue', L.c.rev, hp(L.p.rev), fmtUSD)}
       ${inxKpi('Cases', L.c.cases.size, hp(L.p.cases.size), fmtN)}
@@ -8615,21 +8648,31 @@ function renderInsights() {
     </div>
     ${!S.hasPrev ? `<div class="inx-warn">The invoices loaded start ${esc(startTxt)}, so there’s nothing before this period to compare with. Pick a shorter period to see what’s rising and slipping.</div>`
       : S.partPrev ? `<div class="inx-warn">The invoices loaded start ${esc(startTxt)}, partway into the period before, so its totals are short and changes look bigger than they are.</div>` : ''}
-    <div class="inx-row2 r-wide">
-      <section class="inx-card inx-chart"><header class="inx-chd inx-chd2"><div><h4>Week by week</h4><p>the last ${INX_W} weeks, each ending on the day shown</p></div>${metricSeg}</header>
+    <div class="inx-row1">
+      <section class="inx-card inx-chart"><header class="inx-chd inx-chd2"><div><h4>Week by week</h4><p>the whole lab · the last ${INX_W} weeks, each ending on the day shown</p></div>${metricSeg}</header>
         <div class="inx-legend">${inxSw(BRAND.tealData, 'This period')}${inxSw(BRAND.cat[1], 'The period before')}${inxSw(BRAND.other, 'Earlier')}</div>
-        <div class="inx-cv" style="height:318px"><canvas id="inxWeek" role="img" aria-label="Week by week"></canvas></div></section>
-      ${S.hasPrev ? inxChartCard('inxBridge', 'What moved revenue', `${esc(P.prev)} → ${esc(P.cur)}, doctor by doctor`, inxSw(BRAND.tealData, 'Total') + inxSw(BRAND.good, 'Up') + inxSw(BRAND.crit, 'Down'), 240, '', esc(bridgeCap)) : ''}
-    </div>
-    <div class="inx-row3">
-      ${inxPieHTML('inxPieProd', 'Revenue by product', 'this period · the 5 biggest product types', pieProd, fmtUSD)}
-      ${inxPieHTML('inxPieTier', 'Revenue by doctor list', 'this period · Golden, Silver, new and everyone else', pieTier, fmtUSD)}
-      ${S.hasPrev ? inxPieHTML('inxPieMove', 'How the doctors moved', 'doctors who sent work in either period · 10% either way is “about the same”', pieMove, n => fmtN(n), fmtN(pieMove.reduce((a, x) => a + x[1], 0))) : ''}
+        <div class="inx-cv" style="height:280px"><canvas id="inxWeek" role="img" aria-label="Week by week"></canvas></div></section>
     </div>` : ''}
     ${v === 'all' ? sec('What stands out', 'the biggest positives and negatives across doctors, products and employees', `<div class="inx-two">
       <section class="inx-card inx-good"><header class="inx-chd"><h4>Going well</h4></header>${good.length ? `<ol class="inx-list">${good.map((it, i) => inxRowHTML(it, i, { lvl: true })).join('')}</ol>` : '<div class="inx-none">Nothing stands out.</div>'}</section>
       <section class="inx-card inx-bad"><header class="inx-chd"><h4>Needs attention</h4></header>${bad.length ? `<ol class="inx-list">${bad.map((it, i) => inxRowHTML(it, i, { lvl: true })).join('')}</ol>` : '<div class="inx-none">Nothing stands out.</div>'}</section></div>`) : ''}
-    ${show('doctors') ? sec('Doctors', `${fmtN(L.c.docs.size)} sent work · ${fmtN(nUp)} sent more · ${fmtN(nDown)} sent less · ${fmtN(nStop)} stopped`, `<div class="inx-grid">
+    ${show('doctors') ? sec('Doctors', `${fmtN(L.c.docs.size)} sent work · ${fmtN(nUp)} sent more · ${fmtN(nDown)} sent less · ${fmtN(nStop)} stopped`, `
+      ${v === 'doctors' ? `<div class="inx-kpis">
+        ${inxKpi('Doctors sending', L.c.docs.size, hp(L.p.docs.size), fmtN)}
+        ${S.min != null && +P.a - S.min > 60 * INX_DAY ? inxKpi('New doctors', newDocs, S.hasPrev && !S.partPrev ? newDocsP : null, fmtN) : ''}
+        ${S.hasPrev ? (() => { const all = Object.values(mv).reduce((a, x) => a + x, 0) || 1, n = k => ({ note: Math.round(mv[k] / all * 100) + '% of the doctors' });
+          return inxKpi('Sent more', mv['Sent more'], null, fmtN, n('Sent more')) + inxKpi('Sent less', mv['Sent less'], null, fmtN, n('Sent less')) + inxKpi('Stopped sending', mv['Stopped'], null, fmtN, n('Stopped')); })() : ''}
+        ${inxKpi('Revenue a doctor', L.c.docs.size ? L.c.rev / L.c.docs.size : null, hp(L.p.docs.size ? L.p.rev / L.p.docs.size : null), fmtUSD)}
+      </div>` : ''}
+      ${S.hasPrev ? `<div class="inx-row2 r-wide">
+        ${inxChartCard('inxBridge', 'What moved revenue', `${esc(P.prev)} → ${esc(P.cur)}, doctor by doctor`, inxSw(BRAND.tealData, 'Total') + inxSw(BRAND.good, 'Up') + inxSw(BRAND.crit, 'Down'), 240, '', esc(bridgeCap))}
+        ${inxPieHTML('inxPieMove', 'How the doctors moved', 'doctors who sent work in either period · 10% either way is “about the same”', pieMove, n => fmtN(n), fmtN(pieMove.reduce((a, x) => a + x[1], 0)))}
+      </div>` : ''}
+      <div class="inx-row2 r-wide">
+        ${S.hasPrev ? inxChartCard('inxMovers', 'Biggest movers', 'the doctors whose revenue changed most · click a bar for Doctor Detail', inxSw(BRAND.good, 'Sent more') + inxSw(BRAND.crit, 'Sent less'), 330) : ''}
+        ${inxPieHTML('inxPieTier', 'Revenue by doctor list', 'this period · Golden, Silver, new and everyone else', pieTier, fmtUSD)}
+      </div>
+      <div class="inx-grid">
       ${inxCardHTML('Stars', 'top revenue, holding or growing', Dl.stars, '', 's2')}
       ${inxCardHTML('Rising stars', 'growing fast, or new and ramping', Dl.rising, '', 's2')}
       ${inxCardHTML('Slipping', 'down 25% or more · Golden and Silver first', Dl.slipping, '', 's2')}
@@ -8637,6 +8680,19 @@ function renderInsights() {
       ${inxCardHTML('Focus on', 'who to call and why', Dl.focus, '', 's3')}
     </div>`) : ''}
     ${show('products') ? sec('Products', 'by product type · shipping and fees left out', `
+      ${v === 'products' ? (() => { const types = S.cats.filter(c => c.c.units > 0), top = types.slice().sort((a, b) => b.c.rev - a.c.rev)[0];
+        return `<div class="inx-kpis">
+        ${inxKpi('Revenue', L.c.rev, hp(L.p.rev), fmtUSD)}
+        ${inxKpi('Units', L.c.units, hp(L.p.units), fmtN)}
+        ${inxKpi('Revenue a unit', L.c.units ? L.c.rev / L.c.units : null, hp(L.p.units ? L.p.rev / L.p.units : null), fmtUSD)}
+        ${inxKpi('Product types sold', types.length, hp(S.cats.filter(c => c.p.units > 0).length), fmtN)}
+        ${inxKpi('Remake rate', S.labRate, hp(S.labRateP), inxPts, { pts: true, lowerBetter: true })}
+        ${top && L.c.rev ? `<div class="inx-kpi"><div class="inx-kl">Biggest product</div><div class="inx-kv inx-kvs" title="${esc(top.name)}">${esc(top.name)}</div><div class="inx-ks"><span>${Math.round(top.c.rev / L.c.rev * 100)}% of revenue</span></div></div>` : ''}
+      </div>`; })() : ''}
+      <div class="inx-row2 r-wide">
+        ${inxChartCard('inxProdTrend', 'Product trends', `the 5 biggest product types · revenue week by week · the last ${INX_W} weeks`, pieProd.filter(x => x[0] !== 'Everything else').map(x => inxSw(x[2], x[0])).join(''), 300)}
+        ${inxPieHTML('inxPieProd', 'Revenue by product', 'this period · the 5 biggest product types', pieProd, fmtUSD)}
+      </div>
       <div class="inx-row2">
         ${inxChartCard('inxProdVs', 'Revenue by product', S.hasPrev ? 'the 10 biggest · this period vs before' : 'the 10 biggest', S.hasPrev ? inxSw(BRAND.other, 'The period before') + inxSw(BRAND.tealData, 'This period') : '', 300)}
         ${inxChartCard('inxProdRm', 'Remake rate by product', 'the 10 with the most units · this period', inxSw(BRAND.tealData, 'Remake rate') + inxSw(BRAND.ink, 'The lab', true), 300)}
