@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.17-DL182</title>
+<title>Lab Sales Dashboard v2026.12.18-DL183</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -368,6 +368,18 @@ html, body {
 .ch-flag.rem { background: #fbe3e1; color: #8c2621; } .ch-flag.hold { background: #fbf0d4; color: #7c4a06; }
 /* Cross Selling capacity */
 .cap-card { padding: 14px 16px; margin-bottom: 14px; }
+/* DL183: 🎯 Focus */
+.fc-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.fc-note { font-size: 12px; margin: 8px 0 4px; }
+.fc-prods { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 10px; }
+.fc-ph { font-size: 13px; margin-bottom: 8px; } .fc-ph small { font-size: 11.5px; }
+.fc-line { display: grid; grid-template-columns: 96px 1fr; gap: 10px; align-items: start; margin-bottom: 8px; }
+.fc-lt { font-size: 12.5px; font-weight: 700; color: var(--ink); padding-top: 5px; }
+.fc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.fc-chip { font: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px dashed rgba(18,72,84,.22); background: transparent; color: var(--mut); cursor: pointer; }
+.fc-chip small { font-weight: 500; opacity: .8; margin-left: 2px; } .fc-chip:hover { border-color: var(--accent); color: var(--ink); }
+.fc-chip.on { border-style: solid; border-color: rgba(36,191,205,.55); background: rgba(36,191,205,.12); color: var(--accent-ink); }
+@media (max-width: 700px) { .fc-line { grid-template-columns: 1fr; gap: 4px; } }
 .cap-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
 .cap-head small { display: block; color: var(--mut); font-size: 11.5px; margin-top: 2px; }
 .cap-lines { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 22px; margin-top: 12px; }
@@ -3653,7 +3665,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL182 · 2026-12-17';
+const BUILD_ID = 'DL183 · 2026-12-18';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -4280,7 +4292,7 @@ let FIN_DROPPED = { lines: 0, amount: 0 }, OB_DROPPED = { lines: 0, amount: 0 };
    Kept in Supabase's app_settings (admins only — the 11 am job signs in as one),
    so every admin, every computer and the emailed reports use the same choices.
    Cached in this browser so a CSV-only session still has them. */
-const SETTINGS_KEYS = ['list_removals', 'list_additions', 'remake_reason_types', 'dead_accounts', 'arpp_pilot', 'pilot_case_url'];   // DL130: + the Pilot case link   // DL104: + dead accounts · DL108: + the ARPP pilot lists
+const SETTINGS_KEYS = ['list_removals', 'list_additions', 'remake_reason_types', 'dead_accounts', 'arpp_pilot', 'pilot_case_url', 'cs_focus'];   // DL183: + the cross-sell focus   // DL130: + the Pilot case link   // DL104: + dead accounts · DL108: + the ARPP pilot lists
 const SETTINGS = (() => { const o = {}; SETTINGS_KEYS.forEach(k => { try { o[k] = JSON.parse(localStorage.getItem('vda_set_' + k) || 'null'); } catch (e) { o[k] = null; } }); return o; })();
 async function settingsLoad() {
   const db = typeof pgClient === 'function' ? pgClient() : null; if (!db) return false;
@@ -8684,7 +8696,7 @@ const mailKB = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1
 // what the dashboard knows about a doctor, strongest first: { ic, text, say? }
 function mailInsights(id) {
   if (!id) return [];
-  const mk = id + '|' + ((APP.filters && APP.filters.state) || '') + '|' + ((APP.filters && APP.filters.group) || '') + '|' + (LIVE.at || '') + '|' + RMK_CHG.mode;   // DL141
+  const mk = id + '|' + ((APP.filters && APP.filters.state) || '') + '|' + ((APP.filters && APP.filters.group) || '') + '|' + (LIVE.at || '') + '|' + RMK_CHG.mode + '|' + csFocusKey();   // DL141 · DL183 focus
   const memo = APP.derived && (APP.derived._ins || (APP.derived._ins = new Map()));
   if (memo && memo.has(mk)) return memo.get(mk);
   const res = mailInsights0(id); if (memo) memo.set(mk, res); return res;
@@ -17751,7 +17763,7 @@ const csIsTarget = name => { if (!String(name || '').trim()) return null; const 
 /* ── the engine: one pass over the lines, then the opportunities ─────────────── */
 function csCompute() {
   const rows = rawByGroupState(), md = getMaxDate();
-  const key = [rows.length, md && +md, CS.months, APP.filters && APP.filters.state, APP.filters && APP.filters.group].join('|');
+  const key = [rows.length, md && +md, CS.months, APP.filters && APP.filters.state, APP.filters && APP.filters.group, csFocusKey()].join('|');   // DL183: + the focus
   if (CS.cache && CS.cache.key === key) return CS.cache;
   const DAY = 864e5, end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59);
   const wStart = new Date(md.getFullYear(), md.getMonth() - CS.months, md.getDate() + 1);
@@ -17793,6 +17805,11 @@ function csCompute() {
     if (inW) { x.rev += r.netCost || 0; x.units += r.qty || 0; if (r.practice) x.atPrac.set(r.practice, (x.atPrac.get(r.practice) || 0) + (r.netCost || 0)); }
     else if (inP) x.revPrior += r.netCost || 0;
   }
+  // DL183: our own product mix (share of the lab's work per product category) → the focus: which products we suggest, and how much each line counts
+  const catShare = new Map(); let labRev = 0;
+  prodStats.forEach(P => { const v = Math.max(0, P.rev); labRev += v; catShare.set(P.cat, (catShare.get(P.cat) || 0) + v); });
+  catShare.forEach((v, k) => catShare.set(k, labRev ? v / labRev : 0));
+  const FW = csFocusWeights(catShare, prodStats);
   // who is active, what each sends, where they practise
   const active = [];
   for (const d of docs.values()) {
@@ -17853,18 +17870,26 @@ function csCompute() {
           say: `Dr. ${col.o.name.split(' ').slice(-1)[0]} at your practice already sends us ${c}. Could Dr. ${last}'s ${c} cases come to us the same way?` });
         continue;
       }
-      // similar doctors: the doctor's most telling product for this one
-      let best = null;
-      d.sends.forEach(a => { const pp = pCA(a, c); if (pp != null && (!best || pp > best.p)) best = { a, p: pp }; });
+      // similar doctors: the doctor's most telling product for this one — DL183: only along sensible paths (the same line, or
+      // crowns ↔ implants), from a product they really send (2+ units or $300 in the period), and only our top products (the focus)
+      if (!FW.on.has(c)) continue;
+      let best = null; const supC = FW.supOf(c);
+      d.sends.forEach(a => { const m = d.cats.get(a); if (!m || (m.units < 2 && m.rev < 300) || !csPathOK(FW.supOf(a), supC)) return;
+        const pp = pCA(a, c); if (pp != null && (!best || pp > best.p)) best = { a, p: pp }; });
       if (!best || best.p < 0.2) continue;
       if (d.spec && !d.spec.ok({ cat: c, group: groupOfCat.get(c) || coachCat(c).group })) continue;   // not what this specialty uses
       const typical = csMed(spendAC.get(best.a + '→' + c) || []) || medSpend.get(c) || 0;
       const n = nA.get(best.a), both = nAC.get(best.a + '→' + c) || 0;
-      opps.push({ d, type: 'similar', cat: c, p: best.p, value: best.p * typical * sizeOf(d, c), evidence: { anchor: best.a, n, both, typical },
+      const supA = FW.supOf(best.a), cross = supA !== supC;
+      opps.push({ d, type: 'similar', cat: c, p: best.p, value: best.p * typical * sizeOf(d, c), evidence: { anchor: best.a, n, both, typical, cross },
         why: `${Math.round(best.p * 100)}% of the ${n} active doctors who send ${best.a} also send ${c} (typical ${csUSD(typical)} a year).`,
-        say: `Dr. ${last} sends us ${best.a}. Most doctors like them also send us ${c} — ask who does their ${c} today.` });
+        say: cross && supC === 'Implants' ? `Dr. ${last} sends us ${best.a} but no implant work. Ask who restores their implants today — our ${c} is one of the things we do most.`
+           : cross && supC === 'Crowns' ? `Dr. ${last} trusts us with implant work but sends their crowns somewhere else — ask about their ${c}.`
+           : `Dr. ${last} sends us ${best.a}. Most doctors like them also send us ${c} — ask who does their ${c} today.` });
     }
   }
+  // DL183: the focus — products we don't push are dropped; each line counts as much as its focus says
+  for (let i = opps.length - 1; i >= 0; i--) { const o = opps[i], w = FW.w(o.cat); if (w <= 0) opps.splice(i, 1); else if (w < 1) { o.value *= w; o.cap = w; } }
   // priority: top 20% by value = High, next 30% = Medium; colleague and lapsed are never Low
   const vals = opps.map(o => o.value).sort((a, b) => b - a), q20 = vals[Math.floor(vals.length * 0.2)] || 0, q50 = vals[Math.floor(vals.length * 0.5)] || 0;
   opps.forEach(o => { o.prio = o.value >= q20 && o.value > 0 ? 'High' : o.value >= q50 && o.value > 0 ? 'Medium' : 'Low';
@@ -17910,13 +17935,13 @@ function csCompute() {
   livePr.forEach(x => {
     x.add = []; x.back = []; x.low = []; x.typicalDoc = null;
     cats.forEach(c => {
-      if (x.sends.has(c)) return;
-      let best = null;
-      x.sends.forEach(a => { if ((pA.get(a) || 0) < 25) return; const pp = (pAC.get(a + '→' + c) || 0) / pA.get(a); if (!best || pp > best.p) best = { a, p: pp, n: pA.get(a), both: pAC.get(a + '→' + c) || 0 }; });
+      if (x.sends.has(c) || FW.w(c) <= 0) return;   // DL183: only what the focus pushes
+      let best = null; const supC = FW.supOf(c);
+      x.sends.forEach(a => { if ((pA.get(a) || 0) < 25 || !csPathOK(FW.supOf(a), supC)) return; const pp = (pAC.get(a + '→' + c) || 0) / pA.get(a); if (!best || pp > best.p) best = { a, p: pp, n: pA.get(a), both: pAC.get(a + '→' + c) || 0 }; });
       if (!best || best.p < 0.25) return;
       if (x.spec && !x.spec.ok({ cat: c, group: groupOfCat.get(c) || coachCat(c).group })) return;
       const typical = csMed(pSpend.get(c) || []) || 0, mr = csMed(pRevOf.get(c) || []), size = mr ? Math.max(0.5, Math.min(2, x.rev / mr)) : 1, base = (pA.get(c) || 0) / (NP || 1);
-      x.add.push({ cat: c, group: groupOfCat.get(c) || '', p: best.p, anchor: best.a, n: best.n, both: best.both, typical, base, lift: base ? best.p / base : null, value: best.p * typical * size });
+      x.add.push({ cat: c, group: groupOfCat.get(c) || '', p: best.p, anchor: best.a, n: best.n, both: best.both, typical, base, lift: base ? best.p / base : null, value: best.p * typical * size * FW.w(c) });
     });
     x.add.sort((a, b) => b.value - a.value);
     x.docs.forEach(d => {
@@ -17932,7 +17957,7 @@ function csCompute() {
       const med = csMed(x.active.map(d => d.prRev.get(x.name) || 0)); x.typicalDoc = med;
       if (med >= 1000) x.active.forEach(d => { const v = d.prRev.get(x.name) || 0; if (v >= 0.25 * med) return;
         const theirs = new Set([...d.cats.values()].filter(c => (c.atPrac.get(x.name) || 0) > 0).map(c => c.cat));
-        x.low.push({ d, v, med, gap: med - v, missing: [...x.sends].filter(c => !theirs.has(c)).sort((a, b) => (x.cats.get(b) || 0) - (x.cats.get(a) || 0)).slice(0, 3), value: 0.3 * (med - v) }); });
+        x.low.push({ d, v, med, gap: med - v, missing: [...x.sends].filter(c => !theirs.has(c) && FW.w(c) > 0).sort((a, b) => (x.cats.get(b) || 0) - (x.cats.get(a) || 0)).slice(0, 3), value: 0.3 * (med - v) }); });
       x.low.sort((a, b) => b.value - a.value);
     }
     x.vAdd = x.add.reduce((t, o) => t + o.value, 0); x.vBack = x.back.reduce((t, o) => t + o.value, 0); x.vLow = x.low.reduce((t, o) => t + o.value, 0);
@@ -17946,7 +17971,7 @@ function csCompute() {
     P.share = catListedRev.get(P.cat) ? Math.max(0, P.rev) / catListedRev.get(P.cat) : 0;
     P.suggestible = suggestible.has(P.cat);
   });
-  CS.cache = { key, opps, wins, active, N, nA, cats, medSpend, triosMed, wStart, end, catStats, pracRev, atPractice, nLines, prodStats,
+  CS.cache = { key, focus: FW, catShare, opps, wins, active, N, nA, cats, medSpend, triosMed, wStart, end, catStats, pracRev, atPractice, nLines, prodStats,
                practices: livePr.filter(x => x.value > 0).sort((a, b) => b.value - a.value), NP, pA };
   return CS.cache;
 }
@@ -17980,11 +18005,10 @@ function csCapMap(C) {
   const m = new Map(); (C.prodStats || []).forEach(P => { if (P.cat && !m.has(P.cat)) m.set(P.cat, { group: P.group, sup: P.sup }); });
   return (C._capMap = m);
 }
-function csCapGroup(g) { const sup = csSuperOf({ group: g, cat: '' }); return (sup ? csCapGet('L:' + sup) : 100) * csCapGet('G:' + g) / 10000; }
-function csCapCat(C, cat) {
-  const i = csCapMap(C).get(cat) || {}, sup = i.sup || csSuperOf({ group: i.group, cat }), g = i.group;
-  return (sup ? csCapGet('L:' + sup) : 100) / 100 * (g ? csCapGet('G:' + g) : 100) / 100 * csCapGet('C:' + cat) / 100;
-}
+// DL183: a line of work (a group, for the findings) counts as much as the focus says, if any of its products is pushed
+function csCapGroup(g) { const F = CS.cache && CS.cache.focus; if (!F) return 1; const sup = csSuperOf({ group: g, cat: '' }); if (!sup) return 1;
+  return [...F.on].some(c => F.groupOf(c) === g) ? (F.line[sup] || 0) : 0; }
+function csCapCat(C, cat) { const F = C && C.focus; return F ? F.w(cat) : 1; }
 // the tapered-off and split-practice findings, with capacity applied
 function csFindingsCap() {
   const F = csFindings();
@@ -17994,46 +18018,99 @@ function csFindingsCap() {
   taper.sort((a, b) => b.value - a.value); split.sort((a, b) => b.value - a.value);
   return { taper, split };
 }
-const csCapAny = () => Object.keys(CS_CAP).length > 0;
-// the card: a slider per line; "Fine-tune" opens a slider per group and per product category
+const csCapAny = () => true;
+/* ══ DL183: 🎯 FOCUS — what the cross-sell suggestions push (Dec 18) ═══════════════════════════════════════════════
+   "for the AI insights on products could we have them be more aligned within the same product category … the 'you send flex
+   partials try a pfm' makes no sense … I still like the rec of only send crowns? Try implants … take into account the actual
+   breakdown of our product grid … keep it to the products we do the most of … or would it even make sense to have a slider
+   … more crown based one month, more implant based the next, then maybe removables or a mix … pair these with campaigns".
+   • Products: only what we do most — by default the product categories that are 2%+ of our work; tick or untick any.
+   • Lines: how much Crowns, Implants and Removables count (0–100%). "Our mix" follows what we actually make; a line's
+     month puts it first (that line 100%, the others 25%). 0% = nothing from that line is suggested.
+   • "Doctors like them" suggestions stay inside a line, or go crowns ↔ implants — never removables ↔ fixed.
+   Saved for the whole lab (app setting cs_focus), so Cross Selling, Doctor Detail, the email drafts and the Salesly notes
+   all push the same thing — and a campaign can match the month's focus. */
+const CS_FOCUS_PRESETS = { mix: 'Our mix', Crowns: 'Crowns', Implants: 'Implants', Removables: 'Removables', custom: 'Custom' };
+const CS_FOCUS_DEFAULT_MIN = 2;   // % of our work
+function csFocus() {
+  const f = (SETTINGS && SETTINGS.cs_focus) || {};
+  return { preset: CS_FOCUS_PRESETS[f.preset] ? f.preset : 'mix', lines: f.lines && typeof f.lines === 'object' ? f.lines : null,
+           products: Array.isArray(f.products) ? f.products : null, min: +f.min > 0 ? +f.min : CS_FOCUS_DEFAULT_MIN, by: f.by || '', at: f.at || '' };
+}
+const csFocusKey = () => { const f = csFocus(); return JSON.stringify([f.preset, f.lines, f.products, f.min]); };
+const csPathOK = (a, c) => !!a && !!c && (a === c || (a !== 'Removables' && c !== 'Removables'));   // same line, or crowns ↔ implants
+// the weights: per line (0–1) and per product category (0 = not suggested)
+function csFocusWeights(catShare, prodStats) {
+  const f = csFocus(), sup = new Map(), grp = new Map();
+  prodStats.forEach(P => { if (P.cat) { if (!sup.has(P.cat)) sup.set(P.cat, P.sup); if (!grp.has(P.cat)) grp.set(P.cat, P.group); } });
+  const supOf = c => sup.get(c) || csSuperOf(coachCat(c)) || null, groupOf = c => grp.get(c) || coachCat(c).group;
+  const lineShare = {}; catShare.forEach((v, c) => { const s = supOf(c); if (s) lineShare[s] = (lineShare[s] || 0) + v; });
+  const mx = Math.max(...CS_SUPERS.map(s => lineShare[s] || 0)) || 1, line = {};
+  CS_SUPERS.forEach(s => {
+    const v = f.preset === 'mix' ? ((lineShare[s] || 0) > 0 ? Math.max(10, Math.round(10 * (lineShare[s] || 0) / mx) * 10) : 0)
+      : f.preset === 'custom' ? Math.max(0, Math.min(100, +((f.lines || {})[s] ?? 100)))
+      : (s === f.preset ? 100 : 25);
+    line[s] = v / 100; });
+  const sellable = [...catShare.keys()].filter(c => csIsTarget(c) && supOf(c));
+  const on = new Set(f.products ? f.products.filter(c => sellable.includes(c)) : sellable.filter(c => (catShare.get(c) || 0) * 100 >= f.min));
+  return { f, line, on, lineShare, supOf, groupOf, sellable, w: c => on.has(c) ? (line[supOf(c)] || 0) : 0 };
+}
+const csFocusLineW = s => { const F = CS.cache && CS.cache.focus; return F ? Math.round((F.line[s] || 0) * 100) : 100; };
+function csFocusLine(C) {
+  const F = C.focus; if (!F) return '';
+  return esc(CS_FOCUS_PRESETS[F.f.preset]) + ' · ' + CS_SUPERS.map(s => { const v = Math.round((F.line[s] || 0) * 100); return `<span class="${v === 0 ? 'cap-off' : v < 100 ? 'cap-part' : ''}">${esc(s)} ${v}%</span>`; }).join(' · ')
+    + ` · ${F.on.size} product${F.on.size === 1 ? '' : 's'}`;
+}
+async function csFocusSave(patch) {
+  const cur = csFocus(), who = (SEC.info && (SEC.info.name || SEC.info.email)) || (typeof pgUser !== 'undefined' && pgUser && pgUser.email) || '';
+  const next = Object.assign({ preset: cur.preset, lines: cur.lines, products: cur.products, min: cur.min }, patch, { by: who, at: new Date().toISOString() });
+  if (next.products === null) delete next.products;
+  const how = await settingsSave('cs_focus', next);
+  CS.cache = null; renderCrossSell();
+  toast('Focus ' + settingsSaidHow(how), how === 'shared' ? 'ok' : '');
+}
 function csCapHTML(C) {
-  const tree = new Map();
-  (C.prodStats || []).forEach(P => { if (!P.sup || !P.group || !P.cat || P.suggestible === false) return;
-    const L = tree.get(P.sup) || tree.set(P.sup, new Map()).get(P.sup); const G = L.get(P.group) || L.set(P.group, new Set()).get(P.group); G.add(P.cat); });
-  const slider = (k, label, small) => { const v = csCapGet(k);
-    return `<label class="cap-s${small ? ' sm' : ''}${v === 0 ? ' off' : ''}"><span class="cap-n">${esc(label)}</span>
-      <input type="range" min="0" max="100" step="10" value="${v}" data-k="${esc(k)}" aria-label="${esc(label)} capacity"><b class="cap-v">${v}%</b></label>`; };
-  const paused = [], partial = [];
-  CS_SUPERS.forEach(sup => { const v = csCapGet('L:' + sup); if (v === 0) paused.push(sup); else if (v < 100) partial.push(sup + ' ' + v + '%'); });
-  Object.keys(CS_CAP).forEach(k => { if (k.startsWith('L:')) return; const nm = k.slice(2), v = CS_CAP[k]; (v === 0 ? paused : partial).push(nm + (v === 0 ? '' : ' ' + v + '%')); });
-  return `<div class="card cap-card">
-    <div class="cap-head"><div><b>Capacity — what we can take on</b>
-      <small>0% = no cross-sell suggestions for those products · in between = suggestions stay but count for less · saved in this browser</small></div>
-      ${csCapAny() ? '<button type="button" class="btn-text" id="capReset">Reset all to 100%</button>' : ''}</div>
-    <div class="cap-lines">${CS_SUPERS.map(sup => slider('L:' + sup, sup)).join('')}</div>
-    ${paused.length || partial.length ? `<div class="cap-sum">${paused.length ? `<span class="cap-paused">Not suggested: ${esc(paused.join(', '))}</span>` : ''}${partial.length ? `<span class="cap-part">Reduced: ${esc(partial.join(', '))}</span>` : ''}</div>` : ''}
-    <details class="cap-more"${CS.capOpen ? ' open' : ''}><summary>Fine-tune by group and product</summary>
-      ${CS_SUPERS.filter(sup => tree.has(sup)).map(sup => `<div class="cap-line"><div class="cap-lt">${esc(sup)}</div>
-        ${[...tree.get(sup).entries()].map(([g, cats]) => `<div class="cap-grp">${slider('G:' + g, g)}
-          <div class="cap-cats">${[...cats].sort().map(c => slider('C:' + c, c, true)).join('')}</div></div>`).join('')}</div>`).join('')}
-    </details></div>`;
+  const F = C.focus; if (!F) return '';
+  const f = F.f, pct = v => (v * 100 >= 10 ? Math.round(v * 100) : (v * 100).toFixed(1)) + '%';
+  const presets = Object.entries(CS_FOCUS_PRESETS).filter(([k]) => k !== 'custom').map(([k, l]) =>
+    `<button type="button" class="xs-pill${f.preset === k ? ' on' : ''}" data-fp="${k}">${k === 'mix' ? '⚖️ ' : ''}${esc(l)}${k === 'mix' ? '' : ' month'}</button>`).join('');
+  const slider = s => { const v = Math.round((F.line[s] || 0) * 100);
+    return `<label class="cap-s${v === 0 ? ' off' : ''}"><span class="cap-n">${esc(s)} <small class="text-mut">${pct(F.lineShare[s] || 0)} of our work</small></span>
+      <input type="range" min="0" max="100" step="10" value="${v}" data-fl="${esc(s)}" aria-label="How much ${esc(s)} counts"><b class="cap-v">${v}%</b></label>`; };
+  const chips = s => F.sellable.filter(c => F.supOf(c) === s).sort((a, b) => (C.catShare.get(b) || 0) - (C.catShare.get(a) || 0))
+    .map(c => `<button type="button" class="fc-chip${F.on.has(c) ? ' on' : ''}" data-fc="${esc(c)}" aria-pressed="${F.on.has(c)}" title="${F.on.has(c) ? 'Suggested — click to stop suggesting it' : 'Not suggested — click to suggest it'}">${F.on.has(c) ? '✓ ' : ''}${esc(c)} <small>${pct(C.catShare.get(c) || 0)}</small></button>`).join('');
+  const when = f.at ? new Date(f.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+  return `<div class="card cap-card fc-card">
+    <div class="cap-head"><div><b>What the suggestions push</b>
+      <small>Saved for the whole lab: Cross Selling, Doctor Detail, the email drafts and the Salesly notes all follow it${f.by ? ` · set by ${esc(f.by)}${when ? ' on ' + esc(when) : ''}` : ''}</small></div>
+      ${f.preset !== 'mix' || f.products ? '<button type="button" class="btn-text" id="fcReset">Back to our mix and top products</button>' : ''}</div>
+    <div class="fc-presets">${presets}${f.preset === 'custom' ? '<span class="xs-pill on">Custom</span>' : ''}</div>
+    <div class="cap-lines">${CS_SUPERS.map(slider).join('')}</div>
+    <div class="fc-note text-mut">“Doctors like them” stay inside a line, or go crowns ↔ implants — never between removables and crowns or implants.</div>
+    <div class="fc-prods"><div class="fc-ph"><b>Products we suggest</b> <small class="text-mut">${f.products ? 'chosen by hand' : `our top products: ${f.min}% or more of our work`} · % = share of our work</small></div>
+      ${CS_SUPERS.map(s => `<div class="fc-line"><span class="fc-lt">${esc(s)}</span><div class="fc-chips">${chips(s)}</div></div>`).join('')}</div>
+  </div>`;
 }
 function csCapBind() {
-  document.querySelectorAll('.cap-card input[type=range]').forEach(r => {
+  const root = document.querySelector('.fc-card'); if (!root) return;
+  const C = CS.cache, F = C && C.focus; if (!F) return;
+  const keep = () => { CS.capOpen = true; };
+  root.querySelectorAll('[data-fp]').forEach(b => b.onclick = () => { keep(); csFocusSave({ preset: b.dataset.fp, lines: null }); });
+  root.querySelectorAll('[data-fl]').forEach(r => {
     r.addEventListener('input', () => { const lab = r.closest('.cap-s'); lab.querySelector('.cap-v').textContent = r.value + '%'; lab.classList.toggle('off', +r.value === 0); });
-    r.addEventListener('change', () => { csCapSet(r.dataset.k, r.value); CS.capOpen = !!(r.closest('details') && r.closest('details').open); renderCrossSell(); });
+    r.addEventListener('change', () => { keep(); const lines = {}; CS_SUPERS.forEach(s => lines[s] = Math.round((F.line[s] || 0) * 100)); lines[r.dataset.fl] = +r.value; csFocusSave({ preset: 'custom', lines }); });
   });
-  const more = document.querySelector('.cap-more'); if (more) more.addEventListener('toggle', () => { CS.capOpen = more.open; });
-  const rs = document.getElementById('capReset'); if (rs) rs.onclick = () => { CS_CAP = {}; try { localStorage.removeItem(CS_CAP_KEY); } catch (e) {} renderCrossSell(); };
+  root.querySelectorAll('[data-fc]').forEach(b => b.onclick = () => { keep(); const on = new Set(F.on); on.has(b.dataset.fc) ? on.delete(b.dataset.fc) : on.add(b.dataset.fc);
+    if (!on.size) { toast('Keep at least one product', 'err'); return; } csFocusSave({ products: [...on].sort() }); });
+  const rs = document.getElementById('fcReset'); if (rs) rs.onclick = () => { keep(); csFocusSave({ preset: 'mix', lines: null, products: null }); };
 }
 
-function csOpps(C) {
-  return C.opps.filter(o => CS.state === 'all' || o.d.state === CS.state).map(o => {
-    const k = csCapCat(C, o.cat); return k <= 0 ? null : (k >= 1 ? o : Object.assign({}, o, { value: o.value * k, cap: k })); }).filter(Boolean);
+function csOpps(C) {   // DL183: the focus is applied in the engine, once
+  return C.opps.filter(o => CS.state === 'all' || o.d.state === CS.state);
 }
 function csPracs(C) {
   const list = C.practices.filter(x => CS.state === 'all' || x.state === CS.state);
-  if (!csCapAny()) return list;
+  return list;
   return list.map(x => {
     const add = x.add.map(o => { const k = csCapCat(C, o.cat); return k <= 0 ? null : (k >= 1 ? o : Object.assign({}, o, { value: o.value * k, cap: k })); }).filter(Boolean);
     const low = x.low.map(o => Object.assign({}, o, { missing: (o.missing || []).filter(c => csCapCat(C, c) > 0) }));
@@ -18479,7 +18556,7 @@ const XS_KIND = {
 const XS_CONF_RANK = { High: 3, Medium: 2, Low: 1 };
 // every offer, per doctor, with capacity applied — cached per capacity / state / months
 function xsBuild(C) {
-  const ck = JSON.stringify(CS_CAP) + '|' + CS.state + '|' + CS.months;
+  const ck = csFocusKey() + '|' + CS.state + '|' + CS.months;
   if (C._xs && C._xs.ck === ck) return C._xs;
   const M = csCapMap(C), byDoc = new Map(), md = getMaxDate();
   const docOf = d => { let x = byDoc.get(d.id); if (!x) { x = { id: d.id, name: d.name, practice: d.main || d.practice || '', city: d.city || '', state: d.state || '', last: d.last || null,
@@ -18582,7 +18659,7 @@ function renderCrossSell() {
   all.forEach(x => x.list.forEach(it => { const k = byCat.get(it.cat) || byCat.set(it.cat, { v: 0, n: 0, line: it.line }).get(it.cat); k.v += it.value; k.n++; }));
   const topCat = [...byCat.entries()].sort((a, b) => b[1].v - a[1].v)[0];
   const kpi = (label, value, sub, act) => `<div class="kpi${act ? ' xs-kpi-act" data-act="' + act : ''}"><div class="kpi-label">${label}</div><div class="kpi-value">${value}</div><div class="kpi-sub">${sub || ''}</div></div>`;
-  const capLine = CS_SUPERS.map(s => { const v = csCapGet('L:' + s); return `<span class="${v === 0 ? 'cap-off' : v < 100 ? 'cap-part' : ''}">${esc(s)} ${v}%</span>`; }).join(' · ');
+  const capLine = csFocusLine(C);   // DL183
   const pill = (grp, v, label, cur) => `<button type="button" class="xs-pill${cur === v ? ' on' : ''}" data-g="${grp}" data-v="${esc(v)}">${label}</button>`;
   const kinds = Object.keys(XS_KIND).filter(k => all.some(x => x.list.some(it => it.kind === k)));
   el.innerHTML = `
@@ -18601,7 +18678,7 @@ function renderCrossSell() {
       ${kpi('Quick wins', fmtN(quick.length), 'doctors with a high-confidence offer · ≈ ' + csK(quick.reduce((t, it) => t + it.value, 0)) + ' a year', 'quick')}
       ${kpi('Top product to push', topCat ? esc(topCat[0]) : '—', topCat ? `${fmtN(topCat[1].n)} doctors could add it · ≈ ${csK(topCat[1].v)} a year` : '', topCat ? 'top' : '')}
     </div>
-    <details class="xs-cap"${CS.capOpen ? ' open' : ''}><summary>Capacity — ${capLine} <span class="text-mut">· adjust</span></summary>${csCapHTML(C)}</details>
+    <details class="xs-cap"${CS.capOpen ? ' open' : ''}><summary>🎯 Focus — ${capLine} <span class="text-mut">· change</span></summary>${csCapHTML(C)}</details>
     <div class="xs-views">${[['list', 'Opportunities'], ['product', 'By product'], ['practice', 'By practice']].map(([v, l]) => `<button type="button" class="xs-view${XS.view === v ? ' on' : ''}" data-view="${v}">${l}</button>`).join('')}</div>
     <div class="card" id="xsBody"></div>`;
   const body = document.getElementById('xsBody');
@@ -18610,7 +18687,7 @@ function renderCrossSell() {
     body.innerHTML = `
       <div class="xs-filters">
         <div class="xs-fg"><span class="xs-fl">Kind</span>${pill('kind', 'all', 'All', XS.kind)}${kinds.map(k => pill('kind', k, XS_KIND[k].icon + ' ' + XS_KIND[k].label, XS.kind)).join('')}</div>
-        <div class="xs-fg"><span class="xs-fl">Line</span>${pill('line', 'all', 'All', XS.line)}${CS_SUPERS.map(s => pill('line', s, s + (csCapGet('L:' + s) === 0 ? ' ⏸' : ''), XS.line)).join('')}</div>
+        <div class="xs-fg"><span class="xs-fl">Line</span>${pill('line', 'all', 'All', XS.line)}${CS_SUPERS.map(s => pill('line', s, s + (csFocusLineW(s) === 0 ? ' ⏸' : ''), XS.line)).join('')}</div>
         <div class="xs-fg"><span class="xs-fl">Doctors</span>${pill('list', 'all', 'All', XS.list)}${pill('list', 'gs', '⭐🥈 Golden & Silver', XS.list)}${pill('list', 'golden', 'Golden', XS.list)}${pill('list', 'silver', 'Silver', XS.list)}</div>
         <div class="xs-fg"><span class="xs-fl">Confidence</span>${pill('conf', 'all', 'All', XS.conf)}${pill('conf', 'Medium', 'Medium +', XS.conf)}${pill('conf', 'High', 'High only', XS.conf)}</div>
         <div class="xs-fg xs-fg2"><input class="gf-select xs-q" id="xsQ" placeholder="Search a doctor, practice or city…" value="${esc(XS.q)}">
@@ -18632,9 +18709,9 @@ function renderCrossSell() {
   } else if (XS.view === 'product') {
     const P = xsProducts(B);
     body.innerHTML = `
-      <div class="xs-filters"><div class="xs-fg"><span class="xs-fl">Line</span>${pill('line', 'all', 'All', XS.line)}${CS_SUPERS.map(s => pill('line', s, s + (csCapGet('L:' + s) === 0 ? ' ⏸' : ''), XS.line)).join('')}</div></div>
+      <div class="xs-filters"><div class="xs-fg"><span class="xs-fl">Line</span>${pill('line', 'all', 'All', XS.line)}${CS_SUPERS.map(s => pill('line', s, s + (csFocusLineW(s) === 0 ? ' ⏸' : ''), XS.line)).join('')}</div></div>
       <div class="xs-head"><span>Which products to push — what we have room for, and how many doctors could add each</span><span class="text-mut">Click a product for its doctors</span></div>
-      <div class="rmk-wrap"><table class="rmk-tbl xs-ptbl"><thead><tr><th>Product</th><th>Line</th><th class="num">Doctors who could add it</th><th class="num">High confidence</th><th>Why they’d add it</th><th class="num">Capacity</th><th class="num">≈ a year</th></tr></thead><tbody>
+      <div class="rmk-wrap"><table class="rmk-tbl xs-ptbl"><thead><tr><th>Product</th><th>Line</th><th class="num">Doctors who could add it</th><th class="num">High confidence</th><th>Why they’d add it</th><th class="num" title="How much this product counts in the focus">Focus</th><th class="num">≈ a year</th></tr></thead><tbody>
         ${P.map(k => `<tr class="xs-prow" data-cat="${esc(k.cat)}"><td><b>${esc(k.cat)}</b></td><td class="text-mut">${esc(k.line)}</td><td class="num">${fmtN(k.docs)}</td><td class="num">${fmtN(k.high)}</td>
           <td>${Object.entries(k.kinds).sort((a, b) => b[1] - a[1]).map(([kk, n]) => `<span class="xs-kind k-${kk}">${XS_KIND[kk].icon} ${n}</span>`).join(' ')}</td>
           <td class="num">${Math.round(csCapCat(C, k.cat) * 100)}%</td><td class="num"><b>${csK(k.value)}</b></td></tr>`).join('') || '<tr><td colspan="7" class="cs-empty">Nothing to push in this line.</td></tr>'}</tbody></table></div>`;
@@ -18790,11 +18867,12 @@ function csHowHTML(C) {
     <h3>How the opportunities are worked out</h3>
     <p><b>Who is looked at.</b> Active doctors — a case in the last 90 days and at least 3 in the period (${C.N.toLocaleString()} right now) — and the practices they work at. Doctors who have stopped altogether belong on the Retention tab.</p>
     <p><b>What is suggested.</b> Sellable products: crowns, veneers and inlays, implant work, dentures, partials and flippers, and appliances. Never fees, parts, repairs or try-in steps, and bridges are never suggested. A bridge-named product filed under another line (a hybrid “bridge”) still counts as work the doctor already sends.</p>
+    <p><b>🎯 Focus.</b> Only the products in the focus are suggested — by default our top products (2% or more of our work) — and each line counts as much as the focus says (“Our mix” follows what we make; a line’s month puts it first). The focus is saved for the whole lab, so every page and email pushes the same products.</p>
     <p><b>Products and doctors</b> — three kinds of evidence, strongest first:</p>
     <ul>
       <li>${csTypeTag('colleague')} <b>A colleague sends it</b> — another active doctor at the same practice sends us this product and this doctor doesn’t. Valued at 60% of what the colleague sends (capped at twice the typical spend).</li>
       <li>${csTypeTag('lapsed')} <b>Stopped sending it</b> — the doctor sent at least $300 of it (this period or the one before) and nothing in 120 days. Valued at half their best year.</li>
-      <li>${csTypeTag('similar')} <b>Similar doctors send it</b> — of the active doctors who send a product this doctor sends, the share who also send the suggestion (20% or more, at least 25 doctors behind it). Valued at that share × what those doctors typically spend × this doctor’s size (their revenue against a typical buyer’s, kept between half and double).</li>
+      <li>${csTypeTag('similar')} <b>Similar doctors send it</b> — only inside the same line (crowns, implants, removables) or between crowns and implants, never between removables and fixed work, and only from a product the doctor really sends (2+ units or $300). Of the active doctors who send a product this doctor sends, the share who also send the suggestion (20% or more, at least 25 doctors behind it). Valued at that share × what those doctors typically spend × this doctor’s size (their revenue against a typical buyer’s, kept between half and double).</li>
     </ul>
     <p><b>Practices</b> are judged as a whole, never by copying one doctor’s numbers onto the next. Three findings, each counted once:</p>
     <ul>
