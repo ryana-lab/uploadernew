@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.18-DL195</title>
+<title>Lab Sales Dashboard v2026.12.19-DL196</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2363,6 +2363,7 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .mrv-thread { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 14px 6px; display: flex; flex-direction: column; gap: 10px; }
 .mrv-hello { display: flex; gap: 12px; align-items: center; font-size: 14px; line-height: 1.45; padding: 4px 2px 6px; }
 .mrv-sugs { display: flex; flex-wrap: wrap; gap: 6px; }
+.mrv-m .mrv-h { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line, rgba(0,0,0,.08)); } .mrv-m .mrv-h:first-of-type { border-top: 0; }   /* DL196 */
 .mrv-past { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; font-size: 12.5px; padding-top: 4px; } .mrv-past .mrv-pclr { color: var(--mut); margin-left: auto; } .mrv-past .btn-text { font-size: 12.5px; padding: 2px 4px; text-align: left; }   /* DL193 */
 .mrv-here .mrv-new { font-weight: 700; border-style: dashed; }
 .mrv-m { max-width: 92%; font-size: 13.5px; line-height: 1.5; }
@@ -3854,7 +3855,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL195 · 2026-12-18';
+const BUILD_ID = 'DL196 · 2026-12-19';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -11785,6 +11786,120 @@ async function mrvDaily10Text() {
   if (!DLT.items.length) return 'No Daily 10 locked in yet today — it’s on Sales → Daily 10.';
   return `Daily 10 for ${dltDayTxt(DLT.day)}:\n` + DLT.items.map(r => `${r.dr_id} | Dr. ${r.dr_name} | ${r.practice || ''} | ${r.status === 'todo' ? 'not reached yet' : (DLT_STATUS[r.status] || [r.status])[0]} | why: ${mrvPlain(String(r.why || '').replace(/\n/g, ' · '))}`).join('\n');
 }
+/* ═══ DL196 — Mr. Vitality as the dashboard's knowledge base, sales manager, marketing manager and production manager
+   ("this little guy has to be a super agent that can answer and conclude almost anything from within this dashboard").
+   Each skill gives plain text (for Claude's tools and for his own answers); dollars only for admins (finOk), never case
+   numbers, emails, phones or anything about patients. ═══ */
+const MRV_KB = [
+  { k: 'scanner program trios 3shape membership scanner offer', t: 'Scanner Program (our current scanner offer): a 3Shape TRIOS intraoral scanner through a Vitality Dental Arts lab membership — the scanner, its software and support with the membership, and the dentist sends their lab work to us. In an email: 📣 Marketing material → 🔬 Scanner Program attaches the flyer, the program overview and the membership agreement in one click. Membership prices are on the flyer (scanner membership, not lab pricing).' },
+  { k: 'scanbody scan body scan bodies implant free', t: 'Scan bodies: free for implant cases — request them at https://www.vitalitydentalarts.com/scanbody. In an email: “Add a link: 🔩 Scanbody”.' },
+  { k: 'starter kit rx forms boxes new doctor onboarding', t: 'Starter kit: free for new doctors (Rx forms, shipping boxes, our price list and more) — https://www.vitalitydentalarts.com/starter-kit. In an email: “Add a link: 📦 Starter kit”.' },
+  { k: 'heartland contracted pricing price list hl mydentalmail', t: 'Heartland doctors (Pilot price list “Heartland”, an “HL” practice or a @mydentalmail.com address) are on contracted pricing that doesn’t change: never offer them prices, discounts or promotions with a price, and only ever send the Heartland price list. The dashboard holds back priced templates and takes price lines out of drafts for them.' },
+  { k: 'price lists pricelist retail corporate volume groups', t: 'Price lists by group are attached from the email window (＋ Price list…) or 📣 Marketing material → a group. Heartland doctors only get the Heartland list.' },
+  { k: 'golden silver list key accounts', t: 'Golden List: the top accounts to protect. Silver List: the next tier to grow. Both live under Doctors, and Audiences can target either.' },
+  { k: 'remake lab side doctor side adjustment reason', t: 'Remakes are counted by unit. Each remake reason is set as Lab, Doctor or Adjustment (Admin → remake reason types); the lab rate counts Lab-side ones only.' },
+  { k: 'on time ship by late hold', t: 'On time means shipped by the ship-by day (early or on the day); 1 day late and 2+ days late are counted separately; days on hold push the ship-by day back by the business days held.' },
+  { k: 'mr vitality limits confirm send', t: 'Mr. Vitality never sends, saves or changes anything by himself: every email, call-back, audience, campaign or tag is shown as a card that a person confirms.' },
+];
+function mrvKnowledge(topic) {
+  const toks = mrvToks(String(topic || '')); if (!toks.length) return MRV_KB.map(x => '• ' + x.t).join('\n');
+  const sc = MRV_KB.map(x => ({ x, n: toks.filter(w => x.k.includes(w) || x.t.toLowerCase().includes(w)).length })).filter(o => o.n).sort((a, b) => b.n - a.n);
+  return sc.length ? sc.slice(0, 3).map(o => '• ' + o.x.t).join('\n') : 'Nothing in the lab notes on that — try search_pages for where it is in the dashboard.';
+}
+// a period and the one before it, ending on the last day with invoices
+function mrvPeriod(p) {
+  const md = getMaxDate(); if (!md) return null;
+  const end = new Date(md.getFullYear(), md.getMonth(), md.getDate()), day = 864e5; let from, pfrom, pto, label;
+  if (p === 'mtd' || !p) { from = new Date(end.getFullYear(), end.getMonth(), 1); pfrom = new Date(end.getFullYear(), end.getMonth() - 1, 1); pto = new Date(+pfrom + (+end - +from)); label = 'month to date'; }
+  else if (p === 'qtd') { const q = Math.floor(end.getMonth() / 3) * 3; from = new Date(end.getFullYear(), q, 1); pfrom = new Date(end.getFullYear(), q - 3, 1); pto = new Date(+pfrom + (+end - +from)); label = 'quarter to date'; }
+  else if (p === 'ytd') { from = new Date(end.getFullYear(), 0, 1); pfrom = new Date(end.getFullYear() - 1, 0, 1); pto = new Date(end.getFullYear() - 1, end.getMonth(), end.getDate()); label = 'year to date'; }
+  else { const n = Math.max(7, Math.min(365, parseInt(p, 10) || 30)); from = new Date(+end - (n - 1) * day); pto = new Date(+from - day); pfrom = new Date(+pto - (n - 1) * day); label = 'last ' + n + ' days'; }
+  return { from, to: new Date(+end + day - 1), pfrom, pto: new Date(+pto + day - 1), label, end };
+}
+// sales manager: how the period is going against the one before it, and who/what moved it
+function mrvSalesSnapshot(period) {
+  const P = mrvPeriod(period); if (!P || !APP.raw || !APP.raw.length) return 'No sales data loaded yet.';
+  const money = finOk(), cur = [], prev = [], first = new Map();
+  for (const r of APP.raw) { const t = r.anchorDate && +r.anchorDate; if (!t) continue;
+    if (r.drId && (!first.has(r.drId) || t < first.get(r.drId))) first.set(r.drId, t);
+    if (t >= +P.from && t <= +P.to) cur.push(r); else if (t >= +P.pfrom && t <= +P.pto) prev.push(r); }
+  const tot = L => ({ rev: L.reduce((a, r) => a + (r.netCost || 0), 0), cases: countCases(L), units: L.reduce((a, r) => a + (r.qty || 0), 0), docs: new Set(L.map(r => r.drId).filter(Boolean)).size });
+  const A = tot(cur), B = tot(prev), pct = (a, b) => b ? ((a - b) / b * 100).toFixed(1) + '%' : 'n/a', sg = (a, b) => (a >= b ? '+' : '') + pct(a, b);
+  const isNew = cur.filter(r => r.drId && first.get(r.drId) >= +P.from); const newDocs = new Set(isNew.map(r => r.drId));
+  const by = (L, key, val) => { const m = new Map(); L.forEach(r => { const k = key(r); if (!k) return; m.set(k, (m.get(k) || 0) + val(r)); }); return m; };
+  const val = money ? (r => r.netCost || 0) : (r => r.qty || 0), unit = money ? '' : ' units';
+  const dc = by(cur, r => r.drId, val), dp = by(prev, r => r.drId, val), names = new Map(); cur.concat(prev).forEach(r => { if (r.drId && !names.has(r.drId)) names.set(r.drId, r.drName); });
+  const ch = [...new Set([...dc.keys(), ...dp.keys()])].map(id => ({ id, d: (dc.get(id) || 0) - (dp.get(id) || 0) }));
+  const fmt = v => money ? fmtUSD(v) : fmtN(Math.round(v)) + unit;
+  const up = ch.filter(x => x.d > 0).sort((a, b) => b.d - a.d).slice(0, 5), dn = ch.filter(x => x.d < 0).sort((a, b) => a.d - b.d).slice(0, 5);
+  const pc = by(cur, r => r.product, r => r.qty || 0), pp = by(prev, r => r.product, r => r.qty || 0);
+  const pch = [...new Set([...pc.keys(), ...pp.keys()])].map(k => ({ k, d: (pc.get(k) || 0) - (pp.get(k) || 0) })).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 5);
+  const line = (lab, a, b, f) => `${lab}: ${f(a)} (was ${f(b)}, ${sg(a, b)})`;
+  return [`Sales, ${P.label} (${fmtDateShort(P.from)} – ${fmtDateShort(P.end)}) vs the same stretch before:`,
+    money ? line('Revenue', A.rev, B.rev, fmtUSD) : null, line('Cases', A.cases, B.cases, fmtN), line('Units', A.units, B.units, fmtN),
+    line('Doctors sending', A.docs, B.docs, fmtN), `New doctors (first case ever): ${fmtN(newDocs.size)}${newDocs.size ? ' — ' + [...newDocs].slice(0, 5).map(id => 'Dr. ' + (names.get(id) || id)).join(', ') : ''}`,
+    up.length ? 'Up the most: ' + up.map(x => `Dr. ${names.get(x.id)} +${fmt(x.d)}`).join('; ') : null,
+    dn.length ? 'Down the most: ' + dn.map(x => `Dr. ${names.get(x.id)} −${fmt(-x.d)}`).join('; ') : null,
+    pch.length ? 'Products that moved (units): ' + pch.map(x => `${x.k} ${x.d >= 0 ? '+' : '−'}${fmtN(Math.abs(Math.round(x.d)))}`).join('; ') : null].filter(Boolean).join('\n');
+}
+// production manager: the Daily Report — on time, late, holds, units, remakes (no case numbers)
+const MRVP = { at: 0, data: null };
+async function mrvProdData() {
+  if (MRVP.data && Date.now() - MRVP.at < 5 * 60e3) return MRVP.data;
+  const r = await pgClient().rpc('lab_daily_report_v2', { p_day: null, p_ids: false, p_basis: 'ship_by' });
+  if (r.error || !r.data) throw new Error((r.error && r.error.message) || 'no report');
+  MRVP.data = r.data; MRVP.at = Date.now(); return r.data;
+}
+async function mrvProductionReport(focus) {
+  let R; try { R = await mrvProdData(); } catch (e) { return 'The Daily Report couldn’t be read: ' + ((e && e.message) || e); }
+  const a = R.day_act || {}, n = +a.n || 0, ok = (+a.early || 0) + (+a.on_day || 0), pc = v => n ? Math.round(v / n * 100) + '%' : 'n/a';
+  const ud = (R.units_daily || []).find(x => x.day === R.day) || {}, H = (R.on_hold || {}).summary || {}, RM = ((R.remakes || {}).summary) || {};
+  const late = (R.late_yesterday || []).concat(R.late_week || []), holds = ((R.on_hold || {}).list || []);
+  const out = [`Daily Report for ${fmtDateShort(new Date(R.day + 'T12:00:00'))} (ship-by basis):`,
+    `Due that day ${fmtN(n)}: on time ${fmtN(ok)} (${pc(ok)}; early ${fmtN(+a.early || 0)}, on the day ${fmtN(+a.on_day || 0)}), shipped late ${fmtN(+a.late_shipped || 0)}, not yet shipped ${fmtN(+a.due_unshipped || 0)}, 2+ days late ${fmtN(+a.late_unshipped || 0)}, on hold ${fmtN(+a.on_hold || 0)}.`,
+    `Units released that day: ${fmtN(+ud.total || 0)}${ud.by ? ' — ' + Object.entries(ud.by).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([k, v]) => `${k} ${fmtN(v)}`).join(', ') : ''}.`,
+    `On hold and due by the next business day: ${fmtN(+H.n || 0)} (due today ${fmtN(+H.today || 0)}, 1–5 days past ${fmtN(+H.wk || 0)}, 6–22 ${fmtN(+H.mo || 0)}, older ${fmtN(+H.older || 0)}).`,
+    RM.day ? `Remakes placed — that day ${fmtN(+RM.day.n || 0)} (lab ${fmtN(+RM.day.lab || 0)}), this week ${fmtN(+(RM.week || {}).n || 0)}, month to date ${fmtN(+(RM.mtd || {}).n || 0)} (lab ${fmtN(+(RM.mtd || {}).lab || 0)}; on ${fmtN(+(RM.mtd || {}).base || 0)} cases).` : null];
+  const f = String(focus || '');
+  if (!f || f === 'late') out.push(late.length ? 'Late orders: ' + late.slice(0, f ? 20 : 8).map(x => `Dr. ${x.doctor} (${x.products || x.types || ''}) ${x.days_late} bus. day${x.days_late === 1 ? '' : 's'} late${x.shipped ? ', shipped ' + fmtDateShort(new Date(x.shipped + 'T12:00:00')) : ', not shipped'}`).join('; ') : 'No late orders in the last week.');
+  if (!f || f === 'holds') out.push(holds.length ? 'On hold: ' + holds.slice(0, f ? 20 : 8).map(x => `Dr. ${x.doctor} — ${x.reason}${x.days_past ? ', ' + x.days_past + ' bus. days past ship-by' : ', due today'}`).join('; ') : 'Nothing on hold that’s due.');
+  if (!f || f === 'remakes') { const rs = ((R.remakes || {}).reasons || []).slice(0, f ? 10 : 5); if (rs.length) out.push('Remake reasons, month to date: ' + rs.map(x => `${x.reason} (${x.side}) ${x.mtd}`).join('; ')); }
+  const pw = (R.prev_week || {}).days || []; if (!f && pw.length) { const t = pw.reduce((o, d) => { const x = d.ot || {}; o.n += +x.n || 0; o.ok += +x.on_time || 0; o.u += +d.units || 0; return o; }, { n: 0, ok: 0, u: 0 });
+    out.push(`Last week: ${fmtN(t.ok)} of ${fmtN(t.n)} on time (${t.n ? Math.round(t.ok / t.n * 100) : 0}%), ${fmtN(t.u)} units released.`); }
+  return out.filter(Boolean).join('\n');
+}
+// marketing manager: the campaigns, how far they've got and what they've brought in
+async function mrvCampaignsText() {
+  if (secViewOnly()) return 'Campaigns are for admins.';
+  if (!MKTC.loaded) { try { await mkcLoad(); } catch (e) {} }
+  const L = (MKTC.camps || []).filter(c => !c.archived); if (!L.length) return 'No campaigns yet — Marketing → Campaigns.';
+  return 'Campaigns (during the campaign vs the same number of days before it):\n' + L.slice(0, 10).map(c => { let T = null; try { T = mkcStats(c); } catch (e) {}
+    const W = T ? T.W : mkcWindow(c);
+    return `${c.name} [${W.status}${c.start_date ? ', from ' + c.start_date : ''}${c.end_date ? ' to ' + c.end_date : ''}]` + (T ? `: ${fmtN(T.n)} accounts (${fmtN(T.docs)} doctors), reached ${T.reached == null ? '—' : fmtN(T.reached)}, ${fmtN(T.emails)} emails; cases ${fmtN(T.cases)} vs ${fmtN(T.casesP)}${finOk() ? `, revenue ${fmtUSD(T.rev)} vs ${fmtUSD(T.revP)}` : ''}; sending ${fmtN(T.active)} (new ${fmtN(T.isNew)}, back ${fmtN(T.back)})` : ''); }).join('\n');
+}
+// sales manager: call-backs that are due or overdue
+async function mrvCallbacksText() {
+  if (secViewOnly()) return 'Call-backs are for admins.';
+  try { await cbkLoad(); } catch (e) {}
+  if (CBK.err) return CBK.err;
+  const dir = docDir(), ln = c => { const d = dir.get(c.dr_id) || {}; return `${c.dr_id} | Dr. ${d.name || c.dr_name || '?'} | due ${fmtDateShort(new Date(c.due_at))}${c.note ? ' | ' + mrvPlain(String(c.note)).slice(0, 120) : ''}`; };
+  const od = cbkOverdue(), td = cbkDueToday(), nx = cbkOpenRows().filter(c => !od.includes(c) && !td.includes(c)).slice(0, 8);
+  return [`Call-backs: ${fmtN(od.length)} overdue, ${fmtN(td.length)} due today, ${fmtN(cbkOpenRows().length)} open in all.`,
+    od.length ? 'Overdue:\n' + od.slice(0, 10).map(ln).join('\n') : null, td.length ? 'Today:\n' + td.slice(0, 10).map(ln).join('\n') : null,
+    nx.length ? 'Coming up:\n' + nx.map(ln).join('\n') : null].filter(Boolean).join('\n');
+}
+// the manager's morning: what needs attention today, across sales, production and marketing
+async function mrvBriefing() {
+  const parts = [];
+  parts.push('— Production —\n' + await mrvProductionReport('').catch(e => 'Daily Report: ' + ((e && e.message) || e)));
+  parts.push('— Sales —\n' + mrvSalesSnapshot('mtd'));
+  if (!secViewOnly()) {
+    parts.push('— Calls —\n' + await mrvCallbacksText().catch(() => ''));
+    parts.push('— Daily 10 —\n' + await mrvDaily10Text().catch(() => ''));
+    try { parts.push('— Slipping —\n' + mrvListText(mrvRules({ list: 'both', situation: 'down' }), 6)); } catch (e) {}
+  }
+  return parts.filter(Boolean).join('\n\n');
+}
 // the card actions (nothing happens until the person clicks)
 function mrvDocsFor(inp) {
   if (Array.isArray(inp.doctor_ids) && inp.doctor_ids.length) { const dir = docDir(); return { list: inp.doctor_ids.map(id => ({ id, d: dir.get(id) })).filter(x => x.d), label: '' }; }
@@ -11804,6 +11919,13 @@ const MRV_TOOLS = {
   list_doctors: ({ group, limit }) => mrvListText(mrvRules(group), limit),
   daily10: () => mrvDaily10Text(),
   insights: ({ view, period }) => mrvInsightsText(view || 'doctors', period),
+  // DL196: the manager skills
+  sales_snapshot: ({ period }) => mrvSalesSnapshot(period || 'mtd'),
+  production_report: ({ focus }) => mrvProductionReport(focus || ''),
+  campaigns: () => mrvCampaignsText(),
+  callbacks: () => mrvCallbacksText(),
+  briefing: () => mrvBriefing(),
+  knowledge: ({ topic }) => mrvKnowledge(topic),
   queue_emails: inp => {
     if (secViewOnly()) return 'Emails are for admins.';
     const { list, label, R } = mrvDocsFor(inp), goal = ['xsell', 'thanks', 'checkin', 'promo'].includes(inp.goal) ? inp.goal : 'xsell';
@@ -11913,8 +12035,26 @@ async function mrvChatAI() {
   return { ok: true };
 }
 // without Claude: the page guide and the Coach question engine
+// DL196: the manager skills answer straight away too, without Claude
+const MRV_SKILLS = [
+  { re: /\b(brief(ing)?|focus on today|what should (i|we) (do|focus|work)|morning (report|rundown|update)|today'?s (plan|priorities)|catch me up)\b/, run: () => mrvBriefing(), title: 'Your briefing', go: 'daily' },
+  { re: /\b(daily report|how did (we|production|the lab) do|on[- ]time|late (cases|orders)|shipped late|production (today|yesterday|report)|was late|late yesterday|past (the )?ship[- ]by)\b/, run: q => mrvProductionReport(/\blate|ship[- ]by\b/.test(q) && !/on[- ]time|how did/.test(q) ? 'late' : ''), title: 'Production', go: 'daily' },
+  { re: /\b(what'?s on hold|what’s on hold|on hold (right )?now|holds? (right )?now|on hold today|current holds)\b/, run: () => mrvProductionReport('holds'), title: 'On hold', go: 'holds' },
+  { re: /\bcampaigns?\b/, admin: true, run: () => mrvCampaignsText(), title: 'Campaigns', go: 'marketing' },
+  { re: /\bcall[- ]?backs?\b/, admin: true, run: () => mrvCallbacksText(), title: 'Call-backs', go: 'callbacks' },
+  { re: /\b(how (are|is) (we|sales|business|the lab) doing|sales (this|last) (month|quarter|year|week)|month to date|year to date|mtd|ytd|qtd)\b/,
+    run: q => mrvSalesSnapshot(/\b(ytd|year)\b/.test(q) ? 'ytd' : /\b(qtd|quarter)\b/.test(q) ? 'qtd' : /\b90\b/.test(q) ? '90' : /\b30\b/.test(q) ? '30' : 'mtd'), title: 'Sales', go: 'overview' },
+  { re: /\b(scanner program|trios|scan ?bod(y|ies)|starter kit|heartland pricing|contract(ed)? pricing)\b/, run: q => mrvKnowledge(q), title: 'From the lab notes' },
+];
+const mrvSkillHTML = (title, txt, go) => `<p><b>${esc(title)}</b></p>` + String(txt).split('\n').filter(l => l.trim()).map(l => {
+    l = l.replace(/^[^|\n]{1,60}\|\s(?=Dr\.)/, '');   // the doctor's id is for Claude, not for reading
+    const m = l.match(/^— (.+) —$/); return m ? `<p class="mrv-h"><b>${esc(m[1])}</b></p>` : `<p>${esc(l).replace(/^([A-Z][^:]{2,40}):/, '<b>$1:</b>')}</p>`; }).join('')
+  + (go && mrvPages().some(p => p.id === go) ? `<div class="mrv-acts2"><button type="button" class="btn-text" data-mrv-go="${go}">Open ${esc((mrvPages().find(p => p.id === go) || {}).label || '')} ↗</button></div>` : '');
 async function mrvLocal(q) {
   const t = q.toLowerCase(), nav = /\b(where|how (do|can|would) (i|we)|find|which (page|tab)|what (page|tab)|go to|take me|open|what does|what is the)\b/.test(t);
+  const sk = nav ? null : MRV_SKILLS.find(x => x.re.test(t) && !(x.admin && secViewOnly()));
+  if (sk) { let txt = ''; try { txt = await sk.run(t); } catch (e) { txt = 'I couldn’t work that out just now: ' + ((e && e.message) || e); }
+    mrvAdd({ who: 'him', html: mrvSkillHTML(sk.title, mrvNoMoney(txt), sk.go) }); return; }
   const pages = mrvSearchPages(q, 3); let parts = [], data = null;
   if (!nav) data = await mrvAskData(q);
   if (data && !data.miss) {
@@ -11949,8 +12089,8 @@ async function mrvSend(text) {
   finally { MRVC.busy = false; MRVC.doing = ''; mrvRepaint(); }
 }
 // ── what it looks like: the panel on every page, the Coach page in full ──
-const MRV_SUGS_ADMIN = ['Who should I call today?', 'Which Silver doctors are slipping?', 'Top 10 doctors by revenue last 90 days', 'Where do I see remakes by doctor?', 'Write emails for the Silver List', 'What does Cross Selling do?'];
-const MRV_SUGS_PROD = ['Where do I see my units?', 'Remake rate by product this month', 'Units by employee last week', 'How do I get a 3D scan back?', 'What’s on hold right now?'];
+const MRV_SUGS_ADMIN = ['Catch me up on today', 'Who should I call today?', 'Which Silver doctors are slipping?', 'Top 10 doctors by revenue last 90 days', 'Where do I see remakes by doctor?', 'Write emails for the Silver List', 'What does Cross Selling do?'];
+const MRV_SUGS_PROD = ['How did production do yesterday?', 'Where do I see my units?', 'Remake rate by product this month', 'Units by employee last week', 'How do I get a 3D scan back?', 'What’s on hold right now?'];
 // DL193: "think of mr vitality as the brain of the dashboard" — he knows which page you're on and offers what fits it
 const MRV_PAGE_SUGS = {
   overview: ['What changed this month?', 'Which doctors grew the most last 90 days?', 'Where are we losing revenue?'],
@@ -25422,32 +25562,69 @@ async function snapSeal(k, obj) { const iv = crypto.getRandomValues(new Uint8Arr
 async function snapOpen(k, box) { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.iv }, k, box.ct))); }
 // signing out (or the sign-in running out): the copy goes, and so does its key
 async function snapSignOut(db) { SNAPC.key = null; if (db) { try { await db.rpc('dash_cache_key_drop'); } catch (e) {} } await snapForget(); }
+/* DL196 ("shrink that download to about a third of its size"): the smaller form — each column's values numbered once
+   (lab_snap_dict) and pages of numbers, column by column, a run of the same number written once (lab_snap_page2). ~70 MB →
+   ~20 MB, the very same lines (the database proves it page by page; here every number must point at a value, every column
+   must have every line, or it's the usual read). -1 = empty. */
+function snapDecode(d, D, nc) {
+  const n = +d.n, C = d.c; if (!Array.isArray(C) || C.length !== nc || !Array.isArray(C[0]) || C[0].length !== n) throw new Error('page came back in another shape');
+  const cols = new Array(nc); cols[0] = C[0];
+  for (let c = 1; c < nc; c++) { const col = C[c], dict = D[c]; let ks;
+    if (Array.isArray(col)) ks = col;
+    else if (col && Array.isArray(col.r)) { ks = new Array(n); let p = 0; const r = col.r;
+      for (let j = 0; j + 1 < r.length; j += 2) { const k = r[j], t = r[j + 1]; if (!(t > 0) || p + t > n) throw new Error('page runs don’t add up'); for (let q = 0; q < t; q++) ks[p++] = k; }
+      if (p !== n) throw new Error('page runs don’t add up'); }
+    else throw new Error('page came back in another shape');
+    if (ks.length !== n) throw new Error('a column is short');
+    const vals = new Array(n);
+    for (let i = 0; i < n; i++) { const k = ks[i]; if (k === -1) { vals[i] = null; continue; } const v = dict[k]; if (v === undefined || !Number.isInteger(k)) throw new Error('a value is missing from its list'); vals[i] = v; }
+    cols[c] = vals; }
+  return cols;
+}
 async function labPullSnap(db, out, total, btn) {
   const { data: info, error } = await db.rpc('lab_snap_info');
-  if (error || !info || !info.fresh || !Array.isArray(info.pages) || !info.pages.length || +info.rows !== +total) return false;
-  const P = info.pages, got = new Array(P.length); let next = 0, n = 0, bad = null;
+  if (error || !info || !info.fresh || !Array.isArray(info.pages) || !info.pages.length) return false;
+  if (+info.rows !== +total && !info.behind) return false;
+  if (info.behind) total = +info.rows;   // DL196: the next set is being made — the last complete one, as counted when it was made
+  const enc = !!info.enc;
+  const P = info.pages, got = new Array(P.length); let next = 0, n = 0, bad = null, D = null;
   // DL195: the copy on this computer, when it's this very version for this person
   const uid = (pgUser && pgUser.id) || '', role = secViewOnly() ? 'viewer' : 'admin', want = P.map(x => x.page + ':' + x.n).join(',');
   let key = null, have = false, mAt = Date.now(); const seals = [];
   if (uid && snapIdbOk()) { try { key = await snapKey(db); } catch (e) { key = null; }
     if (key) { try { const m = await snapGet('meta');
-      have = !!(m && m.uid === uid && m.role === role && m.ver === info.ver && m.want === want && Date.now() - m.at < SNAPC.TTL); if (have) mAt = m.at;
+      have = !!(m && m.uid === uid && m.role === role && m.ver === info.ver && m.want === want && !!m.enc === enc && Date.now() - m.at < SNAPC.TTL); if (have) mAt = m.at;
       if (!have) await snapClear(); } catch (e) { have = false; } } }
   const fromHere = async k => { if (!have) return null; try { const box = await snapGet('p' + k); if (!box) return null; const d = await snapOpen(key, box);
-    return d && Array.isArray(d.rows) && d.rows.length === +P[k].n ? d : null; } catch (e) { have = false; return null; } };
+    return d && (enc ? Array.isArray(d.c) && +d.n === +P[k].n : Array.isArray(d.rows) && d.rows.length === +P[k].n) ? d : null; } catch (e) { have = false; return null; } };
+  // DL196: the smaller form needs its value lists first (kept here too)
+  if (enc) {
+    if (have) { try { const box = await snapGet('dict'); if (box) { const x = await snapOpen(key, box); if (x && Array.isArray(x.dict)) D = x.dict; } } catch (e) { D = null; } }
+    if (!D) { const r = await db.rpc('lab_snap_dict', { p_ver: info.ver }); if (r.error || !r.data || !Array.isArray(r.data.dict)) return false; D = r.data.dict;
+      if (key) seals.push(snapSeal(key, r.data).then(box => snapPut('dict', box))); }
+    if (D.length !== 33 || D.some(a => !Array.isArray(a))) return false;
+    D = D.map(a => a.map(v => typeof v === 'string' ? strIntern(v) : v));
+  }
   const one = async k => { const c = await fromHere(k); if (c) { SNAPC.hits++; return c; }
     for (let i = 0; i < 2; i++) {   // one retry for a busy moment; a changed set is not retried
-      const r = await db.rpc('lab_snap_page', { p_ver: info.ver, p_page: P[k].page });
+      const r = await db.rpc(enc ? 'lab_snap_page2' : 'lab_snap_page', { p_ver: info.ver, p_page: P[k].page });
       if (!r.error) { if (key && r.data) seals.push(snapSeal(key, r.data).then(box => snapPut('p' + k, box)).then(() => { SNAPC.saved++; })); return r.data; }   // DL195: kept, encrypted
       if (/SNAP_STALE|ready-made pages changed|Admins only|JWT|permission/i.test((r.error.message || '') + (r.error.hint || '')) || i) throw r.error;
       await new Promise(ok => setTimeout(ok, 1200)); } };
   const worker = async () => { while (next < P.length && !bad) { const k = next++;
-    try { const d = await one(k); const cols = d && d.cols, rr = d && d.rows;
-      if (!Array.isArray(cols) || !Array.isArray(rr) || rr.length !== +P[k].n) throw new Error('page ' + k + ' came back incomplete');
-      const nc = cols.length, L = new Array(rr.length);
-      for (let i = 0; i < rr.length; i++) { const a = rr[i], o = {};
-        for (let c = 0; c < nc; c++) { let v = a[c] === undefined ? null : a[c]; if (typeof v === 'string' && cols[c] !== 'Case_Number') v = strIntern(v); o[cols[c]] = v; }
-        L[i] = o; }
+    try { const d = await one(k); const cols = d && d.cols; let L;
+      if (enc) {   // DL196: the smaller form → the same row objects
+        if (!Array.isArray(cols) || cols.length !== 33 || cols[0] !== 'Case_Number' || +d.n !== +P[k].n) throw new Error('page ' + k + ' came back incomplete');
+        const nc = cols.length, V = snapDecode(d, D, nc), nn = +d.n; L = new Array(nn);
+        for (let i = 0; i < nn; i++) { const o = {}; for (let c = 0; c < nc; c++) o[cols[c]] = V[c][i] === undefined ? null : V[c][i]; L[i] = o; }
+      } else {
+        const rr = d && d.rows;
+        if (!Array.isArray(cols) || !Array.isArray(rr) || rr.length !== +P[k].n) throw new Error('page ' + k + ' came back incomplete');
+        const nc = cols.length; L = new Array(rr.length);
+        for (let i = 0; i < rr.length; i++) { const a = rr[i], o = {};
+          for (let c = 0; c < nc; c++) { let v = a[c] === undefined ? null : a[c]; if (typeof v === 'string' && cols[c] !== 'Case_Number') v = strIntern(v); o[cols[c]] = v; }
+          L[i] = o; }
+      }
       got[k] = L; n += L.length;
       const pct = Math.min(90, Math.round(n / total * 90));
       if (btn) btn.textContent = '⬇ ' + Math.round(n / total * 100) + '%';
@@ -25456,7 +25633,7 @@ async function labPullSnap(db, out, total, btn) {
   await Promise.all(Array.from({ length: Math.min(4, P.length) }, worker));
   if (bad || n !== +total || got.some(x => !x)) { if (key) Promise.allSettled(seals).then(() => snapClear()).catch(() => {}); return false; }
   // DL195: once every page is kept, say which version they are (written last — a half-kept set never counts)
-  if (key && seals.length) Promise.all(seals).then(() => snapPut('meta', { uid, role, ver: info.ver, want, at: mAt })).catch(() => snapClear().catch(() => {}));
+  if (key && seals.length) Promise.all(seals).then(() => snapPut('meta', { uid, role, ver: info.ver, want, enc, at: mAt })).catch(() => snapClear().catch(() => {}));
   for (const L of got) for (const g of L) { DB_ROWS.add(g); out.push(g); }   // DL107: came from the database — never sent back to it
   return true;
 }
