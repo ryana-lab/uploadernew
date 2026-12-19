@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.19-DL198">
+<meta name="dash-build" content="v2026.12.19-DL199">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -2423,7 +2423,7 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .rep-bulk #repSNote { flex: 1 1 220px; }
 .rep-cn { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rep-any { flex-direction: column; align-items: stretch; max-width: 520px; }
-.rep-fit { margin-top: 10px; font-size: 13.5px; } .rep-aud { margin-top: 6px; } .rep-cal { white-space: nowrap; }
+.rep-fit { margin-top: 10px; font-size: 13.5px; } .rep-aud { margin-top: 6px; } .rep-cal { white-space: nowrap; } .rep-time { width: 118px; flex: 0 0 118px; }
 .mks-hlx { margin-left: 6px; white-space: nowrap; font-weight: 600; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @media (max-width: 700px) { .rep-head { flex-direction: column; } .rep-l { min-width: 0; } }
@@ -3896,7 +3896,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL198 · 2026-12-19';
+const BUILD_ID = 'DL199 · 2026-12-19';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -12636,7 +12636,7 @@ function repCfg() {
 async function repCfgSave(o) { const how = await settingsSave('mrv_rep', JSON.parse(JSON.stringify(o))); REP.saved = how; return how; }
 
 const REP = { tab: 'today', fus: [], fuLoaded: false, fuErr: '', touches: [], tLoaded: false, busy: false, prog: '', open: new Set(), sel: new Set(), repF: '', kindF: '',
-  sched: { when: 3, date: '', a: 'recap', note: '', cal: true }, conf: '', autoTried: '', q: '', saved: '', loading: null, rules: null };
+  sched: { when: 3, date: '', a: 'recap', note: '', cal: true, time: '' }, conf: '', autoTried: '', q: '', saved: '', loading: null, rules: null };
 const repDay = () => crmToday();
 const repAddDay = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); };
 const repDaysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
@@ -12952,6 +12952,7 @@ function repFuHTML() {
         <select id="repSA" class="gf-select" aria-label="Approach">${Object.entries(REP_APPROACH).map(([k, a]) => `<option value="${k}"${S.a === k ? ' selected' : ''}>${esc(a.l)}</option>`).join('')}</select>
         <input id="repSNote" class="iss-psearch" maxlength="600" placeholder="What to mention (optional)" value="${esc(S.note || '')}">
         <label class="rep-chk rep-cal" title="${esc(cbkGoogle().on ? 'A call-back for you at 9 am that day — it goes on your Google Calendar and your Daily 10' : 'A call-back for you at 9 am that day, on your Call-backs and Daily 10 (connect Google on the Call-backs page to have it on your calendar too)')}"><input type="checkbox" id="repSCal" ${S.cal ? 'checked' : ''}> 📅 Also put it on my calendar</label>
+        <label class="rep-chk rep-cal" for="repSTime">at</label><input type="time" id="repSTime" class="iss-psearch rep-time" step="300" value="${esc(S.time || '')}" ${S.cal ? '' : 'disabled'} aria-label="Time on your calendar (optional — 9 am if you leave it empty)" title="Optional — 9 am if you leave it empty">
         <button type="button" class="btn-primary" id="repSGo">📌 Schedule</button><button type="button" class="btn-text" id="repSClr">Clear</button></div>` : ''}
       ${show.length ? `<div class="rmk-wrap rep-wrap"><table class="rmk-tbl rep-tbl"><thead><tr><th><span class="sr-only">Pick</span></th><th>Day</th><th>Rep</th><th>How</th><th>Doctor</th><th>What’s next</th></tr></thead><tbody>
         ${show.slice(0, 300).map(r => { const d = dir.get(r.id); return `<tr><td><input type="checkbox" data-rep-pick="${esc(r.id)}" ${REP.sel.has(r.id) ? 'checked' : ''} aria-label="${esc('Pick Dr. ' + d.name)}" ${repHasMail(r.id) ? '' : 'disabled title="No email on file"'}></td>
@@ -13027,7 +13028,8 @@ function repBind(el) {
   const sdt = $('#repSDate'); if (sdt) sdt.onchange = () => { REP.sched.date = sdt.value; };
   const sap = $('#repSA'); if (sap) sap.onchange = () => { REP.sched.a = sap.value; };
   const sn = $('#repSNote'); if (sn) sn.oninput = () => { REP.sched.note = sn.value; };
-  const scl = $('#repSCal'); if (scl) scl.onchange = () => { REP.sched.cal = scl.checked; };
+  const scl = $('#repSCal'); if (scl) scl.onchange = () => { REP.sched.cal = scl.checked; const ti = $('#repSTime'); if (ti) ti.disabled = !scl.checked; };
+  const stm = $('#repSTime'); if (stm) stm.onchange = () => { REP.sched.time = stm.value; };
   const sg = $('#repSGo'); if (sg) sg.onclick = () => repSchedule();
   const sc = $('#repSClr'); if (sc) sc.onclick = () => { REP.sel.clear(); repRender(); };
   el.querySelectorAll('[data-rep-cancel]').forEach(b => b.onclick = () => repFuCancel(+b.dataset.repCancel));
@@ -13107,13 +13109,14 @@ async function repSchedule() {
   // DL198 ("will this ping jasons calendar once he sets those followups?"): a call-back for whoever scheduled it — theirs, at 9 am,
   // on their Call-backs and Daily 10 and (with Google connected) their Google Calendar
   let nCal = 0;
-  if (S.cal) { const at = new Date(due + 'T09:00:00'); if (+at < Date.now()) at.setTime(Date.now() + 5 * 60e3);
+  const tm = /^\d{2}:\d{2}$/.test(S.time || '') ? S.time : '09:00';   // DL199: the time picked, else 9 am
+  if (S.cal) { const at = new Date(due + 'T' + tm + ':00'); if (+at < Date.now()) at.setTime(Date.now() + 5 * 60e3);
     for (const r of rows) { const d = dir.get(r.dr_id) || {};
       const c = await cbkSave({ dr_id: r.dr_id, dr_name: r.dr_name, practice: r.practice, phone: String(d.phone || '').replace(/^['"\s]+/, '').trim().slice(0, 60), due_at: at.toISOString(), tz: cbkTz(),
         note: `✉ Mr. Vitality follow-up email (${repAppL(r.approach).replace(/^\S+\s/, '').toLowerCase()}) — it’s on his list that day, ready to read over and send.${r.note ? ' ' + r.note : ''}`, source: 'calendar', gcal: true }, false);
       if (c) nCal++; } }
   REP.sel.clear(); REP.sched.note = ''; await repLoad(true);
-  toast(`📌 ${fmtN(+data || rows.length)} follow-up${rows.length === 1 ? '' : 's'} scheduled for ${due === day ? 'today' : fmtDateShort(new Date(due + 'T12:00:00'))} — ${repAppL(S.a)}${nCal ? ` · 📅 on your ${cbkGoogle().on ? 'calendar' : 'Call-backs'} too` : ''}`, 'ok'); repRender();
+  toast(`📌 ${fmtN(+data || rows.length)} follow-up${rows.length === 1 ? '' : 's'} scheduled for ${due === day ? 'today' : fmtDateShort(new Date(due + 'T12:00:00'))} — ${repAppL(S.a)}${nCal ? ` · 📅 on your ${cbkGoogle().on ? 'calendar' : 'Call-backs'} at ${new Date('2000-01-01T' + tm + ':00').toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}` : ''}`, 'ok'); repRender();
 }
 async function repFuCancel(id) {
   const { error } = await pgClient().rpc('mrv_fu_set', { p_id: id, p_status: 'cancelled' });
