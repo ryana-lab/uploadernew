@@ -42,7 +42,7 @@
 </script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data:; img-src 'self' data: blob: https://cdn.jsdelivr.net https://maps.geoapify.com; connect-src 'self' https://hfzizrzqrneuciykpuez.supabase.co wss://hfzizrzqrneuciykpuez.supabase.co https://api.geocod.io https://api.geoapify.com https://api.openrouteservice.org https://nominatim.openstreetmap.org; frame-src https://www.google.com https://maps.google.com; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>Lab Sales Dashboard v2026.12.18-DL194</title>
+<title>Lab Sales Dashboard v2026.12.18-DL195</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232563eb'/%3E%3Ctext x='16' y='22' font-family='system-ui,sans-serif' font-size='18' font-weight='800' fill='white' text-anchor='middle'%3EL%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" integrity="sha384-D/t0ZMqQW31H3az8ktEiNb39wyKnS82iFY52QPACM+IjKW3jDUhyIgh2PApRqJZs" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
@@ -2363,7 +2363,7 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .mrv-thread { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 14px 6px; display: flex; flex-direction: column; gap: 10px; }
 .mrv-hello { display: flex; gap: 12px; align-items: center; font-size: 14px; line-height: 1.45; padding: 4px 2px 6px; }
 .mrv-sugs { display: flex; flex-wrap: wrap; gap: 6px; }
-.mrv-past { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; font-size: 12.5px; padding-top: 4px; } .mrv-past .btn-text { font-size: 12.5px; padding: 2px 4px; text-align: left; }   /* DL193 */
+.mrv-past { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; font-size: 12.5px; padding-top: 4px; } .mrv-past .mrv-pclr { color: var(--mut); margin-left: auto; } .mrv-past .btn-text { font-size: 12.5px; padding: 2px 4px; text-align: left; }   /* DL193 */
 .mrv-here .mrv-new { font-weight: 700; border-style: dashed; }
 .mrv-m { max-width: 92%; font-size: 13.5px; line-height: 1.5; }
 .mrv-m.me { align-self: flex-end; background: var(--accent); color: #fff; padding: 8px 12px; border-radius: 14px 14px 4px 14px; white-space: pre-wrap; }
@@ -3854,7 +3854,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL194 · 2026-12-18';
+const BUILD_ID = 'DL195 · 2026-12-18';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -11835,14 +11835,58 @@ function mrvAdd(it) { it.id = ++MRVC.n; MRVC.items.push(it); if (MRVC.items.leng
 const mrvChatTitle = items => { const m = items.find(x => x.who === 'me'); return m ? m.html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'") : 'Earlier chat'; };
 function mrvNewChat() {
   if (MRVC.busy) return;
-  if (MRVC.items.some(x => x.who === 'me')) MRVC.past.unshift({ items: MRVC.items, msgs: MRVC.msgs, note: MRVC.note, lastAsk: MRVC.lastAsk, title: mrvChatTitle(MRVC.items), at: Date.now() });
-  MRVC.past = MRVC.past.slice(0, 5); MRVC.items = []; MRVC.msgs = []; MRVC.note = ''; MRVC.lastAsk = null; MRV.how = false;
+  if (MRVC.items.some(x => x.who === 'me')) { mrvChatSave(true);
+    MRVC.past = [{ id: MRVC.chatId || null, items: MRVC.items, msgs: MRVC.msgs, note: MRVC.note, lastAsk: MRVC.lastAsk, title: mrvChatTitle(MRVC.items), at: Date.now() }].concat(MRVC.past.filter(c => !c.id || c.id !== MRVC.chatId)); }
+  MRVC.past = MRVC.past.slice(0, 8); MRVC.items = []; MRVC.msgs = []; MRVC.note = ''; MRVC.lastAsk = null; MRVC.chatId = null; MRVC.saved = ''; MRV.how = false;
 }
-function mrvResume(i) {
+async function mrvResume(i) {
   const c = MRVC.past[i]; if (!c || MRVC.busy) return;
+  let body = c.items ? c : null;
+  if (!body && c.id) { try { const { data } = await pgClient().from('mrv_chats').select('id,body').eq('id', c.id).maybeSingle(); const b = data && data.body;
+    if (b && Array.isArray(b.items)) body = { items: b.items.map(x => ({ who: x.who, html: x.html, id: ++MRVC.n })), msgs: Array.isArray(b.msgs) ? b.msgs : [], note: b.note || '', lastAsk: b.lastAsk || null }; } catch (e) {} }
+  if (!body) { MRVC.past.splice(i, 1); return mrvRepaint(); }
   MRVC.past.splice(i, 1); mrvNewChat();
-  MRVC.items = c.items; MRVC.msgs = c.msgs; MRVC.note = c.note; MRVC.lastAsk = c.lastAsk; mrvRepaint();
+  MRVC.items = body.items; MRVC.msgs = body.msgs || []; MRVC.note = body.note || ''; MRVC.lastAsk = body.lastAsk || null; MRVC.chatId = c.id || null; MRVC.saved = mrvChatSig(); mrvRepaint();
 }
+/* DL195 ("for the chat can the earlier messages clear after a certain amount of time maybe 2 days? or keep a backlog you can
+   access but at least keep the feed clear?"): the feed always opens fresh; each chat is kept (mrv_chats — yours only) for 2 days,
+   then the database deletes it. ↩ Earlier lists them, newest first. A card that was waiting for your OK comes back as a note. */
+const mrvChatSig = () => MRVC.items.length + ':' + MRVC.items.map(x => (x.done ? 'd' : '') + String(x.html || '').length).join(',');
+function mrvChatBody() {
+  const items = MRVC.items.filter(x => x.who !== 'sys' || x.html).map(x => x.who === 'card'
+    ? { who: 'him', html: `<div class="mrv-cd done">${x.done || 'This was waiting for your OK — ask me again to set it up.'}</div>` } : { who: x.who, html: String(x.html || '') });
+  let msgs = MRVC.msgs; try { if (JSON.stringify(msgs).length > 150000) msgs = []; } catch (e) { msgs = []; }
+  return { items: items.slice(-120), msgs, note: MRVC.note || '', lastAsk: MRVC.lastAsk || null };
+}
+async function mrvChatSave(now) {
+  clearTimeout(MRVC.saveT); MRVC.saveT = null;
+  if (!now) { MRVC.saveT = setTimeout(() => mrvChatSave(true), 1500); return; }
+  if (MRVC.busy || !MRVC.items.some(x => x.who === 'me') || MRVC.noStore) return;
+  const sig = mrvChatSig(); if (sig === MRVC.saved) return; MRVC.saved = sig;
+  const db = pgClient(); if (!db) return;
+  const row = { title: mrvChatTitle(MRVC.items).slice(0, 200), body: mrvChatBody(), updated_at: new Date().toISOString() };
+  try {
+    if (MRVC.chatId) { const { error } = await db.from('mrv_chats').update(row).eq('id', MRVC.chatId); if (error) throw error; }
+    else { const mine = MRVC.items; const { data, error } = await db.from('mrv_chats').insert(row).select('id').single(); if (error) throw error;
+      if (MRVC.items === mine) MRVC.chatId = data.id; else { const c = MRVC.past.find(x => x.items === mine); if (c) c.id = data.id; } }
+  } catch (e) { MRVC.saved = ''; if (/mrv_chats|schema cache|does not exist|PGRST20/i.test(String((e && e.message) || e) + ((e && e.code) || ''))) MRVC.noStore = true; }
+}
+// the last 2 days, from the database (once a visit) — merged with this visit's
+async function mrvChatList() {
+  if (MRVC.listed || MRVC.noStore) return; MRVC.listed = true;
+  try { const { data, error } = await pgClient().from('mrv_chats').select('id,title,updated_at').order('updated_at', { ascending: false }).limit(10);
+    if (error) throw error;
+    const have = new Set(MRVC.past.map(c => c.id).filter(Boolean).concat(MRVC.chatId ? [MRVC.chatId] : []));
+    (data || []).forEach(r => { if (!have.has(r.id)) MRVC.past.push({ id: r.id, title: r.title || 'Earlier chat', at: Date.parse(r.updated_at) || 0 }); });
+    MRVC.past.sort((a, b) => (b.at || 0) - (a.at || 0)); MRVC.past = MRVC.past.slice(0, 8); mrvRepaint();
+  } catch (e) { if (/mrv_chats|schema cache|does not exist|PGRST20/i.test(String((e && e.message) || e) + ((e && e.code) || ''))) MRVC.noStore = true; }
+}
+async function mrvChatClear() {
+  const ids = MRVC.past.map(c => c.id).filter(Boolean); MRVC.past = [];
+  if (ids.length && !MRVC.noStore) { try { await pgClient().from('mrv_chats').delete().in('id', ids); } catch (e) {} }
+  mrvRepaint();
+}
+const mrvAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 24 * 60 ? Math.round(m / 60) + ' h ago' : 'yesterday'; };
 const mrvFmt = t => esc(String(t || '').trim()).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map(p => {
   const lines = p.split('\n'); return lines.every(l => /^\s*[-•*]\s+/.test(l)) ? '<ul>' + lines.map(l => '<li>' + l.replace(/^\s*[-•*]\s+/, '') + '</li>').join('') + '</ul>' : '<p>' + lines.join('<br>') + '</p>'; }).join('');
 function mrvTrim(msgs) {
@@ -11967,7 +12011,7 @@ function mrvThreadHTML() {
     : it.who === 'sys' ? (it.html ? `<div class="mrv-m sys">${it.html}</div>` : '') : `<div class="mrv-m him">${it.html}</div>`).join('');
   return `<div class="mrv-thread" aria-live="polite">${MRVC.items.length ? '' : `<div class="mrv-hello">${mrvFace(56)}<div><b>Hi${mrvSender() ? ' ' + esc(mrvSender().split(' ')[0]) : ''}, I’m Mr. Vitality.</b> Ask me where anything is, or anything about your data${secViewOnly() ? '' : ' — and I’ll write emails and set things up for you to confirm'}.</div></div>
       <div class="mrv-sugs">${sugs.map(s => `<button type="button" class="aud-chip" data-mrv-ask="${esc(s)}">${esc(s)}</button>`).join('')}</div>
-      ${MRVC.past.length ? `<div class="mrv-past"><span class="text-mut">Earlier:</span>${MRVC.past.slice(0, 3).map((c, i) => `<button type="button" class="btn-text" data-mrv-resume="${i}" title="Pick this chat back up">↩ ${esc(c.title.length > 60 ? c.title.slice(0, 57) + '…' : c.title)}</button>`).join('')}</div>` : ''}`}
+      ${MRVC.past.length ? `<div class="mrv-past"><span class="text-mut">Earlier <small>(kept 2 days)</small>:</span>${MRVC.past.slice(0, 5).map((c, i) => `<button type="button" class="btn-text" data-mrv-resume="${i}" title="Pick this chat back up">↩ ${esc(c.title.length > 60 ? c.title.slice(0, 57) + '…' : c.title)}${c.at ? ` <small class="text-mut">${esc(mrvAgo(c.at))}</small>` : ''}</button>`).join('')}<button type="button" class="btn-text mrv-pclr" data-mrv-clear title="Delete your earlier chats now">Clear</button></div>` : ''}`}
 
     ${items}${MRVC.busy ? `<div class="mrv-m him mrv-typing"><span class="s3-spin" aria-hidden="true"></span> ${esc(MRV_DOING[MRVC.doing] || 'Thinking…')}</div>` : ''}${MRV.how ? `<div class="mrv-m sys">${mrvHowHTML()}</div>` : ''}</div>
     ${MRVC.items.length ? `<div class="mrv-here" aria-label="New chat, or a question for this page"><button type="button" class="aud-chip mrv-new" data-mrv-new ${MRVC.busy ? 'disabled' : ''} title="Start over — this chat stays under Earlier">＋ New chat</button>${MRVC.busy ? '' : here.slice(0, 3).map(q => `<button type="button" class="aud-chip" data-mrv-ask="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : ''}
@@ -11980,6 +12024,8 @@ function mrvRepaint() {
     const t2 = h.querySelector('[data-mrv-text]'); if (t2) { t2.value = keep; if (had) t2.focus(); }
   });
   const fab = document.getElementById('mrvFab'); if (fab) fab.hidden = MRVC.open || mrvOnCoach() || !mrvCan();
+  if (!MRVC.busy && MRVC.items.length && mrvChatSig() !== MRVC.saved && !MRVC.saveT) mrvChatSave();   // DL195: kept for 2 days
+  if ((MRVC.open || mrvOnCoach()) && !MRVC.listed && mrvCan()) mrvChatList();
 }
 const mrvOnCoach = () => { const p = document.getElementById('panel-coach'); return !!(p && p.classList.contains('active')); };
 const mrvCan = () => typeof pgUser !== 'undefined' && !!pgUser && !!(APP.raw && APP.raw.length);
@@ -11998,7 +12044,7 @@ function mrvOpen(q) { if (!MRVC.open && MRVC.items.length && !MRVC.busy) mrvNewC
 function mrvClose() { MRVC.open = false; const p = document.getElementById('mrvPanel'); if (p) p.hidden = true; mrvRepaint(); }
 // one set of handlers for the panel, the Coach page and his cards anywhere
 document.addEventListener('click', async ev => {
-  const t = ev.target && ev.target.closest && ev.target.closest('[data-mrv-ask],[data-mrv-go],[data-mrv-dr],[data-mrv-coach],[data-mrv-ok],[data-mrv-no],[data-mrv-close],[data-mrv-full],[data-mrv-how],[data-mrv-open],[data-mrv-review],[data-mrv-new],[data-mrv-resume]');
+  const t = ev.target && ev.target.closest && ev.target.closest('[data-mrv-ask],[data-mrv-go],[data-mrv-dr],[data-mrv-coach],[data-mrv-ok],[data-mrv-no],[data-mrv-close],[data-mrv-full],[data-mrv-how],[data-mrv-open],[data-mrv-review],[data-mrv-new],[data-mrv-resume],[data-mrv-clear]');
   if (!t) return;
   if (t.closest('#panel-mktaud') && t.hasAttribute('data-mrv-how')) return;   // the Audiences card has its own
   ev.preventDefault();
@@ -12009,6 +12055,7 @@ document.addEventListener('click', async ev => {
   if (t.hasAttribute('data-mrv-close')) return mrvClose();
   if (t.hasAttribute('data-mrv-new')) { mrvNewChat(); mrvRepaint(); const x = (t.closest('[data-mrv-host]') || document).querySelector('[data-mrv-text]'); if (x) x.focus(); return; }   // DL193
   if (t.dataset.mrvResume != null) { mrvResume(+t.dataset.mrvResume); return; }
+  if (t.hasAttribute('data-mrv-clear')) { mrvChatClear(); return; }   // DL195
   if (t.hasAttribute('data-mrv-full')) { mrvClose(); switchTab('coach'); return; }
   if (t.hasAttribute('data-mrv-how')) { MRV.how = !MRV.how; return mrvRepaint(); }
   if (t.dataset.mrvOpen != null) return mrvOpen(t.dataset.mrvOpen || '');
@@ -25351,13 +25398,47 @@ async function rpcRetry(db, name, args, tries) {
    open it at once). The database now builds the pages once after each Pilot load (lab.invoice_snap, exactly
    lab_fetch_rows_v3's rows), and they come 4 at a time. Used only when the set is current (nothing changed since it was
    built) and complete (every page, the same number of lines as lab_summary); else → false, and the usual read runs. */
+/* DL195 ("first time loading in and clicking tabs it will take forever enough to where i try to refresh or reload" — and, asked,
+   "Yes, keep a copy"): the ready-made pages are kept on this computer, ENCRYPTED (AES-GCM) with a key only the database hands
+   to the signed-in person (dash_cache_key — a new one every 10 hours and at sign-out). The copy is used only for the very same
+   version of the pages, the same person and the same kind of login; a refresh when nothing changed reads it from here instead
+   of downloading ~80 MB. Sign-out, an expired sign-in, another person or 10 hours → it's deleted. (DL103 had kept nothing.) */
+const SNAPC = { name: 'VDA-snap', store: 'pages', key: null, TTL: 10 * 3600e3, hits: 0, saved: 0 };
+const snapIdbOk = () => { try { return !!(window.indexedDB && window.crypto && crypto.subtle); } catch (e) { return false; } };
+function snapDb() { return new Promise((ok, no) => { try { const r = indexedDB.open(SNAPC.name, 1);
+  r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(SNAPC.store)) r.result.createObjectStore(SNAPC.store); };
+  r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); r.onblocked = () => no(new Error('blocked')); } catch (e) { no(e); } }); }
+async function snapTx(mode, fn) { const db = await snapDb(); try { return await new Promise((ok, no) => { const tx = db.transaction(SNAPC.store, mode), st = tx.objectStore(SNAPC.store);
+  let out; const r = fn(st); if (r) r.onsuccess = () => { out = r.result; }; tx.oncomplete = () => ok(out); tx.onerror = tx.onabort = () => no(tx.error); }); } finally { db.close(); } }
+const snapGet = k => snapTx('readonly', st => st.get(k)), snapPut = (k, v) => snapTx('readwrite', st => st.put(v, k)), snapClear = () => snapTx('readwrite', st => st.clear());
+function snapForget() { return new Promise(ok => { try { const r = indexedDB.deleteDatabase(SNAPC.name); r.onsuccess = r.onerror = r.onblocked = () => ok(true); } catch (e) { ok(false); } }); }
+async function snapKey(db) {
+  if (SNAPC.key && SNAPC.key.uid === (pgUser && pgUser.id)) return SNAPC.key.k;
+  const { data, error } = await db.rpc('dash_cache_key'); if (error || !data) return null;
+  const k = await crypto.subtle.importKey('raw', Uint8Array.from(atob(String(data)), c => c.charCodeAt(0)), 'AES-GCM', false, ['encrypt', 'decrypt']);
+  SNAPC.key = { k, uid: pgUser && pgUser.id }; return k;
+}
+async function snapSeal(k, obj) { const iv = crypto.getRandomValues(new Uint8Array(12)); return { iv, ct: await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, new TextEncoder().encode(JSON.stringify(obj))) }; }
+async function snapOpen(k, box) { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: box.iv }, k, box.ct))); }
+// signing out (or the sign-in running out): the copy goes, and so does its key
+async function snapSignOut(db) { SNAPC.key = null; if (db) { try { await db.rpc('dash_cache_key_drop'); } catch (e) {} } await snapForget(); }
 async function labPullSnap(db, out, total, btn) {
   const { data: info, error } = await db.rpc('lab_snap_info');
   if (error || !info || !info.fresh || !Array.isArray(info.pages) || !info.pages.length || +info.rows !== +total) return false;
   const P = info.pages, got = new Array(P.length); let next = 0, n = 0, bad = null;
-  const one = async k => { for (let i = 0; i < 2; i++) {   // one retry for a busy moment; a changed set is not retried
+  // DL195: the copy on this computer, when it's this very version for this person
+  const uid = (pgUser && pgUser.id) || '', role = secViewOnly() ? 'viewer' : 'admin', want = P.map(x => x.page + ':' + x.n).join(',');
+  let key = null, have = false, mAt = Date.now(); const seals = [];
+  if (uid && snapIdbOk()) { try { key = await snapKey(db); } catch (e) { key = null; }
+    if (key) { try { const m = await snapGet('meta');
+      have = !!(m && m.uid === uid && m.role === role && m.ver === info.ver && m.want === want && Date.now() - m.at < SNAPC.TTL); if (have) mAt = m.at;
+      if (!have) await snapClear(); } catch (e) { have = false; } } }
+  const fromHere = async k => { if (!have) return null; try { const box = await snapGet('p' + k); if (!box) return null; const d = await snapOpen(key, box);
+    return d && Array.isArray(d.rows) && d.rows.length === +P[k].n ? d : null; } catch (e) { have = false; return null; } };
+  const one = async k => { const c = await fromHere(k); if (c) { SNAPC.hits++; return c; }
+    for (let i = 0; i < 2; i++) {   // one retry for a busy moment; a changed set is not retried
       const r = await db.rpc('lab_snap_page', { p_ver: info.ver, p_page: P[k].page });
-      if (!r.error) return r.data;
+      if (!r.error) { if (key && r.data) seals.push(snapSeal(key, r.data).then(box => snapPut('p' + k, box)).then(() => { SNAPC.saved++; })); return r.data; }   // DL195: kept, encrypted
       if (/SNAP_STALE|ready-made pages changed|Admins only|JWT|permission/i.test((r.error.message || '') + (r.error.hint || '')) || i) throw r.error;
       await new Promise(ok => setTimeout(ok, 1200)); } };
   const worker = async () => { while (next < P.length && !bad) { const k = next++;
@@ -25373,7 +25454,9 @@ async function labPullSnap(db, out, total, btn) {
       try { showProgress('Loading from database', pct, n.toLocaleString() + ' / ' + total.toLocaleString() + ' rows', pct + '%'); } catch (e) {}
     } catch (e) { bad = e; } } };
   await Promise.all(Array.from({ length: Math.min(4, P.length) }, worker));
-  if (bad || n !== +total || got.some(x => !x)) return false;
+  if (bad || n !== +total || got.some(x => !x)) { if (key) Promise.allSettled(seals).then(() => snapClear()).catch(() => {}); return false; }
+  // DL195: once every page is kept, say which version they are (written last — a half-kept set never counts)
+  if (key && seals.length) Promise.all(seals).then(() => snapPut('meta', { uid, role, ver: info.ver, want, at: mAt })).catch(() => snapClear().catch(() => {}));
   for (const L of got) for (const g of L) { DB_ROWS.add(g); out.push(g); }   // DL107: came from the database — never sent back to it
   return true;
 }
@@ -25601,6 +25684,7 @@ async function pgSignOut() {
   window.__pgSigningOut = true;            // a sign-out the user asked for is not an "expired session"
   // DL88: 'local' = this dashboard only. The default ('global') also signed the same
   // person out of Salesly on every phone, which defeats keeping Salesly signed in.
+  await snapSignOut(db).catch(() => {});   // DL195: the saved copy and its key go first (the key needs the sign-in)
   if (db) { try { await db.auth.signOut({ scope: 'local' }); } catch (e) {} }
   PG_DASH.sid = null;
   window.__pgSigningOut = false;
@@ -25632,6 +25716,7 @@ function pgIsAuthError(e) {
   return /\bJWT\b|jwt expired|PGRST30[0-3]|invalid claim|refresh token|session (has )?expired|not signed in|\b401\b/i.test(t);
 }
 function pgSessionExpired(reason) {
+  SNAPC.key = null; snapForget();   // DL195: an expired sign-in — the saved copy goes (its key can't be asked for now)
   const w = document.getElementById('pgSessionWarn'); if (w) w.remove();
   if (document.getElementById('pgSessionBanner')) return;
   const b = document.createElement('div');
@@ -26127,6 +26212,7 @@ async function pgDashTimeout() {
   const db = PG;
   await secLog('timeout');
   window.__pgSigningOut = true;            // our own sign-out: say "signed out after 2 hours", not "expired"
+  await snapSignOut(db).catch(() => {});   // DL195: the saved copy and its key go too
   if (db) { try { await db.auth.signOut({ scope: 'local' }); } catch (e) {} }
   /* DL92: nothing stays on screen — the page reloads to the sign-in box. The encrypted saved
      copy stays, unreadable, until the next sign-in (so that's still instant). */
