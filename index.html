@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.21-DL206">
+<meta name="dash-build" content="v2026.12.21-DL207">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -3971,7 +3971,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL206 · 2026-12-21';
+const BUILD_ID = 'DL207 · 2026-12-21';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -8976,7 +8976,9 @@ function renderInsights() {
   const el = document.getElementById('panel-insights'); if (!el) return;
   // DL189: the first time, the page frame shows at once and the numbers are worked out a moment later (the tab doesn't freeze)
   if (!INX._shown) { INX._shown = true; el.innerHTML = `<div class="section-header"><div><div class="section-title">Insights</div><div class="section-sub">Working out the insights…</div></div></div><div class="inx-loading"><span class="s3-spin" aria-hidden="true"></span> Reading your doctors, products and production</div>`;
-    setTimeout(() => { if (el.classList.contains('active')) renderInsights(); else INX._shown = false; }, 40); return; }
+    inxReadyWait().then(() => { if (el.classList.contains('active')) renderInsights(); else INX._shown = false; }); return; }   // DL207: drawn once
+  // DL207: a redraw from the background with nothing new to show (same settings, same data, same loads) is skipped
+  if (UI.quiet && INX._drawnD === APP.derived && INX._drawnSig === inxSig() && el.querySelector('.inx-toolbar')) return;
   const seg = (L, cur, attr) => `<div class="inx-seg" role="group">${L.map(([k, l]) => `<button type="button" class="${cur === k ? 'on' : ''}" aria-pressed="${cur === k}" ${attr}="${k}">${l}</button>`).join('')}</div>`;
   const head = sub => `<div class="section-header"><div><div class="section-title">Insights</div><div class="section-sub">${sub}</div></div></div>
     <div class="inx-toolbar"><div class="inx-tg"><span class="inx-tl">Period</span>${seg(INX_RANGES, INX.range, 'data-inx-r')}</div><div class="inx-tg"><span class="inx-tl">Show</span>${seg(INX_VIEWS, INX.view, 'data-inx-v')}</div></div>`;
@@ -8987,9 +8989,10 @@ function renderInsights() {
   // Products views don't use production or remakes by person, so they don't fetch them (or redraw when they arrive); the
   // views that do redraw once, only if what came in is still what they show
   const v = INX.view, show = k => v === 'all' || v === k, needX = v === 'all' || v === 'employees', live = () => { const p = document.getElementById('panel-insights'); return p && p.classList.contains('active') && (INX.view === 'all' || INX.view === 'employees'); };
-  if (needX && !PROD.loaded && !PROD.loading && !PROD.error && pgUser) prodLoadAll().then(async ok => { if (!ok || !live()) return; const X2 = inxProd(); if (X2) await inxEmpWait(X2.P); if (live()) renderInsights(); }).catch(() => {});
+  if (needX && !PROD.loaded && !PROD.error && pgUser && !INX._prodWait) { INX._prodWait = true;
+    prodLoadAll().then(async ok => { INX._prodWait = false; if (!ok || !live()) return; const X2 = inxProd(); if (X2) await inxEmpWait(X2.P); if (live()) inxRedraw(); }).catch(() => { INX._prodWait = false; }); }
   const X = needX ? inxProd() : null;
-  if (X && pgUser && !inxEmpReady(X.P)) { const k = inxEmpKey(X.P); inxEmpLoad(X.P).then(got => { const X2 = live() && inxProd(); if (got && X2 && inxEmpKey(X2.P) === k) renderInsights(); }); }
+  if (X && pgUser && !inxEmpReady(X.P)) { const k = inxEmpKey(X.P); inxEmpLoad(X.P).then(got => { const X2 = live() && inxProd(); if (got && X2 && inxEmpKey(X2.P) === k) inxRedraw(); }); }
   const Dl = inxDoctorLists(S), Pl = inxProductLists(S), El = X ? inxEmployeeLists(X) : null;
   // what stands out: the biggest positives and negatives across all three
   const pool = [].concat(Dl.stars.slice(0, 2), Dl.rising, Dl.slipping, Dl.remakes, Pl.rising, Pl.slipping, Pl.remakes, Pl.better, El ? [].concat(El.rising, El.slipping, El.remakes, El.best) : [])
@@ -9100,7 +9103,7 @@ function renderInsights() {
       ${inxCardHTML('Remakes', 'twice the lab’s rate or more', Dl.remakes, 'No doctor is at twice the lab’s remake rate (15+ units).', 's3')}
       ${inxCardHTML('Focus on', 'who to call and why', Dl.focus, '', 's3')}
     </div>`) : ''}
-    ${show('segments') ? inxSegHTML(sec) : ''}
+    ${show('segments') ? `<div id="inxSegWrap">${inxSegHTML(inxSec)}</div>` : ''}
     ${show('products') ? sec('Products', 'by product type · shipping and fees left out', `
       ${v === 'products' ? (() => { const types = S.cats.filter(c => c.c.units > 0), top = types.slice().sort((a, b) => b.c.rev - a.c.rev)[0];
         return `<div class="inx-kpis">
@@ -9129,6 +9132,7 @@ function renderInsights() {
     ${prodPart}`;
   inxBind(el);
   inxCharts(S, Dl, Pl, X, El);
+  INX._drawnSig = inxSig(); INX._drawnD = APP.derived;
 }
 function inxBind(el) {
   // DL189: on the views with remakes by person, bring them in first (up to 2.5 s) so the page draws once, not twice
@@ -9262,7 +9266,7 @@ function inxSegHTML(sec) {
   const by = INX.seg || (inxSegOk('pl') ? 'pl' : 'group'); INX.seg = by;
   const SD = inxSegData(); if (!SD) return '';
   const bar = `<div class="inx-sgbar"><span class="inx-tl">Compare by</span><div class="inx-seg" role="group">${INX_SEGS.filter(([k]) => inxSegOk(k)).map(([k, l]) => `<button type="button" class="${by === k ? 'on' : ''}" aria-pressed="${by === k}" data-inx-sg="${k}">${l}</button>`).join('')}</div></div>`;
-  if (by === 'pl' && !SD.pl) { if (typeof pplLoad === 'function' && !PPL.loading && !PPL.loaded) pplLoad().then(() => { const p = document.getElementById('panel-insights'); if (p && p.classList.contains('active')) renderInsights(); }).catch(() => {});
+  if (by === 'pl' && !SD.pl) { if (typeof pplLoad === 'function' && !PPL.loaded && !INX._pplWait) { INX._pplWait = true; pplLoad().then(() => { INX._pplWait = false; inxSegRefresh(); }).catch(() => { INX._pplWait = false; }); }
     return sec('Price lists, groups & states', 'each doctor’s price list in Pilot, dental group and state', bar + `<div class="inx-loading"><span class="s3-spin" aria-hidden="true"></span> ${PPL.error ? 'Price lists couldn’t be loaded: ' + esc(PPL.error) : 'Loading the price lists from Pilot…'}</div>`); }
   const A = inxSegAgg(SD, by), lab = A.lab, P = SD.P, lk = inxKeep(lab), lq = inxQuiet(lab);
   const prods = [...lab.prod.entries()].filter(([, q]) => q.pu >= 20).sort((a, b) => b[1].pr - a[1].pr).slice(0, 10).map(([c]) => c);
@@ -9301,9 +9305,32 @@ function inxSegAudience(name) {
   switchTab('mktaud');
 }
 document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('#panel-insights [data-inx-sg], #panel-insights [data-inx-aud]'); if (!b) return; ev.preventDefault();
-  if (b.dataset.inxSg) { INX.seg = b.dataset.inxSg; return renderInsights(); }
+  if (b.dataset.inxSg) { INX.seg = b.dataset.inxSg; return inxSegRefresh(); }
   inxSegAudience(b.dataset.inxAud); });
-document.addEventListener('change', ev => { const t = ev.target; if (t && t.id === 'inxSegProd') { INX.segProd = t.value; renderInsights(); } });
+document.addEventListener('change', ev => { const t = ev.target; if (t && t.id === 'inxSegProd') { INX.segProd = t.value; inxSegRefresh(); } });
+/* DL207 ("still subtle loading issues within the dashboard — just noticed on the insights page"): Insights drew itself up to
+   four times as it opened — once with the price lists loading, again when they came in, again when production came in, and
+   once more when Pilot's live cases did — each time with the charts growing in again. Now the first time it waits (up to
+   3 s, with its "Reading your doctors…" frame) for what it uses that's already on its way, then draws once; the price lists
+   section redraws on its own; anything that comes in later redraws quietly (no charts growing), and a background redraw with
+   nothing new is skipped. */
+const inxSec = (title, sub, body) => `<section class="inx-sec"><div class="inx-sh"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${body}</section>`;
+const inxSig = () => { const f = APP.filters || {}; return JSON.stringify([INX.range, INX.view, INX.metric, INX.seg || '', INX.segProd || '', f.state || '', f.group || '', f.pl || '', +f.fromDate || 0, +f.toDate || 0,
+  !!PROD.loaded, !!PROD.error, INX.empKey || '', !!INX.emp, INX.empLoading || '', INX.empErr || '', !!PPL.loaded, PPL.at || '', PPL.error || '', finOk(), xplOn(), (APP.raw || []).length]); };
+const inxRedraw = () => { const p = document.getElementById('panel-insights'); if (p && p.classList.contains('active')) uiQuiet(renderInsights); };
+function inxSegRefresh() {
+  const p = document.getElementById('panel-insights'), w = document.getElementById('inxSegWrap'); if (!p || !w || !p.classList.contains('active')) return;
+  w.innerHTML = inxSegHTML(inxSec); INX._drawnSig = inxSig();
+}
+function inxReadyWait() {   // what this view uses, already on its way or quick to start — up to 3 s
+  const v = INX.view, w = [];
+  if ((v === 'all' || v === 'employees') && pgUser && !PROD.error) w.push(prodLoadAll().then(ok => { const X = ok && PROD.loaded ? inxProd() : null; return X && !inxEmpReady(X.P) ? inxEmpLoad(X.P) : null; }).catch(() => {}));
+  if ((v === 'all' || v === 'segments') && pgUser && !secViewOnly() && typeof pplLoad === 'function' && !PPL.loaded && PPL.error !== 'notable') w.push(Promise.resolve(pplLoad()).catch(() => {}));
+  if (LIVE.p) w.push(Promise.resolve(LIVE.p).catch(() => {}));
+  if (PILOT_OT.p) w.push(Promise.resolve(PILOT_OT.p).catch(() => {}));
+  const tick = new Promise(r => setTimeout(r, 40));
+  return w.length ? Promise.race([Promise.all(w.concat([tick])), new Promise(r => setTimeout(r, 3000))]) : tick;
+}
 
 function renderCallbacks() {
   const el = document.getElementById('panel-callbacks'); if (!el) return;
