@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.21-DL204">
+<meta name="dash-build" content="v2026.12.21-DL205">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -3963,7 +3963,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL204 · 2026-12-21';
+const BUILD_ID = 'DL205 · 2026-12-21';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -11631,20 +11631,23 @@ function mrvCsDoc(id) { let C; try { C = csCompute(); } catch (e) { return null;
   if (!C._mrvById) { const m = new Map(); (C.active || []).forEach(d => m.set(d.id, d)); (C.opps || []).forEach(o => { if (o.d && !m.has(o.d.id)) m.set(o.d.id, o.d); }); C._mrvById = m; }
   return C._mrvById.get(id) || null; }
 // what Claude is told about one doctor — no patient, no case number, no email address, no dollar amount
-function mrvFacts(id, offer, ref, extra, approach) {
+/* DL205 ("for the check in … what is in quotes is perfect for a checkin, do not involve product in the checkin"): a check-in
+   goes to Claude with no product idea and no product facts, and the templates write it the same way */
+function mrvFacts(id, offer, ref, extra, approach, goal) {
+  const noProd = goal === 'checkin' || approach === 'checkin'; if (noProd) offer = null;
   const D = docDir().get(id) || {}, st = (getDoctorStatusMap()[id] || {}).status; let q = null, trend = '';
   try { q = quietInfo().get(id); } catch (e) {}
   try { const md = getMaxDate(), end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), a = new Date(+end - 90 * 864e5), b = new Date(+end - 180 * 864e5), { R, P } = drRemakeWins(id, b, a, end);
     if (P.rev > 0) { const ch = (R.rev - P.rev) / P.rev; trend = Math.abs(ch) < 0.1 ? 'about the same as the 90 days before' : `${ch > 0 ? 'up' : 'down'} ${Math.abs(Math.round(ch * 100))}% on the 90 days before`; }
     else if (R.rev > 0) trend = 'started or came back in the last 90 days'; } catch (e) {}
   const cd = mrvCsDoc(id), sends = cd && cd.cats ? [...cd.cats.values()].filter(x => x.rev > 0).sort((x, y) => y.rev - x.rev).slice(0, 4).map(x => x.cat) : [];
-  return { ref, last: insLast(D), practice: D.practice || '', city: D.city || '', state: D.state || '', group: D.group && D.group !== 'Independent' ? D.group : '',
+  return { ref, last: insLast(D), practice: mrvPracName(D.practice), city: D.city || '', state: D.state || '', group: D.group && D.group !== 'Independent' ? D.group : '',
     status: STATUS_META[st] ? STATUS_META[st].label : '', rhythm: q && q.last ? `last case ${fmtN(q.bd)} business day${q.bd === 1 ? '' : 's'} ago${q.usual ? `; they usually send one every ${fmtN(q.usual)}` : ''}` : '',
     trend: trend ? 'their work with us: ' + trend : '', sends, offer: offer && offer.cat ? (g => ({ cat: mrvPkN(offer.cat), why: mrvClean(mrvWhy(offer)),
       say: mrvClean([g && g.line ? 'How a lab rep would put it: ' + g.line : '', g && g.rel === 'alt' ? '(This is another way to do the same job as what they already send — suggest it only for the cases it suits better.)' : '',
         sends.some(mrvIsImpl) ? '(They send us implant work: never suggest another implant product to them.)' : ''].filter(Boolean).join(' ') || offer.say || '') }))(mrvAngle(offer, mrvSendsOf(id))) : null,
     extra: (drContracted(id) ? ['Their lab pricing is fixed by contract: never mention or suggest any price, discount, sale, special pricing or change to their pricing.'] : [])   // DL193 · DL197
-      .concat((extra || []).map(x => mrvClean(x)).filter(Boolean)).concat(mrvDossierFacts(mrvDossier(id), approach).map(mrvClean)).slice(0, 4) };
+      .concat((extra || []).map(x => mrvClean(x)).filter(Boolean)).concat(mrvDossierFacts(mrvDossier(id), approach).filter(x => !noProd || !/stopped sending us/i.test(x)).map(mrvClean)).slice(0, 4) };
 }
 /* ══ DL197 (Dec 19): Mr. Vitality's product knowledge ══
    "Since you already trust us with your Screw-Retained Implant Crown work, I’d love to show you what we can do with Implant
@@ -11815,6 +11818,18 @@ function mrvIdea(it, pick, sends) {
   return pick([`I’d love to show you what we can do with ${cn} — it goes hand in hand with the work you already send us.`, `I’d love the chance to take care of your ${cn} as well.`]);
 }
 // the built-in writer: the same goals, from what we know about them (the same pieces as the ✉ suggested emails)
+// DL205: the practice as a person says it — no group code in front ("Hl", "Insp", "Mb2", "Elite00748") and no ": Dr. …" after
+const mrvPracName = p => String(p || '').replace(/^\s*(hl|insp|mb2|elite\d*)\s+/i, '').replace(/\s*:\s*[^:]*\b(dds|dmd|dr)\b.*$/i, '').trim();
+function mrvCheckinParas(id, D, pick) {   // DL205 — the shape Ryan liked: how are things, what's been good, own a miss, an easy reply
+  const K = mrvDossier(id) || {}, pn = mrvPracName(D && D.practice), prac = pn ? ' at ' + pn : '';
+  const rr = K.rmkRecent && K.rmkRecent.length, lr = K.lateRecent && K.lateRecent.length;
+  const up = !!(K.trend && K.trend.ch != null && K.trend.ch >= 0.15), gap = !!(K.q && K.q.bd >= 10);
+  return [pick([`I wanted to check in personally and see how things are going${prac}.`, `I wanted to reach out personally and see how everything is going${prac}.`])
+      + (up ? ' It’s been good to see more work coming our way lately, and I appreciate the trust.' : gap ? ' It’s been a little while since your last case with us, and I wanted to make sure everything is going well.' : ''),
+    lr ? 'One of your cases shipped later than we promised recently. That’s on us, and I’m sorry. If it caused any trouble on your end, I’d like to hear about it.'
+      : rr ? 'I know we had to redo a case for you recently, and I want to make sure the new one was exactly right. If anything still isn’t perfect, I’d like to hear about it.' : '',
+    pick(['Is there anything coming up we can help with? Just reply here or give me a call.', 'If there’s anything we could be doing better, I’d really like to know — just reply here.'])];
+}
 function mrvTemplate(c, S) {
   const id = c.x.id, D = c.x.d || {}, last = insLast(D), it = c.offer, cat = it && it.cat;
   const h = [...String(id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7), pick = arr => arr[h % arr.length];
@@ -11826,7 +11841,7 @@ function mrvTemplate(c, S) {
   if (S.goal === 'thanks') { subject = pick([`Thank you, Dr. ${last}`, `A quick thank-you, Dr. ${last}`]);
     paras = [pick(['Thank you for trusting us with your cases — it means a lot to our whole team.', 'I wanted to say thank you for the work you send us. We don’t take it for granted.']),
       idea, note, 'If there’s ever anything we could do better, just reply here or give me a call.']; }
-  else if (S.goal === 'checkin') { subject = base ? base.subject : `Checking in, Dr. ${last}`; paras = [base ? base.body.replace(/^Hi Dr\.[^\n]*\n\n/, '').trim() : 'I wanted to check in and see how everything is going.', note]; }
+  else if (S.goal === 'checkin') { subject = `Checking in, Dr. ${last}`; const P = mrvCheckinParas(id, D, pick); paras = P.slice(0, -1).concat(note, P.slice(-1)); }   // DL205: no product
   else if (S.goal === 'promo') { subject = `News from Vitality Dental Arts, Dr. ${last}`; paras = [pick(['I wanted to share some news with you first.', 'Some quick news I thought you’d want to hear.']), note, idea, close]; }
   else { const g = cat ? mrvAngle(it, mrvSendsOf(id)) : null;   // DL197
     subject = cat ? (g && g.rel === 'swap' ? `An option for your implant cases, Dr. ${last}` : g && g.rel === 'earn' ? `Your ${MRV_CB.includes(cat) ? 'crown & bridge' : 'removable'} work, Dr. ${last}`
@@ -11843,6 +11858,7 @@ async function mrvWrite(use, S, label, prog) {
     if (ap && ap !== x.approach && x.meta && x.meta.rep) x.meta.rep.approach = ap;
     return { x, ref: 'd' + i, offer, approach: ap, meta: x.meta || null, note: x.note || '',
       goal: ap ? (REP_APPROACH[ap] || REP_APPROACH.checkin).g : S.goal === 'auto' ? (x.goal || mrvGoalFor(x.id)) : S.goal, extra: x.extra || [] }; }), out = []; let warn = '';
+  items.forEach(c => { if (c.goal === 'checkin' && !S.feature) c.offer = null; });   // DL205: a check-in carries no product
   if (!MAIL.loaded) await mailLoad().catch(() => {});   // the sender's name
   const tpl = c => c.approach ? mrvRepTpl(c, S) : mrvTemplate(c, Object.assign({}, S, { goal: c.goal }));
   if (MRV.ai === null) await mrvStatus().catch(() => { MRV.ai = false; });
@@ -11854,7 +11870,7 @@ async function mrvWrite(use, S, label, prog) {
     for (const chunk of chunks) {
       if (stop) { chunk.forEach(c => out.push(tpl(c))); continue; }
       prog(`Writing ${fmtN(Math.min(done + chunk.length, nAI))} of ${fmtN(nAI)} with Claude…`);
-      const r = await mailInvoke('mr-vitality', { mode: 'write', goal: chunk[0].goal, feature: S.feature, note: S.note, sender: mrvSender(), audience: label, doctors: chunk.map(c => mrvFacts(c.x.id, c.offer, c.ref, c.extra, c.approach)) });
+      const r = await mailInvoke('mr-vitality', { mode: 'write', goal: chunk[0].goal, feature: S.feature, note: S.note, sender: mrvSender(), audience: label, doctors: chunk.map(c => mrvFacts(c.x.id, c.offer, c.ref, c.extra, c.approach, c.goal)) });
       const e = r.error || (r.data && !r.data.ok && r.data.error) || '';
       if (e) {
         if (e === 'no_key') MRV.ai = false;
@@ -12024,11 +12040,11 @@ function mrvComposeHTML(st, id, D) {
 async function mrvWriteOne(id, goal, note, extra) {
   const d = docDir().get(id); if (!d) return null;
   let L = []; try { L = csOfferDocs(null).get(id) || []; } catch (e) {}
-  const c = { x: { id, d }, ref: 'd0', offer: mrvPickOffer(L, id) }, S = { goal, feature: '', note }; let warn = '';   // DL197: the offer worth saying
+  const c = { x: { id, d }, ref: 'd0', offer: goal === 'checkin' ? null : mrvPickOffer(L, id) }, S = { goal, feature: '', note }; let warn = '';   // DL205: no product in a check-in   // DL197: the offer worth saying
   if (MRV.ai === null) await mrvStatus().catch(() => { MRV.ai = false; });
   if (!MAIL.loaded) await mailLoad().catch(() => {});
   if (MRV.ai) {
-    const r = await mailInvoke('mr-vitality', { mode: 'write', goal, feature: '', note, sender: mrvSender(), audience: '', doctors: [mrvFacts(id, c.offer, 'd0', extra, null)] });
+    const r = await mailInvoke('mr-vitality', { mode: 'write', goal, feature: '', note, sender: mrvSender(), audience: '', doctors: [mrvFacts(id, c.offer, 'd0', extra, null, goal)] });
     const e = r.error || (r.data && !r.data.ok && r.data.error) || '';
     if (!e) { if (r.data.spent != null) MRV.spent = r.data.spent; const m = (r.data.emails || [])[0];
       if (m) return mrvNoPrice(id, { subject: m.subject, body: m.body.replace(/\s+$/, '') + '\n\n', writer: 'claude', offer: c.offer });   // DL193
@@ -13227,8 +13243,7 @@ function mrvRepTpl(c, S) {
       'Whenever you have a case or a question, we’re here, and I’d be glad to help.', implant ? link('scanbody') : '', note];
   } else {   // checkin (and a product idea with nothing good to say)
     subject = pick([`Checking in, Dr. ${last}`, `How are things going, Dr. ${last}?`]);
-    P = [gap || fix || pick(['I wanted to check in and see how everything is going at the practice.', 'I hope things are going well — I wanted to check in.']), gap && fix ? fix : '', stop,
-      note, pick(['Do you have any cases coming up we can help with? Just reply here.', 'Is there anything we could be doing better for you? I’d really like to know.'])];
+    const Q = mrvCheckinParas(id, D, pick); P = Q.slice(0, -1).concat(note, Q.slice(-1));   // DL205: no product in a check-in
   }
   return { c, subject, body: `Hi Dr. ${last},\n\n${P.filter(Boolean).join('\n\n')}\n\n`, writer: 'template' };
 }
