@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.21-DL203">
+<meta name="dash-build" content="v2026.12.21-DL204">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -2422,6 +2422,12 @@ button.d10-hdb { font: inherit; cursor: pointer; text-align: left; } button.d10-
 .ov-crpill:hover, .ov-crpill:focus-visible { border-color: var(--accent); outline: none; }
 @keyframes ovCrFlash { from { box-shadow: 0 0 0 3px rgba(18,140,150,.35); } to { box-shadow: 0 0 0 0 rgba(18,140,150,0); } } .ov-crflash { animation: ovCrFlash 1.6s ease-out; }
 @media (prefers-reduced-motion: reduce) { .ov-crflash { animation: none; } }
+.stl-bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 12px 0 8px; } .stl-f { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12.5px; color: var(--dim); margin-left: auto; }
+.stl-f select, .stl-f input { font: inherit; font-size: 12.5px; } .stl-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 10px; font-size: 13px; } .stl-go { margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.stl-tbl { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+.stl-tbl th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--dim); padding: 6px 8px; border-bottom: 1px solid var(--line, rgba(16,44,52,.12)); white-space: nowrap; }
+.stl-tbl td { padding: 6px 8px; border-bottom: 1px solid var(--line, rgba(16,44,52,.07)); vertical-align: middle; } .stl-tbl td small { display: block; font-size: 11.5px; }
+.stl-tbl .r { text-align: right; } .stl-tbl .status-badge { margin: 0; } .stl-tbl tbody tr:hover { background: rgba(18,72,84,.035); }
 .rep-wel li { font-size: 13px; } .rep-weld summary { cursor: pointer; font-size: 13px; margin: 6px 0; }
 /* DL202: 🚫 Do not email · 📈 Results · ✉ Replies · 🛟 Accounts to watch */
 .nomail-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #8a2c1f; background: #fbe9e5; border: 1px solid #f1c8bf; white-space: nowrap; }
@@ -3957,7 +3963,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL203 · 2026-12-21';
+const BUILD_ID = 'DL204 · 2026-12-21';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -12115,7 +12121,7 @@ const MRV_GUIDE = {
   timeline: { s: 'Clients', about: 'Client Timeline: one doctor’s history laid out over time — cases, products, contacts and events.', how: 'Pick a doctor (or open it from Doctor Detail).', kw: 'timeline history over time doctor events' },
   map: { s: 'Clients', about: 'State Map: where doctors are and how much they send, by state.', how: 'Click a state to filter; plan visits from the map.', kw: 'map states where geography territory' },
   prospects: { s: 'Clients', about: 'Prospect Map: prospects (offices that don’t send yet) on a map, to plan visits.', how: 'Zoom and click an office for its details.', kw: 'prospects leads map new offices territory visits' },
-  coach: { s: 'Sales', about: 'Mr. Vitality — the internal sales rep (admins): 📋 Today’s list — up to 50 doctors a day, follow-ups first, then new targets, each with a prewritten email to read over and send; ↪ Follow-ups — after a rep’s visit, call or voicemail he follows up on a schedule (each step its own approach), and you can schedule one for any doctor; 🎉 a new doctor’s first invoiced case starts a welcome: day 3 thank-you and how did it go, day 21 the starter kit if no second case, day 45 a check-in if still none; when a doctor moves into 🔄 Winback (day 3 thank you for coming back, day 30 a check-in), 📉 Falloff (a check-in) or 💤 Inactive (day 7 what could we do better, day 30 something useful, day 60 a last touch) he writes those too; ✉ Replies — doctors’ answers, sorted: interested → hand them to a rep with a call-back, a question → he drafts the answer (from a version with names and numbers taken out, that you check first), not interested → 🚫 Do not email; 🛟 Accounts to watch — big accounts with a case past its ship-by date, a long hold, climbing remakes or cases due to ship; 📈 Results — did his emails work: a case within 30 and 60 days, a new product, coming back after going quiet, against a held-back group, by approach, and next to each rep’s Daily 10; 🎯 Who he targets — the Audiences rules. Below: ask him anything about the dashboard or your data, and the classic question builder.', how: 'Build today’s list (10–50), open “What he knows” on any row, change a row’s approach to have him rewrite it, then ▶ Review & send. On ↪ Follow-ups, tick a rep’s contacts → 📌 Schedule. Production logins see the chat and the question builder.', kw: 'coach ask question help assistant chat mr vitality ai sales rep internal list targets follow up followup cadence emails prewritten replies results scorecard held back holdout watch at risk late hold do not email' },
+  coach: { s: 'Sales', about: 'Mr. Vitality — the internal sales rep (admins): 📋 Today’s list — up to 50 doctors a day, follow-ups first, then new targets, each with a prewritten email to read over and send; ↪ Follow-ups — after a rep’s visit, call or voicemail he follows up on a schedule (each step its own approach), and you can schedule one for any doctor; 🎉 a new doctor’s first invoiced case starts a welcome: day 3 thank-you and how did it go, day 21 the starter kit if no second case, day 45 a check-in if still none; when a doctor moves into 🔄 Winback (day 3 thank you for coming back, day 30 a check-in), 📉 Falloff (a check-in) or 💤 Inactive (day 7 what could we do better, day 30 something useful, day 60 a last touch) he writes those too; 📇 By status — tick New, Winback, Falloff, Inactive or Active (any mix) to see exactly the doctors in those statuses, then put them on today’s list, write their emails, or take a UPS MI file or CSV; ✉ Replies — doctors’ answers, sorted: interested → hand them to a rep with a call-back, a question → he drafts the answer (from a version with names and numbers taken out, that you check first), not interested → 🚫 Do not email; 🛟 Accounts to watch — big accounts with a case past its ship-by date, a long hold, climbing remakes or cases due to ship; 📈 Results — did his emails work: a case within 30 and 60 days, a new product, coming back after going quiet, against a held-back group, by approach, and next to each rep’s Daily 10; 🎯 Who he targets — the Audiences rules. Below: ask him anything about the dashboard or your data, and the classic question builder.', how: 'Build today’s list (10–50), open “What he knows” on any row, change a row’s approach to have him rewrite it, then ▶ Review & send. On ↪ Follow-ups, tick a rep’s contacts → 📌 Schedule. Production logins see the chat and the question builder.', kw: 'coach ask question help assistant chat mr vitality ai sales rep internal list targets follow up followup cadence emails prewritten replies results scorecard held back holdout watch at risk late hold do not email' },
   daily: { s: 'Production', about: 'Daily Report: the last business day from Pilot’s cases — late cases by ship-by date, holds, remakes — with the previous week at the end. Fills in from the morning Pilot pull. One of two places production logins see case numbers.', how: 'Pick the day; click through to cases.', kw: 'daily report yesterday late cases production report' },
   empgrid: { s: 'Production', about: 'Employee Grid: every production person — units, cases, units a day, units a case, completed %, by department, for a date range; cards or charts.', how: 'Pick dates (latest day, this/last week, this/last month, last 30/90 days, all), a department and the measure; ⬇ Excel report; click a person for Employee Detail.', kw: 'employees production staff technicians output units department workers' },
   empdetail: { s: 'Production', about: 'Employee Detail: one person’s production — tasks and steps, units over time, products worked on, what’s open.', how: 'Open it from the Employee Grid or Insights → Employees.', kw: 'employee person technician detail tasks' },
@@ -13069,9 +13075,11 @@ function repStatusHTML() {   // DL203: 🔄 winback · 📉 falloff · 💤 inac
   const step = (k, i) => { const s = REP_SERIES[k].steps[i]; return `${s.d ? 'Day ' + s.d : 'Right away'}${s.ifNone ? ', if no case since' : ''} — ${esc(repAppL(s.a))}`; };
   const rows = E.map(([id, k, start]) => ({ id, k, start, a: repSeriesFor(k, id, start, day, done, true), now: repSeriesFor(k, id, start, day, done) })).filter(r => dir.get(r.id));
   const st = r => !SC0[r.k] ? '<span class="text-mut">off</span>' : r.now ? `Today — ${esc(repAppL(r.now.approach))}` : r.a ? `${esc(fmtDateShort(new Date(r.a.due + 'T12:00:00')))} — ${esc(repAppL(r.a.approach))}` : 'Finished';
-  return `<div class="rep-sec"><div class="rep-h">When a doctor’s status changes</div>
-    ${['winback', 'falloff', 'inactive'].map(k => `<div class="rep-row rep-strow"><label class="rep-chk"><input type="checkbox" data-rep-stk="${k}" ${SC0[k] ? 'checked' : ''}> ${REP_SERIES[k].icon} ${esc(REP_SERIES[k].label)}</label>
-      <span class="text-mut">${REP_SERIES[k].steps.map((x, i) => step(k, i)).join(' · ')}</span></div>`).join('')}
+  return `<div class="rep-sec"><div class="rep-h">Write automatically when a doctor’s status changes <button type="button" class="btn-text" data-rep-tab="st" title="See everyone in each status">📇 See the lists →</button></div>
+    <div class="text-mut" style="font-size:12.5px;margin:2px 0 6px">These switches only turn his automatic emails on or off. To see the doctors in a status, use 📇 By status.</div>
+    ${['winback', 'falloff', 'inactive'].map(k => { const n = stlAll().filter(r => r.st === k && (r.d.rev12 || 0) >= 2000).length;
+      return `<div class="rep-row rep-strow"><label class="rep-chk"><input type="checkbox" data-rep-stk="${k}" ${SC0[k] ? 'checked' : ''}> ${REP_SERIES[k].icon} ${esc(REP_SERIES[k].label)} emails</label>
+      <span class="text-mut">${REP_SERIES[k].steps.map((x, i) => step(k, i)).join(' · ')}</span><button type="button" class="btn-text" data-stl-open="${k}" title="The doctors in ${esc(REP_SERIES[k].label)} now">See the ${fmtN(n)} →</button></div>`; }).join('')}
     <div class="rep-row"><label class="rep-chk" for="repStMax">Up to</label><input type="number" class="iss-psearch rep-num" id="repStMax" min="0" max="50" value="${SC0.max}" aria-label="Most status emails a day"><span class="rep-chk">of these a day, within his follow-ups — a rep’s contact and new doctors come first.</span></div>
     <div class="text-mut rep-note2">Starts the day they move into the status (accounts worth $2K+ a year). A case ends it, and so does a rep’s call, visit or email in the 14 days before a step — then the rep follow-ups take over.</div>
     ${rows.length ? `<details class="rep-weld"><summary>${fmtN(rows.length)} doctor${rows.length === 1 ? '' : 's'} moved into one in the last 75 days</summary><table class="aud-tbl rep-tbl"><thead><tr><th>Doctor</th><th>Status</th><th>Since</th><th>Next</th></tr></thead><tbody>
@@ -13266,9 +13274,9 @@ function repHTML() {
   if (!AW.loaded && !AW.loading) awLoad().then(repRenderSoon).catch(() => {});
   const tab = (k, l, n) => `<button type="button" role="tab" class="rep-tab${REP.tab === k ? ' on' : ''}" data-rep-tab="${k}" aria-selected="${REP.tab === k}">${l}${n ? ` <span class="mrv-n">${fmtN(n)}</span>` : ''}</button>`;
   return `<div class="card rep-card">${repHeadHTML()}
-    <div class="rep-tabs" role="tablist" aria-label="Mr. Vitality’s sales work">${tab('today', '📋 Today’s list', L.filter(x => x.status === 'draft').length)}${tab('fu', '↪ Follow-ups', due)}${tab('rpl', '✉ Replies', RPL.loaded ? rplThreads().filter(x => !x.done).length : 0)}${tab('aw', '🛟 Accounts to watch', AW.loaded ? awList().filter(x => x.over || x.longHold || x.rmk).length : 0)}${tab('sc', '📈 Results')}${tab('who', '🎯 Who he targets')}</div>
+    <div class="rep-tabs" role="tablist" aria-label="Mr. Vitality’s sales work">${tab('today', '📋 Today’s list', L.filter(x => x.status === 'draft').length)}${tab('fu', '↪ Follow-ups', due)}${tab('st', '📇 By status')}${tab('rpl', '✉ Replies', RPL.loaded ? rplThreads().filter(x => !x.done).length : 0)}${tab('aw', '🛟 Accounts to watch', AW.loaded ? awList().filter(x => x.over || x.longHold || x.rmk).length : 0)}${tab('sc', '📈 Results')}${tab('who', '🎯 Who he targets')}</div>
     ${REP.fuErr ? `<div class="iss-warn">${esc(REP.fuErr)}</div>` : ''}
-    <div class="rep-body" role="tabpanel">${REP.tab === 'fu' ? repFuHTML() : REP.tab === 'who' ? repWhoHTML() : REP.tab === 'rpl' ? rplHTML() : REP.tab === 'aw' ? awHTML() : REP.tab === 'sc' ? scHTML() : repTodayHTML(day, L)}</div></div>`;
+    <div class="rep-body" role="tabpanel">${REP.tab === 'fu' ? repFuHTML() : REP.tab === 'who' ? repWhoHTML() : REP.tab === 'rpl' ? rplHTML() : REP.tab === 'aw' ? awHTML() : REP.tab === 'sc' ? scHTML() : REP.tab === 'st' ? stlHTML() : repTodayHTML(day, L)}</div></div>`;
 }
 const repHeadHTML = () => `<div class="rep-head">${mrvFace(52)}<div class="rep-hi"><b class="mrv-name">Mr. Vitality · your internal sales rep</b>
   <span class="xpl">Every day I pick who to reach and why, and write the email for each: follow-ups after the reps’ calls and visits first, then new targets the reps haven’t gotten to. You read each one and send it — nothing goes out on its own.</span>
@@ -13654,7 +13662,7 @@ function scAgg(list, I) {
   return a;
 }
 const scSent = () => SC.sent.map(x => ({ id: x.dr_id, day: scDayOf(x.sent_at), a: (x.meta && x.meta.rep && x.meta.rep.approach) || x.goal || 'checkin',
-  src: x.meta && x.meta.rep ? (x.meta.rep.src === 'fu' ? 'fu' : 'target') : 'other' })).filter(x => x.day);
+  src: x.meta && x.meta.rep ? (x.meta.rep.src === 'fu' ? 'fu' : x.meta.rep.src === 'status' ? 'other' : 'target') : 'other' })).filter(x => x.day);   // DL204: picked by hand from 📇 By status — not in the fair test
 // which of check-in and a product idea brings more cases back (60 days, 30+ emails each): he leans that way when he has the choice
 function repLean() {
   if (!SC.loaded) return null;
@@ -13922,6 +13930,94 @@ document.addEventListener('click', async ev => {
 });
 document.addEventListener('change', ev => { const s = ev.target; if (!s || (s.id !== 'awMin' && s.id !== 'awHold')) return;
   const o = repCfg(); if (s.id === 'awMin') o.watch.min = +s.value; else o.watch.hold = +s.value; SETTINGS.mrv_rep = o; repSaveSoon(o); repRenderSoon(); });
+
+/* ══ DL204 ("I need it to populate lists — the winback list I want to see those, falloff those, and be able to mix and match,
+   but when I checkbox I just want to see those in that status"): 📇 By status — tick New, Winback, Falloff, Inactive or Active
+   (any mix) and the list is exactly the doctors in those statuses now. Pick some (or all) → put them on today's list, have him
+   write their emails, or take a UPS MI file or CSV. The automatic status emails stay their own switches on ↪ Follow-ups. ══ */
+const STL = { sel: new Set(['winback']), min: 2000, since: '', q: '', picked: new Set(), more: 0 };
+const STL_KINDS = [['new', '🌱 New'], ['winback', '🔄 Winback'], ['falloff', '⚠️ Falloff'], ['inactive', '💤 Inactive'], ['current', '🟢 Active']];
+const STL_AP = { new: 'thanks', winback: 'thanks', falloff: 'checkin', inactive: 'service', current: 'checkin' };
+function stlEntry(x) {   // the day they moved into their status
+  const iso = d => d ? d.toLocaleDateString('en-CA') : '';
+  return x.status === 'winback' ? iso(x.returnedDate) : x.status === 'falloff' && x.lastDate ? bdAddIso(iso(x.lastDate), BD_RULE.ACTIVE + 1)
+    : x.status === 'inactive' && x.lastDate ? bdAddIso(iso(x.lastDate), BD_RULE.FALLOFF + 1) : x.status === 'new' ? iso(x.firstDate) : '';
+}
+function stlAll() {   // every doctor with a status → [{ id, d, st, since, last }]
+  const ck = '_stl:' + (APP.raw || []).length + ':' + (LIVE.at || 0); if (APP.derived && APP.derived[ck]) return APP.derived[ck];
+  const M = getDoctorStatusMap(), dir = docDir(), out = [];
+  Object.keys(M).forEach(id => { const x = M[id], d = dir.get(id); if (!x || !d || !STATUS_META[x.status]) return; out.push({ id, d, st: x.status, since: stlEntry(x), last: x.lastDate || null }); });
+  if (APP.derived) APP.derived[ck] = out; return out;
+}
+function stlRows() {
+  const q = STL.q.trim().toLowerCase(), cut = STL.since ? repAddDay(repDay(), -(+STL.since)) : '';
+  return stlAll().filter(r => STL.sel.has(r.st) && (r.d.rev12 || 0) >= STL.min && (!cut || (r.since && r.since >= cut))
+    && (!q || (String(r.d.name || '') + ' ' + String(r.d.practice || '') + ' ' + String(r.d.city || '') + ' ' + String(r.d.group || '')).toLowerCase().includes(q)))
+    .sort((a, b) => (b.d.rev12 || 0) - (a.d.rev12 || 0));
+}
+function stlHTML() {
+  if (!getMaxDate()) return `<div class="inx-loading"><span class="s3-spin" aria-hidden="true"></span> Loading the doctors…</div>`;
+  const all = stlAll(), cnt = k => all.filter(r => r.st === k && (r.d.rev12 || 0) >= STL.min).length, L = stlRows(), show = L.slice(0, 100 + STL.more);
+  const dir = docDir(), mail = id => repHasMail(id) && !noMail(id), cfgS = repCfg().status, done = repFuDone(), day = repDay();
+  const auto = r => { const k = r.st === 'new' ? 'first' : r.st; if (!REP_SERIES[k] || !r.since || (k === 'first' ? !repCfg().welcome.on : !cfgS[k])) return '<span class="text-mut">—</span>';
+    const a = repSeriesFor(k, r.id, r.since, day, done, true); return a ? `${a.upcoming ? esc(fmtDateShort(new Date(a.due + 'T12:00:00'))) : 'Today'} — ${esc(repAppL(a.approach))}` : '<span class="text-mut">—</span>'; };
+  const yr = new Date().getFullYear(), dt = d => { const x = d instanceof Date ? d : new Date(d + 'T12:00:00'); return x.toLocaleDateString('en-US', x.getFullYear() === yr ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' }); };
+  const picked = [...STL.picked].filter(id => L.some(r => r.id === id)), np = picked.length;
+  const money = v => finOk() ? fmtUSD(v || 0) : '$•••';
+  return `<div class="stl-bar"><div class="aud-chips" role="group" aria-label="Statuses">${STL_KINDS.map(([k, l]) => audChip(STL.sel.has(k), `data-stl-k="${k}"`, `${l} <small>${fmtN(cnt(k))}</small>`)).join('')}</div>
+      <div class="stl-f"><label>Worth <select id="stlMin" class="gf-select">${[[0, 'any amount'], [2000, '$2K+'], [10000, '$10K+'], [20000, '$20K+'], [50000, '$50K+']].map(([v, l]) => `<option value="${v}"${STL.min === v ? ' selected' : ''}>${finOk() || !v ? l : 'tier ' + v / 1000}</option>`).join('')}</select> a year</label>
+        <label>Moved in <select id="stlSince" class="gf-select">${[['', 'any time'], ['30', 'the last 30 days'], ['90', 'the last 90 days']].map(([v, l]) => `<option value="${v}"${STL.since === v ? ' selected' : ''}>${l}</option>`).join('')}</select></label>
+        <input type="search" id="stlQ" class="iss-psearch" placeholder="Search a doctor, practice or city" value="${esc(STL.q)}" aria-label="Search the list"></div></div>
+    <div class="stl-acts"><b>${fmtN(L.length)} doctor${L.length === 1 ? '' : 's'}</b>${np ? ` · <b>${fmtN(np)} picked</b>` : ''}
+      <button type="button" class="btn-text" data-stl-all>${np && np === L.length ? 'Clear' : 'Pick all ' + fmtN(L.length)}</button>
+      <span class="stl-go"><button type="button" class="btn-primary" data-stl-today ${L.length ? '' : 'disabled'} title="Puts them on today’s list with an email written for each — you read each one over and send">📋 Put ${np ? fmtN(np) : 'them'} on today’s list</button>
+        <button type="button" class="btn-text" data-stl-write ${L.length ? '' : 'disabled'}>✍ Write emails</button><button type="button" class="btn-text" data-stl-mi ${L.length ? '' : 'disabled'}>📦 UPS MI file</button><button type="button" class="btn-text" data-stl-csv ${L.length ? '' : 'disabled'}>⬇ CSV</button></span></div>
+    ${!STL.sel.size ? '<p class="rpl-none">Tick one or more statuses above.</p>' : !L.length ? '<p class="rpl-none">Nobody in that status right now.</p>' : `
+    <div class="sc-wrap"><table class="aud-tbl rep-tbl stl-tbl"><thead><tr><th><span class="sr-only">Pick</span></th><th>Doctor</th><th>Status</th><th>Since</th><th>Last case</th><th class="r">A year</th><th>Email</th><th>His next automatic email</th></tr></thead><tbody>
+      ${show.map(r => `<tr><td><input type="checkbox" data-stl-p="${esc(r.id)}" ${STL.picked.has(r.id) ? 'checked' : ''} aria-label="Pick ${esc(r.d.name)}"></td>
+        <td><button type="button" class="rin-dr" data-mrv-dr="${esc(r.id)}">${esc(r.d.name)}</button><small class="text-mut"> ${esc([r.d.practice, r.d.state].filter(Boolean).join(' · '))}</small></td>
+        <td>${statusBadgeHTML(r.id)}</td><td>${r.since ? esc(dt(r.since)) : '—'}</td><td>${r.last ? esc(dt(r.last)) : '—'}</td><td class="r">${money(r.d.rev12)}</td>
+        <td>${noMail(r.id) ? noMailChipHTML() : mail(r.id) ? '✉' : '<span class="text-mut">none</span>'}</td><td>${auto(r)}</td></tr>`).join('')}</tbody></table></div>
+    ${L.length > show.length ? `<button type="button" class="btn-text" data-stl-more>Show ${fmtN(Math.min(100, L.length - show.length))} more</button>` : ''}`}`;
+}
+const stlUse = () => { const L = stlRows(), P = [...STL.picked].filter(id => L.some(r => r.id === id)); return P.length ? L.filter(r => P.includes(r.id)) : L; };
+const stlLabel = () => [...STL.sel].map(k => (STATUS_META[k] || {}).label).filter(Boolean).join(' + ');
+// 📋 onto today's list: one email each, in the approach that fits their status (Winback: thank you · Falloff: check in · Inactive: what could we do better)
+async function stlToday() {
+  if (REP.busy || MRV.busy) return; const day = repDay(), dir = docDir();
+  const on = new Set(repToday(day).map(x => x.dr_id)), room = 50 - repToday(day).filter(x => x.status !== 'skipped').length;
+  const L = stlUse().filter(r => !on.has(r.id) && repHasMail(r.id) && !noMail(r.id)), take = L.slice(0, Math.max(0, room));
+  if (!take.length) return toast(room <= 0 ? '50 is the most for a day' : 'Nobody here has an email to write to (or they’re on today’s list already)', 'err');
+  REP.busy = true; MRV.busy = true; repRender();
+  try {
+    let rank = repToday(day).reduce((m, x) => Math.max(m, (x.meta.rep && x.meta.rep.rank) || 0), 0);
+    const use = take.map(r => { const a = STL_AP[r.st] || 'checkin', sm = STATUS_META[r.st];
+      return { id: r.id, d: dir.get(r.id), approach: a, meta: { rep: { day, rank: ++rank, src: 'status', targets: [r.st], why: `${sm.emoji} ${sm.label}${r.since ? ' since ' + fmtDateShort(new Date(r.since + 'T12:00:00')) : ''}${r.last ? ' — last case ' + fmtDateShort(r.last) : ''}`, approach: a } } }; });
+    use.forEach(x => { x.extra = repExtra(x).concat([`Their account: ${STATUS_META[x.meta.rep.targets[0]].label}${x.meta.rep.why.includes(' — ') ? ', ' + x.meta.rep.why.split(' — ')[1] : ''}.`]); });
+    const res = await mrvGenerate(use, { goal: 'auto', feature: '', note: '', batch: 'rep:' + day + ':' + Date.now().toString(36) }, 'Mr. Vitality · ' + stlLabel(), t => { REP.prog = t; });
+    STL.picked.clear(); REP.tab = 'today';
+    toast(`📋 ${fmtN(res.n)} on today’s list${L.length > take.length ? ` (${fmtN(L.length - take.length)} didn’t fit — 50 a day)` : ''} — read each one over and send${res.warn ? '. ' + res.warn : ''}`, res.warn ? 9000 : 'ok');
+  } catch (e) { toast('Couldn’t add them: ' + ((e && e.message) || e), 'err'); }
+  finally { REP.busy = false; MRV.busy = false; REP.prog = ''; repRender(); }
+}
+document.addEventListener('click', ev => {
+  const b = ev.target && ev.target.closest && ev.target.closest('[data-stl-open],[data-stl-k],[data-stl-all],[data-stl-today],[data-stl-write],[data-stl-mi],[data-stl-csv],[data-stl-more]'); if (!b) return;
+  ev.preventDefault(); if (b.disabled) return;
+  if (b.dataset.stlOpen) { STL.sel = new Set([b.dataset.stlOpen]); STL.picked.clear(); STL.more = 0; STL.since = ''; REP.tab = 'st'; return repRender(); }   // from ↪ Follow-ups
+  if (b.dataset.stlK) { const k = b.dataset.stlK; if (STL.sel.has(k)) STL.sel.delete(k); else STL.sel.add(k); STL.more = 0; return repRender(); }
+  if (b.hasAttribute('data-stl-all')) { const L = stlRows(), np = [...STL.picked].filter(id => L.some(r => r.id === id)).length; if (np && np === L.length) STL.picked.clear(); else L.forEach(r => STL.picked.add(r.id)); return repRender(); }
+  if (b.hasAttribute('data-stl-more')) { STL.more += 100; return repRender(); }
+  if (b.hasAttribute('data-stl-today')) return stlToday();
+  const it = { list: stlUse().map(r => ({ id: r.id, d: r.d })), label: stlLabel() };
+  if (b.hasAttribute('data-stl-write')) return mrvWriteDlg(it.list, 'Mr. Vitality · ' + it.label, STL.sel.size === 1 && STL.sel.has('winback') ? 'thanks' : 'checkin');
+  if (b.hasAttribute('data-stl-mi')) return mrvListMI(it);
+  if (b.hasAttribute('data-stl-csv')) return mrvListCSV(it);
+});
+document.addEventListener('change', ev => { const t = ev.target; if (!t) return;
+  if (t.dataset && t.dataset.stlP) { if (t.checked) STL.picked.add(t.dataset.stlP); else STL.picked.delete(t.dataset.stlP); return repRender(); }
+  if (t.id === 'stlMin') { STL.min = +t.value || 0; STL.more = 0; return repRender(); }
+  if (t.id === 'stlSince') { STL.since = t.value; STL.more = 0; return repRender(); } });
+document.addEventListener('input', ev => { const t = ev.target; if (t && t.id === 'stlQ') { STL.q = t.value; STL.more = 0; clearTimeout(STL.t); STL.t = setTimeout(repRender, 250); } });
 
 function renderMktAud() {
   const el = document.getElementById('panel-mktaud'); if (!el) return;
