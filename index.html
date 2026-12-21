@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.19-DL200">
+<meta name="dash-build" content="v2026.12.21-DL201">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -1705,6 +1705,20 @@ table.tbl th, table.tbl td { border-color: rgba(18,72,84,.08); }
   box-shadow: inset 3px 0 0 var(--accent), 0 0 0 1px rgba(36,191,205,.18); }
 .sidebar .tab-btn[data-tab="reports"] { margin-top: 0; }
 .sidebar .tab-btn[data-tab="reports"]::before { display: none; }
+/* DL201 ("hide the explanations … just present the data, then if someone is curious they can just ask Mr. Vitality") */
+html.dash-clean .section-sub, html.dash-clean .sh-section-sub, html.dash-clean .sh-narrative-sub, html.dash-clean .card-sub,
+html.dash-clean .ins-foot, html.dash-clean .rmk-note, html.dash-clean .xpl, html.dash-clean .rep-note2 { display: none !important; }
+.xpl-keep { display: none; font-size: 12.5px; color: var(--mut); margin-top: 2px; } html.dash-clean .xpl-keep { display: block; }
+.xpl-i { display: none; } html.dash-clean .xpl-i { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-left: 6px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: var(--mut); font: inherit; font-size: 13px; font-weight: 400; line-height: 1; vertical-align: 2px; cursor: pointer; opacity: .55; }
+html.dash-clean .xpl-i:hover, html.dash-clean .xpl-i:focus-visible { opacity: 1; color: var(--accent-ink); background: rgba(18,72,84,.08); outline: none; }
+@media print { html.dash-clean .xpl-i { display: none !important; } }
+html.dash-clean .kpi-label .xpl-i { width: 16px; height: 16px; font-size: 12px; vertical-align: 0; }
+.xpl-tog { display: inline-flex; background: rgba(18,72,84,.06); border-radius: 9px; padding: 2px; margin-left: auto; }
+.xpl-tog button { border: 0; background: transparent; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--mut); padding: 4px 9px; border-radius: 7px; cursor: pointer; }
+.xpl-tog button[aria-pressed="true"] { background: #fff; color: var(--accent-ink); box-shadow: 0 1px 2px rgba(14,70,82,.12); }
+.xpl-tog button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.xpl-foot { border-top: 1px solid var(--glass-line); padding-bottom: 4px; } .xpl-foot + .sidebar-foot { border-top: 0; padding-top: 4px; }
 .sidebar-foot { padding: 10px 16px 14px; border-top: 1px solid var(--glass-line); display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--mut); }
 .view-toggle { display: inline-flex; background: rgba(18,72,84,.06); border-radius: 9px; padding: 2px; margin-left: auto; }
 .view-toggle button { border: 0; background: transparent; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--mut); padding: 4px 9px; border-radius: 7px; cursor: pointer; }
@@ -3140,6 +3154,7 @@ html.m #d10Pick { padding-bottom: 84px; }
         </div></div>
       </div>
     </nav>
+    <div class="sidebar-foot xpl-foot"><span>Notes</span><div class="xpl-tog" role="group" aria-label="Explanations under pages and figures"><button type="button" data-xpl="0" aria-pressed="true" title="Just the data — ⓘ asks Mr. Vitality what something means">Hide</button><button type="button" data-xpl="1" aria-pressed="false" title="Show how each figure is worked out, under each page and figure">Show</button></div></div>
     <div class="sidebar-foot"><span>View</span><div class="view-toggle" role="group" aria-label="Layout"><button type="button" data-view="auto" aria-pressed="true">Auto</button><button type="button" data-view="mobile" aria-pressed="false">Phone</button><button type="button" data-view="desktop" aria-pressed="false">Desktop</button></div></div>
   </aside>
   <div class="topbar">
@@ -3898,7 +3913,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL200 · 2026-12-19';
+const BUILD_ID = 'DL201 · 2026-12-21';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -6957,7 +6972,7 @@ function ovCreditsHTML(rows) {
   t.lines.forEach(r => { const d = byDr.get(r.drId) || byDr.set(r.drId, { id: r.drId, name: r.drName, practice: r.practice, v: 0, cases: new Set() }).get(r.drId); d.v += r.creditValue; d.cases.add(r.caseNo); });
   const top = [...byDr.values()].sort((a, b) => b.v - a.v).slice(0, 6);
   return `<div class="card mb20" id="ovCredits">
-    <div class="chart-title">Credits in this period <span style="font-weight:400;font-size:12px;color:var(--mut)">· ${fmtUSDFull(t.total)} in total · revenue above is already net of these</span></div>
+    <div class="chart-title">Credits in this period <span style="font-weight:400;font-size:12px;color:var(--mut)">· ${fmtUSDFull(t.total)} in total<span class="xpl"> · revenue above is already net of these</span></span></div>
     ${t.hasLayout ? '' : '<div class="card-sub" style="font-size:11.5px;color:var(--mut);margin:-6px 0 10px">Only credit memos are known for this period — the credit detail starts with the new JG layout (from Jul 30, 2026).</div>'}
     <div class="kpi-row" style="margin-bottom:12px">${creditKpisHTML(t)}</div>
     <div style="font-size:12px;font-weight:700;margin-bottom:6px">Most credited doctors</div>
@@ -6979,7 +6994,7 @@ function ddCreditsHTML(rows) {
       <td style="padding:4px 6px;text-align:right">${fmtUSDFull(r.netCost)}</td></tr>`;
   const head = `<thead><tr style="text-align:left;font-size:11px;color:var(--mut)"><th style="padding:4px 6px">Date</th><th style="padding:4px 6px">Product</th><th style="padding:4px 6px">Kind</th><th style="padding:4px 6px;text-align:right">Gross</th><th style="padding:4px 6px;text-align:right">Credit</th><th style="padding:4px 6px;text-align:right">Net</th></tr></thead>`;
   return `<div class="card mb20" id="ddCredits">
-    <div class="chart-title">Credits <span style="font-weight:400;font-size:12px;color:var(--mut)">· ${fmtUSDFull(t.total)} on ${new Set(t.lines.map(r => r.caseNo)).size} case${new Set(t.lines.map(r => r.caseNo)).size === 1 ? '' : 's'} · revenue is already net of these</span></div>
+    <div class="chart-title">Credits <span style="font-weight:400;font-size:12px;color:var(--mut)">· ${fmtUSDFull(t.total)} on ${new Set(t.lines.map(r => r.caseNo)).size} case${new Set(t.lines.map(r => r.caseNo)).size === 1 ? '' : 's'}<span class="xpl"> · revenue is already net of these</span></span></div>
     <div class="kpi-row" style="margin-bottom:12px">${creditKpisHTML(t)}</div>
     <div style="overflow-x:auto"><table style="width:100%;font-size:12.5px;border-collapse:collapse">${head}<tbody>${lines.slice(0, 12).map(row).join('')}</tbody></table></div>
     ${lines.length > 12 ? `<details style="margin-top:6px"><summary style="cursor:pointer;font-size:12px;color:var(--accent)">Show all ${lines.length} credited lines</summary>
@@ -8068,7 +8083,7 @@ function dltPaintPicker() {
   host.innerHTML = `<div class="d10-q">What would you like to target today?</div>
     <div class="d10-seg" role="group" aria-label="Which list">${[['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Both lists'], ['all', 'All accounts ($2K+ a year)']].map(([k, l]) => `<button type="button" data-l="${k}" aria-pressed="${P.list === k}">${l}</button>`).join('')}</div>
     ${DLT_GROUPS.map(([g, gl]) => `<div class="d10-tgh">${esc(gl)}</div><div class="d10-targets">${DLT_TARGETS.filter(t => t.g === g).map(t => `<button type="button" class="d10-t" data-t="${t.k}" aria-pressed="${P.targets.has(t.k)}" title="${esc(t.tip)}"><span class="ic" aria-hidden="true">${t.icon}</span><b>${esc(t.label)}</b><small>${fmtN(counts[t.k] || 0)} ${esc(lw)} account${counts[t.k] === 1 ? '' : 's'}${P.state || P.group ? ' here' : ''}</small></button>`).join('')}</div>`).join('')}
-    <div class="d10-quick"><button type="button" class="btn-text" id="d10All">Select all</button><button type="button" class="btn-text" id="d10None">Clear</button><span class="text-mut">${P.targets.size} of ${DLT_TARGETS.length} targets on · picks take turns across them, the biggest stake first</span></div>
+    <div class="d10-quick"><button type="button" class="btn-text" id="d10All">Select all</button><button type="button" class="btn-text" id="d10None">Clear</button><span class="text-mut">${P.targets.size} of ${DLT_TARGETS.length} targets on<span class="xpl"> · picks take turns across them, the biggest stake first</span></span></div>
     <div class="d10-filters">
       <label>State ${sel('d10State', [['', 'All states']].concat(states.map(s => [s, s])), P.state)}</label>
       <label>Dental group ${sel('d10Group', [['', 'All groups']].concat(groups.map(g => [g, g])), P.group)}</label>
@@ -8877,7 +8892,7 @@ function renderInsights() {
     ${!S.hasPrev ? `<div class="inx-warn">The invoices loaded start ${esc(startTxt)}, so there’s nothing before this period to compare with. Pick a shorter period to see what’s rising and slipping.</div>`
       : S.partPrev ? `<div class="inx-warn">The invoices loaded start ${esc(startTxt)}, partway into the period before, so its totals are short and changes look bigger than they are.</div>` : ''}
     <div class="inx-row1">
-      <section class="inx-card inx-chart"><header class="inx-chd inx-chd2"><div><h4>Week by week</h4><p>the whole lab · the last ${INX_W} weeks, each ending on the day shown</p></div>${metricSeg}</header>
+      <section class="inx-card inx-chart"><header class="inx-chd inx-chd2"><div><h4>Week by week</h4><p>the whole lab · the last ${INX_W} weeks<span class="xpl">, each ending on the day shown</span></p></div>${metricSeg}</header>
         <div class="inx-legend">${inxSw(BRAND.tealData, 'This period')}${inxSw(BRAND.cat[1], 'The period before')}${inxSw(BRAND.other, 'Earlier')}</div>
         <div class="inx-cv" style="height:280px"><canvas id="inxWeek" role="img" aria-label="Week by week"></canvas></div></section>
     </div>` : ''}
@@ -8894,7 +8909,7 @@ function renderInsights() {
       </div>` : ''}
       ${S.hasPrev ? `<div class="inx-row2 r-wide">
         ${inxChartCard('inxBridge', 'What moved revenue', `${esc(P.prev)} → ${esc(P.cur)}, doctor by doctor`, inxSw(BRAND.tealData, 'Total') + inxSw(BRAND.good, 'Up') + inxSw(BRAND.crit, 'Down'), 240, '', esc(bridgeCap))}
-        ${inxPieHTML('inxPieMove', 'How the doctors moved', 'doctors who sent work in either period · 10% either way is “about the same”', pieMove, n => fmtN(n), fmtN(pieMove.reduce((a, x) => a + x[1], 0)))}
+        ${inxPieHTML('inxPieMove', 'How the doctors moved', 'doctors who sent work in either period<span class="xpl"> · 10% either way is “about the same”</span>', pieMove, n => fmtN(n), fmtN(pieMove.reduce((a, x) => a + x[1], 0)))}
       </div>` : ''}
       <div class="inx-row2 r-wide">
         ${S.hasPrev ? inxChartCard('inxMovers', 'Biggest movers', 'the doctors whose revenue changed most · click a bar for Doctor Detail', inxSw(BRAND.good, 'Sent more') + inxSw(BRAND.crit, 'Sent less'), 330) : ''}
@@ -12483,6 +12498,55 @@ function mrvMount() {
 function mrvOpen(q) { if (!MRVC.open && MRVC.items.length && !MRVC.busy) mrvNewChat();   // DL193: a fresh chat each time he's opened
   MRVC.open = true; const p = document.getElementById('mrvPanel'); if (p) p.hidden = false; mrvRepaint(); const t = p && p.querySelector('[data-mrv-text]'); if (t) t.focus(); if (q) mrvSend(q); }
 function mrvClose() { MRVC.open = false; const p = document.getElementById('mrvPanel'); if (p) p.hidden = true; mrvRepaint(); }
+/* ══ DL201 ("clean up the dashboard a bit and hide the explanations … it makes it look more professional if we just present the data,
+   then if someone is curious they can just ask Mr. Vitality"): Notes ▸ Hide (the default) keeps just the data; a quiet ⓘ beside a page's
+   title or a figure has Mr. Vitality say what it is and how it's worked out — from the very note that's hidden. Notes ▸ Show brings
+   them all back (kept per browser). ══ */
+const XPL_KEY = 'vda-notes';
+const xplOn = () => { try { return localStorage.getItem(XPL_KEY) === '1'; } catch (e) { return false; } };
+function xplApply() {
+  document.documentElement.classList.toggle('dash-clean', !xplOn());
+  document.querySelectorAll('[data-xpl]').forEach(b => { if (b.tagName === 'BUTTON') b.setAttribute('aria-pressed', String((b.dataset.xpl === '1') === xplOn())); });
+  xplDecorateSoon();
+}
+const xplText = el => el ? String(el.textContent || '').replace(/\s+/g, ' ').trim() : '';
+function xplDecorate(root) {
+  if (!root || !document.documentElement.classList.contains('dash-clean')) return;
+  const btn = what => `<button type="button" class="xpl-i" data-xpl-ask aria-label="${esc('What is ' + what + '? Ask Mr. Vitality')}" title="What is this? Mr. Vitality explains">ⓘ</button>`;
+  root.querySelectorAll('.section-title:not([data-xpld]), .sh-section-title:not([data-xpld])').forEach(t => { t.dataset.xpld = '1';
+    const head = t.closest('.section-header, .sh-section-head') || t.parentElement, sub = head && head.querySelector('.section-sub, .sh-section-sub, .xpl');
+    if (sub && xplText(sub)) t.insertAdjacentHTML('beforeend', btn(xplText(t))); });
+  root.querySelectorAll('.kpi:not([data-xpld])').forEach(k => { k.dataset.xpld = '1'; const l = k.querySelector('.kpi-label');
+    if (l && k.querySelector('.xpl')) l.insertAdjacentHTML('beforeend', btn(xplText(l))); });
+  // a chart's title with a note in it (e.g. Credits "· revenue above is already net of these")
+  root.querySelectorAll('.chart-title:not([data-xpld])').forEach(c => { c.dataset.xpld = '1'; const x = c.querySelector(':scope > span > .xpl, :scope > .xpl');
+    if (x && !x.closest('.fun-toggle')) x.insertAdjacentHTML('afterend', btn(xplText(c).split('·')[0].trim())); });
+}
+let xplT = 0;
+function xplDecorateSoon() { if (xplT) return; xplT = requestAnimationFrame(() => { xplT = 0; const p = document.querySelector('.tab-panel.active'); if (p) xplDecorate(p); }); }
+try { new MutationObserver(xplDecorateSoon).observe(document.querySelector('.main') || document.body, { childList: true, subtree: true }); } catch (e) {}
+// ⓘ → Mr. Vitality says what it is, from its own note (no Claude call; he has it for follow-up questions)
+function mrvExplain(title, text, about) {
+  title = String(title || '').trim() || 'this'; text = String(text || '').trim();
+  if (!mrvOnCoach()) mrvOpen();
+  mrvAdd({ who: 'me', html: esc(`What is “${title}”?`) });
+  mrvAdd({ who: 'him', html: `<b>${esc(title)}</b>${text ? ' — ' + esc(text) : ''}${about && about !== text ? `<div class="text-mut" style="margin-top:6px">${esc(about)}</div>` : ''}<div class="text-mut" style="margin-top:6px">Ask me anything else about it.</div>` });
+  MRVC.note += `(Shown to the person — what "${title}" is: ${(text + ' ' + (about || '')).slice(0, 700)}) `;
+  if (mrvOnCoach()) { const h = document.querySelector('#panel-coach [data-mrv-host]'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+document.addEventListener('click', ev => {
+  const x = ev.target && ev.target.closest && ev.target.closest('[data-xpl]');
+  if (x && x.tagName === 'BUTTON') { try { localStorage.setItem(XPL_KEY, x.dataset.xpl === '1' ? '1' : '0'); } catch (e) {} xplApply(); return; }
+  const a = ev.target && ev.target.closest && ev.target.closest('[data-xpl-ask]'); if (!a) return;
+  ev.preventDefault(); ev.stopPropagation();
+  const k = a.closest('.kpi'), ct = a.closest('.chart-title');
+  if (ct) { const full = xplText(ct).replace(/ⓘ/g, '').trim(), ttl = full.split('·')[0].trim(); return mrvExplain(ttl, full.slice(ttl.length).replace(/^\s*·\s*/, '')); }
+  if (k) { const l = k.querySelector('.kpi-label'); return mrvExplain(xplText(l).replace(/ⓘ$/, '').trim(), [...k.querySelectorAll('.kpi-sub')].map(xplText).filter(Boolean).join(' · ')); }
+  const head = a.closest('.section-header, .sh-section-head') || a.parentElement.parentElement, t = a.closest('.section-title, .sh-section-title'), sub = head && head.querySelector('.section-sub, .sh-section-sub, .xpl');
+  const tab = (document.querySelector('.tab-panel.active') || {}).id || '', g = (typeof MRV_GUIDE !== 'undefined' && MRV_GUIDE[tab.replace(/^panel-/, '')]) || null;
+  mrvExplain(xplText(t).replace(/ⓘ$/, '').trim(), xplText(sub), g && !a.closest('.sh-section-head') ? [g.about, g.how].filter(Boolean).join(' ') : '');
+}, true);
+xplApply();
 // one set of handlers for the panel, the Coach page and his cards anywhere
 document.addEventListener('click', async ev => {
   const t = ev.target && ev.target.closest && ev.target.closest('[data-mrv-mi],[data-mrv-csv],[data-mrv-wr],[data-mrv-more],[data-mrv-less],[data-mrv-ask],[data-mrv-go],[data-mrv-dr],[data-mrv-coach],[data-mrv-ok],[data-mrv-no],[data-mrv-close],[data-mrv-full],[data-mrv-how],[data-mrv-open],[data-mrv-review],[data-mrv-new],[data-mrv-resume],[data-mrv-clear]');
@@ -12913,7 +12977,7 @@ function repHTML() {
     <div class="rep-body" role="tabpanel">${REP.tab === 'fu' ? repFuHTML() : REP.tab === 'who' ? repWhoHTML() : repTodayHTML(day, L)}</div></div>`;
 }
 const repHeadHTML = () => `<div class="rep-head">${mrvFace(52)}<div class="rep-hi"><b class="mrv-name">Mr. Vitality · your internal sales rep</b>
-  <span>Every day I pick who to reach and why, and write the email for each: follow-ups after the reps’ calls and visits first, then new targets the reps haven’t gotten to. You read each one and send it — nothing goes out on its own.</span>
+  <span class="xpl">Every day I pick who to reach and why, and write the email for each: follow-ups after the reps’ calls and visits first, then new targets the reps haven’t gotten to. You read each one and send it — nothing goes out on its own.</span>
   <span class="mrv-w text-mut">${MRV.ai === null ? '✍ …' : mrvWriterTxt()}</span></div></div>${mrvHowHTML()}`;
 function repTodayHTML(day, L) {
   const cfg = repCfg();
@@ -14074,7 +14138,7 @@ function funGapDoctors() {
 function funGapHeader() {
   const G = funGapIndex(), o = (v, l, cur) => `<option value="${esc(v)}"${String(v) === String(cur) ? ' selected' : ''}>${esc(l)}</option>`;
   return `<div class="fun-head" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-      <div class="chart-title fun-toggle" style="margin:0;flex:1 1 100%"><span class="fun-caret">▾</span> Never sent a product <span style="font-weight:400;font-size:12px;color:var(--mut)">· doctors sending cases recently who have never sent this — cross-sell targets</span></div>
+      <div class="chart-title fun-toggle" style="margin:0;flex:1 1 100%"><span class="fun-caret">▾</span> Never sent a product <span class="xpl" style="font-weight:400;font-size:12px;color:var(--mut)">· doctors sending cases recently who have never sent this — cross-sell targets</span></div>
       <div class="pill-group" id="funGapMode"><button class="pill${FUN.gapMode !== 'cat' ? ' active' : ''}" data-v="product">Product</button><button class="pill${FUN.gapMode === 'cat' ? ' active' : ''}" data-v="cat">Case type</button></div>
       ${FUN.gapMode === 'cat'
         ? `<select id="funGapCat"><option value="">Choose a case type…</option>${G.cats.map(([c, n]) => o(c, c + '  (' + n.toLocaleString() + ' doctors send it)', FUN.gapCat)).join('')}</select>`
@@ -14288,10 +14352,10 @@ function renderFunnel() {
   const opt = (v, l, cur) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`;
   el.innerHTML = `
     <div class="section-head" style="margin-bottom:14px"><h2 style="margin:0">Sales Funnel</h2>
-      <div class="text-mut" style="font-size:13px">New and current clients, doctors who send few cases, and cross-sell targets · whole history up to ${fmtDateShort(C.max)} · State &amp; Group filters apply</div></div>
+      <div class="text-mut xpl" style="font-size:13px">New and current clients, doctors who send few cases, and cross-sell targets · whole history up to ${fmtDateShort(C.max)} · State &amp; Group filters apply</div></div>
     <div class="card mb20 fun-card${FUN.col.new ? ' fun-collapsed' : ''}" data-sec="new" style="padding:16px">
       <div class="fun-head" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
-        <div class="chart-title fun-toggle" style="margin:0;flex:1"><span class="fun-caret">▾</span> <select id="funWho" class="fun-who" title="Which clients to show">${opt('new', 'New clients', FUN.who)}${opt('current', 'Current clients', FUN.who)}${opt('all', 'All active clients', FUN.who)}</select> <span style="font-weight:400;font-size:12px;color:var(--mut)">${FUN_WHO_SUB[FUN.who]}</span></div>
+        <div class="chart-title fun-toggle" style="margin:0;flex:1"><span class="fun-caret">▾</span> <select id="funWho" class="fun-who" title="Which clients to show">${opt('new', 'New clients', FUN.who)}${opt('current', 'Current clients', FUN.who)}${opt('all', 'All active clients', FUN.who)}</select> <span class="xpl" style="font-weight:400;font-size:12px;color:var(--mut)">${FUN_WHO_SUB[FUN.who]}</span></div>
         <label style="font-size:12px">${FUN.who === 'new' ? 'First case in' : 'Sent a case in'} <select id="funWin">${opt('30', 'last 30 days', FUN.win)}${opt('60', 'last 60 days', FUN.win)}${opt('90', 'last 90 days', FUN.win)}${opt('180', 'last 180 days', FUN.win)}${opt('365', 'last 365 days', FUN.win)}${opt('bar', 'the top bar’s dates', FUN.win)}</select></label>
         <div class="pill-group" id="funView"><button class="pill${FUN.view === 'weeks' ? ' active' : ''}" data-v="weeks">Weeks</button><button class="pill${FUN.view === 'months' ? ' active' : ''}" data-v="months">Months</button></div>
         ${funTagSelect('funTagNewSel', FUN.tagNew)}
@@ -14410,7 +14474,7 @@ function paintFunNew() {
         ${cells.map((x, i) => cell(x, i, f)).join('')}</tr>
         <tr class="fun-chiprow"><td colspan="${cols + 6}" style="padding:0 4px 8px 4px;border-bottom:1px solid var(--line,#e9f0f2)">${funChips(d.caseList, 14)}</td></tr>${FUN.open === d.id ? caseRows(d) : ''}`).join('')}</tbody></table></div>
     ${funMoreBtns('new', rows.length, vis.length)}
-    <div class="text-mut" style="font-size:11px;margin-top:6px">${weeks ? 'Wk 1 = the 7 days starting with the first invoice' : 'Mo 1 = the first 30 days from the first invoice'} · hatched = not reached yet · shading follows revenue · each dot is a case, coloured by type — hover a cell for dates</div>
+    <div class="text-mut" style="font-size:11px;margin-top:6px"><span class="xpl">${weeks ? 'Wk 1 = the 7 days starting with the first invoice' : 'Mo 1 = the first 30 days from the first invoice'} · </span>hatched = not reached yet · shading follows revenue · each dot is a case, coloured by type<span class="xpl"> — hover a cell for dates</span></div>
     <div style="margin-top:6px">${funLegend(news)}</div>`;
   box.querySelectorAll('.fun-row').forEach(tr => tr.onclick = ev => { if (ev.target.closest('.fun-dr')) return; FUN.open = FUN.open === tr.dataset.id ? null : tr.dataset.id; paintFunNew(); });
   box.querySelectorAll('.fun-dr').forEach(a => a.onclick = ev => { ev.preventDefault(); ev.stopPropagation(); APP.selectedDoctorId = a.dataset.id; switchTab('docdetail'); });
@@ -14597,7 +14661,7 @@ function renderOverview() {
     <div class="section-header">
       <div>
         <div class="section-title">Sales Overview</div>
-        <div class="section-sub">Headline performance across the current filter selection.${dataFreshHTML()}</div>
+        <div class="section-sub">Headline performance across the current filter selection.${dataFreshHTML()}</div><div class="xpl-keep">${dataFreshHTML()}</div>
       </div>
       <div class="section-actions">
         <button class="btn-text" id="ovExport">⬇ Export Filtered CSV</button>
@@ -14605,12 +14669,12 @@ function renderOverview() {
     </div>
 
     <div class="kpi-row">
-      <div class="kpi"><div class="kpi-label">Total Revenue</div><div class="kpi-value">${fmtUSDFull(k.totalRev)}</div><div class="kpi-sub">${fmtN(k.totalCases)} invoiced cases · what doctors were billed</div>${k.remakeDisc > 0 ? `<div class="kpi-sub kpi-pilot" title="Pilot's “Invoiced” counts remake lines before their remake discount; this dashboard counts what was actually billed. Add the two and they match.">Pilot “Invoiced”: <b>${fmtUSDc(k.totalRev + k.remakeDisc)}</b> <span>= ${fmtUSDc(k.totalRev)} billed + ${fmtUSDc(k.remakeDisc)} remake discounts</span></div>` : ''}</div>
+      <div class="kpi"><div class="kpi-label">Total Revenue</div><div class="kpi-value">${fmtUSDFull(k.totalRev)}</div><div class="kpi-sub">${fmtN(k.totalCases)} invoiced cases<span class="xpl"> · what doctors were billed</span></div>${k.remakeDisc > 0 ? `<div class="kpi-sub kpi-pilot xpl" title="Pilot's “Invoiced” counts remake lines before their remake discount; this dashboard counts what was actually billed. Add the two and they match.">Pilot “Invoiced”: <b>${fmtUSDc(k.totalRev + k.remakeDisc)}</b> <span>= ${fmtUSDc(k.totalRev)} billed + ${fmtUSDc(k.remakeDisc)} remake discounts</span></div>` : ''}</div>
       <div class="kpi"><div class="kpi-label">Median Case Value</div><div class="kpi-value">${fmtUSDFull(k.medianCase)}</div><div class="kpi-sub">mean ${fmtUSDFull(k.avgCase)} · ${fmtN(k.totalUnits)} units shipped</div></div>
       <div class="kpi"><div class="kpi-label">Active Doctors</div><div class="kpi-value">${fmtN(k.doctors)}</div><div class="kpi-sub">${fmtN(k.products)} unique products</div></div>
-      <div class="kpi"><div class="kpi-label">Remake Rate</div><div class="kpi-value">${fmtPct(k.remakeRate)}</div><div class="kpi-sub">${fmtN(k.remakeUnits)} of ${fmtN(k.rmUnitsAll)} units reworked${RMX.rows ? ' (from Pilot since Aug 2026, by the day entered)' : ''} · <b>by case ${fmtPct(k.remakeCaseRate)}</b> (${fmtN(k.remakeCount)} of ${fmtN(k.rmCaseBase)})</div></div>
+      <div class="kpi"><div class="kpi-label">Remake Rate</div><div class="kpi-value">${fmtPct(k.remakeRate)}</div><div class="kpi-sub">${fmtN(k.remakeUnits)} of ${fmtN(k.rmUnitsAll)} units reworked${RMX.rows ? '<span class="xpl"> (from Pilot since Aug 2026, by the day entered)</span>' : ''} · <b>by case ${fmtPct(k.remakeCaseRate)}</b> (${fmtN(k.remakeCount)} of ${fmtN(k.rmCaseBase)})</div></div>
       <div class="kpi"><div class="kpi-label">On-Hold Rate</div><div class="kpi-value">${fmtPct(k.onHoldRate)}</div><div class="kpi-sub">${fmtN(k.onHoldCount)} held cases</div></div>
-      <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${k.avgTAT == null ? '—' : k.avgTAT.toFixed(1) + '<span class="sup">days</span>'}</div><div class="kpi-sub">entry → invoiced, days on hold left out · 90% within ${fmtTat(k.p90TAT)} days<br><span title="Build identifier — use this to confirm you are running the latest file.">${BUILD_ID}</span></div></div>
+      <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${k.avgTAT == null ? '—' : k.avgTAT.toFixed(1) + '<span class="sup">days</span>'}</div><div class="kpi-sub"><span class="xpl">entry → invoiced, days on hold left out · </span>90% within ${fmtTat(k.p90TAT)} days<span class="xpl"><br><span title="Build identifier — use this to confirm you are running the latest file.">${BUILD_ID}</span></span></div></div>
     </div>
 
     ${ovCreditsHTML(APP.filtered)}
@@ -16924,7 +16988,7 @@ function renderDoctorDetail() {
       <div class="kpi"><div class="kpi-label">Cases</div><div class="kpi-value">${fmtN(caseCount)}</div><div class="kpi-sub">${fmtN(totalUnits)} units</div></div>
       <div class="kpi"><div class="kpi-label">Avg Case</div><div class="kpi-value">${fmtUSDFull(caseCount ? totalRev/caseCount : 0)}</div></div>
       <div class="kpi"><div class="kpi-label">Remake Rate</div><div class="kpi-value">${fmtPct(allUnitsK ? remakeUnitsK/allUnitsK : 0)}</div><div class="kpi-sub">${fmtN(remakeUnitsK)} of ${fmtN(allUnitsK)} units · <b>by case ${fmtPct(caseBaseK ? remakes / caseBaseK : 0)}</b> (${fmtN(remakes)} of ${fmtN(caseBaseK)})</div></div>
-      <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${ddTat == null ? '—' : ddTat.toFixed(1) + '<span class="sup">days</span>'}</div><div class="kpi-sub">entry → invoiced, days on hold left out · 90% within ${fmtTat(tatP90(tatValues(cases)))} days</div></div>
+      <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${ddTat == null ? '—' : ddTat.toFixed(1) + '<span class="sup">days</span>'}</div><div class="kpi-sub"><span class="xpl">entry → invoiced, days on hold left out · </span>90% within ${fmtTat(tatP90(tatValues(cases)))} days</div></div>
       ${onTimeKpiHTML(ddOnTime)}
       <div class="kpi"><div class="kpi-label">On Hold</div><div class="kpi-value">${onHold}</div><div class="kpi-sub">cases delayed</div></div>
       <div class="kpi"><div class="kpi-label">First → Last</div><div class="kpi-value" style="font-size:15px">${fmtDateShort(first)} – ${fmtDateShort(last)}</div></div>
@@ -23586,7 +23650,7 @@ function rmtPaintCard() {
   host.innerHTML = `<div class="rmt-head"><div class="chart-title" style="margin:0">Remake follow-up</div>
       <div class="pill-group" id="rmtTabs"><button type="button" class="pill${tab === 'open' ? ' active' : ''}" data-t="open">Open cases <b>${fmtN(open.length)}</b></button>
         <button type="button" class="pill${tab === 'check' ? ' active' : ''}" data-t="check">Check units <b>${fmtN(chk.length)}</b></button></div>
-      <small class="text-mut">${tab === 'open' ? 'Cases someone is following up — notes, photos and Drive links on each.' : 'Pilot doesn’t say which units of these were redone, so each counts every unit. Open one, compare it with the original case, and set the units remade — that number replaces Pilot’s count everywhere.'}</small></div>${body}`;
+      <small class="text-mut xpl">${tab === 'open' ? 'Cases someone is following up — notes, photos and Drive links on each.' : 'Pilot doesn’t say which units of these were redone, so each counts every unit. Open one, compare it with the original case, and set the units remade — that number replaces Pilot’s count everywhere.'}</small></div>${body}`;
   host.querySelectorAll('#rmtTabs .pill').forEach(b => b.onclick = () => { RMT.tab = b.dataset.t; RMT.cap = 10; rmtPaintCard(); });
   const more = host.querySelector('#rmtMore'); if (more) more.onclick = () => { RMT.cap += 10; rmtPaintCard(); };
   const less = host.querySelector('#rmtLess'); if (less) less.onclick = () => { RMT.cap = 10; rmtPaintCard(); };
@@ -24248,7 +24312,7 @@ function renderRemakes() {
         <button class="btn-text" id="rmkXlsx">⬇ Excel report</button></div>
     </div>
     <div class="rmk-kpis">
-      ${kpi('Remake rate', rmkPct(rate), `remade units ÷ units — the lab’s only ${ptsBadge(rate, pRate)}<br><b>by case ${rmkPct(caseRate)}</b> — cases remade ÷ cases ${ptsBadge(caseRate, pCaseRate)}`)}
+      ${kpi('Remake rate', rmkPct(rate), `<span class="xpl">remade units ÷ units — the lab’s only </span>${ptsBadge(rate, pRate)}<br><b>by case ${rmkPct(caseRate)}</b><span class="xpl"> — cases remade ÷ cases</span> ${ptsBadge(caseRate, pCaseRate)}`)}
       ${kpi('Remade units', fmtN(R.remade), `of ${fmtN(R.units)} units · ${fmtN(R.remCases.size)} of ${fmtN(R.cases.size)} cases${P ? ` · ${fmtN(P.remade)} units the period before` : ''}`)}
       ${kpi('Not counted', fmtN(NC.doctor + NC.adjustment + NC.charged), `units · 🩺 ${fmtN(NC.doctor)} doctor-side · 🔧 ${fmtN(NC.adjustment)} adjustments${RMK_CHG.mode === 'free' ? ` · 💲 ${fmtN(NC.charged)} charged to the doctor` : ''}`)}
       ${kpi('Credits given', fmtUSD(R.disc), 'remake discounts')}
@@ -24977,7 +25041,7 @@ function chPaintCal() {
   }
   host.innerHTML = `<div class="rmk-cal-head"><div class="chart-title" style="margin:0">Churn by day</div>
       <div class="rmk-cal-nav"><button class="btn-text" id="chPrev" ${mKey <= minM ? 'disabled' : ''}>‹</button><b>${first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}</b><button class="btn-text" id="chNext" ${mKey >= maxM ? 'disabled' : ''}>›</button></div>
-      <small class="text-mut">${fmtN(mN)} doctor${mN === 1 ? '' : 's'} churned · ${fmtUSD(mRev)} a year · each doctor sits on the day they churned — ${chBizN(SH_STATE.churnDays || 30)} business days after their last case · click a day</small></div>
+      <small class="text-mut">${fmtN(mN)} doctor${mN === 1 ? '' : 's'} churned · ${fmtUSD(mRev)} a year<span class="xpl"> · each doctor sits on the day they churned — ${chBizN(SH_STATE.churnDays || 30)} business days after their last case</span> · click a day</small></div>
     <div class="rmk-cal">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(w => `<div class="rmk-cal-w">${w}</div>`).join('')}${cells}</div>
     <div id="chDayBox"></div>`;
   host.querySelectorAll('.rmk-cal-d.has').forEach(b => b.onclick = () => { CH.day = b.dataset.d; CH.doc = null; chPaintCal(); });
@@ -26384,7 +26448,7 @@ function dataFreshHTML() {
   const day = mx.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const la = LAB_SUM && LAB_SUM.loaded_at ? new Date(LAB_SUM.loaded_at) : null;
   const at = la && !isNaN(la) ? la.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : '';
-  return ` <span class="ov-fresh">${LAB_SUM ? 'Pilot data' : 'Data'} through <b>${esc(day)}</b>${at ? ` · last loaded from Pilot ${esc(at)}` : ''}.${LAB_SUM ? ' Anything newer in Pilot shows up after its next load.' : ''}</span>`;
+  return ` <span class="ov-fresh">${LAB_SUM ? 'Pilot data' : 'Data'} through <b>${esc(day)}</b><span class="xpl">${at ? ` · last loaded from Pilot ${esc(at)}` : ''}.${LAB_SUM ? ' Anything newer in Pilot shows up after its next load.' : ''}</span></span>`;
 }
 function labStamp(sum) {
   if (!sum) return '';
