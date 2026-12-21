@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.21-DL202">
+<meta name="dash-build" content="v2026.12.21-DL203">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -2411,6 +2411,17 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .rep-tab { font: inherit; font-size: 13.5px; padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--dim); cursor: pointer; margin-bottom: -1px; }
 .rep-tab.on { color: var(--accent-ink); border-bottom-color: var(--accent); font-weight: 600; }
 .rep-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.d10-offask { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .d10-offq { width: 100%; font-size: 13px; font-weight: 600; } .d10-offh { width: 100%; font-size: 11.5px; }
+.d10-already { font-size: 12.5px; margin: 4px 0; padding: 4px 10px; border-radius: 8px; background: #fdf3dc; color: #6d4b0c; display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+button.d10-hdb { font: inherit; cursor: pointer; text-align: left; } button.d10-hdb:hover { border-color: var(--accent); } button.d10-hdb.on { outline: 2px solid var(--accent); outline-offset: -2px; }
+.d10-dayl { margin-top: 12px; border-top: 1px solid var(--line, rgba(16,44,52,.1)); padding-top: 10px; } .d10-dayh { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; font-size: 13.5px; } .d10-dayh .btn-text { margin-left: auto; }
+.d10-dnote { max-width: 320px; font-size: 12.5px; color: var(--dim); } .d10-offl summary { cursor: pointer; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ov-crwrap { margin: -6px 0 16px; } .ov-crpill { display: inline-flex; align-items: baseline; gap: 8px; font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--glass-line, rgba(18,72,84,.12)); background: rgba(255,255,255,.7); color: var(--ink); box-shadow: 0 1px 2px rgba(14,70,82,.06); }
+.ov-crpill b { font-size: 14px; font-variant-numeric: tabular-nums; } .ov-crpill span { color: var(--mut); font-size: 12.5px; } .ov-crpill .ov-crgo { color: var(--accent-ink); }
+.ov-crpill:hover, .ov-crpill:focus-visible { border-color: var(--accent); outline: none; }
+@keyframes ovCrFlash { from { box-shadow: 0 0 0 3px rgba(18,140,150,.35); } to { box-shadow: 0 0 0 0 rgba(18,140,150,0); } } .ov-crflash { animation: ovCrFlash 1.6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .ov-crflash { animation: none; } }
 .rep-wel li { font-size: 13px; } .rep-weld summary { cursor: pointer; font-size: 13px; margin: 6px 0; }
 /* DL202: 🚫 Do not email · 📈 Results · ✉ Replies · 🛟 Accounts to watch */
 .nomail-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #8a2c1f; background: #fbe9e5; border: 1px solid #f1c8bf; white-space: nowrap; }
@@ -3214,6 +3225,10 @@ html.m #d10Pick { padding-bottom: 84px; }
           <span class="gf-label">Group</span>
           <select class="gf-select" id="gfGroup"><option value="">All groups</option></select>
         </div>
+        <div class="gf-group" id="gfPlWrap" hidden>
+          <span class="gf-label">Price list</span>
+          <select class="gf-select" id="gfPl" aria-label="Price list in Pilot"><option value="">All price lists</option></select>
+        </div>
       </div>
 
       <div class="topbar-actions">
@@ -3942,7 +3957,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL202 · 2026-12-21';
+const BUILD_ID = 'DL203 · 2026-12-21';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -5464,6 +5479,7 @@ function rawByGroupState() {
   if (f.group) {
     data = data.filter(r => r.group === f.group);
   }
+  if (f.pl) { const M = plMap(); if (M) { const want = f.pl === PL_NONE ? '' : f.pl; data = data.filter(r => r.drId && (M.get(r.drId) || '') === want); } }   // DL203
   APP.derived._rawGS = data;
   return data;
 }
@@ -5495,6 +5511,7 @@ function applyFilters() {
   if (f.group) {
     data = data.filter(r => r.group === f.group);
   }
+  if (f.pl) { const M = plMap(); if (M) { const want = f.pl === PL_NONE ? '' : f.pl; data = data.filter(r => r.drId && (M.get(r.drId) || '') === want); } }   // DL203: the doctor's price list in Pilot
   APP.filtered = data;
   APP.derived = {}; // invalidate memos
   return data;
@@ -6392,6 +6409,7 @@ function initDashboard() {
   document.getElementById('gfTo').addEventListener('change', onFilterChange);
   document.getElementById('gfState').addEventListener('change', onFilterChange);
   document.getElementById('gfGroup').addEventListener('change', onFilterChange);
+  document.getElementById('gfPl').addEventListener('change', onFilterChange);   // DL203
   document.querySelectorAll('#quickRange button').forEach(b => {
     b.addEventListener('click', () => {
       document.querySelectorAll('#quickRange button').forEach(x => x.classList.remove('active'));
@@ -6563,6 +6581,30 @@ function initDashboard() {
   renderTab('overview');
 }
 
+/* DL203 ("can we also have a filter in the top task bar on just pricelist? as that is a separate classification we'd like to
+   market by also"): each doctor's price list in Pilot (the dashboard's copy of Pilot's customers, synced twice a day) */
+const PL_NONE = '__none';
+let PL_M = null;
+function plMap() {   // drId → their price list ('' when Pilot has none) — null until the price lists are loaded
+  if (typeof PPL === 'undefined' || !PPL.loaded) return null;
+  const k = PPL.at + ':' + PPL.rows.length + ':' + docDir().size; if (PL_M && PL_M.k === k) return PL_M.m;
+  const m = new Map(); docDir().forEach((d, id) => { const R = pplFor(id); m.set(id, String((R && R.main && R.main.price_list) || '').trim()); });
+  PL_M = { k, m }; return m;
+}
+const plOf = id => { const M = plMap(); return M ? (M.get(id) || '') : ''; };
+function plLists() {   // [[price list, doctors]] — the most doctors first
+  const M = plMap(); if (!M) return [];
+  const c = new Map(); M.forEach(v => c.set(v, (c.get(v) || 0) + 1));
+  return [...c.entries()].sort((a, b) => (a[0] === '') - (b[0] === '') || b[1] - a[1] || a[0].localeCompare(b[0]));
+}
+function populatePlDropdown() {
+  const w = document.getElementById('gfPlWrap'), sel = document.getElementById('gfPl'); if (!w || !sel) return;
+  const L = plLists(); if (!L.length || secViewOnly()) { w.hidden = true; return; }
+  const cur = APP.filters.pl || sel.value || '';
+  sel.innerHTML = '<option value="">All price lists</option>' + L.map(([v, n]) => `<option value="${esc(v || PL_NONE)}">${esc(v || 'None set in Pilot')} (${fmtN(n)})</option>`).join('');
+  sel.value = cur; if (sel.value !== cur) { sel.value = ''; if (APP.filters.pl) { APP.filters.pl = ''; refreshAllTabs(); } }
+  w.hidden = false;
+}
 function populateGroupDropdown() {
   const gsel = document.getElementById('gfGroup');
   if (!gsel) return;
@@ -6589,6 +6631,7 @@ function onFilterChange() {
   const to = document.getElementById('gfTo').value;
   const state = document.getElementById('gfState').value;
   const group = document.getElementById('gfGroup').value;
+  APP.filters.pl = (document.getElementById('gfPl') || {}).value || '';   // DL203
   APP.filters.fromDate = from ? new Date(from + 'T00:00:00') : null;
   APP.filters.toDate = to ? new Date(to + 'T23:59:59') : null;
   APP.filters.state = state;
@@ -6994,6 +7037,15 @@ function creditKpisHTML(t) {
       <div class="kpi-value">${fmtUSDFull(x.v)}</div>
       <div class="kpi-sub">${K.sub} · ${x.cases.size.toLocaleString()} case${x.cases.size === 1 ? '' : 's'}${k === 'forgiven' && x.remakes ? ' · ' + x.remakes.toLocaleString() + ' remake line' + (x.remakes === 1 ? '' : 's') : ''}</div></div>`; }).join('');
 }
+/* DL203 ("for the credits in this period can we make this a smaller pill? id rather have the charts under the kpi pills … can we
+   put the credits at the bottom of this page"): a small pill under the figures; the full breakdown is at the foot of the page */
+function ovCreditPillHTML(rows) {
+  const t = creditSummary(rows); if (!t.total) return '';
+  const n = new Set(t.lines.map(r => r.caseNo)).size;
+  return `<div class="ov-crwrap"><button type="button" class="ov-crpill" data-ov-cr title="The credits in this period — the breakdown is at the bottom of the page">💳 Credits <b>${fmtUSDFull(t.total)}</b><span>${fmtN(n)} case${n === 1 ? '' : 's'}</span><span class="ov-crgo">Details ↓</span></button></div>`;
+}
+document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-ov-cr]'); if (!b) return;
+  const c = document.getElementById('ovCredits'); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'start' }); c.classList.remove('ov-crflash'); void c.offsetWidth; c.classList.add('ov-crflash'); } });
 function ovCreditsHTML(rows) {
   const t = creditSummary(rows);
   if (!t.total) return '';
@@ -7606,6 +7658,17 @@ async function dltLoad() {
         db.from('daily_touch_days').select('day,params').eq('owner_id', DLT.owner.id).eq('day', DLT.day).maybeSingle()]);
       if (h.error) { DLT.err = dltErrText(h.error); return; }
       DLT.hist = h.data || []; DLT.items = DLT.hist.filter(r => r.day === DLT.day).sort((a, b) => a.rank - b.rank);
+      // DL203 ("can we ensure all lists are accounted for … it should know that a visit has been made"): who's taken off, and
+      // every way a doctor was reached in the last 30 days — any rep's Daily 10, Mr. Vitality's emails, email conversations
+      const since = dltAddDays(DLT.day, -DLT_CONTACT_DAYS), sinceIso = new Date(since + 'T00:00:00').toISOString();
+      const [f, t, mv, th] = await Promise.all([
+        db.from('daily10_off').select('dr_id,dr_name,practice,until,reason,created_at,created_by_name').limit(10000),
+        db.from('daily_touches').select('dr_id,day,status,done_at,done_by_name,owner_id').gte('day', since).in('status', ['called', 'emailed', 'visited', 'voicemail']).limit(20000),
+        db.from('mrv_drafts').select('dr_id,sent_at,sent_by_name').eq('status', 'sent').gte('sent_at', sinceIso).limit(10000),
+        db.from('outreach_threads').select('dr_id,last_at,created_at,owner_id').gte('last_at', sinceIso).limit(10000)]);
+      DLT.offMissing = !!(f.error && /relation|does not exist|schema cache|PGRST205|42P01/i.test(f.error.message + (f.error.code || '')));
+      DLT.off = new Map(((f.error ? [] : f.data) || []).map(r => [r.dr_id, r]));
+      DLT.allT = t.error ? [] : (t.data || []); DLT.mrvSent = mv.error ? [] : (mv.data || []); DLT.mail = th.error ? [] : (th.data || []).filter(x => x.dr_id);
       DLT.params = (p && p.data && p.data.params) || null; DLT.loaded = true; DLT.err = '';
     } catch (e) { DLT.err = dltErrText(e); }
   })();
@@ -7726,15 +7789,33 @@ function dltCandidates(P) {
   return out;
 }
 // who's been reached (or skipped) in the last 14 days — left out of new picks
+const DLT_CONTACT_DAYS = 30;   // DL203: reached by anyone in 30 days (was 2 weeks)
+// DL203: taken off the Daily 10 — for 30 days or for good — on every rep's list
+const dltOffNow = id => { const o = DLT.off && DLT.off.get(id); return !!o && (!o.until || o.until >= DLT.day) ? o : null; };
 function dltRecent() {
-  const since = dltAddDays(DLT.day, -14), m = new Map();
-  DLT.hist.forEach(r => { if (r.day >= since && r.day < DLT.day && r.status !== 'todo' && r.status !== 'noanswer' && !m.has(r.dr_id)) m.set(r.dr_id, r); });
+  const rk = [DLT.day, DLT.hist.length, (DLT.allT || []).length, (DLT.mrvSent || []).length, (DLT.mail || []).length, typeof CBK !== 'undefined' && CBK.rows ? CBK.rows.filter(c => c.status === 'open').length : 0, (typeof LC !== 'undefined' && LC.offices || []).length].join(':');
+  if (DLT._rec && DLT._rec.k === rk && Date.now() - DLT._rec.t < 3000) return new Map(DLT._rec.m);
+  const m0 = dltRecent0(); DLT._rec = { k: rk, t: Date.now(), m: m0 }; return new Map(m0);
+}
+function dltRecent0() {
+  const since = dltAddDays(DLT.day, -DLT_CONTACT_DAYS), m = new Map(), put = (id, x) => { if (id && !m.has(id)) m.set(id, x); };
+  DLT.hist.forEach(r => { if (r.day >= since && r.day < DLT.day && DLT_REACHED.has(r.status)) put(r.dr_id, r); });   // DL203: ⏭ Skipped asks how long instead
+  // every rep's Daily 10 · Mr. Vitality's emails · email conversations · your open call-backs
+  const dayOf = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  (DLT.allT || []).forEach(t => { const d = t.done_at ? dayOf(t.done_at) : t.day; if (d >= since && d <= DLT.day) put(t.dr_id, { dr_id: t.dr_id, day: d, status: t.status, rep: t.done_by_name || '', src: 'Daily 10' }); });
+  (DLT.mrvSent || []).forEach(x => { const d = dayOf(x.sent_at); if (d >= since) put(x.dr_id, { dr_id: x.dr_id, day: d, status: 'emailed', rep: 'Mr. Vitality', src: 'Mr. Vitality' }); });
+  (DLT.mail || []).forEach(x => { const d = dayOf(x.last_at); if (d >= since) put(x.dr_id, { dr_id: x.dr_id, day: d, status: 'emailed', rep: '', src: 'Email' }); });
+  if (typeof CBK !== 'undefined' && CBK.rows) CBK.rows.forEach(c => { if (c.status === 'open') put(c.dr_id, { dr_id: c.dr_id, day: String(c.due_at || '').slice(0, 10), status: 'callback', rep: '', src: 'Call-back' }); });
   /* DL149 (Dec 16): a visit, call or email logged in Salesly counts too — "our rep forgot to lock those in, I do not want them
      to keep populating" — by anyone, in the same 2 weeks (today's included), matched to doctors as the grids' "Last contact" */
   const L = typeof lastContactMap === 'function' ? lastContactMap() : null;
-  if (L) L.forEach((c, id) => { if (c && c.date >= since && c.date <= DLT.day && !m.has(id)) m.set(id, { dr_id: id, day: c.date, status: 'salesly', kind: c.kind, rep: c.rep }); });
+  if (L) L.forEach((c, id) => { if (c && c.date >= since && c.date <= DLT.day && !m.has(id)) m.set(id, { dr_id: id, day: c.date, status: 'salesly', kind: c.kind, rep: c.rep, src: 'Salesly' }); });
   return m;
 }
+const dltRecentTxt = x => { if (!x) return ''; const day = x.day ? fmtDateShort(new Date(x.day + 'T12:00:00')) : '';
+  if (x.status === 'callback') return `📅 A call-back is set${day ? ' for ' + day : ''}`;
+  const verb = x.status === 'salesly' ? ({ visit: '🚗 Visited', call: '📞 Called', email: '✉ Emailed', text: '💬 Texted' }[x.kind] || '📝 Contacted') : (DLT_STATUS[x.status] ? DLT_STATUS[x.status][1] + ' ' + DLT_STATUS[x.status][0] : '✉ Emailed');
+  return `${verb}${x.rep ? ' by ' + String(x.rep).split(/\s+/)[0] : ''} ${day}${x.src && x.src !== x.rep ? ' (' + x.src + ')' : ''}`.trim(); };
 // the last list before today: the ones not reached yet
 function dltCarry() {
   const prevDay = DLT.hist.map(r => r.day).filter(d => d < DLT.day).sort().pop(); if (!prevDay) return { day: null, rows: [] };
@@ -7743,12 +7824,13 @@ function dltCarry() {
 // the picks: round-robin over the chosen targets, the biggest stake in each first
 function dltPick(P, opts) {
   const C = dltCandidates(P), recent = P.skip ? dltRecent() : new Map(), have = new Set((opts && opts.exclude) || []);
+  if (DLT.off) DLT.off.forEach((o, id) => { if (dltOffNow(id)) recent.set(id, { dr_id: id, status: 'off' }); });   // DL203: taken off — always
   const sel = DLT_TARGETS.filter(t => P.targets.has(t.k));
   const lists = sel.map(t => [...C.values()].filter(c => c.hit[t.k] && !recent.has(c.id)).sort((a, b) => b.hit[t.k][0] - a.hit[t.k][0]));
   const counts = Object.fromEntries(DLT_TARGETS.map(t => [t.k, [...C.values()].filter(c => c.hit[t.k] && !recent.has(c.id)).length]));
   const out = [], n = (opts && opts.n != null) ? opts.n : P.n;
   const carry = (opts && opts.carry) || [];
-  carry.forEach(r => { if (out.length < n && !have.has(r.dr_id)) { have.add(r.dr_id); const c = C.get(r.dr_id);
+  carry.forEach(r => { if (out.length < n && !have.has(r.dr_id) && !recent.has(r.dr_id)) { have.add(r.dr_id); const c = C.get(r.dr_id);
     out.push(c ? dltItem(c, sel, true) : { dr_id: r.dr_id, dr_name: r.dr_name, practice: r.practice, state: r.state, dental_group: r.dental_group, targets: ['carry'].concat((r.targets || []).filter(k => k !== 'carry')), why: r.why || '' }); } });
   let i = 0;
   while (out.length < n && lists.some(l => l.length)) {
@@ -7852,8 +7934,10 @@ function renderDaily10() {
         <span style="margin-left:auto;display:flex;gap:6px">${!showPicker && items.some(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email) ? `<button class="btn-primary d10-qbtn" id="d10EmailAll" title="Goes through each account not yet reached that has an email address: its email is written and ready — read it over, then Send & next">✉ Email them one by one (${items.filter(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email).length})</button>` : ''}${!showPicker ? `<button class="btn-text" id="d10Add" aria-expanded="${!!DLT.adding}">${DLT.adding ? 'Close' : '＋ Add someone'}</button>` : ''}${!showPicker && open ? `<button class="btn-text" id="d10Redo" title="Pick again — only the ones not marked yet are replaced">↺ Pick again</button>` : ''}</span></div>
       ${!showPicker && DLT.adding ? `<div id="d10AddWrap">${dltAddBoxHTML(dltSuggest(dltParams(), items.map(x => x.dr_id)), dltParams())}</div>` : ''}
       <ol class="d10-list">${items.map((r, i) => dltRowHTML(r, i)).join('')}</ol></div>` : '') +
-    `<div class="card"><div class="chart-title">The last two weeks</div><div class="d10-hist">${dltHistHTML()}</div></div>`;
+    `<div class="card"><div class="chart-title">The last two weeks</div><div class="d10-hist">${dltHistHTML()}</div>${dltDayListHTML()}</div>` + dltOffHTML();
   bind();
+  el.querySelectorAll('[data-d10-day]').forEach(b => b.onclick = () => { DLT.histDay = DLT.histDay === b.dataset.d10Day ? '' : b.dataset.d10Day; renderDaily10(); const t = document.getElementById('d10DayList'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });   // DL203
+  el.querySelectorAll('[data-d10-back]').forEach(b => b.onclick = async () => { b.disabled = true; DLT.offOpen = true; if (await dltOffSet(b.dataset.d10Back, 0)) { toast('Back on — they can come up on the Daily 10 again', 'ok'); renderDaily10(); } else b.disabled = false; });
   if (showPicker) dltPaintPicker();
   const add = document.getElementById('d10Add'); if (add) add.onclick = () => { DLT.adding = !DLT.adding; DLT.suggK = null; renderDaily10(); if (DLT.adding) { const q = document.querySelector('#d10AddWrap .d10-sg'); if (q) q.focus(); } };
   const aw = document.getElementById('d10AddWrap'); if (aw) dltBindAddBox(aw, new Set(items.map(r => r.dr_id)), id => dltAddOne(id), () => { renderDaily10(); const q = document.querySelector('#d10AddWrap .d10-sf [aria-pressed="true"]'); if (q) q.focus(); });
@@ -7885,6 +7969,7 @@ function dltRowHTML(r, i) {
     <div class="d10-main">
       <div><button type="button" class="d10-name" data-dd="${esc(r.dr_id)}" title="Open Doctor Detail">${goldMark(r.dr_id)}${esc(d.name || r.dr_name || '')}<span class="d10-go-ic" aria-hidden="true"> ↗</span></button><span class="d10-prac">${esc([d.practice || r.practice, [d.city, d.state || r.state].filter(Boolean).join(', '), (d.group || r.dental_group) && (d.group || r.dental_group) !== 'Independent' ? (d.group || r.dental_group) : ''].filter(Boolean).join(' · '))}</span></div>
       <div class="d10-why">${whyHTML}</div>
+      ${r.status === 'todo' ? (() => { const x = dltRecent().get(r.dr_id); return x && x.status !== 'off' && (x.day || '') <= DLT.day ? `<div class="d10-already">Already reached: ${esc(dltRecentTxt(x))} — <button type="button" class="btn-text d10-sm" data-swap2="1">⇄ Swap for another</button></div>` : ''; })() : ''}
       ${dltReadyHTML(r, email)}
       ${dltInsHTML(r.dr_id)}
       <div class="d10-notes">${dltNotesHTML(r.dr_id)}</div>
@@ -7901,12 +7986,13 @@ function dltRowHTML(r, i) {
 function dltBindRow(li) {
   const id = +li.dataset.id, r = DLT.items.find(x => x.id === id); if (!r) return;
   li.querySelectorAll('[data-dd], [data-dd2]').forEach(a => a.onclick = ev => { ev.preventDefault(); APP.selectedDoctorId = r.dr_id; switchTab('docdetail'); });
-  li.querySelectorAll('[data-st]').forEach(b => b.onclick = () => dltMark(r, b.dataset.st, (li.querySelector('.d10-noteln') || {}).value || ''));
+  li.querySelectorAll('[data-st]').forEach(b => b.onclick = () => b.dataset.st === 'skipped' ? dltOffAsk(li, r, 'skipped') : dltMark(r, b.dataset.st, (li.querySelector('.d10-noteln') || {}).value || ''));
   const u = li.querySelector('[data-undo]'); if (u) u.onclick = () => dltMark(r, 'todo', null);
   // DL131: the dashboard's composer; sent → marked Emailed. DL146: it opens with their email ready (status + what we know)
   li.querySelectorAll('.d10-mail, [data-d10-sug]').forEach(ml => ml.onclick = ev => { ev.preventDefault(); dltEmailOne(r); });
   const s = li.querySelector('[data-swap]'); if (s) s.onclick = () => dltSwap(r);
-  const x = li.querySelector('[data-rmv]'); if (x) x.onclick = () => dltRemove(r);   // DL131
+  const s2 = li.querySelector('[data-swap2]'); if (s2) s2.onclick = () => dltSwap(r);   // DL203
+  const x = li.querySelector('[data-rmv]'); if (x) x.onclick = () => dltOffAsk(li, r, 'removed');   // DL131; DL203: asks how long
   // DL141: a note now, without marking the call (Enter saves it too); an insight straight into an email (sent → Emailed)
   const sn = li.querySelector('[data-note]'); if (sn) sn.onclick = () => dltSaveNote(r, li);
   const ni = li.querySelector('.d10-noteln'); if (ni) ni.onkeydown = ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); dltSaveNote(r, li); } };
@@ -7949,6 +8035,38 @@ function dltEmailQueue() {
   step();
 }
 // DL131: take one off (not marked yet) — nobody takes its place
+/* DL203 ("when we click off of the daily 10 can we ensure they do not pop back up?"): ✕ Remove and ⏭ Skipped ask how long —
+   just today, 30 days, or for good (until someone puts them back under “Off the Daily 10”) — for every rep's list */
+function dltOffAsk(li, r, kind) {
+  const box = li.querySelector('.d10-act'); if (!box) return;
+  const note = (li.querySelector('.d10-noteln') || {}).value || '', nm = esc(r.dr_name || 'them');
+  box.innerHTML = `<div class="d10-offask" role="group" aria-label="How long to keep ${nm} off"><div class="d10-offq">${kind === 'skipped' ? '⏭ Skip' : '✕ Take'} ${nm} off — for how long?</div>
+    <button type="button" class="d10-out" data-off="today">Just today</button><button type="button" class="d10-out" data-off="30">30 days</button><button type="button" class="d10-out" data-off="good">For good</button>
+    <button type="button" class="d10-sm" data-off="cancel">Cancel</button><div class="text-mut d10-offh">30 days and for good keep them off every rep’s Daily 10 — put them back any time under “Off the Daily 10”.</div></div>`;
+  box.querySelectorAll('[data-off]').forEach(b => b.onclick = async () => {
+    const v = b.dataset.off; if (v === 'cancel') return renderDaily10();
+    box.querySelectorAll('button').forEach(x => x.disabled = true);
+    if (v !== 'today') { const ok = await dltOffSet(r.dr_id, v === '30' ? 30 : null, kind, r); if (!ok) return renderDaily10(); }
+    if (kind === 'skipped') await dltMark(r, 'skipped', note); else await dltRemove(r);
+    if (v !== 'today') toast(`${r.dr_name || 'They'} won’t come back on the Daily 10 ${v === '30' ? 'for 30 days' : 'until someone puts them back'}`, 'ok');
+  });
+  const f = box.querySelector('[data-off="today"]'); if (f) f.focus();
+}
+async function dltOffSet(id, days, kind, r) {
+  const d = docDir().get(id) || {}, { data, error } = await pgClient().rpc('daily10_off_set', { p_dr_id: id, p_days: days, p_dr_name: (r && r.dr_name) || d.name || null, p_practice: (r && r.practice) || d.practice || null, p_reason: kind || 'removed' });
+  if (error) { toast('Couldn’t save that: ' + (/daily10_off|schema cache|Could not find the function|PGRST202/i.test((error.message || '') + (error.code || '')) ? 'it switches on with the database update' : error.message), 'err'); return false; }
+  if (!DLT.off) DLT.off = new Map();
+  if (days === 0) DLT.off.delete(id); else if (data && data.dr_id) DLT.off.set(id, data);
+  return true;
+}
+function dltOffHTML() {
+  const L = [...(DLT.off || new Map()).values()].filter(o => dltOffNow(o.dr_id)).sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  if (!L.length) return '';
+  return `<div class="card"><details class="d10-offl"${DLT.offOpen ? ' open' : ''}><summary><span class="chart-title" style="display:inline">🚫 Off the Daily 10</span> <span class="mrv-n">${fmtN(L.length)}</span> <span class="text-mut">taken off for 30 days or for good — on every rep’s list</span></summary>
+    <table class="aud-tbl rep-tbl"><thead><tr><th>Doctor</th><th>Off until</th><th>By</th><th></th></tr></thead><tbody>${L.slice(0, 300).map(o => `<tr><td><button type="button" class="rin-dr" data-mrv-dr="${esc(o.dr_id)}">${esc(o.dr_name || (docDir().get(o.dr_id) || {}).name || 'A doctor')}</button><small class="text-mut"> ${esc(o.practice || '')}</small></td>
+      <td>${o.until ? esc(fmtDateShort(new Date(o.until + 'T12:00:00'))) : 'For good'}${o.reason === 'skipped' ? ' <small class="text-mut">· skipped</small>' : ''}</td><td>${esc(o.created_by_name || '')}${o.created_at ? ' <small class="text-mut">' + esc(fmtDateShort(new Date(o.created_at))) + '</small>' : ''}</td>
+      <td><button type="button" class="btn-text" data-d10-back="${esc(o.dr_id)}">↩ Put back</button></td></tr>`).join('')}</tbody></table></details></div>`;
+}
 async function dltRemove(r) {
   if (DLT.busy) return; DLT.busy = true;
   try {
@@ -8117,7 +8235,7 @@ function dltPaintPicker() {
       <label>State ${sel('d10State', [['', 'All states']].concat(states.map(s => [s, s])), P.state)}</label>
       <label>Dental group ${sel('d10Group', [['', 'All groups']].concat(groups.map(g => [g, g])), P.group)}</label>
       <label>How many ${sel('d10N', [[5, '5'], [10, '10'], [15, '15'], [20, '20']], P.n)}</label>
-      <label title="Marked Called, Emailed, Visited, Voicemail or Skipped on a Daily 10 in the last 14 days — or a visit, call or email logged in Salesly (by anyone) in that time"><input type="checkbox" id="d10Skip" ${P.skip ? 'checked' : ''}> Leave out anyone reached in the last 2 weeks <small class="text-mut">(Daily 10 or Salesly)</small></label>
+      <label title="Reached in the last 30 days by anyone: a call, email, visit or voicemail on any rep’s Daily 10, a visit, call or email logged in Salesly, an email from Mr. Vitality or from the dashboard — or a call-back you’ve set. Anyone taken off the Daily 10 stays off either way."><input type="checkbox" id="d10Skip" ${P.skip ? 'checked' : ''}> Leave out anyone reached in the last 30 days <small class="text-mut">(any rep’s Daily 10, Salesly, Mr. Vitality, emails, call-backs)</small></label>
       ${carry.rows.length && !DLT.items.length ? `<label><input type="checkbox" id="d10Carry" ${P.carry ? 'checked' : ''}> Start with the ${carry.rows.length} not reached on ${esc(dltDayTxt(carry.day, { weekday: 'short', month: 'short', day: 'numeric' }))}</label>` : ''}
     </div>
     <div class="d10-prev">${picks.length ? `<div class="d10-topgo"><span><b>Today’s ${kept.length ? 'other ' : ''}${picks.length}</b>${kept.length ? ` (the ${kept.length} already marked stay)` : ''} — look them over, then lock them in to start your day.</span>
@@ -8148,7 +8266,18 @@ function dltHistHTML() {
   const days = []; let d = DLT.day;
   for (let k = 0; days.length < 10 && k < 20; k++) { const w = new Date(d + 'T12:00:00').getDay(); if (w !== 0 && w !== 6) days.push(d); d = dltAddDays(d, -1); }
   return days.map(day => { const rs = DLT.hist.filter(r => r.day === day), got = rs.filter(r => DLT_REACHED.has(r.status)).length;
+    if (rs.length) return `<button type="button" class="d10-hd d10-hdb${day === DLT.day ? ' today' : ''}${DLT.histDay === day ? ' on' : ''}" data-d10-day="${day}" aria-pressed="${DLT.histDay === day}" title="${esc(rs.length + ' on the list · ' + got + ' reached — click to see who')}">${esc(dltDayTxt(day, { weekday: 'short', month: 'short', day: 'numeric' }))}<b>${got} / ${rs.length}</b>reached</button>`;   // DL203: click for that day's list
     return `<div class="d10-hd${day === DLT.day ? ' today' : ''}" title="${rs.length ? esc(rs.length + ' on the list · ' + got + ' reached') : 'No list'}">${esc(dltDayTxt(day, { weekday: 'short', month: 'short', day: 'numeric' }))}<b>${rs.length ? got + ' / ' + rs.length : '—'}</b>${rs.length ? 'reached' : 'no list'}</div>`; }).join('');
+}
+// DL203: a day's list from the last two weeks — who was on it and what happened
+function dltDayListHTML() {
+  const day = DLT.histDay; if (!day) return '';
+  const rs = DLT.hist.filter(r => r.day === day).sort((a, b) => a.rank - b.rank); if (!rs.length) return '';
+  const st = r => r.status === 'todo' ? '<span class="text-mut">Not reached</span>' : `${DLT_STATUS[r.status][1]} ${esc(DLT_STATUS[r.status][0])}`;
+  return `<div class="d10-dayl" id="d10DayList"><div class="d10-dayh"><b>${esc(dltDayTxt(day))}</b> — ${fmtN(rs.filter(r => DLT_REACHED.has(r.status)).length)} of ${fmtN(rs.length)} reached <button type="button" class="btn-text" data-d10-day="${day}">Close</button></div>
+    <table class="aud-tbl rep-tbl"><thead><tr><th>#</th><th>Doctor</th><th>What happened</th><th>By</th><th>Note</th></tr></thead><tbody>${rs.map(r => `<tr><td>${r.rank}</td>
+      <td><button type="button" class="rin-dr" data-mrv-dr="${esc(r.dr_id)}">${esc(r.dr_name || (docDir().get(r.dr_id) || {}).name || '')}</button><small class="text-mut"> ${esc(r.practice || '')}</small>${dltOffNow(r.dr_id) ? ' <small class="nomail-chip">🚫 off the Daily 10</small>' : ''}</td>
+      <td>${st(r)}${r.done_at ? ` <small class="text-mut">${esc(new Date(r.done_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }))}</small>` : ''}</td><td>${esc(r.done_by_name || '')}</td><td class="d10-dnote">${esc(r.note || '')}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function dltExport() {
   if (!DLT.loaded) { toast('The list is still loading'); return; }
@@ -8498,7 +8627,7 @@ function inxDoctorLists(S) {
 // same share of our work per product and the same rule (csFocusWeights) — or Cross Selling's own answer when it is current
 function inxFocusOn() {
   const rows = rawByGroupState(), md = getMaxDate(); if (!md) return new Set();
-  const key = [rows.length, +md, CS.months, APP.filters && APP.filters.state, APP.filters && APP.filters.group, csFocusKey()].join('|');
+  const key = [rows.length, +md, CS.months, APP.filters && APP.filters.state, APP.filters && APP.filters.group, APP.filters && APP.filters.pl, csFocusKey()].join('|');
   if (CS.cache && CS.cache.key === key && CS.cache.focus) return CS.cache.focus.on;
   if (INX._focus && INX._focus.key === key) return INX._focus.on;
   const end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59), wStart = new Date(md.getFullYear(), md.getMonth() - CS.months, md.getDate() + 1);
@@ -9304,6 +9433,7 @@ async function pplLoad() {
       rows.forEach(r => { r.prac = pplPrac(r.office_name); r.st = String(r.state || '').toLowerCase(); const k = pplKey(r.doctor_name); if (k) (idx.get(k) || idx.set(k, []).get(k)).push(r);
         if (r.synced_at > PPL.at) PPL.at = r.synced_at; });
       PPL.rows = rows; PPL.idx = idx; PPL.cache.clear(); PPL.loaded = true; PPL.error = '';
+      try { populatePlDropdown(); if (APP.filters && APP.filters.pl) refreshAllTabs(); } catch (e) {}   // DL203: the top bar's Price list
     } catch (e) { PPL.error = /relation|does not exist|schema cache/i.test(e.message || '') ? 'notable' : (e.message || String(e)); }
   })();
   try { await PPL.loading; } finally { PPL.loading = null; }
@@ -9667,7 +9797,7 @@ const mailKB = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1
 // what the dashboard knows about a doctor, strongest first: { ic, text, say? }
 function mailInsights(id) {
   if (!id) return [];
-  const mk = id + '|' + ((APP.filters && APP.filters.state) || '') + '|' + ((APP.filters && APP.filters.group) || '') + '|' + (LIVE.at || '') + '|' + RMK_CHG.mode + '|' + csFocusKey();   // DL141 · DL183 focus
+  const mk = id + '|' + ((APP.filters && APP.filters.state) || '') + '|' + ((APP.filters && APP.filters.group) || '') + '|' + ((APP.filters && APP.filters.pl) || '') + '|' + (LIVE.at || '') + '|' + RMK_CHG.mode + '|' + csFocusKey();   // DL141 · DL183 focus
   const memo = APP.derived && (APP.derived._ins || (APP.derived._ins = new Map()));
   if (memo && memo.has(mk)) return memo.get(mk);
   const res = mailInsights0(id); if (memo) memo.set(mk, res); return res;
@@ -11284,7 +11414,7 @@ async function mkcAudPick(c) {
 // ══ Audiences ══
 const AUD = { loaded: false, loading: null, err: '', saved: [], sel: null, rules: null, conf: '', name: '', show: 100, tagTo: '' };
 const AUD_LISTS = [['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Golden + Silver'], ['all', 'Active ($2K+ a year)'], ['every', 'Everyone (a case in 2 years)']];
-const audDefault = () => ({ list: 'both', groups: [], tags: [], match: 'rows', ctags: [], cmatch: 'any', state: '', email: false, address: false, sku: '', since: '', offer: null });
+const audDefault = () => ({ list: 'both', groups: [], tags: [], match: 'rows', ctags: [], cmatch: 'any', state: '', pl: '', email: false, address: false, sku: '', since: '', offer: null });   // DL203: + pl
 // DL157: doctors with an invoice line whose SKU or product name has this text, since a day → Map(drId → { n, last })
 function audOrdered(q, since) {
   q = String(q || '').trim().toLowerCase(); if (!q) return null;
@@ -11322,6 +11452,7 @@ function audEval(R) {
   let ids = audPool(R.list).filter(id => { const d = dir.get(id); if (!d) return false;
     if (groups.size && !groups.has(d.group || 'Independent')) return false;
     if (R.state && d.state !== R.state) return false;
+    if (R.pl && plMap() && plOf(id) !== (R.pl === PL_NONE ? '' : R.pl)) return false;   // DL203: their price list in Pilot
     if (R.email && !first(d.email)) return false;
     if (R.address && !drAddr(id)) return false;
     if (ctags.length) { const t = funTagsOf(id); if (R.cmatch === 'all' ? !ctags.every(x => t.includes(x)) : !ctags.some(x => t.includes(x))) return false; }
@@ -11357,7 +11488,7 @@ function audRowsHTML(R, px) {
       <div class="aud-row"><div class="aud-l">Ordered</div><div class="aud-chips"><input id="${px}Sku" class="iss-psearch aud-sku" maxlength="60" placeholder="SKU or product — e.g. PAW26" value="${esc(R.sku || '')}" aria-label="SKU or product ordered">
         <label class="aud-since">since <input type="date" id="${px}Since" class="iss-psearch" value="${esc(R.since || '')}" aria-label="Ordered since"></label>${R.sku ? `<button type="button" class="btn-text" id="${px}SkuX">✕ Clear</button>` : '<span class="text-mut aud-any">any</span>'}</div></div>
       ${audOfferRowHTML(R, chip, px)}
-      <div class="aud-row"><div class="aud-l">Also</div><div class="aud-chips"><select id="${px}State" class="gf-select" aria-label="State"><option value="">Any state</option>${states.map(s => `<option${R.state === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
+      <div class="aud-row"><div class="aud-l">Also</div><div class="aud-chips">${(() => { const L = plLists(); return L.length ? `<select id="${px}Pl" class="gf-select" aria-label="Price list"><option value="">Any price list</option>${L.map(([v, n]) => `<option value="${esc(v || PL_NONE)}"${R.pl === (v || PL_NONE) ? ' selected' : ''}>💲 ${esc(v || 'None set in Pilot')} (${fmtN(n)})</option>`).join('')}</select>` : R.pl ? `<span class="aud-chip on">💲 ${esc(R.pl === PL_NONE ? 'None set' : R.pl)}</span>` : ''; })()}<select id="${px}State" class="gf-select" aria-label="State"><option value="">Any state</option>${states.map(s => `<option${R.state === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
         ${chip(R.email, 'data-aud-f="email"', '✉ Has an email')}${chip(R.address, 'data-aud-f="address"', '📬 Has a street address')}</div></div>`;
 }
 function audRowsBind(el, set, px) {
@@ -11370,6 +11501,7 @@ function audRowsBind(el, set, px) {
   el.querySelectorAll('[data-aud-cmatch]').forEach(b => b.onclick = () => set(r => { r.cmatch = b.dataset.audCmatch; }));
   el.querySelectorAll('[data-aud-f]').forEach(b => b.onclick = () => set(r => { r[b.dataset.audF] = !r[b.dataset.audF]; }));
   const st = $('#' + px + 'State'); if (st) st.onchange = e => set(r => { r.state = e.target.value; });
+  const pls = $('#' + px + 'Pl'); if (pls) pls.onchange = e => set(r => { r.pl = e.target.value; });   // DL203
   const skuIn = $('#' + px + 'Sku'); if (skuIn) { skuIn.onchange = () => set(r => { r.sku = skuIn.value.trim(); }); skuIn.onkeydown = e => { if (e.key === 'Enter') skuIn.blur(); }; }   // DL157
   const si = $('#' + px + 'Since'); if (si) si.onchange = e => set(r => { r.since = e.target.value; });
   const skx = $('#' + px + 'SkuX'); if (skx) skx.onclick = () => set(r => { r.sku = ''; r.since = ''; });
@@ -11432,7 +11564,7 @@ const audSummary = R => { R = Object.assign(audDefault(), R || {}); const L = (A
   const tagTxt = !tg.length ? '' : R.match === 'all' ? tg.map(tl).join(' + ') : R.match === 'any' ? tg.map(tl).join(' or ')
     : [...new Set(tg.map(k => DLT_T[k].g))].map(g => { const L = tg.filter(k => DLT_T[k].g === g).map(tl); return L.length > 1 ? '(' + L.join(' or ') + ')' : L[0]; }).join(' and ');   // DL160
   return [L, R.groups.length ? R.groups.join(' / ') : '', tagTxt,
-    R.ctags.length ? 'tagged ' + R.ctags.join(R.cmatch === 'all' ? ' + ' : ' or ') : '', audOfferTxt(R.offer), R.sku ? `ordered “${R.sku}”${R.since ? ' since ' + fmtDateShort(new Date(R.since + 'T12:00:00')) : ''}` : '', R.state, R.email ? 'with an email' : '', R.address ? 'with an address' : ''].filter(Boolean).join(' · '); };
+    R.ctags.length ? 'tagged ' + R.ctags.join(R.cmatch === 'all' ? ' + ' : ' or ') : '', audOfferTxt(R.offer), R.sku ? `ordered “${R.sku}”${R.since ? ' since ' + fmtDateShort(new Date(R.since + 'T12:00:00')) : ''}` : '', R.pl ? 'price list ' + (R.pl === PL_NONE ? 'none set' : R.pl) : '', R.state, R.email ? 'with an email' : '', R.address ? 'with an address' : ''].filter(Boolean).join(' · '); };
 /* ══ DL190 (Dec 18): Mr. Vitality 🦷😎 ══
    "a sales / marketing bot that targets the silver list and generates pre-populated emails for jason or a rep that way they
    can knock out custom emails based on ai insights to those groups, audiences, dental group … be able to see what type of
@@ -11446,8 +11578,8 @@ const audSummary = R => { R = Object.assign(audDefault(), R || {}); const L = (A
 const MRV = { loaded: false, loading: null, missing: false, err: '', drafts: [], ai: null, spent: null, cap: null, model: '', fn: true,
   who: false, whoReady: false, showDrafts: false, openBatch: null, busy: false, how: false, conf: '' };
 const MRV_MAX = 100;   // doctors a run
-const MRV_GOALS = [['xsell', '➕ Suggest a product', 'A product they don’t send us yet, tied to work they already trust us with'],
-  ['thanks', '🙏 Thank them', 'Thanks first, with a light product idea'], ['checkin', '👋 Check in', 'Their cases slowed or stopped: ask how we can do better'],
+const MRV_GOALS = [['checkin', '👋 Check in', 'How things are going and any cases coming up — or, if their cases slowed, how we can do better'],   // DL203: first
+  ['xsell', '➕ Suggest a product', 'A product they don’t send us yet, tied to work they already trust us with'], ['thanks', '🙏 Thank them', 'Thanks first, with a light product idea'],
   ['promo', '📣 News or a promotion', 'What you write in the note, made to fit each doctor']];
 const mrvGoalLabel = g => ((MRV_GOALS.find(x => x[0] === g) || [])[1] || '').replace(/^\S+\s/, '');
 const mrvFace = (px = 40) => `<svg class="mrv-face" width="${px}" height="${px}" viewBox="0 0 64 64" aria-hidden="true">
@@ -11860,8 +11992,10 @@ function mrvCardHTML(n) {
     ${mrvHowHTML()}${MRV.who ? mrvWhoHTML() : ''}${MRV.showDrafts ? mrvDraftsHTML() : ''}</div>`;
 }
 // the composer's Mr. Vitality row: what for, a note, write it
-const mrvGoalFor = id => { const st = (getDoctorStatusMap()[id] || {}).status; if (st === 'inactive' || st === 'falloff') return 'checkin'; if (st === 'new') return 'thanks';
-  let L = []; try { L = csOfferDocs(null).get(id) || []; } catch (e) {} return L.length ? 'xsell' : 'thanks'; };
+/* DL203 ("for the email suggestions can we have it populate the check in email first, right now it does the product one and our
+   sales rep is just clicking off of it right away"): a check-in first (a new doctor gets a thank-you) — ➕ Suggest a product is one
+   click away on the same card */
+const mrvGoalFor = id => { const st = (getDoctorStatusMap()[id] || {}).status; return st === 'new' ? 'thanks' : 'checkin'; };
 function mrvComposeHTML(st, id, D) {
   if (!st.mrvGoal && id) st.mrvGoal = mrvGoalFor(id);
   const last = id ? insLast(D || docDir().get(id) || {}) : '';
@@ -11981,7 +12115,7 @@ const MRV_GUIDE = {
   timeline: { s: 'Clients', about: 'Client Timeline: one doctor’s history laid out over time — cases, products, contacts and events.', how: 'Pick a doctor (or open it from Doctor Detail).', kw: 'timeline history over time doctor events' },
   map: { s: 'Clients', about: 'State Map: where doctors are and how much they send, by state.', how: 'Click a state to filter; plan visits from the map.', kw: 'map states where geography territory' },
   prospects: { s: 'Clients', about: 'Prospect Map: prospects (offices that don’t send yet) on a map, to plan visits.', how: 'Zoom and click an office for its details.', kw: 'prospects leads map new offices territory visits' },
-  coach: { s: 'Sales', about: 'Mr. Vitality — the internal sales rep (admins): 📋 Today’s list — up to 50 doctors a day, follow-ups first, then new targets, each with a prewritten email to read over and send; ↪ Follow-ups — after a rep’s visit, call or voicemail he follows up on a schedule (each step its own approach), and you can schedule one for any doctor; 🎉 a new doctor’s first invoiced case starts a welcome: day 3 thank-you and how did it go, day 21 the starter kit if no second case, day 45 a check-in if still none; ✉ Replies — doctors’ answers, sorted: interested → hand them to a rep with a call-back, a question → he drafts the answer (from a version with names and numbers taken out, that you check first), not interested → 🚫 Do not email; 🛟 Accounts to watch — big accounts with a case past its ship-by date, a long hold, climbing remakes or cases due to ship; 📈 Results — did his emails work: a case within 30 and 60 days, a new product, coming back after going quiet, against a held-back group, by approach, and next to each rep’s Daily 10; 🎯 Who he targets — the Audiences rules. Below: ask him anything about the dashboard or your data, and the classic question builder.', how: 'Build today’s list (10–50), open “What he knows” on any row, change a row’s approach to have him rewrite it, then ▶ Review & send. On ↪ Follow-ups, tick a rep’s contacts → 📌 Schedule. Production logins see the chat and the question builder.', kw: 'coach ask question help assistant chat mr vitality ai sales rep internal list targets follow up followup cadence emails prewritten replies results scorecard held back holdout watch at risk late hold do not email' },
+  coach: { s: 'Sales', about: 'Mr. Vitality — the internal sales rep (admins): 📋 Today’s list — up to 50 doctors a day, follow-ups first, then new targets, each with a prewritten email to read over and send; ↪ Follow-ups — after a rep’s visit, call or voicemail he follows up on a schedule (each step its own approach), and you can schedule one for any doctor; 🎉 a new doctor’s first invoiced case starts a welcome: day 3 thank-you and how did it go, day 21 the starter kit if no second case, day 45 a check-in if still none; when a doctor moves into 🔄 Winback (day 3 thank you for coming back, day 30 a check-in), 📉 Falloff (a check-in) or 💤 Inactive (day 7 what could we do better, day 30 something useful, day 60 a last touch) he writes those too; ✉ Replies — doctors’ answers, sorted: interested → hand them to a rep with a call-back, a question → he drafts the answer (from a version with names and numbers taken out, that you check first), not interested → 🚫 Do not email; 🛟 Accounts to watch — big accounts with a case past its ship-by date, a long hold, climbing remakes or cases due to ship; 📈 Results — did his emails work: a case within 30 and 60 days, a new product, coming back after going quiet, against a held-back group, by approach, and next to each rep’s Daily 10; 🎯 Who he targets — the Audiences rules. Below: ask him anything about the dashboard or your data, and the classic question builder.', how: 'Build today’s list (10–50), open “What he knows” on any row, change a row’s approach to have him rewrite it, then ▶ Review & send. On ↪ Follow-ups, tick a rep’s contacts → 📌 Schedule. Production logins see the chat and the question builder.', kw: 'coach ask question help assistant chat mr vitality ai sales rep internal list targets follow up followup cadence emails prewritten replies results scorecard held back holdout watch at risk late hold do not email' },
   daily: { s: 'Production', about: 'Daily Report: the last business day from Pilot’s cases — late cases by ship-by date, holds, remakes — with the previous week at the end. Fills in from the morning Pilot pull. One of two places production logins see case numbers.', how: 'Pick the day; click through to cases.', kw: 'daily report yesterday late cases production report' },
   empgrid: { s: 'Production', about: 'Employee Grid: every production person — units, cases, units a day, units a case, completed %, by department, for a date range; cards or charts.', how: 'Pick dates (latest day, this/last week, this/last month, last 30/90 days, all), a department and the measure; ⬇ Excel report; click a person for Employee Detail.', kw: 'employees production staff technicians output units department workers' },
   empdetail: { s: 'Production', about: 'Employee Detail: one person’s production — tasks and steps, units over time, products worked on, what’s open.', how: 'Open it from the Employee Grid or Insights → Employees.', kw: 'employee person technician detail tasks' },
@@ -12628,7 +12762,7 @@ document.addEventListener('keydown', ev => { const t = ev.target; if (!t || !t.m
   else if (ev.key === 'Escape' && MRVC.open) mrvClose(); });
 
 // ── his cards on the Daily 10 and Doctor Detail ──
-const MRV_D10_GOAL = r => { const tg = r.targets || []; if (tg.some(k => ['up', 'new'].includes(k))) return 'thanks'; if (tg.some(k => ['dropped', 'narrow'].includes(k))) return 'xsell';
+const MRV_D10_GOAL = r => { const tg = r.targets || []; if (tg.some(k => ['up', 'new'].includes(k))) return 'thanks';   // DL203: no product email first
   if (tg.some(k => ['winback', 'quiet', 'falloff', 'inactive', 'down', 'down60', 'down90', 'rmkrecent', 'remakes', 'late', 'tat', 'hold'].includes(k))) return 'checkin'; return mrvGoalFor(r.dr_id); };
 function mrvD10HTML(items) {
   if (secViewOnly()) return '';
@@ -12770,6 +12904,8 @@ function repCfg() {
   o.fu.max = Math.max(0, Math.min(50, Math.round(o.fu.max == null || o.fu.max === '' ? 12 : +o.fu.max)));   // DL198
   o.hold = [0, 5, 10, 20].includes(+o.hold) ? +o.hold : 10;   // DL202
   o.welcome = { on: !(s.welcome && s.welcome.on === false) };
+  o.status = Object.assign({ winback: true, falloff: true, inactive: true, max: 5 }, s.status || {});   // DL203: the status emails
+  o.status.max = Math.max(0, Math.min(50, Math.round(o.status.max == null || o.status.max === '' ? 5 : +o.status.max)));
   o.watch = Object.assign({ min: 20000, hold: 3 }, s.watch || {}); o.watch.min = [10000, 20000, 50000, 100000].includes(+o.watch.min) ? +o.watch.min : 20000; o.watch.hold = [2, 3, 5, 7].includes(+o.watch.hold) ? +o.watch.hold : 3;
   return o;
 }
@@ -12878,6 +13014,36 @@ function repAutoFor(id, L, day, done, next) {
    first invoiced case starts a short welcome — day 3: thank you, how did it go · day 21, if no second case yet: the free
    starter kit · day 45, still none: a check-in. A second case ends it (the thank-you still goes). */
 const REP_WELCOME = [{ d: 3, a: 'thanks' }, { d: 21, a: 'resource', ifNone: true }, { d: 45, a: 'checkin', ifNone: true }];
+/* DL203 ("can we have autogenerated emails, like the First Invoiced Case Email, for when Dr.s fall into the Winback, Falloff or
+   Inactive categories?"): the day a doctor moves into one of them starts its own short series — 🔄 Winback (back after a long
+   break): day 3 thank you for coming back, day 30 a check-in if no case since; 📉 Falloff (no case in 15 business days): a
+   check-in; 💤 Inactive (21+): day 7 is there anything we could do better, day 30 something useful, day 60 a last touch.
+   A case ends it (they leave the status); so does a rep's call, visit or email in the 14 days before a step. */
+const REP_SERIES = {
+  first: { icon: '🎉', label: 'New doctor', steps: REP_WELCOME },
+  winback: { icon: '🔄', label: 'Winback', steps: [{ d: 3, a: 'thanks' }, { d: 30, a: 'checkin', ifNone: true }] },
+  falloff: { icon: '📉', label: 'Falloff', steps: [{ d: 0, a: 'checkin' }] },
+  inactive: { icon: '💤', label: 'Inactive', steps: [{ d: 7, a: 'service' }, { d: 30, a: 'resource' }, { d: 60, a: 'last' }] } };
+const bdAddIso = (iso, n) => { const d = new Date(iso + 'T12:00:00'); let k = 0; while (k < n) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) k++; } return d.toLocaleDateString('en-CA'); };
+function repStatusEntries() {   // [[id, kind, the day they moved into it]] for the last 75 days — accounts worth $2K+ a year
+  const ck = '_repSt:' + (APP.raw || []).length + ':' + (LIVE.at || 0) + ':' + repDay(); if (APP.derived && APP.derived[ck]) return APP.derived[ck];
+  const M = getDoctorStatusMap(), dir = docDir(), since = repAddDay(repDay(), -75), out = [], iso = d => d.toLocaleDateString('en-CA');
+  Object.keys(M).forEach(id => { const x = M[id], d = dir.get(id); if (!x || !x.lastDate || !d || (d.rev12 || 0) < 2000) return; let e = '';
+    if (x.status === 'winback' && x.returnedDate) e = iso(x.returnedDate);
+    else if (x.status === 'falloff') e = bdAddIso(iso(x.lastDate), BD_RULE.ACTIVE + 1);
+    else if (x.status === 'inactive') e = bdAddIso(iso(x.lastDate), BD_RULE.FALLOFF + 1);
+    if (e && e >= since && e <= repDay()) out.push([id, x.status, e]); });
+  if (APP.derived) APP.derived[ck] = out; return out;
+}
+function repSeriesFor(kind, id, start, day, done, next) {
+  const S = (REP_SERIES[kind] || REP_SERIES.first).steps, grace = repCfg().fu.grace, age = repDaysBetween(start, day); if (age < 0) return null;
+  const dn = done.get(id + '|' + start) || { steps: new Set(), end: false }; if (dn.end) return null;
+  const more = repCaseIn(id, repAddDay(start, 1), repAddDay(day, 1));   // a case since it started
+  const ok = i => !dn.steps.has(i) && !(S[i].ifNone && more);
+  let k = -1; S.forEach((s, i) => { if (ok(i) && age >= s.d && age - s.d <= grace) k = i; });
+  if (k < 0) { if (!next) return null; const i = S.findIndex((s, j) => ok(j) && s.d > age); return i < 0 ? null : { step: i, of: S.length, approach: S[i].a, due: repAddDay(start, S[i].d), upcoming: true, more }; }
+  return { step: k, of: S.length, approach: S[k].a, end: !S.some((s, i) => i > k && ok(i)), more };
+}
 function repFirstCases() {   // id → the day their first case was invoiced, for doctors new in the last 75 days
   const ck = '_repFirst:' + (APP.raw || []).length + ':' + repDay(); if (APP.derived && APP.derived[ck]) return APP.derived[ck];
   const first = new Map(); let min = null;
@@ -12887,7 +13053,8 @@ function repFirstCases() {   // id → the day their first case was invoiced, fo
   first.forEach((d, id) => { const iso = d.toLocaleDateString('en-CA'); if (iso >= since && iso >= floor) out.set(id, iso); });
   if (APP.derived) APP.derived[ck] = out; return out;
 }
-function repWelcomeFor(id, first, day, done, next) {
+function repWelcomeFor(id, first, day, done, next) { return repSeriesFor('first', id, first, day, done, next); }
+function repWelcomeFor0(id, first, day, done, next) {
   const grace = repCfg().fu.grace, age = repDaysBetween(first, day); if (age < 0) return null;
   const dn = done.get(id + '|' + first) || { steps: new Set(), end: false }; if (dn.end) return null;
   const more = repCaseIn(id, repAddDay(first, 1), repAddDay(day, 1));   // a second case since the first was invoiced
@@ -12896,7 +13063,21 @@ function repWelcomeFor(id, first, day, done, next) {
   if (k < 0) { if (!next) return null; const i = REP_WELCOME.findIndex((s, j) => ok(j) && s.d > age); return i < 0 ? null : { step: i, of: REP_WELCOME.length, approach: REP_WELCOME[i].a, due: repAddDay(first, REP_WELCOME[i].d), upcoming: true, more }; }
   return { step: k, of: REP_WELCOME.length, approach: REP_WELCOME[k].a, end: !REP_WELCOME.some((s, i) => i > k && ok(i)), more };
 }
-function repWelHTML() {
+function repWelHTML() { return repWel0HTML() + repStatusHTML(); }
+function repStatusHTML() {   // DL203: 🔄 winback · 📉 falloff · 💤 inactive
+  const SC0 = repCfg().status, E = repStatusEntries(), done = repFuDone(), day = repDay(), dir = docDir();
+  const step = (k, i) => { const s = REP_SERIES[k].steps[i]; return `${s.d ? 'Day ' + s.d : 'Right away'}${s.ifNone ? ', if no case since' : ''} — ${esc(repAppL(s.a))}`; };
+  const rows = E.map(([id, k, start]) => ({ id, k, start, a: repSeriesFor(k, id, start, day, done, true), now: repSeriesFor(k, id, start, day, done) })).filter(r => dir.get(r.id));
+  const st = r => !SC0[r.k] ? '<span class="text-mut">off</span>' : r.now ? `Today — ${esc(repAppL(r.now.approach))}` : r.a ? `${esc(fmtDateShort(new Date(r.a.due + 'T12:00:00')))} — ${esc(repAppL(r.a.approach))}` : 'Finished';
+  return `<div class="rep-sec"><div class="rep-h">When a doctor’s status changes</div>
+    ${['winback', 'falloff', 'inactive'].map(k => `<div class="rep-row rep-strow"><label class="rep-chk"><input type="checkbox" data-rep-stk="${k}" ${SC0[k] ? 'checked' : ''}> ${REP_SERIES[k].icon} ${esc(REP_SERIES[k].label)}</label>
+      <span class="text-mut">${REP_SERIES[k].steps.map((x, i) => step(k, i)).join(' · ')}</span></div>`).join('')}
+    <div class="rep-row"><label class="rep-chk" for="repStMax">Up to</label><input type="number" class="iss-psearch rep-num" id="repStMax" min="0" max="50" value="${SC0.max}" aria-label="Most status emails a day"><span class="rep-chk">of these a day, within his follow-ups — a rep’s contact and new doctors come first.</span></div>
+    <div class="text-mut rep-note2">Starts the day they move into the status (accounts worth $2K+ a year). A case ends it, and so does a rep’s call, visit or email in the 14 days before a step — then the rep follow-ups take over.</div>
+    ${rows.length ? `<details class="rep-weld"><summary>${fmtN(rows.length)} doctor${rows.length === 1 ? '' : 's'} moved into one in the last 75 days</summary><table class="aud-tbl rep-tbl"><thead><tr><th>Doctor</th><th>Status</th><th>Since</th><th>Next</th></tr></thead><tbody>
+      ${rows.sort((a, b) => (b.start > a.start ? 1 : b.start < a.start ? -1 : 0)).slice(0, 60).map(r => `<tr><td><button type="button" class="rin-dr" data-mrv-dr="${esc(r.id)}">${esc(dir.get(r.id).name)}</button>${noMail(r.id) ? ' ' + noMailChipHTML() : ''}</td><td>${REP_SERIES[r.k].icon} ${esc(REP_SERIES[r.k].label)}</td><td>${esc(fmtDateShort(new Date(r.start + 'T12:00:00')))}</td><td>${st(r)}</td></tr>`).join('')}</tbody></table></details>` : ''}</div>`;
+}
+function repWel0HTML() {
   const W = repCfg().welcome, F = repFirstCases(), done = repFuDone(), day = repDay(), dir = docDir();
   const rows = [...F.entries()].filter(([id]) => dir.get(id)).map(([id, first]) => ({ id, first, a: repWelcomeFor(id, first, day, done, true), now: repWelcomeFor(id, first, day, done) }))
     .sort((x, y) => (y.first > x.first ? 1 : y.first < x.first ? -1 : 0));
@@ -12919,13 +13100,21 @@ function repFuDue() {
   if (repCfg().welcome.on) repFirstCases().forEach((first, id) => { if (have.has(id) || recent.has(id) || !docDir().get(id)) return;   // DL202: 🎉 new doctors
     const a = repWelcomeFor(id, first, day, done); if (!a) return; have.add(id);
     auto.push({ id, approach: a.approach, fu: { src: first, kind: 'first', rep: '', step: a.step, of: a.of, end: !!a.end } }); });
+  const SC0 = repCfg().status, C14 = repAddDay(day, -14), contacts = repContacts();   // DL203: 🔄 winback · 📉 falloff · 💤 inactive
+  repStatusEntries().forEach(([id, kind, start]) => { if (!SC0[kind] || have.has(id) || recent.has(id) || !docDir().get(id)) return;
+    if ((contacts.get(id) || []).some(c => c.date >= C14)) return;   // a rep has been in touch: their follow-ups take it from here
+    const a = repSeriesFor(kind, id, start, day, done); if (!a) return; have.add(id);
+    auto.push({ id, approach: a.approach, fu: { src: start, kind, rep: '', step: a.step, of: a.of, end: !!a.end } }); });
   repContacts().forEach((L, id) => { if (have.has(id) || recent.has(id) || !docDir().get(id)) return; const a = repAutoFor(id, L, day, done); if (!a) return; have.add(id);
     auto.push({ id, approach: a.approach, fu: { src: a.c.date, kind: a.c.kind, rep: a.c.rep, step: a.step, of: a.of, end: !!a.end, caseSince: a.caseSince } }); });
   // DL198: his own, the first steps (the freshest conversations) first, then the newest contacts
-  auto.sort((x, y) => x.fu.step - y.fu.step || (x.fu.src < y.fu.src ? 1 : x.fu.src > y.fu.src ? -1 : 0));
+  // DL203: a rep's contact first, then 🎉 new doctors, 🔄 winbacks, 📉 falloffs, 💤 inactive
+  const pri = f => ({ first: 1, winback: 2, falloff: 3, inactive: 4 })[f.kind] || 0;
+  auto.sort((x, y) => pri(x.fu) - pri(y.fu) || x.fu.step - y.fu.step || (x.fu.src < y.fu.src ? 1 : x.fu.src > y.fu.src ? -1 : 0));
   return out.concat(auto);
 }
-const repFuWhy = f => !f ? '' : f.kind === 'first' ? `🎉 New doctor — welcome email ${f.step + 1} of ${f.of} (first case invoiced ${fmtDateShort(new Date(f.src + 'T12:00:00'))})` : f.id && !f.src ? `Follow-up you asked for${f.by ? ' (' + f.by + ')' : ''}`
+const repFuWhy = f => !f ? '' : f.kind === 'first' ? `🎉 New doctor — welcome email ${f.step + 1} of ${f.of} (first case invoiced ${fmtDateShort(new Date(f.src + 'T12:00:00'))})`
+  : REP_SERIES[f.kind] ? `${REP_SERIES[f.kind].icon} ${REP_SERIES[f.kind].label} — email ${f.step + 1} of ${f.of} (${f.kind === 'winback' ? 'back since' : 'since'} ${fmtDateShort(new Date(f.src + 'T12:00:00'))})` : f.id && !f.src ? `Follow-up you asked for${f.by ? ' (' + f.by + ')' : ''}`
   : `${f.id ? 'Follow-up you asked for' : `Follow-up ${f.step + 1} of ${f.of}`} after ${f.rep ? f.rep.split(/\s+/)[0] + '’s' : 'a'} ${(LC_KIND[f.kind] || f.kind || 'contact').replace('in person', 'visit')} ${fmtDateShort(new Date(f.src + 'T12:00:00'))}${f.caseSince ? ' — they’ve sent a case since, so a thank-you' : ''}`;
 // who not to pick today: reached by a rep in 14 days, on a rep's Daily 10 today, emailed by him in 14 days, on his list already
 function repExclude(day) {
@@ -12951,8 +13140,10 @@ function repPlan(n, day) {
   const cfg = repCfg(), dir = docDir(), have = new Set(repToday(day).map(x => x.dr_id)), out = [];
   let rank = repToday(day).reduce((m, x) => Math.max(m, (x.meta.rep && x.meta.rep.rank) || 0), 0);
   const capAuto = Math.max(0, cfg.fu.max - repToday(day).filter(x => x.meta.fu && !x.meta.fu.id).length);   // DL198: his own follow-ups, at most fu.max a day
-  let nAuto = 0;
-  const fus = repFuDue().filter(f => !have.has(f.id) && repHasMail(f.id) && !noMail(f.id)).filter(f => f.manual || nAuto++ < capAuto);
+  let nAuto = 0, nSt = 0;
+  const isSt = f => !!(f.fu && ['winback', 'falloff', 'inactive'].includes(f.fu.kind));   // DL203: the status emails have their own most a day
+  const capSt = Math.max(0, cfg.status.max - repToday(day).filter(x => x.meta.fu && ['winback', 'falloff', 'inactive'].includes(x.meta.fu.kind)).length);
+  const fus = repFuDue().filter(f => !have.has(f.id) && repHasMail(f.id) && !noMail(f.id)).filter(f => f.manual || (!isSt(f) || nSt < capSt) && nAuto < capAuto && (++nAuto, isSt(f) && ++nSt, true));
   fus.slice(0, Math.max(0, n)).forEach(f => { have.add(f.id); out.push({ id: f.id, d: dir.get(f.id), approach: f.approach, note: f.note,
     meta: { rep: { day, rank: ++rank, src: 'fu', why: repFuWhy(f.fu), approach: f.approach }, fu: f.fu } }); });
   const left = n - out.length, held = [];
@@ -13015,8 +13206,9 @@ function mrvRepTpl(c, S) {
     P = [pick(['I wanted to pass along something that makes sending us cases easier.', 'A quick one — something useful for your office.']),
       r === 'scanner' ? MRV_PK['Scanner & Program'].p + ' If you’d like, I can send over the flyer and the details.' : link(r), note, 'Just reply here if you have any questions.'];
   } else if (A === 'thanks') {
-    subject = fu && fu.kind === 'first' ? pick([`Thank you for your first case, Dr. ${last}`, `How did your first case go, Dr. ${last}?`]) : pick([`Thank you, Dr. ${last}`, `A quick thank-you, Dr. ${last}`]);
-    P = [fu && fu.kind === 'first' ? pick(['Thank you for sending us your first case — we’re really glad you gave us a try. I hope it went in well, and I’d love to hear how it fit.', 'Thank you for trusting us with your first case. How did it go — fit, contacts and shade? Your feedback helps us get the next one exactly right.'])
+    subject = fu && fu.kind === 'first' ? pick([`Thank you for your first case, Dr. ${last}`, `How did your first case go, Dr. ${last}?`]) : fu && fu.kind === 'winback' ? pick([`Great to see your case again, Dr. ${last}`, `Thank you, Dr. ${last}`]) : pick([`Thank you, Dr. ${last}`, `A quick thank-you, Dr. ${last}`]);
+    P = [fu && fu.kind === 'winback' ? pick(['Thank you for sending us a case again — it’s really good to be working with you again. I hope it went in well, and I’d love to hear how it fit.', 'It was great to see a case from you again — thank you. I hope everything went in well.'])
+      : fu && fu.kind === 'first' ? pick(['Thank you for sending us your first case — we’re really glad you gave us a try. I hope it went in well, and I’d love to hear how it fit.', 'Thank you for trusting us with your first case. How did it go — fit, contacts and shade? Your feedback helps us get the next one exactly right.'])
       : fu && fu.caseSince ? 'Thank you for the case you sent us since we talked — we really appreciate it.' : isNew ? 'Thank you for your first cases with us — I hope they went well, and I’d love to hear how.'
       : K.trend && K.trend.ch != null && K.trend.ch >= 0.25 ? 'Thank you for all the work you’ve been sending us lately — it means a lot to our whole team.'
       : pick(['Thank you for trusting us with your cases — it means a lot to our whole team.', 'I wanted to say thank you for the work you send us. We don’t take it for granted.']),
@@ -13039,6 +13231,10 @@ function repExtra(x) {
     'This is our thank-you for that first case — thank them warmly and ask how it went (fit, contacts, shade). Keep it short.',
     'They haven’t sent a second case yet — offer the free starter kit so the next case is easy to send.',
     'Still no second case — a warm, short check-in: was anything about the first case not right, and is there a case coming up?'][fu.step] || ''));
+  else if (fu && REP_SERIES[fu.kind]) { const sd = getDoctorStatusMap()[x.id] || {}, last = sd.lastDate ? fmtDateShort(sd.lastDate) : '';   // DL203
+    out.push(fu.kind === 'winback' ? `They came back: after a long break (${fmtN(sd.maxGapDays || 0)} business days with no case) they sent us a case again on ${fmtDateShort(new Date(fu.src + 'T12:00:00'))}. ` + (['Thank them warmly for coming back and ask how that case went.', 'No case since they came back — a short, warm check-in: is there a case coming up we can help with?'][fu.step] || '')
+      : fu.kind === 'falloff' ? `Their cases have slowed: no case since ${last}. A short, warm check-in — how are things going, is there a case coming up, and is there anything we could do better? Don’t sound alarmed.`
+      : `No case from them since ${last}. ` + (['Ask sincerely whether anything about our work fell short and what would bring them back; own a miss if the facts show one.', 'Offer something useful that makes sending us a case easy.', 'A light last touch: no pressure, we’re here whenever they need us.'][fu.step] || '')); }
   else if (fu && fu.src) { const k = (LC_KIND[fu.kind] || fu.kind || 'a contact').replace('in person', 'an in-person visit'), mine = fu.rep && me && lcNameKey(me).split(' ')[0] === lcNameKey(fu.rep).split(' ')[0];
     out.push(`${fu.rep ? (mine ? 'The sender, ' + fu.rep + ',' : fu.rep + ' (our sales rep)') : 'Our sales rep'} had ${fu.kind === 'voicemail' ? 'tried to reach them by phone and left a voicemail' : k === 'email' ? 'emailed them' : 'a ' + (fu.kind === 'visit' ? 'visit at their office' : 'phone call') + ' with them'} ${repWhen(fu.src)} (${fu.src}). This email follows up on that — don't invent what was said.${fu.caseSince ? ' They have sent us a case since then — thank them for it.' : ''}`); }
   else if (fu && fu.id) out.push('Someone on our team asked for this follow-up.');
@@ -13213,6 +13409,8 @@ function repBind(el) {
   // follow-ups
   const fo = $('#repFuOn'); if (fo) fo.onchange = () => save(o => { o.fu.on = fo.checked; });
   const wo = $('#repWelOn'); if (wo) wo.onchange = () => save(o => { o.welcome.on = wo.checked; });   // DL202
+  el.querySelectorAll('[data-rep-stk]').forEach(c => c.onchange = () => save(o => { o.status[c.dataset.repStk] = c.checked; }));   // DL203
+  const sm = $('#repStMax'); if (sm) sm.onchange = () => save(o => { o.status.max = Math.max(0, Math.min(50, Math.round(+sm.value || 0))); });
   el.querySelectorAll('[data-rep-kind]').forEach(b => b.onclick = () => save(o => { const k = b.dataset.repKind, i = o.fu.kinds.indexOf(k); if (i >= 0) o.fu.kinds.splice(i, 1); else o.fu.kinds.push(k); }));
   el.querySelectorAll('[data-rep-sd]').forEach(i => i.onchange = () => save(o => { const s = o.fu.steps[+i.dataset.repSd]; if (s) s.d = Math.max(1, Math.min(120, Math.round(+i.value || 1))); }));
   el.querySelectorAll('[data-rep-sa]').forEach(i => i.onchange = () => save(o => { const s = o.fu.steps[+i.dataset.repSa]; if (s) s.a = i.value; }));
@@ -15082,6 +15280,7 @@ function renderOverview() {
       document.getElementById('gfState').value = '';
       document.getElementById('gfGroup').value = '';
       APP.filters.group = '';
+      const gpl = document.getElementById('gfPl'); if (gpl) gpl.value = ''; APP.filters.pl = '';   // DL203
       // Re-activate "All" range pill
       document.querySelectorAll('#quickRange button').forEach(b => b.classList.toggle('active', b.dataset.range === 'all'));
       refreshAllTabs();
@@ -15146,7 +15345,7 @@ function renderOverview() {
       <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${k.avgTAT == null ? '—' : k.avgTAT.toFixed(1) + '<span class="sup">days</span>'}</div><div class="kpi-sub"><span class="xpl">entry → invoiced, days on hold left out · </span>90% within ${fmtTat(k.p90TAT)} days<span class="xpl"><br><span title="Build identifier — use this to confirm you are running the latest file.">${BUILD_ID}</span></span></div></div>
     </div>
 
-    ${ovCreditsHTML(APP.filtered)}
+    ${ovCreditPillHTML(APP.filtered)}
 
     <div class="card mb20">
       <div class="chart-title">Revenue &amp; Units — Month over Month</div>
@@ -15190,6 +15389,8 @@ function renderOverview() {
         <div class="chart-wrap short"><canvas id="c0e"></canvas></div>
       </div>
     </div>
+
+    ${ovCreditsHTML(APP.filtered)}
   `;
 
   const co = commonChartOpts();
@@ -21261,7 +21462,7 @@ const csIsTarget = name => { if (!String(name || '').trim()) return null; const 
 /* ── the engine: one pass over the lines, then the opportunities ─────────────── */
 function csCompute(fo) {   // DL184: fo — a focus kept with an audience, instead of the lab's current one
   const rows = rawByGroupState(), md = getMaxDate();
-  const key = [rows.length, md && +md, CS.months, APP.filters && APP.filters.state, APP.filters && APP.filters.group, csFocusKey(fo)].join('|');   // DL183: + the focus
+  const key = [rows.length, md && +md, CS.months, APP.filters && APP.filters.state, APP.filters && APP.filters.group, APP.filters && APP.filters.pl, csFocusKey(fo)].join('|');   // DL183: + the focus
   if (CS.cache && CS.cache.key === key) return CS.cache;
   if (fo && CS.alt && CS.alt.has(key)) return CS.alt.get(key);
   const DAY = 864e5, end = new Date(md.getFullYear(), md.getMonth(), md.getDate(), 23, 59, 59);
@@ -28322,7 +28523,8 @@ function renderBridge() {
 
   const scopeNote = [
     APP.filters.group ? 'Group: <b>' + esc(APP.filters.group) + '</b>' : '',
-    APP.filters.state ? 'State: <b>' + esc(APP.filters.state) + '</b>' : ''
+    APP.filters.state ? 'State: <b>' + esc(APP.filters.state) + '</b>' : '',
+    APP.filters.pl ? 'Price list: <b>' + esc(APP.filters.pl === PL_NONE ? 'none set' : APP.filters.pl) + '</b>' : ''
   ].filter(Boolean).join(' · ');
 
   const order = { 'New Doctor': 0, 'Winback': 1, 'Falloff': 2, 'Active': 3, 'Inactive': 4 };
@@ -29823,6 +30025,7 @@ function rpFullHash(sec) {
   if (RP_DAYISO) q.set('d', RP_DAYISO);
   if (APP.filters.group) q.set('g', APP.filters.group);
   if (APP.filters.state) q.set('st', APP.filters.state);
+  if (APP.filters.pl) q.set('pl', APP.filters.pl);   // DL203
   return '#rp?' + q.toString();
 }
 function rpMoreLink(n, noun, tab, sec) {
