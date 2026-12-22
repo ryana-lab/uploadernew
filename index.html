@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.22-DL214">
+<meta name="dash-build" content="v2026.12.22-DL216">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -1983,6 +1983,12 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 .dlr-flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .dlr-tag.rmk { color: #6b3fa0; background: #f1eafb; } .dlr-tag.hold { color: #8a5300; background: #fdf0d3; }   /* DL212 */
 .dlr-hl-h { color: #8a5300; font-weight: 600; } .dlr-hl-r { color: #6b3fa0; font-weight: 600; }
 .dlr-tag.mv { color: #1f5f8b; background: #e6f1f9; } .dlr-hl-m { color: #1f5f8b; font-weight: 600; } .dlr-mv { display: block; color: #1f5f8b; margin-top: 2px; }   /* DL214 */
+.dlr-asof { align-self: center; font-size: 12px; color: #6b7f86; white-space: nowrap; }   /* DL216 */
+.dlr-flt { font: inherit; background: none; border: 0; padding: 1px 5px; margin: 0 -3px; border-radius: 6px; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.dlr-flt:hover { text-decoration-style: solid; background: rgba(0, 0, 0, .04); }
+.dlr-flt.on { color: #fff; text-decoration: none; } .dlr-flt.dlr-hl-h.on { background: #8a5300; } .dlr-flt.dlr-hl-r.on { background: #6b3fa0; } .dlr-flt.dlr-hl-m.on { background: #1f5f8b; }
+.dlr-flt:focus-visible { outline: 2px solid #1f6f7a; outline-offset: 1px; }
+.dlr-fbar { font-size: 12.5px; color: #22313a; background: #f3f7f8; border: 1px solid #dfe8eb; border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; }
 .dlr-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 10px; }
 .dlr-chip { font-size: 11.5px; padding: 3px 10px; border-radius: 999px; background: #f1f5f6; color: #3f4f56; }
 .dlr-chip b { color: #1d2b31; }
@@ -3986,7 +3992,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL214 · 2026-12-22';
+const BUILD_ID = 'DL216 · 2026-12-22';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -6808,7 +6814,7 @@ function renderTab(tab, force) {
     case 'reports':   renderReports(); break;
     case 'timeline':  renderTimeline(); break;
     case 'map':       renderMap(); break;
-    case 'daily':     renderDailyTab(); break;   // DL114
+    case 'daily':     renderDailyTab(); dlrFreshen(); break;   // DL114 · DL216: and again if it's 10+ minutes old
     case 'holds':     renderHolds(); break;      // DL115
     case 'daily10':   renderDaily10(); break;    // DL129
     case 'callbacks': renderCallbacks(); break;  // DL180
@@ -31783,9 +31789,9 @@ function dlrLatestDay() {
 }
 function dlrStep(d, n) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); do { x.setDate(x.getDate() + n); } while (x.getDay() === 0 || x.getDay() === 6); return x; }
 
-async function dlrLoad() {
+async function dlrLoad(quiet) {   // DL216: quiet = a background reload of a report already on screen
   const iso = isoDate(DLR.day), db = pgClient(), basis = DLR.basis;
-  DLR.loading = true; DLR.err = '';
+  DLR.loading = true; if (!quiet) DLR.err = '';
   let data = null, err = '';
   try {
     if (!db) throw new Error('Not connected to the database — sign in on the Salesly Bridge tab first.');
@@ -31796,10 +31802,22 @@ async function dlrLoad() {
   } catch (e) { err = String(e && e.message || e); }
   DLR.loading = false;
   if (isoDate(DLR.day) !== iso || basis !== DLR.basis) return;   // a different day or measure was picked meanwhile
-  DLR.data = data; DLR.err = err; DLR.key = iso + ':' + basis;
+  if (quiet && (err || !data)) return;   // keep what is shown; the next visit tries again
+  DLR.data = data; DLR.err = err; DLR.key = iso + ':' + basis; DLR.at = err ? 0 : Date.now();
   const act = document.querySelector('#tabsBar .tab-btn.active');
-  if (act && act.dataset.tab === 'daily') renderDailyTab();
+  if (act && act.dataset.tab === 'daily') { if (quiet) dlrRepaint(); else renderDailyTab(); }
 }
+/* DL216 (Dec 22: the due-date moves came in after the report was opened, and the open page kept the older copy):
+   coming back to the Daily Report — its tab, this browser tab, or this window — after 10 minutes loads it again, quietly. */
+const DLR_STALE_MS = 10 * 60e3;
+function dlrFreshen() {
+  const act = document.querySelector('#tabsBar .tab-btn.active');
+  if (!act || act.dataset.tab !== 'daily' || !DLR.data || DLR.loading || !DLR.at || !DLR.day) return;
+  if (Date.now() - DLR.at < DLR_STALE_MS || DLR.key !== isoDate(DLR.day) + ':' + DLR.basis) return;
+  dlrLoad(true);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') dlrFreshen(); });
+window.addEventListener('focus', dlrFreshen);
 // …/#daily?d=2026-12-04&s=late-week — from the emailed Daily Report's "see them all" links
 function dlrOpenLink(q) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(q.get('d') || ''), s = (q.get('s') || '').replace(/[^a-z0-9-]/gi, '');
@@ -31820,7 +31838,7 @@ function renderDailyTab() {
       <input type="date" class="gf-input" id="dlrDayIn" value="${iso}" max="${isoDate(latest)}" aria-label="Report day">
       <button type="button" class="dlr-btn" data-dlr-step="1" aria-label="Next business day"${isLatest || DLR.day > latest ? ' disabled' : ''}>›</button>
       ${isLatest ? '' : '<button type="button" class="dlr-btn" data-dlr-latest>Latest</button>'}
-      <button type="button" class="dlr-btn" data-dlr-refresh title="Load again — after a Pilot pull">↻ Refresh</button>${pilotLinkCtl()}</div>
+      <button type="button" class="dlr-btn" data-dlr-refresh title="Load again — after a Pilot pull">↻ Refresh</button>${DLR.at && DLR.key === iso + ':' + DLR.basis ? `<span class="dlr-asof" title="Loads again by itself when you come back to it after 10 minutes">as of ${esc(new Date(DLR.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }))}</span>` : ''}${pilotLinkCtl()}</div>
     <div class="dlr-basis" role="group" aria-label="Measure lateness by"><span>Late is measured by</span>
       <button type="button" class="dlr-btn${DLR.basis === 'ship_by' ? ' on' : ''}" data-dlr-basis="ship_by" aria-pressed="${DLR.basis === 'ship_by'}">Ship-by date</button>
       <button type="button" class="dlr-btn${DLR.basis === 'due' ? ' on' : ''}" data-dlr-basis="due" aria-pressed="${DLR.basis === 'due'}">Due date</button></div>`;
@@ -31852,10 +31870,13 @@ function renderDailyTab() {
   const mvDays = m => { const d = m.days != null ? +m.days : Math.round((dlrD(m.to) - dlrD(m.from)) / 864e5); return (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + 'd'; };
   const mvBy = m => { const b = String(m.by || '').trim(); return !b || /^[0-9a-f-]{20,}$/i.test(b) ? '' : b.includes('@') ? b.split('@')[0] : b; };
   const mvWhy = m => m.cause ? (MV_CAUSE[m.cause] || String(m.cause).replace(/^(pull:|case_)/, '').replace(/_/g, ' ')) : (m.src === 'pilot' ? 'no reason logged in Pilot' : 'no reason seen');
-  const mvText = m => `Due moved ${dlrFmt(m.from)} → ${dlrFmt(m.to)} (${mvDays(m)})${mvBy(m) ? ' · ' + mvBy(m) : ''} · ${mvWhy(m)}${+m.n > 1 ? ` · moved ${m.n} times` : ''}`;
+  const mvOn = m => { const t = m.at ? new Date(m.at) : null; return t && !isNaN(t) ? t.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/Chicago' }) : ''; };   // DL216
+  const mvText = m => `Due moved ${dlrFmt(m.from)} → ${dlrFmt(m.to)} (${mvDays(m)})${mvOn(m) ? ' on ' + mvOn(m) : ''}${mvBy(m) ? ' · ' + mvBy(m) : ''} · ${mvWhy(m)}${+m.n > 1 ? ` · moved ${m.n} times` : ''}`;
+  const mvHist = m => { const h = Array.isArray(m.hist) ? m.hist : []; if (h.length < 2) return '';   // DL216: every move, newest first
+    return '\nEvery move:\n' + h.map(x => `${mvWhen(x)}: ${dlrFmt(x.from)} → ${dlrFmt(x.to)} (${mvDays(x)})${mvBy(x) ? ' · ' + mvBy(x) : ''}`).join('\n') + (+m.n > h.length ? `\n…and ${+m.n - h.length} earlier` : ''); };
   const mvWhen = m => { const t = m.at ? new Date(m.at) : null; return t && !isNaN(t) ? t.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : ''; };
   const moveTag = x => { const m = mvOf(x); if (!m) return '';
-    return `<span class="dlr-tag mv" title="${esc(mvText(m) + (mvWhen(m) ? ' — ' + mvWhen(m) : '') + (m.src === 'pull' ? ' (seen by the hourly pull)' : ''))}">Due moved ${esc(mvDays(m))}</span>`; };
+    return `<span class="dlr-tag mv" title="${esc(mvText(m) + (mvWhen(m) ? ' — ' + mvWhen(m) : '') + (m.src === 'pull' ? ' (seen by the hourly pull)' : '') + mvHist(m))}">Due moved ${esc(mvDays(m))}</span>`; };
   /* DL212 (Dec 22: "can we also highlight which of these cases had Holds & Remakes?"): each order says whether it is a remake and
      whether it was put on hold (up to the report day) — tags under the case number — and each list's heading counts them. */
   const flagTags = x => { const t = [], hb = +x.held_bd || 0, nh = +x.holds || 0;
@@ -31864,10 +31885,13 @@ function renderDailyTab() {
     const mt = moveTag(x); if (mt) t.push(mt);   // DL214
     return t.length ? `<span class="dlr-flags">${t.join('')}</span>` : ''; };
   const caseF = x => caseCell(x) + flagTags(x);
-  const flagCount = L => { if (!(L || []).some(x => x && 'holds' in x)) return '';   // the database sends them from DL212
-    const h = L.filter(x => +x.holds > 0).length, r = L.filter(x => x.remake).length;
-    const mv = L.filter(mvOf).length;   // DL214
-    return ` · <span class="dlr-hl-h">${fmtN(h)} had a hold</span> · <span class="dlr-hl-r">${fmtN(r)} remake${r === 1 ? '' : 's'}</span>${mv ? ` · <span class="dlr-hl-m">${fmtN(mv)} due date moved</span>` : ''}`; };
+  const flagCount = (L, id) => { if (!(L || []).some(x => x && 'holds' in x)) return '';   // the database sends them from DL212
+    const h = L.filter(x => dlrHasFlag(x, 'hold')).length, r = L.filter(x => dlrHasFlag(x, 'rmk')).length;
+    const mv = L.filter(x => dlrHasFlag(x, 'mv')).length;   // DL214
+    // DL216 (Dec 22: "can we also make these clickable so that we can see the list"): each count shows just those orders
+    const fb = (f, cls, text, n) => { if (!n || !id) return `<span class="${cls}">${text}</span>`; const on = (DLR.flt || {})[id] === f;
+      return `<button type="button" class="dlr-flt ${cls}${on ? ' on' : ''}" data-dlr-flt="${id}:${f}" aria-pressed="${on}" title="${on ? 'Showing only these — click for all' : 'Show only these'}">${text}</button>`; };
+    return ` · ${fb('hold', 'dlr-hl-h', fmtN(h) + ' had a hold', h)} · ${fb('rmk', 'dlr-hl-r', fmtN(r) + ' remake' + (r === 1 ? '' : 's'), r)}${mv ? ' · ' + fb('mv', 'dlr-hl-m', fmtN(mv) + ' due date moved', mv) : ''}`; };
   const docCell = x => `<b>${esc(x.doctor || '—')}</b><span class="dlr-sub">${esc(x.office || '')}</span>`;
   const typeCell = caseProdHTML;
   // DL126: a ship-by moved back for days on hold says so (Pilot's own date in the tooltip)
@@ -31895,7 +31919,7 @@ function renderDailyTab() {
     const sub = d.k === 'early' ? 'shipped ' + bd(d.n) + ' before due' : d.k === 'on' ? 'shipped on the due date' : d.k === 'ahead' ? 'not shipped · due in ' + bd(d.n)
       : d.open ? bd(d.n) + ' past due' : 'shipped ' + bd(d.n) + ' after due';
     const m = mvOf(x);   // DL214: why the due date is what it is
-    return `<span class="dlr-st"><i style="background:${c}"></i>${esc(l)}</span><span class="dlr-sub">${esc(sub)}</span>${m ? `<span class="dlr-sub dlr-mv" title="${esc(mvWhen(m))}">${esc(mvText(m))}</span>` : ''}`; };
+    return `<span class="dlr-st"><i style="background:${c}"></i>${esc(l)}</span><span class="dlr-sub">${esc(sub)}</span>${m ? `<span class="dlr-sub dlr-mv" title="${esc(mvWhen(m) + mvHist(m))}">${esc(mvText(m))}</span>` : ''}`; };
   const dueCol = dueOn ? [{ h: 'By due date' }] : [];
   const dCells = x => !has3 ? [dlrFmt(x.placed), sbCell(x)] : T.due ? [dlrFmt(x.placed), oth(x.d_sb), sbCell(x)] : [dlrFmt(x.placed), sbCell(x), oth(x.d_due)];
   const status = x => { const s = dlrStatusOf(x, T); return `<span class="dlr-st"><i style="background:${s.color}"></i>${esc(s.label)}</span>` + (s.sub ? `<span class="dlr-sub">${esc(s.sub)}</span>` : ''); };
@@ -31911,7 +31935,7 @@ function renderDailyTab() {
     rows: UR.map(([t, u, dim]) => [dim ? `<span class="dlr-mut">${esc(t)}</span>` : `<b>${esc(t)}</b>`, `<b>${fmtN(u)}</b>`,
       `<div class="dlr-hbar" aria-hidden="true"><i style="width:${(100 * u / umax).toFixed(1)}%"></i></div>`, dlrPct(u, DY.units)]),
     empty: 'No units became available to the lab on ' + esc(dayLbl) + '.' };
-  DLR.tables['late-day'] = { cols: lateCols, rows: LY.map(lateRow), empty: 'Everything due to ship ' + esc(dayLbl) + ' went out on time.' };
+  DLR.tables['late-day'] = { cols: lateCols, rows: LY.map(lateRow), src: LY, empty: 'Everything due to ship ' + esc(dayLbl) + ' went out on time.' };
   DLR.tables.hold = { cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }].concat(dCols, [{ h: T.past, num: 1 }])
       .concat((OH.list || []).some(x => x.since) ? [{ h: 'On hold since' }] : []).concat([{ h: 'Hold reason' }]),
     rows: (OH.list || []).map(x => [caseCell(x) + (x.entry ? ' <span class="dlr-tag">in entry</span>' : ''), docCell(x), typeCell(x), fmtN(x.units), ...dCells(x),
@@ -31928,7 +31952,7 @@ function renderDailyTab() {
     const wr = WK.total.rm.n;
     DLR.tables['wk-reasons'] = { cls: 'dlr-narrow', cols: [{ h: 'Refab reason' }, { h: 'Lab / Dr.' }, { h: 'Refabs', num: 1 }, { h: 'Share of the week’s refabs', num: 1 }],
       rows: WK.reasons.map(x => [`<b>${esc(x.reason)}</b>`, sideTag(x.side), fmtN(x.n), dlrPct(x.n, wr)]), empty: 'No refabs placed that week.' };
-    DLR.tables['late-week'] = { cols: lateCols, rows: LW.map(lateRow), empty: 'None — every order due that week shipped on time.' };
+    DLR.tables['late-week'] = { cols: lateCols, rows: LW.map(lateRow), src: LW, empty: 'None — every order due that week shipped on time.' };
   }
 
   const card = (id, title, cap, inner, cls) => `<div class="dlr-card${cls ? ' ' + cls : ''}" id="dlr-s-${id}"><h3>${title}</h3>${cap ? `<div class="dlr-cap">${cap}</div>` : ''}${inner}</div>`;
@@ -31945,8 +31969,8 @@ function renderDailyTab() {
     : x.v === 'on_hold' ? { label: 'On Hold', color: DLR_OT_MAP.on_hold[2], sub: x.reason || '' } : dlrStatusOf(x, T);
   const ordRow = x => { const st = dayStatus(x); return [caseF(x), docCell(x), typeCell(x), fmtN(x.units), ...dCells(x),
     x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', `<span class="dlr-st"><i style="background:${st.color}"></i>${esc(st.label)}</span>` + (st.sub ? `<span class="dlr-sub">${esc(st.sub)}</span>` : '')]; };
-  const ordPick = (title, list, noun) => ({ title, n: list.length, noun: noun || 'order', cols: ordCols, rows: list.map(ordRow), empty: 'None.', flags: flagCount(list) });
-  const ordPickDue = (title, list) => dueOn ? { title, n: list.length, noun: 'order', cols: ordCols.concat(dueCol), rows: list.map(x => ordRow(x).concat([dueCell(x)])), empty: 'None.', flags: flagCount(list) } : ordPick(title, list);   // DL210
+  const ordPick = (title, list, noun) => ({ title, n: list.length, noun: noun || 'order', cols: ordCols, rows: list.map(ordRow), src: list, empty: 'None.', flags: flagCount(list, 'pick') });
+  const ordPickDue = (title, list) => dueOn ? { title, n: list.length, noun: 'order', cols: ordCols.concat(dueCol), rows: list.map(x => ordRow(x).concat([dueCell(x)])), src: list, empty: 'None.', flags: flagCount(list, 'pick') } : ordPick(title, list);   // DL210
   const LO = DO.filter(x => ['late_shipped', 'due_unshipped', 'late_unshipped'].includes(kOf(x))), LE = dueOn ? LO.filter(dueEarly) : [];
   const leShip = LE.filter(x => dueSide(x).k === 'early').length, leOpen = LE.length - leShip;
   /* DL211 (Dec 22: "then can we have a true late outside of the 144?"): the rest of the late orders — late by the due date
@@ -32014,7 +32038,7 @@ function renderDailyTab() {
         ${card('wk-ot', 'On Time Shipping by Day', 'what happened each day', chart('dlrWkOt'))}
       </div>
       ${card('wk-reasons', 'Refab Reasons — the Week', `${fmtN(WK.total.rm.n)} refab${WK.total.rm.n === 1 ? '' : 's'} · ${fmtN(WK.total.rm.lab)} Lab · ${fmtN(WK.total.rm.dr)} Dr.`, tbl('wk-reasons'), 'dlr-tcard')}
-      ${card('late-week', 'Previous Week’s Late Orders', `${T.short} ${esc(wkLbl)} · ${fmtN(LW.length)} order${LW.length === 1 ? '' : 's'}${notYetW ? ` · <b>${fmtN(notYetW)} not shipped yet</b> (listed first)` : ''}${flagCount(LW)}`, tbl('late-week'), 'dlr-tcard')}`;
+      ${card('late-week', 'Previous Week’s Late Orders', `${T.short} ${esc(wkLbl)} · ${fmtN(LW.length)} order${LW.length === 1 ? '' : 's'}${notYetW ? ` · <b>${fmtN(notYetW)} not shipped yet</b> (listed first)` : ''}${flagCount(LW, 'late-week')}`, tbl('late-week'), 'dlr-tcard')}`;
   }
   const pulled = R.meta.pulled_at ? new Date(R.meta.pulled_at) : null;
 
@@ -32030,7 +32054,7 @@ function renderDailyTab() {
         .map(([t, d, sub]) => `<p${sub ? ' class="dlr-defsub"' : ''}><b>“${esc(t)}”</b> – ${esc(d)}</p>`).join('')}</div>
     ${card('ot', 'On Time Shipping — ' + esc(dayLbl), `what happened that day — ${dayOrders}${o.no_sb ? ` · ${fmtN(o.no_sb)} shipped with no ${T.date} aren’t counted` : ''}`, otBar + otTbl, 'dlr-tcard')}
     ${card('late-day', isLatest ? T.late : T.lateDay + esc(dayLbl),
-      `${T.short} ${esc(dayLbl)} · ${fmtN(LY.length)} order${LY.length === 1 ? '' : 's'}${notYetY ? ` · <b>${fmtN(notYetY)} not shipped yet</b> (listed first)` : ''}${flagCount(LY)}`, tbl('late-day'), 'dlr-tcard')}
+      `${T.short} ${esc(dayLbl)} · ${fmtN(LY.length)} order${LY.length === 1 ? '' : 's'}${notYetY ? ` · <b>${fmtN(notYetY)} not shipped yet</b> (listed first)` : ''}${flagCount(LY, 'late-day')}`, tbl('late-day'), 'dlr-tcard')}
     ${card('hold', T.hold, `not shipped, on hold in Pilot, with ${T.due ? 'a due' : 'a ship-by'} date of today or earlier · newest first`,
       `<div class="dlr-chips"><span class="dlr-chip"><b>${fmtN(HS.n)}</b> on hold</span><span class="dlr-chip"><b>${fmtN(HS.today)}</b> due today</span><span class="dlr-chip"><b>${fmtN(HS.wk)}</b> up to a week past</span><span class="dlr-chip"><b>${fmtN(HS.mo)}</b> 1–4 weeks past</span><span class="dlr-chip"><b>${fmtN(HS.older)}</b> over 4 weeks past</span></div>` + tbl('hold'), 'dlr-tcard')}
     <h2 class="dlr-sec">Refab Metrics — ${esc(dayLbl)}</h2>
@@ -32116,7 +32140,7 @@ function cbBind(h) {
 // DL119: the list behind the picked tile, in full
 function dlrPickHTML() {
   const P = DLR.pick && DLR.picks[DLR.pick]; if (!P) return '';
-  DLR.tables.pick = { cols: P.cols, rows: P.rows, empty: P.empty };
+  DLR.tables.pick = { cols: P.cols, rows: P.rows, src: P.src, empty: P.empty };
   return `<div class="dlr-pick-head"><div><b>${P.title}</b> <span class="dlr-mut">· ${fmtN(P.n)} ${P.noun}${P.n === 1 ? '' : 's'}${P.flags || ''}</span></div>
     <button type="button" class="btn-text" data-dlr-pick-close>Close ✕</button></div><div id="dlr-t-pick">${dlrTableHTML('pick', 1e9)}</div>`;
 }
@@ -32124,32 +32148,54 @@ function dlrPickPaint() {
   const host = document.getElementById('dlr-pick'); if (!host) return;
   document.querySelectorAll('#panel-daily [data-dlr-pick]').forEach(b => { const on = b.dataset.dlrPick === DLR.pick; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
     const g = b.querySelector('.dlr-tile-go'); if (g) g.textContent = on ? 'Hide the list' : 'See the list'; });
-  host.innerHTML = dlrPickHTML(); dlrBind(host);
+  host.innerHTML = dlrPickHTML(); dlrBind(host); dlrFltSync('pick');   // DL216
+}
+/* DL216: the Hold / Remake / Due-moved counts in a list's heading show just those orders (click again for all) */
+const DLR_FLT = { hold: 'that had a hold', rmk: 'that are remakes', mv: 'with the due date moved' };
+function dlrHasFlag(x, f) {
+  if (!x) return false;
+  return f === 'hold' ? +x.holds > 0 : f === 'rmk' ? !!x.remake : f === 'mv' ? !!(x.due_move && x.due_move.from && x.due_move.to) : true;
+}
+function dlrFltSync(id) {   // the heading's counts show which one is picked
+  const f = (DLR.flt || {})[id] || '';
+  document.querySelectorAll(`#panel-daily .dlr-flt[data-dlr-flt^="${id}:"]`).forEach(b => {
+    const on = b.dataset.dlrFlt === id + ':' + f; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.title = on ? 'Showing only these — click for all' : 'Show only these'; });
+}
+function dlrFltPaint(id) {
+  if (id === 'pick') { dlrPickPaint(); return; }
+  const host = document.getElementById('dlr-t-' + id); if (host) { host.innerHTML = dlrTableHTML(id); dlrBind(host); }
+  dlrFltSync(id);
 }
 function dlrTableHTML(id, cap) {
-  const T = DLR.tables[id]; if (!T) return ''; cap = cap || 25;
-  if (!T.rows.length) return `<div class="dlr-empty">${T.empty || 'None.'}</div>`;
+  const T0 = DLR.tables[id]; if (!T0) return ''; cap = cap || 25;
+  if (!T0.rows.length) return `<div class="dlr-empty">${T0.empty || 'None.'}</div>`;
+  const f = (DLR.flt || {})[id], keep = f && Array.isArray(T0.src) ? T0.rows.filter((r, i) => dlrHasFlag(T0.src[i], f)) : null;
+  const T = keep ? Object.assign({}, T0, { rows: keep }) : T0;
+  const bar = keep ? `<div class="dlr-fbar">Showing the ${fmtN(keep.length)} order${keep.length === 1 ? '' : 's'} ${esc(DLR_FLT[f] || '')} · <button type="button" class="btn-text" data-dlr-flt="${id}:${f}">Show all ${fmtN(T0.rows.length)}</button></div>` : '';
+  if (!T.rows.length) return bar + '<div class="dlr-empty">None.</div>';
   const all = !!DLR.open[id], shown = all ? T.rows : T.rows.slice(0, cap);
-  return `<div class="dlr-tbl-wrap"><table class="dlr-tbl${T.cls ? ' ' + T.cls : ''}"><thead><tr><th class="rn"></th>${T.cols.map(c => `<th${c.num ? ' class="num"' : ''}>${c.h}</th>`).join('')}</tr></thead><tbody>` +
+  return bar + `<div class="dlr-tbl-wrap"><table class="dlr-tbl${T.cls ? ' ' + T.cls : ''}"><thead><tr><th class="rn"></th>${T.cols.map(c => `<th${c.num ? ' class="num"' : ''}>${c.h}</th>`).join('')}</tr></thead><tbody>` +
     shown.map((r, i) => `<tr><td class="rn">${i + 1}</td>${r.map((v, j) => `<td${T.cols[j] && T.cols[j].num ? ' class="num"' : ''}>${v}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>' +
     (T.rows.length > cap ? `<div class="dlr-more"><button type="button" class="btn-text" data-dlr-more="${id}" aria-expanded="${all}">${all ? '▲ Show the top ' + cap + ' only' : '▼ Show all ' + fmtN(T.rows.length)}</button></div>` : '');
 }
 function dlrBindTop(el) {
   const inp = el.querySelector('#dlrDayIn');
   const go = d => { if (!d || isNaN(d)) return; if (d.getDay() === 0 || d.getDay() === 6) d = dlrStep(d, -1); const latest = dlrLatestDay(); if (d > latest) d = latest;
-    DLR.day = d; DLR.open = {}; renderDailyTab(); };
+    DLR.day = d; DLR.open = {}; DLR.flt = {}; renderDailyTab(); };
   if (inp) inp.addEventListener('change', () => go(dlrD(inp.value)));
   el.querySelectorAll('[data-dlr-step]').forEach(b => b.addEventListener('click', () => go(dlrStep(DLR.day, +b.dataset.dlrStep))));
   el.querySelectorAll('[data-dlr-latest]').forEach(b => b.addEventListener('click', () => go(dlrLatestDay())));
   el.querySelectorAll('[data-dlr-refresh]').forEach(b => b.addEventListener('click', () => { DLR.key = ''; DLR.data = null; CB.at = 0; renderDailyTab(); }));
   el.querySelectorAll('[data-dlr-basis]').forEach(b => b.addEventListener('click', () => { if (DLR.basis === b.dataset.dlrBasis) return;   // DL124
-    DLR.basis = b.dataset.dlrBasis; try { localStorage.setItem('vda_dlr_basis', DLR.basis); } catch (e) {} DLR.pick = ''; renderDailyTab(); }));
+    DLR.basis = b.dataset.dlrBasis; try { localStorage.setItem('vda_dlr_basis', DLR.basis); } catch (e) {} DLR.pick = ''; DLR.flt = {}; renderDailyTab(); }));
 }
 function dlrBind(el) {
-  el.querySelectorAll('[data-dlr-pick]').forEach(b => b.addEventListener('click', () => { DLR.pick = DLR.pick === b.dataset.dlrPick ? '' : b.dataset.dlrPick; dlrPickPaint();
+  el.querySelectorAll('[data-dlr-pick]').forEach(b => b.addEventListener('click', () => { DLR.pick = DLR.pick === b.dataset.dlrPick ? '' : b.dataset.dlrPick; if (DLR.flt) DLR.flt.pick = ''; dlrPickPaint();
     if (DLR.pick) { const h = document.getElementById('dlr-pick'); if (h && h.getBoundingClientRect().top > window.innerHeight - 120) h.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }));
   el.querySelectorAll('[data-dlr-pick-close]').forEach(b => b.addEventListener('click', () => { const k = DLR.pick; DLR.pick = ''; dlrPickPaint();
     const t = document.querySelector(`#panel-daily [data-dlr-pick="${k}"]`); if (t) t.focus(); }));
+  el.querySelectorAll('[data-dlr-flt]').forEach(b => b.addEventListener('click', e => { e.stopPropagation();   // DL216
+    const [id, f] = b.dataset.dlrFlt.split(':'); DLR.flt = DLR.flt || {}; DLR.flt[id] = DLR.flt[id] === f ? '' : f; dlrFltPaint(id); }));
   el.querySelectorAll('[data-dlr-more]').forEach(b => b.addEventListener('click', () => {
     const id = b.dataset.dlrMore; DLR.open[id] = !DLR.open[id];
     const host = document.getElementById('dlr-t-' + id); if (!host) return;
