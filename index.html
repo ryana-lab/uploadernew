@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.22-DL216">
+<meta name="dash-build" content="v2026.12.22-DL217">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -2023,11 +2023,14 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 .dlr-tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
 .dlr-tiles.n8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }   /* DL210 */
 .dlr-tiles.n9 { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; } .dlr-tiles.n9 .dlr-tile { padding: 10px 10px 9px; }   /* DL211 */
+.dlr-tiles.n9.n10 { grid-template-columns: repeat(10, minmax(0, 1fr)); }   /* DL217 */
+@media (max-width: 1700px) { .dlr-tiles.n9.n10 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 1250px) { .dlr-tiles.n9 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @supports (grid-template-rows: subgrid) {   /* DL211: the numbers line up across a row even when a label wraps */
   .dlr-tiles.n9 { row-gap: 0; } .dlr-tiles.n9 .dlr-tile { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 8px; } }
-@media (max-width: 1100px) { .dlr-tiles, .dlr-tiles.n8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dlr-tiles.n9 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .dlr-tiles, .dlr-tiles.n8, .dlr-tiles.n9 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .dlr-tiles, .dlr-tiles.n8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dlr-tiles.n9, .dlr-tiles.n9.n10 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .dlr-tiles, .dlr-tiles.n8, .dlr-tiles.n9, .dlr-tiles.n9.n10 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dlr-dm { display: block; color: #1f5f8b; } .dlr-dm + .dlr-dm { margin-top: 5px; padding-top: 5px; border-top: 1px dashed #dfe8eb; } .dlr-dm .dlr-sub { color: #6b7f86; }   /* DL217 */
 .dlr-tile { border: 1px solid #e1e7e9; border-radius: 6px; padding: 10px 12px 9px; background: #fff; min-width: 0; display: flex; flex-direction: column; align-items: stretch;
   text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .12s, box-shadow .12s; }
 .dlr-tile:hover { border-color: #8ccfd7; }
@@ -3992,7 +3995,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL216 · 2026-12-22';
+const BUILD_ID = 'DL217 · 2026-12-22';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -31879,15 +31882,15 @@ function renderDailyTab() {
     return `<span class="dlr-tag mv" title="${esc(mvText(m) + (mvWhen(m) ? ' — ' + mvWhen(m) : '') + (m.src === 'pull' ? ' (seen by the hourly pull)' : '') + mvHist(m))}">Due moved ${esc(mvDays(m))}</span>`; };
   /* DL212 (Dec 22: "can we also highlight which of these cases had Holds & Remakes?"): each order says whether it is a remake and
      whether it was put on hold (up to the report day) — tags under the case number — and each list's heading counts them. */
-  const flagTags = x => { const t = [], hb = +x.held_bd || 0, nh = +x.holds || 0;
+  const flagTags = (x, noMv) => { const t = [], hb = +x.held_bd || 0, nh = +x.holds || 0;
     if (x.remake) t.push(`<span class="dlr-tag rmk" title="${esc('A remake' + (+x.round > 1 ? ' — remake #' + x.round : ''))}">Remake${+x.round > 1 ? ' #' + x.round : ''}</span>`);
     if (nh > 0) t.push(`<span class="dlr-tag hold" title="${esc('Put on hold ' + (nh === 1 ? 'once' : nh + ' times') + (hb ? ' — ' + hb + ' business day' + (hb === 1 ? '' : 's') + ' on hold in all' : '') + ', up to ' + dayLbl)}">Hold${hb ? ' · ' + hb + 'd' : ''}</span>`);
-    const mt = moveTag(x); if (mt) t.push(mt);   // DL214
+    const mt = noMv ? '' : moveTag(x); if (mt) t.push(mt);   // DL214 (DL217: not in the Due-dates-moved list, where every row moved)
     return t.length ? `<span class="dlr-flags">${t.join('')}</span>` : ''; };
   const caseF = x => caseCell(x) + flagTags(x);
-  const flagCount = (L, id) => { if (!(L || []).some(x => x && 'holds' in x)) return '';   // the database sends them from DL212
+  const flagCount = (L, id, noMv) => { if (!(L || []).some(x => x && 'holds' in x)) return '';   // the database sends them from DL212
     const h = L.filter(x => dlrHasFlag(x, 'hold')).length, r = L.filter(x => dlrHasFlag(x, 'rmk')).length;
-    const mv = L.filter(x => dlrHasFlag(x, 'mv')).length;   // DL214
+    const mv = noMv ? 0 : L.filter(x => dlrHasFlag(x, 'mv')).length;   // DL214
     // DL216 (Dec 22: "can we also make these clickable so that we can see the list"): each count shows just those orders
     const fb = (f, cls, text, n) => { if (!n || !id) return `<span class="${cls}">${text}</span>`; const on = (DLR.flt || {})[id] === f;
       return `<button type="button" class="dlr-flt ${cls}${on ? ' on' : ''}" data-dlr-flt="${id}:${f}" aria-pressed="${on}" title="${on ? 'Showing only these — click for all' : 'Show only these'}">${text}</button>`; };
@@ -31977,6 +31980,20 @@ function renderDailyTab() {
      too: not shipped with the due date passed, shipped after it, or shipped on it (it reaches the doctor after). */
   const LT = dueOn ? LO.filter(x => !dueEarly(x)) : [], ltN = f => LT.filter(x => { const d = dueSide(x); return f(d); }).length;
   const ltPast = ltN(d => d && d.k === 'late' && d.open), ltAfter = ltN(d => d && d.k === 'late' && !d.open), ltOn = ltN(d => d && d.k === 'on'), ltNone = ltN(d => !d);
+  /* DL217 (Dec 22: "can we also list the due dates moved in the report" → a Due-dates-moved box): every case whose due date
+     was changed on the report day, late or not, with each move that day — when, from → to, who, and why (when Pilot shows one). */
+  const DM = Array.isArray(R.due_moved) ? R.due_moved : null;
+  const mvSince = R.moves_since ? new Date(R.moves_since) : null, mvSinceDay = mvSince && !isNaN(mvSince) ? mvSince.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' }) : '';
+  const mvBefore = !!mvSinceDay && iso < mvSinceDay;   // a day before due-date changes were recorded
+  const mvSinceLbl = mvSinceDay ? mvSince.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : '';
+  const dmMoves = DM ? DM.reduce((a, x) => a.concat(x.moves || []), []) : [];
+  const dmLater = dmMoves.filter(m => +m.days > 0 || (m.days == null && m.to > m.from)).length, dmEarlier = dmMoves.filter(m => +m.days < 0 || (m.days == null && m.to < m.from)).length;
+  const dmLine = m0 => { const m = Object.assign({ src: String(m0.cause || '').startsWith('pull:') ? 'pull' : 'pilot' }, m0);
+    const t = m.at ? new Date(m.at) : null, tm = t && !isNaN(t) ? t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : '';
+    return `<span class="dlr-dm">${esc(dlrFmt(m.from))} → ${esc(dlrFmt(m.to))} <b>(${esc(mvDays(m))})</b>${tm ? ' · ' + esc(tm) : ''}${mvBy(m) ? ' · ' + esc(mvBy(m)) : ''}<span class="dlr-sub">${esc(mvWhy(m))}</span></span>`; };
+  const dmCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }, { h: 'Placed' }, { h: 'Ship-by' }, { h: 'Due now' }, { h: 'Shipped' }, { h: 'Moved that day' }];
+  const dmRow = x => [caseCell(x) + flagTags(x, true), docCell(x), typeCell(x), fmtN(x.units), dlrFmt(x.placed), sbCell(x), x.d_due ? dlrFmt(x.d_due) : '<span class="dlr-mut">—</span>',
+    x.shipped ? dlrFmt(x.shipped) : x.on_hold ? '<span class="dlr-late">On hold</span>' : '<span class="dlr-mut">Not shipped</span>', (x.moves || []).map(dmLine).join('')];
   DLR.picks = {
     units: { title: 'Cases that became available to the lab on ' + esc(dayLbl), n: (R.day_released || []).length, noun: 'case',
       cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }].concat(dCols, [{ h: 'Shipped' }]),
@@ -31989,6 +32006,9 @@ function renderDailyTab() {
     late_due_early: ordPickDue('Late by ship-by, early by due date — shipped before the due date, or not shipped yet with the due date still ahead', LE),
     late_true: ordPickDue('True late — late by the due date too: not shipped with the due date passed, shipped after it, or shipped on it', LT),
     on_hold: ordPick('On Hold — on hold at the end of ' + esc(dayLbl) + ', past ' + T.their, DO.filter(x => kOf(x) === 'on_hold')),
+    due_moved: DM ? { title: 'Due dates moved ' + esc(dayLbl) + ' — every case whose due date was changed that day, late or not', n: DM.length, noun: 'case', cols: dmCols,
+      rows: DM.map(dmRow), src: DM, flags: flagCount(DM, 'pick', true),
+      empty: mvBefore ? 'Due-date changes are recorded from ' + esc(mvSinceLbl) + ' — this day is before that.' : 'No due dates were moved that day.' } : null,
     refabs: { title: 'Refabs placed ' + esc(dayLbl), n: DY.refabs.length, noun: 'refab', cols: DLR.tables['rm-list'].cols, rows: DLR.tables['rm-list'].rows, empty: 'No refabs placed that day.' }
   };
   if (!dueOn) { delete DLR.picks.late_due_early; delete DLR.picks.late_true; }
@@ -31996,7 +32016,7 @@ function renderDailyTab() {
   const tile = (key, lbl, big, sub, c, cls) => `<button type="button" class="dlr-tile${cls ? ' ' + cls : ''}${DLR.pick === key ? ' on' : ''}" data-dlr-pick="${key}" aria-pressed="${DLR.pick === key}" aria-controls="dlr-pick">` +
     `<span class="dlr-tile-l">${c ? sw(c) : ''}${lbl}</span><span class="dlr-tile-v">${big}</span><span class="dlr-tile-s">${sub}</span><span class="dlr-tile-go">${DLR.pick === key ? 'Hide the list' : 'See the list'}</span></button>`;
   const owed = o.due_unshipped + o.late_unshipped + o.on_hold, dayOrders = `${fmtN(o.n)} orders: ${fmtN(o.shipped - o.no_sb)} shipped that day, ${fmtN(owed)} still owed at its end`;
-  const glance = `<div class="dlr-tiles${dueOn ? ' n9' : ''}">${[
+  const glance = `<div class="dlr-tiles${dueOn ? (DM ? ' n9 n10' : ' n9') : (DM ? ' n8' : '')}">${[
     tile('units', 'Units', fmtN(DY.units), 'became available to the lab'),
     tile('shipped', 'Shipped', fmtN(o.shipped), 'orders shipped that day' + (o.no_sb ? ' · ' + fmtN(o.no_sb) + ' with no ' + T.date : '')),
     tile('early', 'Early', fmtN(o.early), share(o.early) + ' of the day’s orders', DLR_OT_MAP.early[2]),
@@ -32005,7 +32025,9 @@ function renderDailyTab() {
     dueOn ? tile('late_due_early', 'Late · early by due', fmtN(LE.length), 'of the ' + fmtN(LO.length) + ' late · ' + fmtN(leShip) + ' shipped before due · ' + fmtN(leOpen) + ' not shipped, due date ahead', BRAND.good, 'latedue') : '',
     dueOn ? tile('late_true', 'True late', fmtN(LT.length), 'of the ' + fmtN(LO.length) + ' late · ' + fmtN(ltPast) + ' not shipped, past due · ' + fmtN(ltAfter) + ' shipped after due · ' + fmtN(ltOn) + ' shipped on the due date' + (ltNone ? ' · ' + fmtN(ltNone) + ' with no due date' : ''), '#7a1f2b', 'late') : '',
     tile('on_hold', 'On Hold', fmtN(o.on_hold), share(o.on_hold) + ' · on hold, past ' + T.short, DLR_OT_MAP.on_hold[2]),
-    tile('refabs', 'Refabs', fmtN(DY.rm.n), dlrPct(DY.rm.n, DY.rm.base) + ' of new cases · ' + fmtN(DY.rm.lab) + ' Lab · ' + fmtN(DY.rm.dr) + ' Dr.')].filter(Boolean).join('')}</div>
+    tile('refabs', 'Refabs', fmtN(DY.rm.n), dlrPct(DY.rm.n, DY.rm.base) + ' of new cases · ' + fmtN(DY.rm.lab) + ' Lab · ' + fmtN(DY.rm.dr) + ' Dr.'),
+    DM ? tile('due_moved', 'Due dates moved', mvBefore ? '—' : fmtN(DM.length), mvBefore ? 'recorded from ' + esc(mvSinceLbl)
+      : 'cases changed that day' + (dmMoves.length ? ' · ' + fmtN(dmLater) + ' moved later' + (dmEarlier ? ' · ' + fmtN(dmEarlier) + ' earlier' : '') + (dmMoves.length > DM.length ? ' · ' + fmtN(dmMoves.length) + ' moves' : '') : ''), '#1f5f8b') : ''].filter(Boolean).join('')}</div>
     <div class="dlr-pick" id="dlr-pick" aria-live="polite">${dlrPickHTML()}</div>`;
 
   // the day's On Time Shipping: one bar, then the counts — Late in all, then its three parts
