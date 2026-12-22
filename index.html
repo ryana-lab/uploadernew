@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.22-DL210">
+<meta name="dash-build" content="v2026.12.22-DL211">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -2013,8 +2013,12 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 .dlr-basis .dlr-btn.on { background: #0f8b99; border-color: #0f8b99; color: #fff; }
 .dlr-tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
 .dlr-tiles.n8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }   /* DL210 */
-@media (max-width: 1100px) { .dlr-tiles, .dlr-tiles.n8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .dlr-tiles, .dlr-tiles.n8 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dlr-tiles.n9 { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; } .dlr-tiles.n9 .dlr-tile { padding: 10px 10px 9px; }   /* DL211 */
+@media (max-width: 1250px) { .dlr-tiles.n9 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@supports (grid-template-rows: subgrid) {   /* DL211: the numbers line up across a row even when a label wraps */
+  .dlr-tiles.n9 { row-gap: 0; } .dlr-tiles.n9 .dlr-tile { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; margin-bottom: 8px; } }
+@media (max-width: 1100px) { .dlr-tiles, .dlr-tiles.n8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .dlr-tiles.n9 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .dlr-tiles, .dlr-tiles.n8, .dlr-tiles.n9 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dlr-tile { border: 1px solid #e1e7e9; border-radius: 6px; padding: 10px 12px 9px; background: #fff; min-width: 0; display: flex; flex-direction: column; align-items: stretch;
   text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .12s, box-shadow .12s; }
 .dlr-tile:hover { border-color: #8ccfd7; }
@@ -3979,7 +3983,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL210 · 2026-12-22';
+const BUILD_ID = 'DL211 · 2026-12-22';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -31853,7 +31857,7 @@ function renderDailyTab() {
     if (sh) return sh < due ? { k: 'early', n: bdBetween(sh, due) } : +sh === +due ? { k: 'on', n: 0 } : { k: 'late', n: bdBetween(due, sh) };
     return due > repDay ? { k: 'ahead', n: bdBetween(repDay, due) } : { k: 'late', n: bdBetween(due, repDay) + 1, open: true }; };   // not shipped: as of the next morning, like Status
   const dueEarly = x => { const d = dueSide(x); return !!d && (d.k === 'early' || d.k === 'ahead'); };
-  const DUE_K = { early: ['Early', BRAND.good], ahead: ['Not due yet', BRAND.good], on: ['On time', BRAND.tealData], late: ['Late', BRAND.crit] };
+  const DUE_K = { early: ['Early', BRAND.good], ahead: ['Not due yet', BRAND.good], on: ['On the due date', '#f3d36b'], late: ['Late', BRAND.crit] };   // DL211: on the due date counts as true late
   const dueCell = x => { const d = dueSide(x); if (!d) return '<span class="dlr-mut">—</span>';
     const [l, c] = DUE_K[d.k], bd = n => fmtN(n) + ' business day' + (n === 1 ? '' : 's');
     const sub = d.k === 'early' ? 'shipped ' + bd(d.n) + ' before due' : d.k === 'on' ? 'shipped on the due date' : d.k === 'ahead' ? 'not shipped · due in ' + bd(d.n)
@@ -31912,6 +31916,10 @@ function renderDailyTab() {
   const ordPickDue = (title, list) => dueOn ? { title, n: list.length, noun: 'order', cols: ordCols.concat(dueCol), rows: list.map(x => ordRow(x).concat([dueCell(x)])), empty: 'None.' } : ordPick(title, list);   // DL210
   const LO = DO.filter(x => ['late_shipped', 'due_unshipped', 'late_unshipped'].includes(kOf(x))), LE = dueOn ? LO.filter(dueEarly) : [];
   const leShip = LE.filter(x => dueSide(x).k === 'early').length, leOpen = LE.length - leShip;
+  /* DL211 (Dec 22: "then can we have a true late outside of the 144?"): the rest of the late orders — late by the due date
+     too: not shipped with the due date passed, shipped after it, or shipped on it (it reaches the doctor after). */
+  const LT = dueOn ? LO.filter(x => !dueEarly(x)) : [], ltN = f => LT.filter(x => { const d = dueSide(x); return f(d); }).length;
+  const ltPast = ltN(d => d && d.k === 'late' && d.open), ltAfter = ltN(d => d && d.k === 'late' && !d.open), ltOn = ltN(d => d && d.k === 'on'), ltNone = ltN(d => !d);
   DLR.picks = {
     units: { title: 'Cases that became available to the lab on ' + esc(dayLbl), n: (R.day_released || []).length, noun: 'case',
       cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }].concat(dCols, [{ h: 'Shipped' }]),
@@ -31922,21 +31930,23 @@ function renderDailyTab() {
     on_day: ordPick('On Time — shipped ' + esc(dayLbl) + ', on ' + T.their, DO.filter(x => kOf(x) === 'on_day')),
     late: ordPickDue('Late — shipped late ' + esc(dayLbl) + ', or not shipped by the end of it', LO),
     late_due_early: ordPickDue('Late by ship-by, early by due date — shipped before the due date, or not shipped yet with the due date still ahead', LE),
+    late_true: ordPickDue('True late — late by the due date too: not shipped with the due date passed, shipped after it, or shipped on it', LT),
     on_hold: ordPick('On Hold — on hold at the end of ' + esc(dayLbl) + ', past ' + T.their, DO.filter(x => kOf(x) === 'on_hold')),
     refabs: { title: 'Refabs placed ' + esc(dayLbl), n: DY.refabs.length, noun: 'refab', cols: DLR.tables['rm-list'].cols, rows: DLR.tables['rm-list'].rows, empty: 'No refabs placed that day.' }
   };
-  if (!dueOn) delete DLR.picks.late_due_early;
+  if (!dueOn) { delete DLR.picks.late_due_early; delete DLR.picks.late_true; }
   if (DLR.pick && !DLR.picks[DLR.pick]) DLR.pick = '';
   const tile = (key, lbl, big, sub, c, cls) => `<button type="button" class="dlr-tile${cls ? ' ' + cls : ''}${DLR.pick === key ? ' on' : ''}" data-dlr-pick="${key}" aria-pressed="${DLR.pick === key}" aria-controls="dlr-pick">` +
     `<span class="dlr-tile-l">${c ? sw(c) : ''}${lbl}</span><span class="dlr-tile-v">${big}</span><span class="dlr-tile-s">${sub}</span><span class="dlr-tile-go">${DLR.pick === key ? 'Hide the list' : 'See the list'}</span></button>`;
   const owed = o.due_unshipped + o.late_unshipped + o.on_hold, dayOrders = `${fmtN(o.n)} orders: ${fmtN(o.shipped - o.no_sb)} shipped that day, ${fmtN(owed)} still owed at its end`;
-  const glance = `<div class="dlr-tiles${dueOn ? ' n8' : ''}">${[
+  const glance = `<div class="dlr-tiles${dueOn ? ' n9' : ''}">${[
     tile('units', 'Units', fmtN(DY.units), 'became available to the lab'),
     tile('shipped', 'Shipped', fmtN(o.shipped), 'orders shipped that day' + (o.no_sb ? ' · ' + fmtN(o.no_sb) + ' with no ' + T.date : '')),
     tile('early', 'Early', fmtN(o.early), share(o.early) + ' of the day’s orders', DLR_OT_MAP.early[2]),
     tile('on_day', 'On Time', fmtN(o.on_day), share(o.on_day) + ' of the day’s orders', DLR_OT_MAP.on_day[2]),
     tile('late', 'Late', fmtN(o.late_all), share(o.late_all) + ' · ' + fmtN(o.late_shipped) + ' shipped late · ' + fmtN(o.due_unshipped) + ' not yet shipped · ' + fmtN(o.late_unshipped) + ' 2+ days late', BRAND.crit, 'late'),
-    dueOn ? tile('late_due_early', 'Late · early by due', fmtN(LE.length), 'of the ' + fmtN(LO.length) + ' late by ship-by · ' + fmtN(leShip) + ' shipped before the due date · ' + fmtN(leOpen) + ' not shipped, due date still ahead', BRAND.good, 'latedue') : '',
+    dueOn ? tile('late_due_early', 'Late · early by due', fmtN(LE.length), 'of the ' + fmtN(LO.length) + ' late · ' + fmtN(leShip) + ' shipped before due · ' + fmtN(leOpen) + ' not shipped, due date ahead', BRAND.good, 'latedue') : '',
+    dueOn ? tile('late_true', 'True late', fmtN(LT.length), 'of the ' + fmtN(LO.length) + ' late · ' + fmtN(ltPast) + ' not shipped, past due · ' + fmtN(ltAfter) + ' shipped after due · ' + fmtN(ltOn) + ' shipped on the due date' + (ltNone ? ' · ' + fmtN(ltNone) + ' with no due date' : ''), '#7a1f2b', 'late') : '',
     tile('on_hold', 'On Hold', fmtN(o.on_hold), share(o.on_hold) + ' · on hold, past ' + T.short, DLR_OT_MAP.on_hold[2]),
     tile('refabs', 'Refabs', fmtN(DY.rm.n), dlrPct(DY.rm.n, DY.rm.base) + ' of new cases · ' + fmtN(DY.rm.lab) + ' Lab · ' + fmtN(DY.rm.dr) + ' Dr.')].filter(Boolean).join('')}</div>
     <div class="dlr-pick" id="dlr-pick" aria-live="polite">${dlrPickHTML()}</div>`;
@@ -31982,7 +31992,8 @@ function renderDailyTab() {
     ${card('units', 'Unit Volume — ' + esc(dayLbl), 'units that became available to the lab that day, by product type', tbl('units'), 'dlr-tcard')}
     <h2 class="dlr-sec">OTS Metrics — ${esc(dayLbl)}</h2>
     <div class="dlr-defs"><h4>Data Definitions:</h4>
-      ${dlrOtDefs(T.due).concat(dueOn ? [['Late · early by due date', 'late by its ship-by date, but shipped before the doctor’s due date — or not shipped yet with the due date still ahead. The “By due date” column in the late orders shows where each one stands']] : [])
+      ${dlrOtDefs(T.due).concat(dueOn ? [['Late · early by due date', 'late by its ship-by date, but shipped before the doctor’s due date — or not shipped yet with the due date still ahead. The “By due date” column in the late orders shows where each one stands'],
+        ['True late', 'the rest of the late orders — late by the due date too: not shipped with the due date passed, shipped after it, or shipped on it (it reaches the doctor after the due date). With “Late · early by due date” it makes up Late']] : [])
         .map(([t, d, sub]) => `<p${sub ? ' class="dlr-defsub"' : ''}><b>“${esc(t)}”</b> – ${esc(d)}</p>`).join('')}</div>
     ${card('ot', 'On Time Shipping — ' + esc(dayLbl), `what happened that day — ${dayOrders}${o.no_sb ? ` · ${fmtN(o.no_sb)} shipped with no ${T.date} aren’t counted` : ''}`, otBar + otTbl, 'dlr-tcard')}
     ${card('late-day', isLatest ? T.late : T.lateDay + esc(dayLbl),
