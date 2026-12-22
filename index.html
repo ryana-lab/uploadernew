@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.21-DL208">
+<meta name="dash-build" content="v2026.12.22-DL209">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -1766,6 +1766,8 @@ html.dash-clean .kpi-label .xpl-i { width: 16px; height: 16px; font-size: 12px; 
 .signin-or { display: flex; align-items: center; gap: 12px; margin: 18px 0 4px; color: var(--mut); font-size: 12.5px; }
 .signin-or::before, .signin-or::after { content: ''; flex: 1; height: 1px; background: rgba(18,72,84,.14); }
 .signin-or[hidden] { display: none; }
+#dbSignPwBox:not([hidden]), #pgPwBox:not([hidden]) { display: contents; } #dbSignPwBox[hidden], #pgPwBox[hidden] { display: none; }   /* DL209 */
+.signin-hint { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--mut); text-align: center; }
 .signin-l { margin: 14px 0 6px; font-size: 13px; font-weight: 600; color: var(--dim); }
 #db-signin-banner.signin-card input { width: 100%; height: 42px; padding: 0 12px; font: inherit; font-size: 14.5px; border: 1px solid rgba(18,72,84,.18) !important; box-sizing: border-box; }
 #db-signin-banner .signin-go { width: 100%; height: 44px; margin-top: 20px; font-size: 14.5px !important; border-radius: 12px !important; }
@@ -3086,13 +3088,16 @@ html.m #d10Pick { padding-bottom: 84px; }
     <div id="db-signin-banner" class="signin-card" style="display:none">   <!-- DL174: a sign-in card of its own -->
       <img class="signin-logo" id="dbSignLogo" alt="Vitality Dental Arts">
       <div class="signin-head"><h2 class="signin-t">Sign in</h2><div class="signin-sub" id="dbSignMeta">LabDash</div></div>
-      <button type="button" class="gsi-btn signin-google" id="dbSignGoogle" hidden>Sign in with Google</button>
+      <button type="button" class="gsi-btn signin-google" id="dbSignGoogle">Sign in with Google</button>
+      <div class="signin-hint" id="dbSignHint">Use your @vitalitydentalarts.com Google account.</div>
+      <div id="dbSignPwBox" hidden>   <!-- DL209: Google only. Email + password shows only at ?signin=email (approved logins) or if Google can't be reached -->
       <div class="signin-or" id="dbSignGoogleOr" hidden><span>or with your email</span></div>
       <label class="signin-l" for="dbSignEmail">Email</label>
       <input id="dbSignEmail" type="email" autocomplete="username" placeholder="you@vitalitydentalarts.com">
       <label class="signin-l" for="dbSignPass">Password</label>
       <input id="dbSignPass" type="password" autocomplete="current-password">
       <button class="primary signin-go" id="dbSignGo">Sign in</button>
+      </div>
       <div id="dbSignErr" class="signin-err" style="display:none"></div>
       <button type="button" class="signin-csv" id="dbSignCsv">Upload a CSV export instead</button>
     </div>
@@ -3971,7 +3976,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL208 · 2026-12-21';
+const BUILD_ID = 'DL209 · 2026-12-22';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -6281,15 +6286,17 @@ async function offerDbSignIn() {
     if (csv) csv.onclick = () => { if (scr) scr.classList.remove('signin-mode'); csv.hidden = true; }; } catch (e) {}
   try {   // DL92: say why the screen is empty after a sign-out / the 2-hour limit
     const why = sessionStorage.getItem('dash_timeout') ? 'Signed out after ' + pgDashHoursText() + ' — sign in again to continue.'
+              : sessionStorage.getItem('dash_google_only') ? GSI_PW_OFF_MSG   // DL209
               : sessionStorage.getItem('dash_mfa_needed') ? 'Two-step login is now required. Sign in again — the setup takes about 2 minutes and walks you through it.'
               : sessionStorage.getItem('dash_signed_out') ? 'Signed out.' : '';
-    sessionStorage.removeItem('dash_timeout'); sessionStorage.removeItem('dash_signed_out'); sessionStorage.removeItem('dash_mfa_needed');
+    sessionStorage.removeItem('dash_timeout'); sessionStorage.removeItem('dash_signed_out'); sessionStorage.removeItem('dash_mfa_needed'); sessionStorage.removeItem('dash_google_only');
     if (why) { const m = document.getElementById('dbSignMeta'); if (m) m.textContent = why; }
   } catch (e) {}
   const err = document.getElementById('dbSignErr');
   const go = document.getElementById('dbSignGo');
   gsiNote(err);   // DL171: why a Google sign-in came back without signing in
-  gsiWire(document.getElementById('dbSignGoogle'), err, document.getElementById('dbSignGoogleOr'));
+  gsiWire(document.getElementById('dbSignGoogle'), err, null)   // DL209: the email box stays hidden unless asked for
+    .then(on => gsiPwShow(document.getElementById('dbSignPwBox'), document.getElementById('dbSignGoogleOr'), on, document.getElementById('dbSignGoogle'), document.getElementById('dbSignHint')));
   const submit = async () => {
     const email = (document.getElementById('dbSignEmail') || {}).value || '';
     const pass  = (document.getElementById('dbSignPass')  || {}).value || '';
@@ -6325,7 +6332,11 @@ async function checkCache() {
     if (pgClient() && await pgSession()) {
       const viaGoogle = gsiTake();   // DL171: back from Google, signed in
       if (await dashNoAccess()) { /* signed out again — the sign-in box says why */ }
-      else if (!(await secStepUp(PG))) { await pgSignOut(); }
+      else if (!(await secStepUp(PG))) {
+        if (SEC.googleOnly) { SEC.googleOnly = false;   // DL209: a password session from before Google-only — say why it ended
+          try { await secLog('sign_out', { reason: 'google_only' }); } catch (e) {} try { sessionStorage.setItem('dash_google_only', '1'); } catch (e) {} }
+        await pgSignOut();
+      }
       else {
         if (!SEC.info) await secRefresh(PG);
         secApplyRole();
@@ -12595,7 +12606,7 @@ const MRV_TOOLS = {
   find_doctors: ({ query, limit }) => { const L = mrvFindDocs(query, Math.min(15, limit || 8)); return L.length ? L.map(mrvDocLine).join('\n') : 'No doctor matches “' + query + '”.'; },
   doctor_summary: ({ doctor_id }) => mrvDocSummary(doctor_id),
   list_doctors: ({ group, limit }) => { const R = mrvRules(group), L = audEval(R);   // DL200: and the doctors on screen to click through
-    const last = [...MRVC.items].reverse().find(x => x.who === 'card'); if (L.length && !(last && last.kind === 'doctors' && last.sig === mrvSig(L))) mrvAdd({ who: 'card', kind: 'doctors', list: L.slice(0, 300), label: audSummary(R), sig: mrvSig(L) });
+    const last = [...MRVC.items].reverse().find(x => x.who === 'card'); if (L.length && !(last && last.kind === 'doctors' && last.sig === mrvSig(L))) mrvAdd({ who: 'card', kind: 'doctors', list: L, label: audSummary(R), sig: mrvSig(L) });   // DL209: the whole list (it was cut at 300, so the card said 300 while the email and UPS MI cards said 617)
     return mrvListText(R, limit) + (L.length ? '\n(The person can see this list on screen and click through to each Doctor Detail.)' : ''); },
   daily10: () => mrvDaily10Text(),
   insights: ({ view, period }) => mrvInsightsText(view || 'doctors', period),
@@ -27729,9 +27740,12 @@ async function pgSignIn(email, password) {
   if (error) throw new Error(error.message);
   pgUser = data.user;
   // DL92: the 6-digit code (or the setup, when required) before anything loads
+  SEC.googleOnly = false;
   if (!(await secStepUp(db))) {
+    const gOnly = SEC.googleOnly; SEC.googleOnly = false;
+    if (gOnly) { try { await secLog('sign_out', { reason: 'google_only' }); } catch (e) {} }
     window.__pgSigningOut = true; try { await db.auth.signOut({ scope: 'local' }); } catch (e) {} window.__pgSigningOut = false;
-    pgUser = null; throw new Error('Two-step login wasn’t completed — sign in again.');
+    pgUser = null; throw new Error(gOnly ? GSI_PW_OFF_MSG : 'Two-step login wasn’t completed — sign in again.');
   }
   secLog('sign_in');
   pgSessionRestored();   // DL76: clear the "expired" banner and reload the production data
@@ -27749,7 +27763,23 @@ const GSI_DOMAIN = 'vitalitydentalarts.com';
    the database refuses any other Google account (trigger google_domain_only on auth.identities — a new account or linking to
    one), Google itself lets only the lab's Workspace in (the app is Internal), and this page signs out any Google sign-in
    that isn't a lab address. Email + password sign-ins are untouched. */
-const GSI_ONLY_MSG = 'Only @' + GSI_DOMAIN + ' Google accounts can sign in with Google. Use your lab Google account, or your email and password.';
+const GSI_ONLY_MSG = 'Only @' + GSI_DOMAIN + ' Google accounts can sign in. Use your lab Google account.';
+/* DL209 (Dec 22: "lets switch to all google"): the dashboard signs in with Google only. The database enforces it (app setting
+   google_only → lab.mfa_ok needs a Google sign-in, or a login listed in password_ok_ids: the Automation account and anyone
+   not on a lab Google account yet). This page shows only "Sign in with Google"; the email form appears at ?signin=email
+   (for those listed logins) or when Google can't be reached. Salesly is untouched — it keeps its own sign-in. */
+const GSI_PW_OFF_MSG = 'The dashboard signs in with Google only now. Use Sign in with Google with your @' + GSI_DOMAIN + ' account.';
+function gsiPwRoute() {   // the email form was asked for in the address (?signin=email or #signin=email)
+  try { return /(^|[?&#])signin=email(&|#|$)/i.test(String(location.search || '') + '#' + String(location.hash || '').replace(/^#/, '')); } catch (e) { return false; }
+}
+function gsiPwShow(box, orEl, googleOn, gBtn, hint) {   // DL209: show the email form only when asked for, or when Google isn't available
+  if (!box) return;
+  const show = gsiPwRoute() || !googleOn;
+  box.hidden = !show;
+  if (orEl) orEl.hidden = !(show && googleOn);
+  if (gBtn) gBtn.hidden = !googleOn;
+  if (hint) hint.hidden = !googleOn;
+}
 function gsiSessionAmr(session) {   // how this sign-in was made, from the sign-in token itself ("oauth" = Google)
   try { const t = String((session && session.access_token) || '').split('.')[1]; if (!t) return [];
     const j = JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((t.length + 3) % 4)))));
@@ -27782,7 +27812,9 @@ async function gsiAvailable() {   // is Google switched on in Supabase? (its pub
 async function gsiWire(btn, errEl, orEl) {
   if (!btn) return;
   btn.onclick = () => gsiStart(btn, errEl);
-  if (await gsiAvailable()) { btn.hidden = false; if (orEl) orEl.hidden = false; }
+  const on = await gsiAvailable();
+  if (on) { btn.hidden = false; if (orEl) orEl.hidden = false; }
+  return on;
 }
 async function gsiStart(btn, errEl) {
   const db = pgClient();
@@ -27803,11 +27835,11 @@ function gsiNote(el) {   // say why the last sign-in didn't stick, once
   try {
     const who = sessionStorage.getItem('dash_no_access');
     if (sessionStorage.getItem('dash_not_lab') === '1') { sessionStorage.removeItem('dash_not_lab'); sessionStorage.removeItem('dash_no_access'); msg = GSI_ONLY_MSG; }
-    else if (who != null) { sessionStorage.removeItem('dash_no_access'); msg = (who ? who + ' doesn’t' : 'That account doesn’t') + ' have a dashboard login. Sign in with the email your login uses, or ask an admin to add you.'; }
+    else if (who != null) { sessionStorage.removeItem('dash_no_access'); msg = (who ? who + ' doesn’t' : 'That account doesn’t') + ' have a dashboard login. Use your @' + GSI_DOMAIN + ' Google account, or ask an admin to add you.'; }
     else if (GSI_RET && !GSI_RET.shown) {
       GSI_RET.shown = true; gsiTake();
       msg = /database error|only @/i.test(GSI_RET.err) ? GSI_ONLY_MSG   // DL173: the database refused a Google account outside the lab
-          : /signup|not allowed/i.test(GSI_RET.code + ' ' + GSI_RET.err) ? 'That Google account doesn’t have a dashboard login. Sign in with the email your login uses, or ask an admin to add you.'
+          : /signup|not allowed/i.test(GSI_RET.code + ' ' + GSI_RET.err) ? 'That Google account doesn’t have a dashboard login. Use your @' + GSI_DOMAIN + ' Google account, or ask an admin to add you.'
           : /access_denied/i.test(GSI_RET.code) && !/signup/i.test(GSI_RET.err) ? 'Google sign-in was cancelled.'
           : 'Google sign-in didn’t finish: ' + GSI_RET.err;
     }
@@ -28033,6 +28065,7 @@ function secMfaEnroll(db, required) {
 /* after the password: the code if this account has two-step login; the setup if it's required */
 async function secStepUp(db) {
   db = db || PG; if (!db || !db.auth || !db.auth.mfa) return true;
+  { const g0 = await secRefresh(db); if (g0 && g0.google_only && !g0.google_session && !g0.password_ok) { SEC.googleOnly = true; return false; } }   // DL209
   const lv = await secAal(db);
   if (lv.currentLevel === 'aal2') { await secRefresh(db); return true; }
   /* DL172 (Dec 17: "Google counts as two-step"): a Google sign-in is the second step — no 6-digit code after it. The database
@@ -28194,6 +28227,10 @@ function secStepsHTML() {
 async function secPaintMfa(el) {
   if (!el) return; const db = PG; if (!db || !db.auth || !db.auth.mfa) { el.innerHTML = ''; return; }
   let fs; try { fs = await secFactors(db); } catch (e) { el.innerHTML = ''; return; }
+  if (SEC.info && SEC.info.google_only && SEC.info.google_session && SEC.info.mfa_ok) {   // DL209: Google-only — the code no longer applies
+    el.innerHTML = `<div class="sec-mfa on"><div class="sec-mfa-head"><span>🔐 <b>Signed in with Google</b> — that counts as your two-step login. The dashboard signs in with Google only.</span></div></div>`;
+    return;
+  }
   if (fs.verified.length) {
     el.innerHTML = `<div class="sec-mfa on"><div class="sec-mfa-head"><span>🔐 <b>Two-step login is on.</b> Each sign-in: your password, then the 6-digit code from your authenticator app.</span>
       <button class="btn-text" id="secMfaHow" style="font-size:12px">How it works</button><button class="btn-text" id="secMfaOff" style="font-size:12px">Remove</button></div>
@@ -28206,7 +28243,7 @@ async function secPaintMfa(el) {
       secPaintMfa(el);
     };
   } else if (SEC.info && SEC.info.google && SEC.info.mfa_ok) {   // DL172
-    el.innerHTML = `<div class="sec-mfa on"><div class="sec-mfa-head"><span>🔐 <b>Signed in with Google</b> — that counts as your two-step login. Signing in with email and password still needs the 6-digit code.</span></div></div>`;
+    el.innerHTML = `<div class="sec-mfa on"><div class="sec-mfa-head"><span>🔐 <b>Signed in with Google</b> — that counts as your two-step login.${SEC.info.google_only ? '' : ' Signing in with email and password still needs the 6-digit code.'}</span></div></div>`;
   } else {
     const req = SEC.mfaRequired || (SEC.info && SEC.info.mfa_required);
     el.innerHTML = `<div class="sec-mfa off"><div class="sec-mfa-head"><span>🔓 <b>Set up two-step login</b> <span class="sec-badge">${req ? 'Required' : 'Not set up'}</span></span></div>
@@ -28223,20 +28260,32 @@ async function secPaintAdmin(el) {
   if (error) { el.innerHTML = /mfa_status|schema cache|function/i.test(error.message) ? '<div class="sb-hint">Security controls appear once the security database update is installed.</div>' : ''; return; }
   // DL144: per person — the everyone switch and the list of people it's required for, read straight from the settings
   let glob = !!(SEC.mfaRequired || (SEC.info && SEC.info.mfa_required)); const reqIds = new Set();
-  try { const { data: ks, error: ke } = await db.from('app_settings').select('key,value').in('key', ['dashboard_require_mfa', 'mfa_required_ids']);
-    if (!ke && Array.isArray(ks)) { const kv = {}; ks.forEach(x => { kv[x.key] = x.value; }); glob = kv.dashboard_require_mfa === 'true';
+  const kvG = {};   // DL209
+  try { const { data: ks, error: ke } = await db.from('app_settings').select('key,value').in('key', ['dashboard_require_mfa', 'mfa_required_ids', 'google_only', 'password_ok_ids']);
+    if (!ke && Array.isArray(ks)) { const kv = kvG; ks.forEach(x => { kv[x.key] = x.value; }); glob = kv.dashboard_require_mfa === 'true';
       String(kv.mfa_required_ids || '').split(',').map(x => x.trim()).filter(Boolean).forEach(x => reqIds.add(x)); } } catch (e) {}
   // DL176: how each signs in — Google set up (it counts as two-step for lab addresses), and their last DASHBOARD sign-in
   const M = new Map(); try { const { data: mm, error: me } = await db.rpc('mfa_sign_in_methods'); if (!me && Array.isArray(mm)) mm.forEach(x => M.set(String(x.user_id), x)); } catch (e) {}
   const viaG = r => { const m = M.get(String(r.user_id)); return !!(m && m.google && m.google_counts); };
   const req = glob, isReq = r => !r.exempt && (glob || reqIds.has(String(r.user_id)));
   const needs0 = (rows || []).filter(r => r.active && !r.exempt && !r.has_mfa && (r.role === 'admin' || r.role === 'production'));
-  const googlers = needs0.filter(viaG), needs = needs0.filter(r => !viaG(r)), labNeeds = needs.filter(r => /@vitalitydentalarts\.com$/i.test(r.email || ''));
-  const gNote = (googlers.length ? ` Signing in with Google instead (it counts as two-step): ${googlers.map(r => esc(r.name || r.email)).join(', ')}.` : '')
+  // DL209: Google-only — email + password stays open only for the logins in password_ok_ids
+  const gOnly = kvG.google_only === 'true', uidOf = r => String(r.user_id || ''), pwOk = new Set(String(kvG.password_ok_ids || '').split(',').map(x => x.trim()).filter(Boolean));
+  const dashRows = (rows || []).filter(r => r.active && (r.role === 'admin' || r.role === 'production'));
+  const pwRows = dashRows.filter(r => pwOk.has(uidOf(r))), unlinked = dashRows.filter(r => !r.exempt && !pwOk.has(uidOf(r)) && !(M.get(uidOf(r)) || {}).google);
+  const googlers = needs0.filter(viaG), needs = needs0.filter(r => !viaG(r) && (!gOnly || pwOk.has(uidOf(r)))), labNeeds = gOnly ? [] : needs.filter(r => /@vitalitydentalarts\.com$/i.test(r.email || ''));
+  const gNote = gOnly ? '' : (googlers.length ? ` Signing in with Google instead (it counts as two-step): ${googlers.map(r => esc(r.name || r.email)).join(', ')}.` : '')
     + (labNeeds.length ? ' Anyone with an @vitalitydentalarts.com login can also use <b>Sign in with Google</b> — no code needed.' : '');
-  const pending = (rows || []).filter(r => r.active && isReq(r) && !r.has_mfa), nReq = (rows || []).filter(r => r.active && !r.exempt && reqIds.has(String(r.user_id))).length;
+  const pending = (rows || []).filter(r => r.active && isReq(r) && !r.has_mfa && (!gOnly || pwOk.has(uidOf(r)))), nReq = (rows || []).filter(r => r.active && !r.exempt && reqIds.has(String(r.user_id))).length;
   const names = L => L.map(r => esc(r.name || r.email)).join(', ');
-  el.innerHTML = `<div style="margin-top:10px;padding:12px;border:1px solid var(--line,#e0e9ec);border-radius:10px">
+  const gHTML = `<div id="secGOnlyBox" style="padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--line,#e9f0f2)">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px"><b>Google sign-in only</b>
+      <span style="font-size:12px;color:${gOnly ? 'var(--ok,#1f9a55)' : '#9a5b00'}">${gOnly ? 'On' : 'Off'}</span>
+      <button class="btn-text" id="secGOnly" style="margin-left:auto">${gOnly ? 'Turn off' : 'Turn on'}</button></div>
+    <div style="font-size:12px;color:var(--text-muted,#5c7179)">${gOnly
+      ? 'Everyone signs in to the dashboard with their @' + esc(GSI_DOMAIN) + ' Google account. Email and password are refused' + (pwRows.length ? ', except for ' + names(pwRows) + ' (they use the email sign-in at the dashboard address with <b>?signin=email</b> on the end)' : '') + '. Salesly isn’t affected.'
+      : 'Email and password still work for the dashboard.'}${unlinked.length ? ' Not signed in with Google yet: ' + names(unlinked) + ' — their Google account joins their login the first time they use Sign in with Google.' : ''}</div></div>`;
+  el.innerHTML = `<div style="margin-top:10px;padding:12px;border:1px solid var(--line,#e0e9ec);border-radius:10px">${gHTML}
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><b>Two-step login for the dashboard</b>
       <span style="font-size:12px;color:${req || nReq ? 'var(--ok,#1f9a55)' : '#9a5b00'}">${req ? 'Required for everyone' : nReq ? `Required for ${nReq} ${nReq === 1 ? 'person' : 'people'}` : 'Not required yet'}</span>
       <button class="btn-text" id="secReq" style="margin-left:auto">${req ? 'Stop requiring it' : 'Require it for everyone'}</button></div>
@@ -28249,6 +28298,7 @@ async function secPaintAdmin(el) {
       <td>${r.exempt ? '—' : req ? '<span title="Required for everyone">✓ everyone</span>' : `<input type="checkbox" class="sec-req1" data-uid="${esc(r.user_id)}" aria-label="${esc('Require two-step login for ' + (r.name || r.email || ''))}" ${reqIds.has(String(r.user_id)) ? 'checked' : ''} ${r.active && r.user_id ? '' : 'disabled'}>`}</td>
       <td>${r.exempt ? 'exempt (automation)' : r.has_mfa ? '✓ on' + (r.user_id && (!pgUser || r.user_id !== pgUser.id) ? ` <button class="btn-text sec-reset" data-uid="${esc(r.user_id)}" data-who="${esc(r.name || r.email || '')}" style="font-size:11px;padding:1px 6px" title="Lost phone? Clears their two-step login so they can set it up again at their next sign-in">Reset</button>` : '') + (M.get(String(r.user_id)) && M.get(String(r.user_id)).google ? ' <span style="color:var(--text-muted,#5c7179)">· Google</span>' : '')
         : viaG(r) ? '<span style="color:var(--ok,#1f9a55)" title="Signs in with Google — Google’s sign-in counts as two-step. With email and password they’d still get the code setup.">✓ via Google</span>'
+        : gOnly && !pwOk.has(uidOf(r)) ? '<span style="color:#9a5b00" title="They sign in with Google — their Google account joins their login the first time">Google not linked yet</span>'
         : '<span style="color:#9a5b00">not set up</span>'}</td><td>${(() => { const m = M.get(String(r.user_id)), at = m && m.last_dash_at ? m.last_dash_at : M.size ? null : r.last_sign_in;
           return at ? esc(new Date(at).toLocaleDateString()) + (m && m.last_dash_at && m.last_dash_google ? ' <span style="color:var(--text-muted,#5c7179)">· Google</span>' : '') : '—'; })()}</td></tr>`).join('')}</tbody></table>
     <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn-text" id="secLogBtn" aria-expanded="false" aria-controls="secLogBox">Access log</button></div>
@@ -28268,6 +28318,20 @@ async function secPaintAdmin(el) {
     const { error: e2 } = await db.from('app_settings').upsert({ key: 'dashboard_require_mfa', value: req ? 'false' : 'true' }, { onConflict: 'key' });
     if (e2) { toast('Could not change it: ' + e2.message, 'err'); return; }
     await secRefresh(db); toast(req ? 'Two-step login no longer required' : 'Two-step login is now required', 'ok'); secPaintAdmin(el);
+  };
+  el.querySelector('#secGOnly').onclick = async () => {   // DL209
+    const me = SEC.info || {}, selfOut = !gOnly && !me.google_session && !(pgUser && pwOk.has(String(pgUser.id)));
+    const msg = gOnly ? 'Turn off Google-only sign-in? Email and password will work for the dashboard again.'
+      : 'Turn on Google-only sign-in? Email and password will stop working for the dashboard' + (pwRows.length ? ' (except ' + pwRows.map(r => r.name || r.email).join(', ') + ')' : '') + '.'
+        + (unlinked.length ? '\n\nNot signed in with Google yet: ' + unlinked.map(r => r.name || r.email).join(', ') + '.' : '')
+        + (selfOut ? '\n\nYou signed in with email and password, so you’ll be asked to sign in with Google.' : '');
+    if (!confirm(msg)) return;
+    const { error: e7 } = await db.from('app_settings').upsert({ key: 'google_only', value: gOnly ? 'false' : 'true' }, { onConflict: 'key' });
+    if (e7) { toast('Could not change it: ' + e7.message, 'err'); return; }
+    secLog('google_only', { on: !gOnly });
+    await secRefresh(db); toast(gOnly ? 'Google-only sign-in is off' : 'Google-only sign-in is on', 'ok');
+    if (selfOut) { PG_DASH.mfaAt = Date.now(); secMfaGate(db); return; }
+    secPaintAdmin(el);
   };
   el.querySelectorAll('.sec-reset').forEach(b => b.onclick = async () => {
     if (!confirm('Reset two-step login for ' + b.dataset.who + '? Use this when they lost or replaced their phone. They set it up again at their next sign-in.')) return;
@@ -28412,15 +28476,16 @@ async function pgDashCheck() {
 async function secMfaGate(db) {
   if (SEC.gating || document.getElementById('secModal')) return;
   const info = await secRefresh(db);
-  if (!info || !info.mfa_required || info.mfa_ok !== false) return;
-  SEC.gating = true;
+  if (!info || info.mfa_ok !== false || !(info.mfa_required || info.google_only)) return;   // DL209: or Google-only
+  SEC.gating = true; SEC.googleOnly = false;
   try {
     if (await secStepUp(db)) { secLog('sign_in', { step_up: true }); const box = document.getElementById('pgAuthBox'); if (box) pgPaintAuth(); return; }
-    await secLog('sign_out', { reason: 'mfa_declined' });
+    const gOnly = SEC.googleOnly; SEC.googleOnly = false;
+    await secLog('sign_out', { reason: gOnly ? 'google_only' : 'mfa_declined' });
     try { await dbDelete(); } catch (e) {}
     window.__pgSigningOut = true;
     try { await db.auth.signOut({ scope: 'local' }); } catch (e) {}
-    try { sessionStorage.setItem('dash_mfa_needed', '1'); } catch (e) {}
+    try { sessionStorage.setItem(gOnly ? 'dash_google_only' : 'dash_mfa_needed', '1'); } catch (e) {}
     if (!window.__secNoReload) { if (window.uiBootOk) uiBootOk(); location.reload(); }
   } finally { SEC.gating = false; }
 }
@@ -32733,12 +32798,13 @@ async function pgPaintAuth() {
     return;
   }
   box.innerHTML = `
-    <div class="sb-hint" style="margin-bottom:6px">○ <b>Not signed in</b> — the dashboard will show nothing until you do. Use your dashboard login.</div>
+    <div class="sb-hint" style="margin-bottom:6px">○ <b>Not signed in</b> — the dashboard will show nothing until you do. Use Sign in with Google with your @${esc(GSI_DOMAIN)} account.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <button type="button" class="gsi-btn" id="pgGoogle" hidden>Sign in with Google</button><span class="gsi-or" id="pgGoogleOr" hidden>or</span>
+      <button type="button" class="gsi-btn" id="pgGoogle">Sign in with Google</button>
+      <span id="pgPwBox" hidden><span class="gsi-or" id="pgGoogleOr" hidden>or</span>
       <input class="sync-input" id="pgEmail" type="email" placeholder="you@vitalitydentalarts.com" style="flex:1;min-width:200px">
       <input class="sync-input" id="pgPw" type="password" placeholder="password" style="flex:1;min-width:160px">
-      <button class="btn-text" id="pgIn">Sign in</button>
+      <button class="btn-text" id="pgIn">Sign in</button></span>
     </div>
     <div id="pgErr" style="color:#c2362f;font-size:12px;margin-top:6px;min-height:14px"></div>`;
   const go = box.querySelector('#pgIn');
@@ -32755,7 +32821,9 @@ async function pgPaintAuth() {
   };
   go.onclick = submit;
   box.querySelector('#pgPw').addEventListener('keydown', ev => { if (ev.key === 'Enter') submit(); });
-  gsiNote(box.querySelector('#pgErr')); gsiWire(box.querySelector('#pgGoogle'), box.querySelector('#pgErr'), box.querySelector('#pgGoogleOr'));   // DL171
+  gsiNote(box.querySelector('#pgErr'));
+  gsiWire(box.querySelector('#pgGoogle'), box.querySelector('#pgErr'), null)   // DL171; DL209: the email form only when asked for
+    .then(on => gsiPwShow(box.querySelector('#pgPwBox'), box.querySelector('#pgGoogleOr'), on, box.querySelector('#pgGoogle')));
 }
 
 
