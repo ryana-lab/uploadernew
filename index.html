@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.22-DL209">
+<meta name="dash-build" content="v2026.12.22-DL210">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -2012,8 +2012,9 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 .dlr-basis { display: flex; align-items: center; gap: 6px; justify-content: flex-end; margin-top: 8px; font-size: 12px; color: #4a5a61; }
 .dlr-basis .dlr-btn.on { background: #0f8b99; border-color: #0f8b99; color: #fff; }
 .dlr-tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
-@media (max-width: 1100px) { .dlr-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .dlr-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.dlr-tiles.n8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }   /* DL210 */
+@media (max-width: 1100px) { .dlr-tiles, .dlr-tiles.n8 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .dlr-tiles, .dlr-tiles.n8 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .dlr-tile { border: 1px solid #e1e7e9; border-radius: 6px; padding: 10px 12px 9px; background: #fff; min-width: 0; display: flex; flex-direction: column; align-items: stretch;
   text-align: left; font: inherit; color: inherit; cursor: pointer; transition: border-color .12s, box-shadow .12s; }
 .dlr-tile:hover { border-color: #8ccfd7; }
@@ -2025,6 +2026,7 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 .dlr-pick .dlr-tbl-wrap { max-height: 560px; overflow: auto; }
 .dlr-pick .dlr-tbl th { position: sticky; top: 0; z-index: 1; }
 .dlr-tile.late { background: #fdf3f2; border-color: #f1d3cf; }
+.dlr-tile.latedue { background: #f2f9f4; border-color: #cfe7d7; }   /* DL210 */
 .dlr-tile-l { font-size: 12px; color: #4a5a61; }
 .dlr-tile-v { font-size: 24px; font-weight: 600; color: #1d2b31; font-variant-numeric: tabular-nums; margin-top: 2px; letter-spacing: -.01em; }
 .dlr-tile-s { font-size: 11px; color: #6b7c83; margin-top: 2px; line-height: 1.35; }
@@ -2783,6 +2785,7 @@ button.mkc-mat { cursor: pointer; } button.mkc-mat:hover { border-color: var(--a
 .mat-th { aspect-ratio: 4 / 5; width: 100%; border-radius: 10px; border: none; padding: 0; overflow: hidden; background: rgba(18,72,84,.06); display: flex; align-items: center; justify-content: center; cursor: zoom-in; }
 .mat-th:disabled { cursor: default; } .mat-th:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .mat-th img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.mat-th { position: relative; } .mat-pdf { position: absolute; top: 6px; right: 6px; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: rgba(18,72,84,.72); color: #fff; }   /* DL210 */
 .mat-ph { font-size: 12.5px; color: var(--mut); font-weight: 600; } .mat-tile.none .mat-th { background: repeating-linear-gradient(135deg, rgba(18,72,84,.04) 0 8px, transparent 8px 16px); }
 .mat-meta { display: flex; justify-content: space-between; gap: 6px; align-items: center; font-size: 13px; }
 .mat-live { font-size: 11px; font-weight: 700; color: #15803d; background: rgba(21,128,61,.1); padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
@@ -3976,7 +3979,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL209 · 2026-12-22';
+const BUILD_ID = 'DL210 · 2026-12-22';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -11009,9 +11012,11 @@ const matLabel = id => { const [g, k] = String(id).split('/');
   if (g === 'promo') { const c = MKTC.camps.find(x => (x.material || []).includes(id)); return (c ? c.name : k.replace(/-/g, ' ')) + ' · Flyer'; }   // DL157
   return mktGroupLabel(g) + ' · ' + ((MAT_KINDS.find(x => x[0] === k) || [])[1] || k); };
 const matFile = id => { const [g, k] = String(id).split('/');
-  if (g === 'promo') { const f = (MKT.promos || []).find(x => x.slug === k); return f ? { bucket: 'marketing', path: f.path, ext: f.ext } : null; }   // DL157
-  if (k === 'pl') return MKT_PL_FILES[g] ? { bucket: 'pricelists', path: MKT_PL_FILES[g], ext: 'png' } : null;
-  const f = (MKT.list || []).find(x => x.g === g && x.k === k); return f ? { bucket: 'marketing', path: f.path, ext: f.ext } : null; };
+  if (g === 'promo') { const f = (MKT.promos || []).find(x => x.slug === k); return f ? { bucket: 'marketing', path: f.path, ext: f.ext, at: f.at || '' } : null; }   // DL157
+  if (k === 'pl') return MKT_PL_FILES[g] ? { bucket: 'pricelists', path: MKT_PL_FILES[g], ext: 'png', at: '' } : null;
+  const f = (MKT.list || []).find(x => x.g === g && x.k === k); return f ? { bucket: 'marketing', path: f.path, ext: f.ext, at: f.at || '' } : null; };   // DL210: at = its version
+const matVer = path => { const f = (MKT.list || []).concat(MKT.promos || []).find(x => x.path === path); return f ? String(f.at || '') : ''; };
+const matThumbKey = f => f.bucket + '|' + f.path + '|' + (f.at || '');
 // the data's dental group for a material group (Heartland doctors for the Heartland flyer…)
 const MKT_DATA_GROUP = { heartland: 'Heartland', mb2: 'MB2', dca: 'DCA', elite: 'Elite' };
 // "in circulation": not archived or ended — and a mass email for 30 days after it's sent, a mailer for 60 (unless it has an end date)
@@ -11045,7 +11050,7 @@ function mkcFlyerUpload(c, after) {
 function mkcMatTileHTML(m, cap) {
   const f = matFile(m), label = cap || matLabel(m);
   return `<figure class="mkc-mt"><button type="button" class="mat-tile mkc-flyer" ${f ? `data-mat-view="${esc(m)}" title="See ${esc(matLabel(m))} full size"` : 'disabled'}><span class="mat-th">${f
-      ? (f.ext === 'pdf' ? '<span class="mat-ph">📄 PDF</span>' : `<img alt="${esc(matLabel(m))}" data-thumb="${esc(f.bucket + '|' + f.path)}">`)
+      ? `<img alt="${esc(matLabel(m))}" data-thumb="${esc(matThumbKey(f))}">${f.ext === 'pdf' ? '<span class="mat-pdf">PDF</span>' : ''}`   // DL210: a PDF shows its first page
       : `<span class="mat-ph">${MKT.list || /\/pl$/.test(m) ? 'Not uploaded' : 'Loading…'}</span>`}</span></button>
     <figcaption><b>${esc(label)}</b><button type="button" class="btn-text mkc-mt-go" data-mat-open="${esc(m)}" title="Its group on the Material page">Material →</button></figcaption></figure>`;
 }
@@ -14376,22 +14381,62 @@ async function audTag(list, tag) {
 }
 
 // ══ Material: what's in circulation — each group's price list and flyers ══
+/* DL210 (Dec 22: "the preview here is from the old flyer & for the Scanner Program there is no preview it just shows the pdf"):
+   a flyer saved again under the same name kept showing the copy this page — and the browser, and Supabase's CDN for a minute —
+   already had. Every preview, view and download now asks for the file's saved version (its save time) past those copies.
+   A PDF's preview is its first page, drawn here with pdf.js (pinned, integrity-checked, loaded only when one is shown). */
 const MAT = { urls: new Map(), full: new Map(), obs: null };
-async function matBlob(bucket, path, thumb) {
+async function matBlob(bucket, path, thumb, ver) {
   const st = pgClient().storage.from(bucket);
-  if (thumb) { try { const r = await st.download(path, { transform: { width: 480, height: 620, resize: 'contain' } }); if (!r.error && r.data && r.data.size > 200) return r.data; } catch (e) {} }
+  const fresh = async opts => {
+    const { data, error } = await st.createSignedUrl(path, 300, opts); if (error || !data || !data.signedUrl) throw new Error((error && error.message) || 'not found');
+    let r = await fetch(data.signedUrl + (ver ? (data.signedUrl.includes('?') ? '&' : '?') + 'v=' + encodeURIComponent(ver) : ''), { cache: 'reload' });
+    if (!r.ok && ver) r = await fetch(data.signedUrl, { cache: 'reload' });
+    if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); };
+  if (thumb && !/\.pdf$/i.test(path)) { try { const b = await fresh({ transform: { width: 480, height: 620, resize: 'contain' } }); if (b && b.size > 200) return b; } catch (e) {} }
+  try { const b = await fresh(); if (b && b.size) return b; } catch (e) {}
   const r = await st.download(path); if (r.error || !r.data) throw new Error((r.error && r.error.message) || 'not found'); return r.data;
 }
+const PDFJS_LIBS = [   // the worker runs on this page (no separate worker: the page's security rules allow scripts from jsdelivr only)
+  ['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js', 'sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2'],
+  ['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js', 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e']];
+let PDFJS_READY = null;
+function pdfjsLoad() {
+  if (PDFJS_READY) return PDFJS_READY;
+  PDFJS_READY = (async () => {
+    for (const [src, sri] of PDFJS_LIBS) await new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = src;
+      if (!window.__NO_SRI) { sc.integrity = sri; sc.crossOrigin = 'anonymous'; }
+      sc.onload = ok; sc.onerror = () => bad(new Error('The PDF preview couldn’t load.')); document.head.appendChild(sc); });
+    const lib = window.pdfjsLib; if (!lib || !lib.getDocument || !window.pdfjsWorker) throw new Error('The PDF preview couldn’t load.');
+    try { lib.GlobalWorkerOptions.workerSrc = PDFJS_LIBS[0][0]; } catch (e) {}
+    return lib;
+  })();
+  PDFJS_READY.catch(() => { PDFJS_READY = null; });
+  return PDFJS_READY;
+}
+async function pdfFirstPage(blob, width) {   // page 1 of a PDF as a PNG, width px wide
+  const lib = await pdfjsLoad();
+  const doc = await lib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()), isEvalSupported: false, disableAutoFetch: true, disableStream: true }).promise;
+  try {
+    const pg = await doc.getPage(1), vp = pg.getViewport({ scale: width / pg.getViewport({ scale: 1 }).width });
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(vp.width)); c.height = Math.max(1, Math.round(vp.height));
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, c.width, c.height);
+    await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+    return await new Promise((ok, bad) => c.toBlob(b => b ? ok(b) : bad(new Error('no image')), 'image/png'));
+  } finally { try { doc.destroy(); } catch (e) {} }
+}
 async function matThumb(img) {
-  const k = img.dataset.thumb, [bucket, path] = k.split('|'); img.removeAttribute('data-thumb');
-  try { let u = MAT.urls.get(k); if (!u) { u = URL.createObjectURL(await matBlob(bucket, path, true)); MAT.urls.set(k, u); } img.src = u; img.closest('.mat-tile').classList.add('has'); }
-  catch (e) { const t = img.closest('.mat-tile'); if (t) { t.classList.add('err'); t.querySelector('.mat-th').innerHTML = '<span class="mat-ph">Couldn’t load</span>'; } }
+  const k = img.dataset.thumb, [bucket, path, ver] = k.split('|'); img.removeAttribute('data-thumb');
+  try { let u = MAT.urls.get(k);
+    if (!u) { const b = await matBlob(bucket, path, true, ver); u = URL.createObjectURL(/\.pdf$/i.test(path) ? await pdfFirstPage(b, 480) : b); MAT.urls.set(k, u); }
+    img.src = u; img.closest('.mat-tile').classList.add('has'); }
+  catch (e) { const t = img.closest('.mat-tile'); if (t) { t.classList.add('err'); t.querySelector('.mat-th').innerHTML = /\.pdf$/i.test(path) ? '<span class="mat-ph">📄 PDF</span>' : '<span class="mat-ph">Couldn’t load</span>'; } }
 }
 async function matView(id) {
   const f = matFile(id); if (!f) return;
-  const k = f.bucket + '|' + f.path;
+  const k = matThumbKey(f);
   try {
-    let u = MAT.full.get(k); if (!u) { u = URL.createObjectURL(await matBlob(f.bucket, f.path, false)); MAT.full.set(k, u); }
+    let u = MAT.full.get(k); if (!u) { u = URL.createObjectURL(await matBlob(f.bucket, f.path, false, f.at)); MAT.full.set(k, u); }
     if (f.ext === 'pdf') { window.open(u, '_blank', 'noopener'); return; }
     document.getElementById('matModal')?.remove();
     const ov = document.createElement('div'); ov.id = 'matModal'; ov.className = 'iss-ov mat-ov';
@@ -14404,7 +14449,7 @@ async function matView(id) {
 }
 async function matDownload(id) {
   const f = matFile(id); if (!f) return;
-  try { const b = await matBlob(f.bucket, f.path, false), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'Vitality Dental Arts - ' + matLabel(id).replace(' · ', ' ') + '.' + f.ext; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
+  try { const b = await matBlob(f.bucket, f.path, false, f.at), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'Vitality Dental Arts - ' + matLabel(id).replace(' · ', ' ') + '.' + f.ext; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
   catch (e) { toast('Couldn’t download it: ' + (e.message || e), 'err'); }
 }
 function renderMktMat() {
@@ -14419,7 +14464,7 @@ function renderMktMat() {
   const tile = (g, k, label) => {
     const id = g + '/' + k, f = matFile(id), U = used.get(id) || [], live = U.filter(mkcOpen);
     return `<div class="mat-tile${f ? '' : ' none'}${live.length ? ' live' : ''}">
-      <button type="button" class="mat-th" ${f ? `data-mat-view="${esc(id)}" title="See ${esc(matLabel(id))} full size"` : 'disabled'}>${f ? (f.ext === 'pdf' ? '<span class="mat-ph">📄 PDF</span>' : `<img alt="${esc(matLabel(id))}" data-thumb="${esc(f.bucket + '|' + f.path)}">`) : '<span class="mat-ph">Not uploaded</span>'}</button>
+      <button type="button" class="mat-th" ${f ? `data-mat-view="${esc(id)}" title="See ${esc(matLabel(id))} full size"` : 'disabled'}>${f ? `<img alt="${esc(matLabel(id))}" data-thumb="${esc(matThumbKey(f))}">${f.ext === 'pdf' ? '<span class="mat-pdf">PDF</span>' : ''}` : '<span class="mat-ph">Not uploaded</span>'}</button>
       <div class="mat-meta"><b>${esc(label)}</b>${live.length ? '<span class="mat-live">In circulation</span>' : ''}</div>
       <div class="mat-used">${U.length ? U.slice(0, 3).map(c => `<button type="button" class="mkc-chip sm" style="${mkcChipStyle(c)}" data-mkc-open="${c.id}" title="${esc(mkcKindOf(mkcKind(c))[2])}">${esc(c.name)}</button>`).join('') + (U.length > 3 ? ` <small>+${U.length - 3}</small>` : '') : '<span class="text-mut">Not in a campaign</span>'}</div>
       ${f ? `<button type="button" class="btn-text mat-dl" data-mat-dl="${esc(id)}">⬇ Download</button>` : ''}</div>`;
@@ -14939,7 +14984,7 @@ async function mktManage() {
       try { const { error } = await db().remove([path]); if (error) throw error; msg = { text: 'Removed from the Scanner Program.' }; } catch (e) { msg = { err: 1, text: 'Couldn’t remove it: ' + ((e && e.message) || e) }; }
       busy = ''; await refresh(); });
     ov.querySelectorAll('[data-scnopen]').forEach(b => b.onclick = async () => { const path = b.dataset.scnopen, m = path.match(MKT_PROMO_RE); if (!m) return;
-      try { const { data, error } = await db().download(path); if (error || !data) throw error || new Error('not found');
+      try { const data = await matBlob('marketing', path, false, matVer(path));   // DL210: the saved version
         const u = URL.createObjectURL(data), a = document.createElement('a'); a.href = u; a.download = `Vitality Dental Arts - Scanner Program - ${scnLabel(m[1].replace(/^scanner-program-/, ''))}.${m[2]}`;
         document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
       catch (e) { msg = { err: 1, text: 'Couldn’t open it: ' + ((e && e.message) || e) }; paint(); } });
@@ -15000,7 +15045,7 @@ async function mktManage() {
   }
   async function open(path) {
     const m = path.match(MKT_RE); if (!m) return;
-    try { const { data, error } = await db().download(path); if (error || !data) throw error || new Error('not found');
+    try { const data = await matBlob('marketing', path, false, matVer(path));   // DL210: the saved version
       const u = URL.createObjectURL(data), a = document.createElement('a'); a.href = u; a.download = `Vitality Dental Arts - ${mktGroupLabel(m[1])} ${mktKindLabel(m[2])}.${m[3]}`;
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
     catch (e) { msg = { err: 1, text: 'Couldn’t open it: ' + ((e && e.message) || e) }; paint(); }
@@ -31799,13 +31844,29 @@ function renderDailyTab() {
   const dCols = has3 ? [{ h: 'Placed' }, { h: 'Ship-by' + (T.due ? '' : ' <span class="dlr-sub" style="display:inline">· late by this</span>') }, { h: 'Due' + (T.due ? ' <span class="dlr-sub" style="display:inline">· late by this</span>' : '') }]
                      : [{ h: 'Placed' }, { h: T.col }];
   const oth = v => v ? dlrFmt(v) : '<span class="dlr-mut">—</span>';
+  /* DL210 (Dec 22: "can we have another box here that shows Late by Ship Date, Early by Due Date … we also need a column that
+     shows this too"): on the ship-by report, where each LATE order stands against the doctor's due date (Pilot's own date).
+     Shipped → its ship date against the due date. Not shipped → the due date against the end of the report day.
+     "Early by due date" = shipped before the due date, or not shipped yet with the due date still ahead. */
+  const dueOn = !T.due && has3, repDay = dlrD(iso);
+  const dueSide = x => { const due = dlrD(x.d_due); if (!due || !repDay) return null; const sh = dlrD(x.shipped);
+    if (sh) return sh < due ? { k: 'early', n: bdBetween(sh, due) } : +sh === +due ? { k: 'on', n: 0 } : { k: 'late', n: bdBetween(due, sh) };
+    return due > repDay ? { k: 'ahead', n: bdBetween(repDay, due) } : { k: 'late', n: bdBetween(due, repDay) + 1, open: true }; };   // not shipped: as of the next morning, like Status
+  const dueEarly = x => { const d = dueSide(x); return !!d && (d.k === 'early' || d.k === 'ahead'); };
+  const DUE_K = { early: ['Early', BRAND.good], ahead: ['Not due yet', BRAND.good], on: ['On time', BRAND.tealData], late: ['Late', BRAND.crit] };
+  const dueCell = x => { const d = dueSide(x); if (!d) return '<span class="dlr-mut">—</span>';
+    const [l, c] = DUE_K[d.k], bd = n => fmtN(n) + ' business day' + (n === 1 ? '' : 's');
+    const sub = d.k === 'early' ? 'shipped ' + bd(d.n) + ' before due' : d.k === 'on' ? 'shipped on the due date' : d.k === 'ahead' ? 'not shipped · due in ' + bd(d.n)
+      : d.open ? bd(d.n) + ' past due' : 'shipped ' + bd(d.n) + ' after due';
+    return `<span class="dlr-st"><i style="background:${c}"></i>${esc(l)}</span><span class="dlr-sub">${esc(sub)}</span>`; };
+  const dueCol = dueOn ? [{ h: 'By due date' }] : [];
   const dCells = x => !has3 ? [dlrFmt(x.placed), sbCell(x)] : T.due ? [dlrFmt(x.placed), oth(x.d_sb), sbCell(x)] : [dlrFmt(x.placed), sbCell(x), oth(x.d_due)];
   const status = x => { const s = dlrStatusOf(x, T); return `<span class="dlr-st"><i style="background:${s.color}"></i>${esc(s.label)}</span>` + (s.sub ? `<span class="dlr-sub">${esc(s.sub)}</span>` : ''); };
   const sideTag = s => s === 'dr' ? '<span class="dlr-tag dr">Dr.</span>' : s === 'adj' ? '<span class="dlr-tag dr" title="an adjustment — not counted against the lab">Adj.</span>' : '<span class="dlr-tag lab">Lab</span>';
   const pcx = (a, b) => b ? `<b>${(100 * a / b).toFixed(1)}%</b><span class="dlr-sub">${fmtN(a)}</span>` : '<span class="dlr-mut">—</span>';
-  const lateCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }].concat(dCols, [{ h: 'Shipped' }, { h: 'Status' }]);
+  const lateCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }].concat(dCols, [{ h: 'Shipped' }, { h: 'Status' }], dueCol);
   const lateRow = x => [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), ...dCells(x),
-    x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', status(x)];
+    x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', status(x)].concat(dueOn ? [dueCell(x)] : []);   // DL210
 
   // the day's unit volume, by product type
   const UR = dlrUnitRows(DY.by), umax = Math.max(1, ...UR.map(x => x[1]));
@@ -31848,6 +31909,9 @@ function renderDailyTab() {
   const ordRow = x => { const st = dayStatus(x); return [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), ...dCells(x),
     x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', `<span class="dlr-st"><i style="background:${st.color}"></i>${esc(st.label)}</span>` + (st.sub ? `<span class="dlr-sub">${esc(st.sub)}</span>` : '')]; };
   const ordPick = (title, list, noun) => ({ title, n: list.length, noun: noun || 'order', cols: ordCols, rows: list.map(ordRow), empty: 'None.' });
+  const ordPickDue = (title, list) => dueOn ? { title, n: list.length, noun: 'order', cols: ordCols.concat(dueCol), rows: list.map(x => ordRow(x).concat([dueCell(x)])), empty: 'None.' } : ordPick(title, list);   // DL210
+  const LO = DO.filter(x => ['late_shipped', 'due_unshipped', 'late_unshipped'].includes(kOf(x))), LE = dueOn ? LO.filter(dueEarly) : [];
+  const leShip = LE.filter(x => dueSide(x).k === 'early').length, leOpen = LE.length - leShip;
   DLR.picks = {
     units: { title: 'Cases that became available to the lab on ' + esc(dayLbl), n: (R.day_released || []).length, noun: 'case',
       cols: [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }].concat(dCols, [{ h: 'Shipped' }]),
@@ -31856,22 +31920,25 @@ function renderDailyTab() {
     shipped: ordPick('Orders shipped ' + esc(dayLbl), DO.filter(x => ['early', 'on_day', 'late_shipped', 'no_sb'].includes(kOf(x)))),
     early: ordPick('Early — shipped ' + esc(dayLbl) + ', before ' + T.their, DO.filter(x => kOf(x) === 'early')),
     on_day: ordPick('On Time — shipped ' + esc(dayLbl) + ', on ' + T.their, DO.filter(x => kOf(x) === 'on_day')),
-    late: ordPick('Late — shipped late ' + esc(dayLbl) + ', or not shipped by the end of it', DO.filter(x => ['late_shipped', 'due_unshipped', 'late_unshipped'].includes(kOf(x)))),
+    late: ordPickDue('Late — shipped late ' + esc(dayLbl) + ', or not shipped by the end of it', LO),
+    late_due_early: ordPickDue('Late by ship-by, early by due date — shipped before the due date, or not shipped yet with the due date still ahead', LE),
     on_hold: ordPick('On Hold — on hold at the end of ' + esc(dayLbl) + ', past ' + T.their, DO.filter(x => kOf(x) === 'on_hold')),
     refabs: { title: 'Refabs placed ' + esc(dayLbl), n: DY.refabs.length, noun: 'refab', cols: DLR.tables['rm-list'].cols, rows: DLR.tables['rm-list'].rows, empty: 'No refabs placed that day.' }
   };
+  if (!dueOn) delete DLR.picks.late_due_early;
   if (DLR.pick && !DLR.picks[DLR.pick]) DLR.pick = '';
   const tile = (key, lbl, big, sub, c, cls) => `<button type="button" class="dlr-tile${cls ? ' ' + cls : ''}${DLR.pick === key ? ' on' : ''}" data-dlr-pick="${key}" aria-pressed="${DLR.pick === key}" aria-controls="dlr-pick">` +
     `<span class="dlr-tile-l">${c ? sw(c) : ''}${lbl}</span><span class="dlr-tile-v">${big}</span><span class="dlr-tile-s">${sub}</span><span class="dlr-tile-go">${DLR.pick === key ? 'Hide the list' : 'See the list'}</span></button>`;
   const owed = o.due_unshipped + o.late_unshipped + o.on_hold, dayOrders = `${fmtN(o.n)} orders: ${fmtN(o.shipped - o.no_sb)} shipped that day, ${fmtN(owed)} still owed at its end`;
-  const glance = `<div class="dlr-tiles">${[
+  const glance = `<div class="dlr-tiles${dueOn ? ' n8' : ''}">${[
     tile('units', 'Units', fmtN(DY.units), 'became available to the lab'),
     tile('shipped', 'Shipped', fmtN(o.shipped), 'orders shipped that day' + (o.no_sb ? ' · ' + fmtN(o.no_sb) + ' with no ' + T.date : '')),
     tile('early', 'Early', fmtN(o.early), share(o.early) + ' of the day’s orders', DLR_OT_MAP.early[2]),
     tile('on_day', 'On Time', fmtN(o.on_day), share(o.on_day) + ' of the day’s orders', DLR_OT_MAP.on_day[2]),
     tile('late', 'Late', fmtN(o.late_all), share(o.late_all) + ' · ' + fmtN(o.late_shipped) + ' shipped late · ' + fmtN(o.due_unshipped) + ' not yet shipped · ' + fmtN(o.late_unshipped) + ' 2+ days late', BRAND.crit, 'late'),
+    dueOn ? tile('late_due_early', 'Late · early by due', fmtN(LE.length), 'of the ' + fmtN(LO.length) + ' late by ship-by · ' + fmtN(leShip) + ' shipped before the due date · ' + fmtN(leOpen) + ' not shipped, due date still ahead', BRAND.good, 'latedue') : '',
     tile('on_hold', 'On Hold', fmtN(o.on_hold), share(o.on_hold) + ' · on hold, past ' + T.short, DLR_OT_MAP.on_hold[2]),
-    tile('refabs', 'Refabs', fmtN(DY.rm.n), dlrPct(DY.rm.n, DY.rm.base) + ' of new cases · ' + fmtN(DY.rm.lab) + ' Lab · ' + fmtN(DY.rm.dr) + ' Dr.')].join('')}</div>
+    tile('refabs', 'Refabs', fmtN(DY.rm.n), dlrPct(DY.rm.n, DY.rm.base) + ' of new cases · ' + fmtN(DY.rm.lab) + ' Lab · ' + fmtN(DY.rm.dr) + ' Dr.')].filter(Boolean).join('')}</div>
     <div class="dlr-pick" id="dlr-pick" aria-live="polite">${dlrPickHTML()}</div>`;
 
   // the day's On Time Shipping: one bar, then the counts — Late in all, then its three parts
@@ -31915,7 +31982,8 @@ function renderDailyTab() {
     ${card('units', 'Unit Volume — ' + esc(dayLbl), 'units that became available to the lab that day, by product type', tbl('units'), 'dlr-tcard')}
     <h2 class="dlr-sec">OTS Metrics — ${esc(dayLbl)}</h2>
     <div class="dlr-defs"><h4>Data Definitions:</h4>
-      ${dlrOtDefs(T.due).map(([t, d, sub]) => `<p${sub ? ' class="dlr-defsub"' : ''}><b>“${esc(t)}”</b> – ${esc(d)}</p>`).join('')}</div>
+      ${dlrOtDefs(T.due).concat(dueOn ? [['Late · early by due date', 'late by its ship-by date, but shipped before the doctor’s due date — or not shipped yet with the due date still ahead. The “By due date” column in the late orders shows where each one stands']] : [])
+        .map(([t, d, sub]) => `<p${sub ? ' class="dlr-defsub"' : ''}><b>“${esc(t)}”</b> – ${esc(d)}</p>`).join('')}</div>
     ${card('ot', 'On Time Shipping — ' + esc(dayLbl), `what happened that day — ${dayOrders}${o.no_sb ? ` · ${fmtN(o.no_sb)} shipped with no ${T.date} aren’t counted` : ''}`, otBar + otTbl, 'dlr-tcard')}
     ${card('late-day', isLatest ? T.late : T.lateDay + esc(dayLbl),
       `${T.short} ${esc(dayLbl)} · ${fmtN(LY.length)} order${LY.length === 1 ? '' : 's'}${notYetY ? ` · <b>${fmtN(notYetY)} not shipped yet</b> (listed first)` : ''}`, tbl('late-day'), 'dlr-tcard')}
