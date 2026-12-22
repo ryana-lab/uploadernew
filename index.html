@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.21-DL207">
+<meta name="dash-build" content="v2026.12.21-DL208">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -3971,7 +3971,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL207 · 2026-12-21';
+const BUILD_ID = 'DL208 · 2026-12-21';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -11619,7 +11619,7 @@ async function mkcAudPick(c) {
 // ══ Audiences ══
 const AUD = { loaded: false, loading: null, err: '', saved: [], sel: null, rules: null, conf: '', name: '', show: 100, tagTo: '' };
 const AUD_LISTS = [['golden', '⭐ Golden'], ['silver', '🥈 Silver'], ['both', 'Golden + Silver'], ['all', 'Active ($2K+ a year)'], ['every', 'Everyone (a case in 2 years)']];
-const audDefault = () => ({ list: 'both', groups: [], tags: [], match: 'rows', ctags: [], cmatch: 'any', state: '', pl: '', email: false, address: false, sku: '', since: '', offer: null });   // DL203: + pl
+const audDefault = () => ({ list: 'both', groups: [], tags: [], match: 'rows', ctags: [], cmatch: 'any', state: '', pl: '', lastIn: '', email: false, address: false, sku: '', since: '', offer: null });   // DL203: + pl · DL208: + lastIn (days)
 // DL157: doctors with an invoice line whose SKU or product name has this text, since a day → Map(drId → { n, last })
 function audOrdered(q, since) {
   q = String(q || '').trim().toLowerCase(); if (!q) return null;
@@ -11654,7 +11654,10 @@ function audEval(R) {
   R = Object.assign(audDefault(), R || {});
   const dir = docDir(), groups = new Set(R.groups || []), ctags = (R.ctags || []).filter(Boolean), tags = (R.tags || []).filter(k => DLT_T[k]);
   const first = e => ctcAddrs(e).find(x => CTC_EMAIL.test(x));
+  // DL208 ("inactive … from within the last 6 months"): their last case within so many days of the newest data
+  const md0 = R.lastIn ? liveMaxDate() : null, lastCut = md0 ? +md0 - (+R.lastIn || 0) * 864e5 : 0;
   let ids = audPool(R.list).filter(id => { const d = dir.get(id); if (!d) return false;
+    if (lastCut && (!d.last || +d.last < lastCut)) return false;
     if (groups.size && !groups.has(d.group || 'Independent')) return false;
     if (R.state && d.state !== R.state) return false;
     if (R.pl && plMap() && plOf(id) !== (R.pl === PL_NONE ? '' : R.pl)) return false;   // DL203: their price list in Pilot
@@ -11693,7 +11696,9 @@ function audRowsHTML(R, px) {
       <div class="aud-row"><div class="aud-l">Ordered</div><div class="aud-chips"><input id="${px}Sku" class="iss-psearch aud-sku" maxlength="60" placeholder="SKU or product — e.g. PAW26" value="${esc(R.sku || '')}" aria-label="SKU or product ordered">
         <label class="aud-since">since <input type="date" id="${px}Since" class="iss-psearch" value="${esc(R.since || '')}" aria-label="Ordered since"></label>${R.sku ? `<button type="button" class="btn-text" id="${px}SkuX">✕ Clear</button>` : '<span class="text-mut aud-any">any</span>'}</div></div>
       ${audOfferRowHTML(R, chip, px)}
-      <div class="aud-row"><div class="aud-l">Also</div><div class="aud-chips">${(() => { const L = plLists(); return L.length ? `<select id="${px}Pl" class="gf-select" aria-label="Price list"><option value="">Any price list</option>${L.map(([v, n]) => `<option value="${esc(v || PL_NONE)}"${R.pl === (v || PL_NONE) ? ' selected' : ''}>💲 ${esc(v || 'None set in Pilot')} (${fmtN(n)})</option>`).join('')}</select>` : R.pl ? `<span class="aud-chip on">💲 ${esc(R.pl === PL_NONE ? 'None set' : R.pl)}</span>` : ''; })()}<select id="${px}State" class="gf-select" aria-label="State"><option value="">Any state</option>${states.map(s => `<option${R.state === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
+      <div class="aud-row"><div class="aud-l">Also</div><div class="aud-chips">${(() => { const L = plLists(); return L.length ? `<select id="${px}Pl" class="gf-select" aria-label="Price list"><option value="">Any price list</option>${L.map(([v, n]) => `<option value="${esc(v || PL_NONE)}"${R.pl === (v || PL_NONE) ? ' selected' : ''}>💲 ${esc(v || 'None set in Pilot')} (${fmtN(n)})</option>`).join('')}</select>` : R.pl ? `<span class="aud-chip on">💲 ${esc(R.pl === PL_NONE ? 'None set' : R.pl)}</span>` : ''; })()}${(() => { const O = [['', 'Last case: any time'], ['30', 'Last case in the last 30 days'], ['90', 'Last case in the last 3 months'], ['180', 'Last case in the last 6 months'], ['365', 'Last case in the last 12 months']];
+          if (R.lastIn && !O.some(o => o[0] === String(R.lastIn))) O.push([String(R.lastIn), `Last case in the last ${R.lastIn} days`]);
+          return `<select id="${px}Last" class="gf-select" aria-label="Last case">${O.map(([v, l]) => `<option value="${v}"${String(R.lastIn || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`; })()}<select id="${px}State" class="gf-select" aria-label="State"><option value="">Any state</option>${states.map(s => `<option${R.state === s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
         ${chip(R.email, 'data-aud-f="email"', '✉ Has an email')}${chip(R.address, 'data-aud-f="address"', '📬 Has a street address')}</div></div>`;
 }
 function audRowsBind(el, set, px) {
@@ -11707,6 +11712,7 @@ function audRowsBind(el, set, px) {
   el.querySelectorAll('[data-aud-f]').forEach(b => b.onclick = () => set(r => { r[b.dataset.audF] = !r[b.dataset.audF]; }));
   const st = $('#' + px + 'State'); if (st) st.onchange = e => set(r => { r.state = e.target.value; });
   const pls = $('#' + px + 'Pl'); if (pls) pls.onchange = e => set(r => { r.pl = e.target.value; });   // DL203
+  const lst = $('#' + px + 'Last'); if (lst) lst.onchange = e => set(r => { r.lastIn = e.target.value; });   // DL208
   const skuIn = $('#' + px + 'Sku'); if (skuIn) { skuIn.onchange = () => set(r => { r.sku = skuIn.value.trim(); }); skuIn.onkeydown = e => { if (e.key === 'Enter') skuIn.blur(); }; }   // DL157
   const si = $('#' + px + 'Since'); if (si) si.onchange = e => set(r => { r.since = e.target.value; });
   const skx = $('#' + px + 'SkuX'); if (skx) skx.onclick = () => set(r => { r.sku = ''; r.since = ''; });
@@ -11764,12 +11770,13 @@ function audOfferBind(el, set, px) {
 }
 // what goes with the doctors when an offer audience is added to a campaign: each doctor's offers (up to 3) and the focus's name
 const audOffOf = (R, list) => !R || !R.offer ? null : { focus: csFocusName(R.offer.focus), offers: new Map(list.filter(x => x.offers && x.offers.length).map(x => [x.id, x.offers.slice(0, 3)])) };
+const audLastTxt = n => ({ 30: 'in the last 30 days', 90: 'in the last 3 months', 180: 'in the last 6 months', 365: 'in the last 12 months' })[+n] || `in the last ${n} days`;   // DL208
 const audSummary = R => { R = Object.assign(audDefault(), R || {}); const L = (AUD_LISTS.find(x => x[0] === R.list) || [])[1] || '';
   const tl = k => (DLT_T[k] || {}).label, tg = R.tags.filter(k => DLT_T[k]);
   const tagTxt = !tg.length ? '' : R.match === 'all' ? tg.map(tl).join(' + ') : R.match === 'any' ? tg.map(tl).join(' or ')
     : [...new Set(tg.map(k => DLT_T[k].g))].map(g => { const L = tg.filter(k => DLT_T[k].g === g).map(tl); return L.length > 1 ? '(' + L.join(' or ') + ')' : L[0]; }).join(' and ');   // DL160
   return [L, R.groups.length ? R.groups.join(' / ') : '', tagTxt,
-    R.ctags.length ? 'tagged ' + R.ctags.join(R.cmatch === 'all' ? ' + ' : ' or ') : '', audOfferTxt(R.offer), R.sku ? `ordered “${R.sku}”${R.since ? ' since ' + fmtDateShort(new Date(R.since + 'T12:00:00')) : ''}` : '', R.pl ? 'price list ' + (R.pl === PL_NONE ? 'none set' : R.pl) : '', R.state, R.email ? 'with an email' : '', R.address ? 'with an address' : ''].filter(Boolean).join(' · '); };
+    R.ctags.length ? 'tagged ' + R.ctags.join(R.cmatch === 'all' ? ' + ' : ' or ') : '', audOfferTxt(R.offer), R.sku ? `ordered “${R.sku}”${R.since ? ' since ' + fmtDateShort(new Date(R.since + 'T12:00:00')) : ''}` : '', R.pl ? 'price list ' + (R.pl === PL_NONE ? 'none set' : R.pl) : '', R.lastIn ? 'last case ' + audLastTxt(R.lastIn) : '', R.state, R.email ? 'with an email' : '', R.address ? 'with an address' : ''].filter(Boolean).join(' · '); };
 /* ══ DL190 (Dec 18): Mr. Vitality 🦷😎 ══
    "a sales / marketing bot that targets the silver list and generates pre-populated emails for jason or a rep that way they
    can knock out custom emails based on ai insights to those groups, audiences, dental group … be able to see what type of
@@ -12114,7 +12121,7 @@ async function mrvGenerate(use, S, label, prog) {
 function mrvWriteDlg(list, label, goal) {
   if (MRV.busy) return;
   const dir = docDir(), hasMail = id => ctcAddrs((dir.get(id) || {}).email).some(e => CTC_EMAIL.test(e));
-  const withE = list.filter(x => hasMail(x.id)), use = withE.slice(0, MRV_MAX);
+  const withE = list.filter(x => hasMail(x.id)), parts = Math.ceil(withE.length / MRV_MAX); let part = 0, use = withE.slice(0, MRV_MAX);   // DL208: a hundred at a time, any of them
   if (!use.length) { toast('None of these doctors has an email address on file', 'err'); return; }
   let OD = new Map(); try { OD = csOfferDocs(null); } catch (e) {}
   const cats = new Map(); use.forEach(x => (x.offers || OD.get(x.id) || []).forEach(it => cats.set(it.cat, (cats.get(it.cat) || 0) + 1)));
@@ -12126,7 +12133,7 @@ function mrvWriteDlg(list, label, goal) {
   const draw = () => {
     ov.innerHTML = `<div class="iss-box mrv-box" role="dialog" aria-modal="true" aria-labelledby="mrvT">
       <div class="mrv-dh">${mrvFace(46)}<div><div class="mrv-dt" id="mrvT">Mr. Vitality</div><div class="text-mut">Emails for <b>${esc(label)}</b></div></div></div>
-      <p class="mrv-who">${fmtN(use.length)} doctor${use.length === 1 ? '' : 's'} with an email${withE.length > use.length ? ` — the first ${MRV_MAX} by revenue of ${fmtN(withE.length)} (run me again for the rest)` : ''}${list.length > withE.length ? ` · ${fmtN(list.length - withE.length)} have no email on file` : ''}</p>
+      <p class="mrv-who">${fmtN(use.length)} doctor${use.length === 1 ? '' : 's'} with an email${parts > 1 ? ` — ${MRV_MAX} at a time of ${fmtN(withE.length)}, biggest first: <select id="mrvPart" class="gf-select" aria-label="Which ones">${Array.from({ length: parts }, (_, i) => `<option value="${i}"${i === part ? ' selected' : ''}>${fmtN(i * MRV_MAX + 1)}–${fmtN(Math.min(withE.length, (i + 1) * MRV_MAX))}</option>`).join('')}</select>` : ''}${list.length > withE.length ? ` · ${fmtN(list.length - withE.length)} have no email on file` : ''}</p>
       <div class="mrv-f"><div class="mrv-l">What for</div><div class="aud-chips">${MRV_GOALS.map(([k, l, t]) => `<button type="button" class="aud-chip${S.goal === k ? ' on' : ''}" data-mrv-g="${k}" aria-pressed="${S.goal === k}" title="${esc(t)}">${esc(l)}</button>`).join('')}</div>
         <div class="text-mut mrv-gt">${esc((MRV_GOALS.find(x => x[0] === S.goal) || [])[2] || '')}</div></div>
       <div class="mrv-f"><label class="mrv-l" for="mrvFeat">Product</label><select id="mrvFeat" class="gf-select"><option value="">Each doctor’s best idea (from Cross Selling)</option>
@@ -12138,6 +12145,7 @@ function mrvWriteDlg(list, label, goal) {
     const $ = s => ov.querySelector(s), keep = () => { const n = $('#mrvNote'); if (n) S.note = n.value; };
     ov.querySelectorAll('[data-mrv-g]').forEach(b => b.onclick = () => { keep(); S.goal = b.dataset.mrvG; msg = ''; draw(); });
     $('#mrvFeat').onchange = e => { S.feature = e.target.value; };
+    const pt = $('#mrvPart'); if (pt) pt.onchange = e => { keep(); part = +e.target.value || 0; use = withE.slice(part * MRV_MAX, (part + 1) * MRV_MAX); draw(); };
     $('#mrvCancel').onclick = close;
     $('#mrvWrite').onclick = async () => { keep(); S.note = S.note.trim();
       if (S.goal === 'promo' && !S.note) { msg = 'Write the promotion or news in the note first.'; draw(); $('#mrvNote').focus(); return; }
@@ -12388,7 +12396,8 @@ async function mrvAskData(q) {
   let res; try { res = tpl.kind === 'explore' ? cxExplore(tpl, p) : coachRun(tpl.key, p); } catch (e) { return { miss: true, text: 'The question engine couldn’t answer that: ' + ((e && e.message) || e) }; }
   const asked = coachPhrase(tpl.key, p), cols = (res.cols || []).filter(([k]) => !MRV_HIDE_COL.test(k));
   const rows = (res.rows || []).slice(0, 15).map(r => cols.map(([k, l]) => l + ': ' + mrvPlain(coachCell(r[k], k, res.fmts))).join('; '));
-  const text = `Asked: ${asked}\n${mrvPlain(res.headline)}\n${(res.how || []).slice(0, 4).map(h => 'Rule: ' + mrvPlain(h)).join('\n')}\n${rows.length ? 'Top rows:\n' + rows.join('\n') : 'No rows.'}${(res.rows || []).length > 15 ? `\n(${res.rows.length} rows in all.)` : ''}`;
+  const perOffice = p && p.status && p.status !== 'any' ? '\n(Statuses here count each doctor at each office separately, as the Retention tab does — so they can be higher than a list_doctors count, which counts each doctor once. Don’t mix the two in one answer.)' : '';   // DL208
+  const text = `Asked: ${asked}${perOffice}\n${mrvPlain(res.headline)}\n${(res.how || []).slice(0, 4).map(h => 'Rule: ' + mrvPlain(h)).join('\n')}\n${rows.length ? 'Top rows:\n' + rows.join('\n') : 'No rows.'}${(res.rows || []).length > 15 ? `\n(${res.rows.length} rows in all.)` : ''}`;
   return { text, res, asked, tplKey: tpl.key, p, cols };
 }
 const mrvTier = id => isGolden(id) ? 'Golden List' : isSilver(id) ? 'Silver List' : '';
@@ -12415,7 +12424,9 @@ function mrvDocSummary(id) {
 }
 const mrvGroupNames = () => [...new Set([...docDir().values()].map(d => d.group).filter(g => g && g !== 'Independent'))];
 function mrvRules(g) {
-  g = g || {}; const R = audDefault(); R.list = ['golden', 'silver', 'both', 'all', 'every'].includes(g.list) ? g.list : 'both';
+  // DL208: everyone with a case in 2 years unless the Golden or Silver List is asked for; their last case within so many days
+  g = g || {}; const R = audDefault(); R.list = ['golden', 'silver', 'both', 'all', 'every'].includes(g.list) ? g.list : 'every';
+  if (+g.last_case_within_days > 0) R.lastIn = String(Math.max(1, Math.min(730, Math.round(+g.last_case_within_days))));
   if (g.group) { const m = mrvGroupNames().find(x => x.toLowerCase() === String(g.group).toLowerCase()) || mrvGroupNames().find(x => x.toLowerCase().includes(String(g.group).toLowerCase())); R.groups = m ? [m] : [String(g.group)]; }
   if (g.state) R.state = String(g.state).toUpperCase().slice(0, 2);
   if (g.situation && DLT_T[g.situation]) R.tags = [g.situation];
@@ -12426,7 +12437,7 @@ const mrvGroupLabel = (g, R) => audSummary(R) || 'these doctors';
 function mrvListText(R, limit) {
   const list = audEval(R), mail = list.filter(x => ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e))).length;
   const top = list.slice(0, Math.min(25, limit || 12)).map(x => mrvDocLine(x.d) + (x.hit ? ' | ' + Object.keys(x.hit).filter(k => DLT_T[k] && x.hit[k]).map(k => DLT_T[k].label).join(', ') : '') + (x.offers ? ' | offer: ' + x.offers.slice(0, 2).map(o => o.cat).join(', ') : ''));
-  return `${audSummary(R)}: ${fmtN(list.length)} doctors, ${fmtN(mail)} with an email${finOk() ? ', ' + fmtUSD(list.reduce((a, x) => a + (x.d.rev12 || 0), 0)) + ' over 12 months' : ''}.\n` + top.join('\n');
+  return `${audSummary(R)}: ${fmtN(list.length)} doctors (each doctor counted once; use these numbers when you talk about this list), ${fmtN(mail)} with an email${finOk() ? ', ' + fmtUSD(list.reduce((a, x) => a + (x.d.rev12 || 0), 0)) + ' over 12 months' : ''}.\n` + top.join('\n');
 }
 async function mrvInsightsText(view, period) {
   const keep = INX.range; INX.range = ['30', '90', 'mtd', 'qtd', 'ytd'].includes(String(period)) ? String(period) : '30';
@@ -12604,7 +12615,7 @@ const MRV_TOOLS = {
     const lab = String(inp.label || label || (list.length === 1 ? 'Dr. ' + list[0].d.name : 'Mr. Vitality')).slice(0, 80);
     mrvAdd({ who: 'card', kind: 'emails', list, label: lab, S: { goal, feature: String(inp.feature_product || ''), note: String(inp.note || '').slice(0, 600) }, sig: mrvSig(list) });
     const mail = list.filter(x => ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e))).length;
-    return `Shown to the person to confirm: write ${Math.min(MRV_MAX, mail)} email draft(s) for ${lab} (${mrvGoalLabel(goal)}). ${mail < list.length ? (list.length - mail) + ' have no email on file. ' : ''}Nothing is written until they click.`; },
+    return `Shown to the person to confirm: write ${Math.min(MRV_MAX, mail)} email draft(s) for ${lab} (${mrvGoalLabel(goal)}). ${mail < list.length ? (list.length - mail) + ' have no email on file. ' : ''}${mail > MRV_MAX ? `${mail} have an email: the card writes ${MRV_MAX} at a time and then offers the next ${Math.min(MRV_MAX, mail - MRV_MAX)}, so nobody is left out. ` : ''}Nothing is written until they click.`; },
   propose_action: async inp => {
     if (secViewOnly()) return 'Actions are for admins.';
     const a = inp.action, { list, label, R } = mrvDocsFor(inp);
@@ -12832,11 +12843,11 @@ function mrvCardHTMLc(it) {
   if (it.kind === 'doctors') return `<div class="mrv-cd"><div><b>👥 ${fmtN(it.list.length)} doctor${it.list.length === 1 ? '' : 's'}</b>${it.label ? ' — ' + esc(mrvLbl(it.label)) : ''}<div class="text-mut">Click one to open their Doctor Detail.</div></div>${mrvDocListHTML(it)}${mrvListActs(it)}</div>`;
   if (it.kind === 'mailing') return `<div class="mrv-cd"><b>📦 A UPS Mail Innovations file — ${fmtN(it.list.length)} doctor${it.list.length === 1 ? '' : 's'}</b>${it.label ? ' — ' + esc(it.label) : ''}<div class="text-mut">Opens the MI window with them in it: one box per office or per doctor, service and weight, then download — no audience needed.</div><div class="mrv-cdb"><button type="button" class="btn-primary" data-mrv-mi="${it.id}">📦 Make the file</button><button type="button" class="btn-text" data-mrv-csv="${it.id}">⬇ CSV instead</button></div>${mrvDocListHTML(it)}</div>`;
   const prevSame = it.kind === 'emails' && (() => { const i = MRVC.items.indexOf(it); for (let j = i - 1; j >= Math.max(0, i - 4); j--) { const p = MRVC.items[j]; if (p.who === 'card' && p.kind === 'doctors' && p.sig === mrvSig(it.list)) return true; } return false; })();
-  const dl = it.kind === 'emails' && it.list && it.list.length && !prevSame ? `<div class="mrv-dlh text-mut">Or look them over one by one first:</div>${mrvDocListHTML(it)}${mrvListActs(it)}` : '';
+  const dl = it.kind === 'emails' && it.list && it.list.length && !prevSame && !it.off ? `<div class="mrv-dlh text-mut">Or look them over one by one first:</div>${mrvDocListHTML(it)}${mrvListActs(it)}` : '';
   if (it.done) return `<div class="mrv-cd done">${it.done}${dl}</div>`;
   const b = (lbl, cls) => `<button type="button" class="${cls || 'btn-primary'}" data-mrv-ok="${it.id}">${lbl}</button><button type="button" class="btn-text" data-mrv-no="${it.id}">Not now</button>`;
-  if (it.kind === 'emails') { const mail = it.list.filter(x => ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e))).length, n = Math.min(MRV_MAX, mail);
-    return `<div class="mrv-cd"><div><b>✍ Write ${fmtN(n)} email${n === 1 ? '' : 's'}</b> — ${esc(it.label)} · ${esc(mrvGoalLabel(it.S.goal))}${it.S.feature ? ' · ' + esc(it.S.feature) : ''}${it.S.note ? `<div class="text-mut">Mentioning: ${esc(it.S.note)}</div>` : ''}${mail < it.list.length ? `<div class="text-mut">${fmtN(it.list.length - mail)} have no email on file.</div>` : ''}</div>
+  if (it.kind === 'emails') { const mail = it.list.filter(x => ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e))).length, off = it.off || 0, n = Math.max(0, Math.min(MRV_MAX, mail - off)), more = Math.max(0, mail - off - MRV_MAX);
+    return `<div class="mrv-cd"><div><b>✍ Write ${off ? 'the next ' : ''}${fmtN(n)} email${n === 1 ? '' : 's'}</b> — ${esc(it.label)} · ${esc(mrvGoalLabel(it.S.goal))}${it.S.feature ? ' · ' + esc(it.S.feature) : ''}${it.S.note ? `<div class="text-mut">Mentioning: ${esc(it.S.note)}</div>` : ''}${!off && mail < it.list.length ? `<div class="text-mut">${fmtN(it.list.length - mail)} have no email on file.</div>` : ''}${more ? `<div class="text-mut">${fmtN(mail)} have an email — he writes ${MRV_MAX} at a time; the next ${fmtN(Math.min(MRV_MAX, more))} are offered right after.</div>` : off ? `<div class="text-mut">The rest of the ${fmtN(mail)} with an email.</div>` : ''}</div>
       <div class="text-mut">They wait as drafts; you read each one over and send it.</div><div class="mrv-cdb">${n ? b('✍ Write them') : '<span class="text-mut">Nobody to email.</span>'}</div>${it.prog ? `<div class="mrv-msg"><span class="s3-spin"></span> ${esc(it.prog)}</div>` : ''}${dl}</div>`; }
   if (it.kind === 'callback') return `<div class="mrv-cd"><b>📅 A call-back with Dr. ${esc(it.x.d.name)}</b>${it.when ? ' on ' + esc(it.when) : ''}${it.note ? `<div class="text-mut">${esc(it.note)}</div>` : ''}<div class="mrv-cdb">${b('📅 Set it up')}</div></div>`;
   if (it.kind === 'audience') return `<div class="mrv-cd"><b>💾 Save the audience “${esc(it.name)}”</b> — ${fmtN(it.n)} doctors<div class="text-mut">Opens Audiences with it filled in; you click Save there.</div><div class="mrv-cdb">${b('Open it in Audiences')}</div></div>`;
@@ -12968,8 +12979,9 @@ document.addEventListener('click', async ev => {
   it.busy = true;
   try {
     if (it.kind === 'emails') {
-      const mail = it.list.filter(x => ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e))).slice(0, MRV_MAX);
+      const all = it.list.filter(x => ctcAddrs(x.d.email).some(e => CTC_EMAIL.test(e))), off = it.off || 0, mail = all.slice(off, off + MRV_MAX);
       const res = await mrvGenerate(mail, it.S, it.label, s => { it.prog = s; mrvRepaint(); });
+      if (all.length > off + MRV_MAX) mrvAdd({ who: 'card', kind: 'emails', list: it.list, label: it.label, S: it.S, sig: it.sig, off: off + MRV_MAX });   // DL208: then the next ones
       it.done = `✓ ${fmtN(res.n)} draft${res.n === 1 ? '' : 's'} written for ${esc(it.label)}${res.warn ? `<div class="text-mut">${esc(res.warn)}</div>` : ''}<div class="mrv-cdb"><button type="button" class="btn-primary" data-mrv-review="${esc(res.batch)}">▶ Review &amp; send</button><button type="button" class="btn-text" data-mrv-go="mktaud">Open Drafts</button></div>`;
       MRVC.note += `(Confirmed: ${res.n} drafts written for ${it.label}; they're waiting to be reviewed and sent.) `;
     } else if (it.kind === 'callback') { await cbkOpen({ drId: it.x.id, source: 'mrv', day: /^\d{4}-\d\d-\d\d$/.test(it.when) ? it.when : undefined, note: it.note }); it.done = `📅 The call-back window is open for Dr. ${esc(it.x.d.name)} — save it there.`; MRVC.note += '(Opened the call-back window; the person saves it there.) '; }
