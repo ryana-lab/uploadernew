@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.22-DL211">
+<meta name="dash-build" content="v2026.12.22-DL212">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -1980,6 +1980,8 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 .dlr-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: #4a5a61; background: #eef2f3; white-space: nowrap; }
 .dlr-tag.lab { color: #a92e28; background: #fbeceb; }
 .dlr-tag.dr { color: #3f4fb5; background: #eef0fb; }
+.dlr-flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .dlr-tag.rmk { color: #6b3fa0; background: #f1eafb; } .dlr-tag.hold { color: #8a5300; background: #fdf0d3; }   /* DL212 */
+.dlr-hl-h { color: #8a5300; font-weight: 600; } .dlr-hl-r { color: #6b3fa0; font-weight: 600; }
 .dlr-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 10px; }
 .dlr-chip { font-size: 11.5px; padding: 3px 10px; border-radius: 999px; background: #f1f5f6; color: #3f4f56; }
 .dlr-chip b { color: #1d2b31; }
@@ -3983,7 +3985,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL211 · 2026-12-22';
+const BUILD_ID = 'DL212 · 2026-12-22';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -31836,6 +31838,16 @@ function renderDailyTab() {
   const LY = R.late_yesterday || [], LW = WK ? WK.late : (R.late_week || []), OH = R.on_hold || {}, HS = OH.summary || {};
   const notYetY = LY.filter(x => !x.shipped).length, notYetW = LW.filter(x => !x.shipped).length;
   const caseCell = x => x.case ? pilotLink(x, `<span class="dlr-case">${esc(x.case)}</span>`) : '<span class="dlr-mut">—</span>';   // DL130: opens in Pilot
+  /* DL212 (Dec 22: "can we also highlight which of these cases had Holds & Remakes?"): each order says whether it is a remake and
+     whether it was put on hold (up to the report day) — tags under the case number — and each list's heading counts them. */
+  const flagTags = x => { const t = [], hb = +x.held_bd || 0, nh = +x.holds || 0;
+    if (x.remake) t.push(`<span class="dlr-tag rmk" title="${esc('A remake' + (+x.round > 1 ? ' — remake #' + x.round : ''))}">Remake${+x.round > 1 ? ' #' + x.round : ''}</span>`);
+    if (nh > 0) t.push(`<span class="dlr-tag hold" title="${esc('Put on hold ' + (nh === 1 ? 'once' : nh + ' times') + (hb ? ' — ' + hb + ' business day' + (hb === 1 ? '' : 's') + ' on hold in all' : '') + ', up to ' + dayLbl)}">Hold${hb ? ' · ' + hb + 'd' : ''}</span>`);
+    return t.length ? `<span class="dlr-flags">${t.join('')}</span>` : ''; };
+  const caseF = x => caseCell(x) + flagTags(x);
+  const flagCount = L => { if (!(L || []).some(x => x && 'holds' in x)) return '';   // the database sends them from DL212
+    const h = L.filter(x => +x.holds > 0).length, r = L.filter(x => x.remake).length;
+    return ` · <span class="dlr-hl-h">${fmtN(h)} had a hold</span> · <span class="dlr-hl-r">${fmtN(r)} remake${r === 1 ? '' : 's'}</span>`; };
   const docCell = x => `<b>${esc(x.doctor || '—')}</b><span class="dlr-sub">${esc(x.office || '')}</span>`;
   const typeCell = caseProdHTML;
   // DL126: a ship-by moved back for days on hold says so (Pilot's own date in the tooltip)
@@ -31869,7 +31881,7 @@ function renderDailyTab() {
   const sideTag = s => s === 'dr' ? '<span class="dlr-tag dr">Dr.</span>' : s === 'adj' ? '<span class="dlr-tag dr" title="an adjustment — not counted against the lab">Adj.</span>' : '<span class="dlr-tag lab">Lab</span>';
   const pcx = (a, b) => b ? `<b>${(100 * a / b).toFixed(1)}%</b><span class="dlr-sub">${fmtN(a)}</span>` : '<span class="dlr-mut">—</span>';
   const lateCols = [{ h: 'Pilot case #' }, { h: 'Doctor' }, { h: 'Product' }, { h: 'Units', num: 1 }].concat(dCols, [{ h: 'Shipped' }, { h: 'Status' }], dueCol);
-  const lateRow = x => [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), ...dCells(x),
+  const lateRow = x => [caseF(x), docCell(x), typeCell(x), fmtN(x.units), ...dCells(x),
     x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', status(x)].concat(dueOn ? [dueCell(x)] : []);   // DL210
 
   // the day's unit volume, by product type
@@ -31910,10 +31922,10 @@ function renderDailyTab() {
   const kOf = x => x.k || (x.v === 'on_time' ? (x.early ? 'early' : 'on_day') : x.v === 'one_late' || x.v === 'late' ? 'late_shipped' : x.v);
   const dayStatus = x => kOf(x) === 'no_sb' ? { label: 'Shipped', color: '#8a9ca3', sub: 'no ' + T.date } : x.v === 'on_time' ? { label: x.early ? 'Early' : 'On Time', color: DLR_OT_MAP[x.early ? 'early' : 'on_day'][2], sub: '' }
     : x.v === 'on_hold' ? { label: 'On Hold', color: DLR_OT_MAP.on_hold[2], sub: x.reason || '' } : dlrStatusOf(x, T);
-  const ordRow = x => { const st = dayStatus(x); return [caseCell(x), docCell(x), typeCell(x), fmtN(x.units), ...dCells(x),
+  const ordRow = x => { const st = dayStatus(x); return [caseF(x), docCell(x), typeCell(x), fmtN(x.units), ...dCells(x),
     x.shipped ? dlrFmt(x.shipped) : '<span class="dlr-late">Not shipped</span>', `<span class="dlr-st"><i style="background:${st.color}"></i>${esc(st.label)}</span>` + (st.sub ? `<span class="dlr-sub">${esc(st.sub)}</span>` : '')]; };
-  const ordPick = (title, list, noun) => ({ title, n: list.length, noun: noun || 'order', cols: ordCols, rows: list.map(ordRow), empty: 'None.' });
-  const ordPickDue = (title, list) => dueOn ? { title, n: list.length, noun: 'order', cols: ordCols.concat(dueCol), rows: list.map(x => ordRow(x).concat([dueCell(x)])), empty: 'None.' } : ordPick(title, list);   // DL210
+  const ordPick = (title, list, noun) => ({ title, n: list.length, noun: noun || 'order', cols: ordCols, rows: list.map(ordRow), empty: 'None.', flags: flagCount(list) });
+  const ordPickDue = (title, list) => dueOn ? { title, n: list.length, noun: 'order', cols: ordCols.concat(dueCol), rows: list.map(x => ordRow(x).concat([dueCell(x)])), empty: 'None.', flags: flagCount(list) } : ordPick(title, list);   // DL210
   const LO = DO.filter(x => ['late_shipped', 'due_unshipped', 'late_unshipped'].includes(kOf(x))), LE = dueOn ? LO.filter(dueEarly) : [];
   const leShip = LE.filter(x => dueSide(x).k === 'early').length, leOpen = LE.length - leShip;
   /* DL211 (Dec 22: "then can we have a true late outside of the 144?"): the rest of the late orders — late by the due date
@@ -31981,7 +31993,7 @@ function renderDailyTab() {
         ${card('wk-ot', 'On Time Shipping by Day', 'what happened each day', chart('dlrWkOt'))}
       </div>
       ${card('wk-reasons', 'Refab Reasons — the Week', `${fmtN(WK.total.rm.n)} refab${WK.total.rm.n === 1 ? '' : 's'} · ${fmtN(WK.total.rm.lab)} Lab · ${fmtN(WK.total.rm.dr)} Dr.`, tbl('wk-reasons'), 'dlr-tcard')}
-      ${card('late-week', 'Previous Week’s Late Orders', `${T.short} ${esc(wkLbl)} · ${fmtN(LW.length)} order${LW.length === 1 ? '' : 's'}${notYetW ? ` · <b>${fmtN(notYetW)} not shipped yet</b> (listed first)` : ''}`, tbl('late-week'), 'dlr-tcard')}`;
+      ${card('late-week', 'Previous Week’s Late Orders', `${T.short} ${esc(wkLbl)} · ${fmtN(LW.length)} order${LW.length === 1 ? '' : 's'}${notYetW ? ` · <b>${fmtN(notYetW)} not shipped yet</b> (listed first)` : ''}${flagCount(LW)}`, tbl('late-week'), 'dlr-tcard')}`;
   }
   const pulled = R.meta.pulled_at ? new Date(R.meta.pulled_at) : null;
 
@@ -31997,7 +32009,7 @@ function renderDailyTab() {
         .map(([t, d, sub]) => `<p${sub ? ' class="dlr-defsub"' : ''}><b>“${esc(t)}”</b> – ${esc(d)}</p>`).join('')}</div>
     ${card('ot', 'On Time Shipping — ' + esc(dayLbl), `what happened that day — ${dayOrders}${o.no_sb ? ` · ${fmtN(o.no_sb)} shipped with no ${T.date} aren’t counted` : ''}`, otBar + otTbl, 'dlr-tcard')}
     ${card('late-day', isLatest ? T.late : T.lateDay + esc(dayLbl),
-      `${T.short} ${esc(dayLbl)} · ${fmtN(LY.length)} order${LY.length === 1 ? '' : 's'}${notYetY ? ` · <b>${fmtN(notYetY)} not shipped yet</b> (listed first)` : ''}`, tbl('late-day'), 'dlr-tcard')}
+      `${T.short} ${esc(dayLbl)} · ${fmtN(LY.length)} order${LY.length === 1 ? '' : 's'}${notYetY ? ` · <b>${fmtN(notYetY)} not shipped yet</b> (listed first)` : ''}${flagCount(LY)}`, tbl('late-day'), 'dlr-tcard')}
     ${card('hold', T.hold, `not shipped, on hold in Pilot, with ${T.due ? 'a due' : 'a ship-by'} date of today or earlier · newest first`,
       `<div class="dlr-chips"><span class="dlr-chip"><b>${fmtN(HS.n)}</b> on hold</span><span class="dlr-chip"><b>${fmtN(HS.today)}</b> due today</span><span class="dlr-chip"><b>${fmtN(HS.wk)}</b> up to a week past</span><span class="dlr-chip"><b>${fmtN(HS.mo)}</b> 1–4 weeks past</span><span class="dlr-chip"><b>${fmtN(HS.older)}</b> over 4 weeks past</span></div>` + tbl('hold'), 'dlr-tcard')}
     <h2 class="dlr-sec">Refab Metrics — ${esc(dayLbl)}</h2>
@@ -32084,7 +32096,7 @@ function cbBind(h) {
 function dlrPickHTML() {
   const P = DLR.pick && DLR.picks[DLR.pick]; if (!P) return '';
   DLR.tables.pick = { cols: P.cols, rows: P.rows, empty: P.empty };
-  return `<div class="dlr-pick-head"><div><b>${P.title}</b> <span class="dlr-mut">· ${fmtN(P.n)} ${P.noun}${P.n === 1 ? '' : 's'}</span></div>
+  return `<div class="dlr-pick-head"><div><b>${P.title}</b> <span class="dlr-mut">· ${fmtN(P.n)} ${P.noun}${P.n === 1 ? '' : 's'}${P.flags || ''}</span></div>
     <button type="button" class="btn-text" data-dlr-pick-close>Close ✕</button></div><div id="dlr-t-pick">${dlrTableHTML('pick', 1e9)}</div>`;
 }
 function dlrPickPaint() {
