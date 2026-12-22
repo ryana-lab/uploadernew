@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.22-DL212">
+<meta name="dash-build" content="v2026.12.22-DL214">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -1982,6 +1982,7 @@ html.ui-safe .rv-item, html.ui-safe #dashboard.ui-enter .sidebar, html.ui-safe #
 .dlr-tag.dr { color: #3f4fb5; background: #eef0fb; }
 .dlr-flags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; } .dlr-tag.rmk { color: #6b3fa0; background: #f1eafb; } .dlr-tag.hold { color: #8a5300; background: #fdf0d3; }   /* DL212 */
 .dlr-hl-h { color: #8a5300; font-weight: 600; } .dlr-hl-r { color: #6b3fa0; font-weight: 600; }
+.dlr-tag.mv { color: #1f5f8b; background: #e6f1f9; } .dlr-hl-m { color: #1f5f8b; font-weight: 600; } .dlr-mv { display: block; color: #1f5f8b; margin-top: 2px; }   /* DL214 */
 .dlr-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 0 10px; }
 .dlr-chip { font-size: 11.5px; padding: 3px 10px; border-radius: 999px; background: #f1f5f6; color: #3f4f56; }
 .dlr-chip b { color: #1d2b31; }
@@ -3985,7 +3986,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL212 · 2026-12-22';
+const BUILD_ID = 'DL214 · 2026-12-22';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -31838,16 +31839,35 @@ function renderDailyTab() {
   const LY = R.late_yesterday || [], LW = WK ? WK.late : (R.late_week || []), OH = R.on_hold || {}, HS = OH.summary || {};
   const notYetY = LY.filter(x => !x.shipped).length, notYetW = LW.filter(x => !x.shipped).length;
   const caseCell = x => x.case ? pilotLink(x, `<span class="dlr-case">${esc(x.case)}</span>`) : '<span class="dlr-mut">—</span>';   // DL130: opens in Pilot
+  /* DL214 (Dec 22: "Is it possible to be able to identify why a due date is changed?" → "lets build going forward"): a case's
+     latest due-date change, from Pilot's own log — who moved it, from what to what — and its likely cause: the event on the
+     same case around the same time (hold, appointment, round, products…). Changes from before Dec 22 aren't kept. */
+  const MV_CAUSE = { case_appointment_date_changed: 'patient’s appointment moved', case_round_changed: 'moved to its next round',
+    case_taken_off_hold: 'came off hold', case_put_on_hold: 'put on hold', case_product_added: 'product added', case_product_removed: 'product removed',
+    case_product_changed: 'product changed', case_shipping_route_changed: 'shipping route changed', case_type_changed: 'case type changed',
+    case_customer_changed: 'doctor changed', case_remake_round_changed: 'remake round changed', case_note_added: 'a note was added — see Pilot',
+    'pull:off_hold': 'came off hold', 'pull:on_hold': 'put on hold', 'pull:on_hold_still': 'while on hold', 'pull:remake': 'became a remake',
+    'pull:products': 'products changed', 'pull:status': 'status changed', 'pull:none_seen': 'no reason seen' };
+  const mvOf = x => { const m = x && x.due_move; return m && m.from && m.to ? m : null; };
+  const mvDays = m => { const d = m.days != null ? +m.days : Math.round((dlrD(m.to) - dlrD(m.from)) / 864e5); return (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + 'd'; };
+  const mvBy = m => { const b = String(m.by || '').trim(); return !b || /^[0-9a-f-]{20,}$/i.test(b) ? '' : b.includes('@') ? b.split('@')[0] : b; };
+  const mvWhy = m => m.cause ? (MV_CAUSE[m.cause] || String(m.cause).replace(/^(pull:|case_)/, '').replace(/_/g, ' ')) : (m.src === 'pilot' ? 'no reason logged in Pilot' : 'no reason seen');
+  const mvText = m => `Due moved ${dlrFmt(m.from)} → ${dlrFmt(m.to)} (${mvDays(m)})${mvBy(m) ? ' · ' + mvBy(m) : ''} · ${mvWhy(m)}${+m.n > 1 ? ` · moved ${m.n} times` : ''}`;
+  const mvWhen = m => { const t = m.at ? new Date(m.at) : null; return t && !isNaN(t) ? t.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) : ''; };
+  const moveTag = x => { const m = mvOf(x); if (!m) return '';
+    return `<span class="dlr-tag mv" title="${esc(mvText(m) + (mvWhen(m) ? ' — ' + mvWhen(m) : '') + (m.src === 'pull' ? ' (seen by the hourly pull)' : ''))}">Due moved ${esc(mvDays(m))}</span>`; };
   /* DL212 (Dec 22: "can we also highlight which of these cases had Holds & Remakes?"): each order says whether it is a remake and
      whether it was put on hold (up to the report day) — tags under the case number — and each list's heading counts them. */
   const flagTags = x => { const t = [], hb = +x.held_bd || 0, nh = +x.holds || 0;
     if (x.remake) t.push(`<span class="dlr-tag rmk" title="${esc('A remake' + (+x.round > 1 ? ' — remake #' + x.round : ''))}">Remake${+x.round > 1 ? ' #' + x.round : ''}</span>`);
     if (nh > 0) t.push(`<span class="dlr-tag hold" title="${esc('Put on hold ' + (nh === 1 ? 'once' : nh + ' times') + (hb ? ' — ' + hb + ' business day' + (hb === 1 ? '' : 's') + ' on hold in all' : '') + ', up to ' + dayLbl)}">Hold${hb ? ' · ' + hb + 'd' : ''}</span>`);
+    const mt = moveTag(x); if (mt) t.push(mt);   // DL214
     return t.length ? `<span class="dlr-flags">${t.join('')}</span>` : ''; };
   const caseF = x => caseCell(x) + flagTags(x);
   const flagCount = L => { if (!(L || []).some(x => x && 'holds' in x)) return '';   // the database sends them from DL212
     const h = L.filter(x => +x.holds > 0).length, r = L.filter(x => x.remake).length;
-    return ` · <span class="dlr-hl-h">${fmtN(h)} had a hold</span> · <span class="dlr-hl-r">${fmtN(r)} remake${r === 1 ? '' : 's'}</span>`; };
+    const mv = L.filter(mvOf).length;   // DL214
+    return ` · <span class="dlr-hl-h">${fmtN(h)} had a hold</span> · <span class="dlr-hl-r">${fmtN(r)} remake${r === 1 ? '' : 's'}</span>${mv ? ` · <span class="dlr-hl-m">${fmtN(mv)} due date moved</span>` : ''}`; };
   const docCell = x => `<b>${esc(x.doctor || '—')}</b><span class="dlr-sub">${esc(x.office || '')}</span>`;
   const typeCell = caseProdHTML;
   // DL126: a ship-by moved back for days on hold says so (Pilot's own date in the tooltip)
@@ -31874,7 +31894,8 @@ function renderDailyTab() {
     const [l, c] = DUE_K[d.k], bd = n => fmtN(n) + ' business day' + (n === 1 ? '' : 's');
     const sub = d.k === 'early' ? 'shipped ' + bd(d.n) + ' before due' : d.k === 'on' ? 'shipped on the due date' : d.k === 'ahead' ? 'not shipped · due in ' + bd(d.n)
       : d.open ? bd(d.n) + ' past due' : 'shipped ' + bd(d.n) + ' after due';
-    return `<span class="dlr-st"><i style="background:${c}"></i>${esc(l)}</span><span class="dlr-sub">${esc(sub)}</span>`; };
+    const m = mvOf(x);   // DL214: why the due date is what it is
+    return `<span class="dlr-st"><i style="background:${c}"></i>${esc(l)}</span><span class="dlr-sub">${esc(sub)}</span>${m ? `<span class="dlr-sub dlr-mv" title="${esc(mvWhen(m))}">${esc(mvText(m))}</span>` : ''}`; };
   const dueCol = dueOn ? [{ h: 'By due date' }] : [];
   const dCells = x => !has3 ? [dlrFmt(x.placed), sbCell(x)] : T.due ? [dlrFmt(x.placed), oth(x.d_sb), sbCell(x)] : [dlrFmt(x.placed), sbCell(x), oth(x.d_due)];
   const status = x => { const s = dlrStatusOf(x, T); return `<span class="dlr-st"><i style="background:${s.color}"></i>${esc(s.label)}</span>` + (s.sub ? `<span class="dlr-sub">${esc(s.sub)}</span>` : ''); };

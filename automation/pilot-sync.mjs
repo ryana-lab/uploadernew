@@ -32,6 +32,9 @@
 //    REFRESH_MAX          cases that left production since the last pull, re-read one by one (default 400)
 //    HOLD_EVENTS=0        skip reading Pilot's hold events (the Hold tab's history)
 //    HOLD_EVENTS_MAX_PAGES  pages of 200 events read per hold event (default 40)
+//    CASE_EVENTS=0        skip reading Pilot's due-date changes and the events that explain them (DL214)
+//    CASE_EVENTS_HOURS    how far back each run looks for them (default 48; the database keeps each once)
+//    CASE_EVENTS_MAX_PAGES  pages of 200 read per event type (default 5)
 //
 //  THE DAILY REPORT'S CASES (Dec 2026). Besides the two saved reports, the pull reads
 //  Pilot's case list (GET /cases): every case entered in the last CASES_DAYS_BACK days,
@@ -47,6 +50,12 @@
 //  and who did it (lab user, automation…) are copied; the log prints counts and field NAMES
 //  only. A case the table still has as in production that wasn't in today's lists (it shipped,
 //  or was cancelled) is re-read on its own, so its status and hold stay current.
+//  DUE-DATE CHANGES (DL214, Dec 2026): Pilot's "Case due date changed" events — the case, when, who (the lab user),
+//  the old and new due date and how many days it moved — and, to explain them, the events on the same case around the
+//  same time (put on / taken off hold, patient's appointment moved, next round, products added / changed / removed,
+//  shipping route, case type, doctor, remake round, a note added). Only the case, the event's name and time, who did it,
+//  and a due-date change's dates are copied — never patient, doctor or note text, nor appointment dates. GOING FORWARD
+//  ONLY: the database keeps nothing older than when this was switched on. The log prints counts only.
 //  The Pilot key needs "Cases read" and "Case Line Items read" for this part. If it is
 //  refused, the invoices and production still load and the log says what to change.
 //  Node 20+, no dependencies.
@@ -70,6 +79,12 @@ const REMAKE_LOOKUPS_MAX = clampInt(env.REMAKE_LOOKUPS_MAX, 0, 5000, 150);
 const REFRESH_MAX = clampInt(env.REFRESH_MAX, 0, 5000, 400);
 const HOLD_EVENTS_ON = !/^(0|false|no|off)$/i.test(env.HOLD_EVENTS || '1');
 const HOLD_EVENTS_MAX_PAGES = clampInt(env.HOLD_EVENTS_MAX_PAGES, 1, 500, 40);
+const CASE_EVENTS_ON = !/^(0|false|no|off)$/i.test(env.CASE_EVENTS || '1');   // DL214
+const CASE_EVENTS_HOURS = clampInt(env.CASE_EVENTS_HOURS, 1, 24 * 14, 48);
+const CASE_EVENTS_MAX_PAGES = clampInt(env.CASE_EVENTS_MAX_PAGES, 1, 100, 5);
+const CASE_EVENT_TYPES = ['case_due_date_changed', 'case_appointment_date_changed', 'case_round_changed', 'case_taken_off_hold', 'case_put_on_hold',
+  'case_product_added', 'case_product_removed', 'case_product_changed', 'case_shipping_route_changed', 'case_type_changed',
+  'case_customer_changed', 'case_remake_round_changed', 'case_note_added'];
 // DL121 (Dec 2026): the hourly run during the workday — CASES ONLY (no invoice or production report), so new cases,
 // holds and shipments reach the dashboard within the hour. The full pull (overnight and early morning) is unchanged.
 const CASES_ONLY = /^(1|true|yes)$/i.test(env.CASES_ONLY || '');
@@ -433,6 +448,46 @@ async function pullHoldEvents(sinceIso) {
   return out;
 }
 
+// DL214: Pilot's due-date changes and the events that explain them — a fixed set of fields per event, nothing else.
+const byOf = v => { if (v == null) return null; if (typeof v === 'object') v = v.fullName || v.name || v.displayName || v.email || v.id; const t = str(v); return t ? t.slice(0, 80) : null; };
+const byShape = v => !v ? 'none' : /^[0-9a-f-]{20,}$/i.test(v) ? 'id' : /@/.test(v) ? 'email' : 'name';
+function caseEventRow(name, r) {
+  if (!r || (r.subjectType && !/^case$/i.test(String(r.subjectType)))) return null;
+  const id = str(r.id), case_id = str(r.subjectId), at = tsOrNull(r.timestamp); if (!id || !case_id || !at) return null;
+  const p = parseMaybe(r.properties) || {};
+  const row = { id, name, case_id, at, actor: str(r.actorType).slice(0, 40) || null, by: byOf(p.performedBy) };
+  if (name === 'case_due_date_changed') Object.assign(row, { due_from: str(p.previousDueDate) || null, due_to: str(p.dueDate) || null,
+    days: p.daysMoved == null ? null : String(p.daysMoved), later: typeof p.movedLater === 'boolean' ? String(p.movedLater) : null });
+  if (p.round != null && /^\d{1,4}$/.test(String(p.round))) row.round = String(p.round);
+  return row;
+}
+async function pullCaseEvents(sinceIso) {
+  const since = Date.parse(sinceIso), out = { rows: [], per: [], shapes: {} };
+  for (const name of CASE_EVENT_TYPES) {
+    let n = 0, note = '';
+    for (let page = 1; page <= CASE_EVENTS_MAX_PAGES; page++) {
+      let body;
+      try { body = await http(`${PILOT}/analytics/events/definitions/${encodeURIComponent(name)}/records?page=${page}&limit=200`, { headers: pilotHeaders() }, `reading ${name}`); }
+      catch (e) { note = ' (' + String(e.message).replace(/^.*?: /, '').slice(0, 40) + ')'; break; }
+      const rows = body && Array.isArray(body.data) ? body.data : [];
+      let older = false;
+      for (const r of rows) {
+        const t = Date.parse(r && r.timestamp); if (!Number.isFinite(t)) continue;
+        if (t < since) { older = true; continue; }
+        const row = caseEventRow(name, r); if (!row) continue;
+        out.rows.push(row); n++;
+        if (name === 'case_due_date_changed') { const k = byShape(row.by); out.shapes[k] = (out.shapes[k] || 0) + 1; }
+      }
+      if (!rows.length || older) break;
+      const total = body && body.meta && Number(body.meta.totalCount);
+      if (total && page * 200 >= total) break;
+      if (page === CASE_EVENTS_MAX_PAGES) note = ' (page limit)';
+    }
+    out.per.push(`${name.replace(/^case_/, '')} ${n}${note}`);
+  }
+  return out;
+}
+
 // ── main ────────────────────────────────────────────────────────────────────
 const status = { ran_at: new Date().toISOString(), ok: false, dry_run: DRY_RUN, days: [], invoices: {}, production: {} };
 async function main() {
@@ -629,6 +684,21 @@ async function loadCases(lastDay) {
             status.cases.hold_events = he.on.length + he.off.length;
           }
         } catch (e) { log(`::warning::Hold events were not loaded: ${String(e.message).slice(0, 120)}`); }
+      }
+      // DL214: due-date changes and what explains them (going forward only — the database drops anything older)
+      if (CASE_EVENTS_ON) {
+        try {
+          const ce = await pullCaseEvents(new Date(Date.now() - CASE_EVENTS_HOURS * 3600e3).toISOString());
+          // due-date changes first, so each batch can keep the events that explain them
+          ce.rows.sort((a, b) => (a.name === 'case_due_date_changed' ? 0 : 1) - (b.name === 'case_due_date_changed' ? 0 : 1));
+          let due = 0, causes = 0, old = 0;
+          if (!DRY_RUN) for (let i = 0; i < ce.rows.length; i += 1000) {
+            const r = await rpc('lab_case_events_load', { p_rows: ce.rows.slice(i, i + 1000) });
+            due += Number(r && r.due_changes_added || 0); causes += Number(r && r.causes_added || 0); old += Number(r && r.before_start || 0);
+          }
+          log(`  Due-date changes (last ${CASE_EVENTS_HOURS} h): read ${ce.per.join(', ')} — ${due} new due-date changes kept, ${causes} explaining events kept${old ? `, ${old} from before this was switched on left out` : ''}. Who-changed-it shape: ${Object.entries(ce.shapes).map(([k, n]) => `${k} ${n}`).join(', ') || 'none'}.`);
+          status.cases.due_changes = due;
+        } catch (e) { log(`::warning::Due-date changes were not loaded: ${String(e.message).slice(0, 120)}`); }
       }
     } catch (e) {
       status.cases = { error: String(e.message).slice(0, 160) };
