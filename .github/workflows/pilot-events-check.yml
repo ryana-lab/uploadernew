@@ -1,0 +1,29 @@
+# ════════════════════════════════════════════════════════════════════════════
+#  Pilot LMS — does Pilot log why a due date changed? (read-only check)
+#
+#  Lists Pilot's event types and, for those about dates, how many records they
+#  have and the NAMES of their fields — never values. Writes nothing.
+#  THIS REPO IS PUBLIC: anyone can read these logs; they hold type and field
+#  names and counts only. Only a manual run can start this.
+# ════════════════════════════════════════════════════════════════════════════
+name: Pilot events check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: List Pilot's event types and date-related fields (names and counts only)
+        env:
+          PILOT_API_KEY: ${{ secrets.PILOT_API_KEY }}
+        run: node automation/pilot-events-check.mjs
