@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.23-DL218">
+<meta name="dash-build" content="v2026.12.23-DL219">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -2314,6 +2314,23 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .dd-logbtn:hover { background: var(--accent); color: #fff; } .dd-logbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .crm-box.crm-wide { width: min(940px, 100%); }
 .crm-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 18px; align-items: start; }
+/* DL219 (Dec 23: "have that pop up be able to move to the side so we can still see what is being displayed on the dashboard"):
+   the email and log-a-contact windows can sit at the right edge; the page beside them stays scrollable and clickable */
+:root { --dock-w: min(480px, 42vw); }
+.dock-b { margin-left: auto; flex: none; border: 1px solid rgba(18,72,84,.16); background: rgba(255,255,255,.75); font: inherit; font-size: 12px; font-weight: 650;
+  color: var(--dim); padding: 4px 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+.dock-b:hover { color: var(--accent-ink); border-color: var(--accent); }
+.dock-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.iss-head .dock-b + .iss-x, .crm-h .dock-b + .crm-x { margin-left: 4px; }
+.iss-ov.docked, .crm-ov.docked { inset: 0 0 0 auto; width: var(--dock-w); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
+  pointer-events: none; padding: 12px 12px 12px 0; display: flex; align-items: stretch; justify-content: flex-end; overflow: visible; }
+.iss-ov.docked > *, .crm-ov.docked > * { pointer-events: auto; width: 100% !important; max-width: none; height: calc(100vh - 24px); max-height: none; overflow: auto;
+  margin: 0; box-sizing: border-box; box-shadow: -10px 0 40px rgba(16,44,52,.18), var(--shadow-pop); }
+.crm-ov.docked .crm-cols { grid-template-columns: 1fr; gap: 10px; }
+.crm-ov.docked .crm-side { max-height: none; }
+body.dock-open .content { padding-right: calc(var(--dock-w) + 8px); }
+@media (max-width: 1000px) { .dock-b { display: none; } }
+html.m .dock-b { display: none; }
 .crm-side { background: rgba(255,214,102,.10); border: 1px solid rgba(214,160,20,.28); border-radius: 12px; padding: 12px 14px; margin-top: 8px; max-height: 70vh; overflow: auto; }
 .crm-side-h { font-size: 13px; font-weight: 800; margin: 10px 0 4px; } .crm-side > .crm-side-h:first-of-type { margin-top: 8px; }
 .crm-tel { display: inline-block; font-weight: 700; font-size: 13.5px; color: var(--accent-ink); text-decoration: none; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--accent); background: var(--card); margin-bottom: 8px; }
@@ -3999,7 +4016,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL218 · 2026-12-23';
+const BUILD_ID = 'DL219 · 2026-12-23';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -10234,6 +10251,26 @@ async function dltSaveNote(r, li) {
   toast('Note saved for ' + (r.dr_name || 'them'));
 }
 
+/* DL219: ⇥ Side / ⤢ Center on the email and log-a-contact windows. The choice is remembered on this computer. While a window sits
+   at the side, Esc only closes it when you're typing in it, so pressing Esc on the page doesn't lose an email you're writing. */
+const DOCK_KEY = 'vda_dock';
+const dockPref = () => { try { return localStorage.getItem(DOCK_KEY) === '1'; } catch (e) { return false; } };
+const dockWide = () => window.innerWidth >= 1000 && !document.documentElement.classList.contains('m');
+const dockBtnHTML = ov => { const d = !!(ov && ov.classList && ov.classList.contains('docked'));
+  return `<button type="button" class="dock-b" data-dock aria-pressed="${d}" title="${d ? 'Back to the middle of the screen' : 'Move to the side — the page stays scrollable beside it'}">${d ? '⤢ Center' : '⇥ Side'}</button>`; };
+const dockEscOk = ov => !ov || !ov.classList.contains('docked') || ov.contains(document.activeElement);
+function dockSync() {
+  const on = !!document.querySelector('.iss-ov.docked, .crm-ov.docked');
+  if (document.body.classList.contains('dock-open') !== on) { document.body.classList.toggle('dock-open', on); setTimeout(() => { try { window.dispatchEvent(new Event('resize')); } catch (e) {} }, 60); }
+  document.querySelectorAll('[data-dock]').forEach(b => { const ov = b.closest('.iss-ov, .crm-ov'); const t = document.createElement('div'); t.innerHTML = dockBtnHTML(ov); const n = t.firstElementChild;
+    if (b.textContent !== n.textContent) { b.textContent = n.textContent; b.title = n.title; b.setAttribute('aria-pressed', n.getAttribute('aria-pressed')); } });
+  document.querySelectorAll('.iss-ov [role="dialog"], .crm-ov [role="dialog"]').forEach(d => d.setAttribute('aria-modal', d.closest('.docked') ? 'false' : 'true'));
+}
+function dockInit(ov) { if (ov && dockPref() && dockWide()) ov.classList.add('docked'); dockSync(); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-dock]'); if (!b) return; const ov = b.closest('.iss-ov, .crm-ov'); if (!ov) return;
+  const on = !ov.classList.contains('docked'); ov.classList.toggle('docked', on); try { localStorage.setItem(DOCK_KEY, on ? '1' : '0'); } catch (x) {} dockSync(); });
+const dockObs = () => { try { new MutationObserver(() => dockSync()).observe(document.body, { childList: true }); } catch (e) {} };   // a window closed → the page gets its width back
+if (document.body) dockObs(); else document.addEventListener('DOMContentLoaded', dockObs);
 async function mailCompose(o) {
   o = o || {};
   if (!MAIL.loaded) await mailLoad();
@@ -10244,9 +10281,9 @@ async function mailCompose(o) {
   let ended = false;   // DL146: sent or skipped — closing then is not a "stop"
   const close = () => { ov.remove(); document.removeEventListener('keydown', onKey, true); try { prevFocus && prevFocus.focus && prevFocus.focus(); } catch (e) {}
     if (!ended && o.onClose) { try { o.onClose(); } catch (e) {} } };
-  const onKey = ev => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
+  const onKey = ev => { if (ev.key === 'Escape' && dockEscOk(ov)) { ev.stopPropagation(); close(); } }; document.addEventListener('keydown', onKey, true);
   ov.addEventListener('mousedown', ev => { if (ev.target === ov) close(); });
-  document.body.appendChild(ov);
+  document.body.appendChild(ov); dockInit(ov);   // DL219
   const dir = docDir();
   let D = o.drId ? (dir.get(o.drId) || { id: o.drId, name: o.name || '', practice: o.practice || '', email: o.email || '' }) : null;
   const reply = o.threadId ? MAIL.threads.find(t => t.id === o.threadId) : null;
@@ -10289,7 +10326,7 @@ async function mailCompose(o) {
       <div class="iss-head"><div><div class="iss-name" id="mailT">${reply ? 'Reply' : 'New email'}</div>
         <div class="iss-sub">${gm ? (can ? 'From your Gmail · ' + esc(MAIL.me.email) + ' — it’s in your Sent folder, and replies come to your inbox and here.' : 'This conversation is in your Gmail — connect it again to reply from here.')
           : `Sent by the dashboard as <b>${esc(MAIL.myName || 'you')}</b>${mailMyEmail() ? ' · ' + esc(mailMyEmail()) : ''} — replies come straight to your email, and you get a copy.`}</div></div>
-        <button type="button" class="iss-x" id="mailX" aria-label="Close">✕</button></div>
+        ${dockBtnHTML(ov)}<button type="button" class="iss-x" id="mailX" aria-label="Close">✕</button></div>
       ${MAIL.err ? `<div class="iss-warn">${esc(MAIL.err)}</div>` : !can ? `<div class="iss-warn">Your Gmail needs connecting again. <button type="button" class="btn-primary" id="mailConn" style="margin-left:8px">Connect Gmail</button></div>` : ''}
       <div class="mail-f"><label>To doctor</label>${D ? `<div class="mail-dr">${goldMark(D.id)}<b>${esc(D.name)}</b><span>${esc([D.practice, [D.city, D.state].filter(Boolean).join(', ')].filter(Boolean).join(' · '))}</span>${mailDrExtraHTML(D)}${reply ? '' : '<button type="button" class="d10-sm" id="mailDrX">Change</button>'}</div>`
         : `<input id="mailQ" class="iss-psearch" placeholder="Search a doctor, practice or city…" value="${esc(q)}" autocomplete="off">
@@ -34863,7 +34900,7 @@ function crmOpen(offices, onSaved, startKind, opts) {   // DL109: startKind 'vis
   const drId = opts && opts.drId && docDir().has(opts.drId) ? opts.drId : '', side = drId ? crmSideHTML(drId, offices, opts) : null;
   ov.className = 'crm-ov';
   ov.innerHTML = `<div class="crm-box${side ? ' crm-wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="crmT">
-    <div class="crm-h"><h3 id="crmT">Log a contact${drId ? ' — ' + esc(docDir().get(drId).name || '') : ''}</h3><button type="button" class="crm-x" aria-label="Close">✕</button></div>
+    <div class="crm-h"><h3 id="crmT">Log a contact${drId ? ' — ' + esc(docDir().get(drId).name || '') : ''}</h3>${dockBtnHTML(ov)}<button type="button" class="crm-x" aria-label="Close">✕</button></div>
     ${side ? '<div class="crm-cols"><div class="crm-main">' : ''}
     ${one ? `<div class="crm-off">${esc(crmWhere(offices[0]))}</div>`
           : `<label class="coach-f"><span>Office</span><select class="gf-select" id="crmOff">${offices.map((o, i) => `<option value="${i}">${esc(crmWhere(o))}</option>`).join('')}</select></label>`}
@@ -34877,10 +34914,10 @@ function crmOpen(offices, onSaved, startKind, opts) {   // DL109: startKind 'vis
     <div class="crm-act"><button type="button" class="btn-text" id="crmCancel">Cancel</button><button type="button" class="crm-save" id="crmSave">Save to Salesly</button></div>
     ${side ? '</div>' + side.html + '</div>' : ''}
   </div>`;
-  document.body.appendChild(ov);
+  document.body.appendChild(ov); dockInit(ov);   // DL219
   if (side) side.bind(ov);
   let kind = k0, color = '';
-  const onKey = e => { if (e.key === 'Escape') close(); };
+  const onKey = e => { if (e.key === 'Escape' && dockEscOk(ov)) close(); };
   const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
   document.addEventListener('keydown', onKey);
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
@@ -34978,13 +35015,13 @@ function crmLogAny(onSaved, opts) {   // DL142: opts { drId, kind, q, phone } fr
   const ov = document.createElement('div'); ov.className = 'crm-ov';
   const dn = opts && opts.drId ? (docDir().get(opts.drId) || {}).name || '' : '';
   ov.innerHTML = `<div class="crm-box" role="dialog" aria-modal="true" aria-labelledby="crmAT">
-    <div class="crm-h"><h3 id="crmAT">${dn ? 'Log a contact — ' + esc(dn) : 'Log a visit'}</h3><button type="button" class="crm-x" aria-label="Close">✕</button></div>
+    <div class="crm-h"><h3 id="crmAT">${dn ? 'Log a contact — ' + esc(dn) : 'Log a visit'}</h3>${dockBtnHTML(ov)}<button type="button" class="crm-x" aria-label="Close">✕</button></div>
     ${dn ? `<div class="crm-off">No Salesly office is linked to ${esc(dn)} yet. Find their office to log it there.</div>` : ''}
     <label class="coach-f crm-note"><span>Office</span><input class="gf-select" id="crmAQ" placeholder="Type the office or practice name, or a city" style="width:100%" autocomplete="off"></label>
     <div class="crm-msg" id="crmAM" role="status">Type at least 3 letters.</div>
     <div class="sl-list" id="crmAL"></div></div>`;
-  document.body.appendChild(ov);
-  const onKey = e => { if (e.key === 'Escape') close(); };
+  document.body.appendChild(ov); dockInit(ov);   // DL219
+  const onKey = e => { if (e.key === 'Escape' && dockEscOk(ov)) close(); };
   const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
   document.addEventListener('keydown', onKey);
   ov.addEventListener('click', e => { if (e.target === ov) close(); });
