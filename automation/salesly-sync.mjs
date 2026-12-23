@@ -83,7 +83,7 @@ try {
   log(`Loaded ${info.lines.toLocaleString()} invoice lines · latest invoice date ${info.latest}`);
 
   log(DRY ? 'Dry run — working out the sync, writing nothing to Salesly…' : 'Syncing to Salesly (statuses and last case from Pilot’s live cases)…');
-  const r = await page.evaluate(async (dry) => {
+  const runSync = () => page.evaluate(async (dry) => {
     // the sync writes its progress to the Bridge tab's log, which isn't on screen here — keep a copy
     const lines = [];
     const orig = sbLog;
@@ -94,6 +94,17 @@ try {
     sbLog = orig;
     return { lines, threw, heldBack: (typeof BRIDGE !== 'undefined' && BRIDGE.heldBack) || 0, live: !!(typeof LIVE !== 'undefined' && LIVE && LIVE.at && !LIVE.err && LIVE.byDr && LIVE.byDr.size > 0) };
   }, DRY);
+  // Dec 23 (the 6:20 am run failed once: "canceling statement due to statement timeout" while the database was busy right after
+  // a Pilot pull; the 6:29 run went through): a busy-database or network hiccup gets one more try a minute later. The sync is
+  // safe to run twice — it is the same work the next scheduled run would do.
+  const transient = x => /statement timeout|canceling statement|fetch failed|network|timed out|503|502|504/i.test(String(x || ''));
+  let r = await runSync();
+  const firstErr = r.threw || (r.lines.find(l => l[1] === 'err') || [])[0];
+  if (firstErr && transient(firstErr) && !DRY) {
+    log('The database was busy (' + mask(String(firstErr).replace(/^✗\s*/, '')).slice(0, 80) + ') — trying again in 60 seconds…');
+    await new Promise(res => setTimeout(res, 60000));
+    r = await runSync();
+  }
 
   const text = r.lines.map(l => l[0]);
   const find = re => { for (const t of text) { const m = t.match(re); if (m) return m; } return null; };
