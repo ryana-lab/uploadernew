@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.23-DL219">
+<meta name="dash-build" content="v2026.12.23-DL220">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -4016,7 +4016,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL219 · 2026-12-23';
+const BUILD_ID = 'DL220 · 2026-12-23';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -12633,21 +12633,46 @@ function mrvSalesSnapshot(period) {
 }
 // production manager: the Daily Report — on time, late, holds, units, remakes (no case numbers)
 const MRVP = { at: 0, data: null };
-async function mrvProdData() {
-  if (MRVP.data && Date.now() - MRVP.at < 5 * 60e3) return MRVP.data;
-  const r = await pgClient().rpc('lab_daily_report_v2', { p_day: null, p_ids: false, p_basis: 'ship_by' });
+async function mrvProdData(day) {   // DL220: any business day (day = YYYY-MM-DD), or the last one
+  const k = day || '', C = MRVP.byDay || (MRVP.byDay = new Map()), hit = C.get(k);
+  if (hit && Date.now() - hit.at < 5 * 60e3) return hit.data;
+  const r = await pgClient().rpc('lab_daily_report_v2', { p_day: day || null, p_ids: false, p_basis: 'ship_by' });
   if (r.error || !r.data) throw new Error((r.error && r.error.message) || 'no report');
-  MRVP.data = r.data; MRVP.at = Date.now(); return r.data;
+  C.set(k, { data: r.data, at: Date.now() }); if (!day) { MRVP.data = r.data; MRVP.at = Date.now(); } return r.data;
 }
-async function mrvProductionReport(focus) {
-  let R; try { R = await mrvProdData(); } catch (e) { return 'The Daily Report couldn’t be read: ' + ((e && e.message) || e); }
+/* DL220 (Dec 23: "how many remakes, holds & churned accounts did we have 12/15" — Mr. Vitality could only read the last business day
+   and whole months): a day he's asked about, as a business day. A weekend or holiday-free date moves back to the Friday before. */
+function mrvDayArg(v) {
+  const m = String(v || '').trim().match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return { day: '', note: v ? 'That date wasn’t YYYY-MM-DD, so this is the last business day.' : '' };
+  const d = new Date(+m[1], +m[2] - 1, +m[3]); if (isNaN(d)) return { day: '', note: 'That date wasn’t valid, so this is the last business day.' };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  if (d >= today) return { day: '', future: true, note: 'That day isn’t over yet — the Daily Report covers a finished business day, so this is the last one.' };
+  let note = ''; if (d.getDay() === 0 || d.getDay() === 6) { const w = d.getDay(); d.setDate(d.getDate() - (w === 0 ? 2 : 1)); note = `${m[2]}/${m[3]} was a weekend, so this is Friday ${fmtDateShort(d)}.`; }
+  return { day: isoDate(d), note };
+}
+async function mrvProductionReport(focus, dayIn) {
+  const DA = mrvDayArg(dayIn);
+  let R; try { R = await mrvProdData(DA.day); } catch (e) { return 'The Daily Report couldn’t be read: ' + ((e && e.message) || e); }
+  let HD = null; try { const h = await pgClient().rpc('lab_holds_day', { p_day: R.day }); if (!h.error) HD = h.data; } catch (e) {}   // DL220
   const a = R.day_act || {}, n = +a.n || 0, ok = (+a.early || 0) + (+a.on_day || 0), pc = v => n ? Math.round(v / n * 100) + '%' : 'n/a';
   const ud = (R.units_daily || []).find(x => x.day === R.day) || {}, H = (R.on_hold || {}).summary || {}, RM = ((R.remakes || {}).summary) || {};
   const late = (R.late_yesterday || []).concat(R.late_week || []), holds = ((R.on_hold || {}).list || []);
-  const out = [`Daily Report for ${fmtDateShort(new Date(R.day + 'T12:00:00'))} (ship-by basis):`,
+  const dayTxt = fmtDateShort(new Date(R.day + 'T12:00:00'));
+  // DL220: that day's holds (put on / taken off / on hold at the end of it) and due-date moves, and the 7 business days up to it
+  const hdLine = HD ? `Holds that day: ${fmtN(+HD.placed || 0)} case${+HD.placed === 1 ? '' : 's'} put on hold${(HD.reasons || []).length ? ' (' + HD.reasons.slice(0, 5).map(x => `${x.reason} ${fmtN(x.n)}`).join(', ') + ')' : ''}, ${fmtN(+HD.released || 0)} taken off hold; ${fmtN(+HD.open_end || 0)} cases on hold at the end of the day.` : null;
+  const DM = Array.isArray(R.due_moved) ? R.due_moved : null, mvS = R.moves_since ? new Date(R.moves_since) : null;
+  let dmLine = null;
+  if (DM) { if (mvS && !isNaN(mvS) && R.day < mvS.toLocaleDateString('en-CA', { timeZone: 'America/Chicago' })) dmLine = `Due-date moves are recorded from ${fmtDateShort(mvS)} on, so there are none for this day.`;
+    else { const mv = DM.reduce((a, x) => a.concat(x.moves || []), []), later = mv.filter(m => +m.days > 0).length, by = new Map();
+      mv.forEach(m => { const w = String(m.by || '').trim() || 'not recorded'; by.set(w, (by.get(w) || 0) + 1); });
+      dmLine = DM.length ? `Due dates moved that day: ${fmtN(DM.length)} case${DM.length === 1 ? '' : 's'}, ${fmtN(mv.length)} move${mv.length === 1 ? '' : 's'} (${fmtN(later)} later, ${fmtN(mv.length - later)} earlier) — by ${[...by].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([w, n]) => `${w} ${n}`).join(', ')}.` : 'No due dates were moved that day.'; } }
+  const od = (R.ontime_daily || []).filter(x => x && x.day && +x.n);
+  const odLine = od.length > 1 ? 'On time, the business days up to it: ' + od.map(x => `${fmtDateShort(new Date(x.day + 'T12:00:00'))} ${Math.round(((+x.on_time || 0) / (+x.n || 1)) * 100)}% of ${fmtN(+x.n)}`).join(' · ') + '.' : null;
+  const out = [DA.note || null, `Daily Report for ${dayTxt} (ship-by basis):`,
     `Due that day ${fmtN(n)}: on time ${fmtN(ok)} (${pc(ok)}; early ${fmtN(+a.early || 0)}, on the day ${fmtN(+a.on_day || 0)}), shipped late ${fmtN(+a.late_shipped || 0)}, not yet shipped ${fmtN(+a.due_unshipped || 0)}, 2+ days late ${fmtN(+a.late_unshipped || 0)}, on hold ${fmtN(+a.on_hold || 0)}.`,
     `Units released that day: ${fmtN(+ud.total || 0)}${ud.by ? ' — ' + Object.entries(ud.by).sort((x, y) => y[1] - x[1]).slice(0, 5).map(([k, v]) => `${k} ${fmtN(v)}`).join(', ') : ''}.`,
     `On hold and due by the next business day: ${fmtN(+H.n || 0)} (due today ${fmtN(+H.today || 0)}, 1–5 days past ${fmtN(+H.wk || 0)}, 6–22 ${fmtN(+H.mo || 0)}, older ${fmtN(+H.older || 0)}).`,
+    hdLine, dmLine, odLine,
     RM.day ? `Remakes placed — that day ${fmtN(+RM.day.n || 0)} (lab ${fmtN(+RM.day.lab || 0)}), this week ${fmtN(+(RM.week || {}).n || 0)}, month to date ${fmtN(+(RM.mtd || {}).n || 0)} (lab ${fmtN(+(RM.mtd || {}).lab || 0)}; on ${fmtN(+(RM.mtd || {}).base || 0)} cases).` : null];
   const f = String(focus || '');
   if (!f || f === 'late') out.push(late.length ? 'Late orders: ' + late.slice(0, f ? 20 : 8).map(x => `Dr. ${x.doctor} (${x.products || x.types || ''}) ${x.days_late} bus. day${x.days_late === 1 ? '' : 's'} late${x.shipped ? ', shipped ' + fmtDateShort(new Date(x.shipped + 'T12:00:00')) : ', not shipped'}`).join('; ') : 'No late orders in the last week.');
@@ -12656,6 +12681,33 @@ async function mrvProductionReport(focus) {
   const pw = (R.prev_week || {}).days || []; if (!f && pw.length) { const t = pw.reduce((o, d) => { const x = d.ot || {}; o.n += +x.n || 0; o.ok += +x.on_time || 0; o.u += +d.units || 0; return o; }, { n: 0, ok: 0, u: 0 });
     out.push(`Last week: ${fmtN(t.ok)} of ${fmtN(t.n)} on time (${t.n ? Math.round(t.ok / t.n * 100) : 0}%), ${fmtN(t.u)} units released.`); }
   return out.filter(Boolean).join('\n');
+}
+/* DL220: churn on a day or between two dates, counted exactly as the Churn page counts it (its business-day rule and its
+   minimum-revenue setting). Production logins get no dollar amounts. */
+function mrvChurnText(inp) {
+  if (!getMaxDate()) return 'The data isn’t loaded yet.';
+  const iso = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '').trim()) ? String(v).trim() : '';
+  let a = iso(inp.from) || iso(inp.day), b = iso(inp.to) || iso(inp.day);
+  const md = liveMaxDate ? liveMaxDate() : getMaxDate();
+  if (!a && !b) { b = isoDate(md); const x = new Date(md); x.setDate(x.getDate() - 29); a = isoDate(x); }
+  if (!a) a = b; if (!b) b = a; if (a > b) [a, b] = [b, a];
+  const T = SH_STATE.churnDays || 30, { eps, idx } = chEpisodes(T, CH.min);
+  const L = eps.filter(e => { const k = isoDate(e.churn); return k >= a && k <= b; });
+  L.forEach(e => { if (!e.why) { try { e.why = chReasons(e, idx); } catch (x) {} } });
+  const view = secViewOnly(), gone = L.filter(e => !e.back), back = L.length - gone.length, rev = L.reduce((t, e) => t + (+e.rev || 0), 0);
+  const yr = String(new Date().getFullYear()), fd = v => new Date(v + 'T12:00:00').toLocaleDateString('en-US', (a.slice(0, 4) !== b.slice(0, 4) || a.slice(0, 4) !== yr) ? { month: 'short', day: 'numeric', year: 'numeric' } : { month: 'short', day: 'numeric' });
+  const when = a === b ? fd(a) : fd(a) + ' – ' + fd(b);
+  const rule = `the Churn page’s rule: ${chBizN(T)} business days with no case and at least 2½× their usual gap; ${CH.min === 'gs' ? 'Golden and Silver List only' : view ? 'doctors above its minimum a year and with 3+ cases' : 'doctors with ' + fmtUSD(+CH.min || 0) + '+ a year and 3+ cases'}`;
+  if (!L.length) return `No doctors churned ${a === b ? 'on' : 'between'} ${when} (${rule}). Churn days land on business days; the latest one possible is ${fmtDateShort(md)} minus ${chBizN(T)} business days of silence.`;
+  const mix = {}; L.forEach(e => { const k = (e.why && e.why.list && e.why.list[0] && e.why.list[0].k) || 'none'; mix[k] = (mix[k] || 0) + 1; });
+  const ty = {}; L.forEach(e => { ty[e.ctype] = (ty[e.ctype] || 0) + 1; });
+  const fmtD = d => d ? fmtDateShort(d) : '—';
+  const lines = L.slice().sort((x, y) => (+y.rev || 0) - (+x.rev || 0)).slice(0, 15).map(e => `${e.id} | Dr. ${e.name} | ${e.practice || ''}${e.state ? ', ' + e.state : ''} | churned ${fmtD(e.churn)} (last case ${fmtD(e.last)})${e.back ? ' | came back ' + fmtD(e.back) : ' | still gone'} | ${((e.why && e.why.list && e.why.list[0]) ? CH_REASON[e.why.list[0].k].label : 'no reason found')}${view ? '' : ' | ' + fmtUSD(+e.rev || 0) + ' a year'}`);
+  return [`Churn ${a === b ? 'on' : 'between'} ${when}: ${fmtN(L.length)} doctor${L.length === 1 ? '' : 's'} churned — ${fmtN(gone.length)} still gone, ${fmtN(back)} came back${view ? '' : `; ${fmtUSD(rev)} a year at stake`} (${rule}).`,
+    'Type: ' + Object.entries(ty).map(([k, n]) => `${(CH_TYPE[k] || { label: k }).label} ${n}`).join(', ') + '.',
+    'Most likely reason: ' + Object.entries(mix).sort((x, y) => y[1] - x[1]).map(([k, n]) => `${(CH_REASON[k] || { label: k }).label} ${n}`).join(', ') + '.',
+    (L.length > 15 ? `The ${view ? '15 biggest' : '15 biggest by a year’s revenue'} (of ${L.length}):` : 'The doctors:'), ...lines,
+    'The Churn page (Doctors → Churn) shows the same on its calendar — click the day.'].join('\n');
 }
 // marketing manager: the campaigns, how far they've got and what they've brought in
 async function mrvCampaignsText() {
@@ -12713,7 +12765,8 @@ const MRV_TOOLS = {
   insights: ({ view, period }) => mrvInsightsText(view || 'doctors', period),
   // DL196: the manager skills
   sales_snapshot: ({ period }) => mrvSalesSnapshot(period || 'mtd'),
-  production_report: ({ focus }) => mrvProductionReport(focus || ''),
+  production_report: ({ focus, day }) => mrvProductionReport(focus || '', day || ''),   // DL220: any day
+  churn: inp => mrvChurnText(inp || {}),
   campaigns: () => mrvCampaignsText(),
   callbacks: () => mrvCallbacksText(),
   briefing: () => mrvBriefing(),
@@ -12929,7 +12982,7 @@ function mrvSugsHere() {
   if (secViewOnly()) L = L.filter(q => !/email|write|call|campaign|offer|target|inbox|revenue|mailer|your list|follow-up|goes with/i.test(q));
   return L;
 }
-const MRV_DOING = { search_pages: 'Looking through the pages…', open_page: 'Opening the page…', ask_data: 'Looking at the data…', find_doctors: 'Finding the doctor…', doctor_summary: 'Reading up on the doctor…',
+const MRV_DOING = { churn: 'Looking at the Churn page…', search_pages: 'Looking through the pages…', open_page: 'Opening the page…', ask_data: 'Looking at the data…', find_doctors: 'Finding the doctor…', doctor_summary: 'Reading up on the doctor…',
   list_doctors: 'Building the group…', daily10: 'Checking today’s Daily 10…', insights: 'Reading Insights…', queue_emails: 'Getting the emails ready…', propose_action: 'Getting that ready…' };
 /* DL200 ("can we have it populate a list I can click from with links to their dr detail? showing lets say first 5 but then you can
    expand to more? some folks might not want to have emails written right away and might just want to investigate one by one"):
