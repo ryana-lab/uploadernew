@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.22-DL217">
+<meta name="dash-build" content="v2026.12.23-DL218">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -2911,6 +2911,10 @@ a.pilot-lnk:focus-visible { outline: 2px solid var(--accent); outline-offset: 2p
 .pilot-steps li { margin: 3px 0; }
 /* ── DL129: Jason's Daily 10 ────────────────────────────────────────────────── */
 .d10-hero { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.d10-who { display: inline-flex; width: max-content; max-width: 100%; align-self: flex-start; gap: 4px; padding: 3px; margin: 0 0 10px; border-radius: 12px; background: rgba(18,72,84,.06); }   /* DL218 */
+.d10-whob { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 650; color: var(--dim); padding: 6px 14px; border-radius: 9px; cursor: pointer; }
+.d10-whob.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(18,72,84,.12); }
+.d10-whob:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .d10-hero-t { flex: 1; min-width: 240px; }
 .d10-day { font-size: 22px; font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
 .d10-hsub { font-size: 12.5px; color: var(--mut); margin-top: 3px; max-width: 70ch; }
@@ -3995,7 +3999,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL217 · 2026-12-22';
+const BUILD_ID = 'DL218 · 2026-12-23';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -7695,7 +7699,12 @@ async function dltLoad() {
     try {
       const db = pgClient();
       if (!db || !(await pgSessionValid())) { DLT.err = 'Sign in (🔗 Salesly Bridge) to see the Daily 10.'; return; }
-      const o = await db.rpc('daily10_owner'); if (o.error) { DLT.err = dltErrText(o.error); return; }
+      /* DL218 (Dec 23: "what if we were to add in other users to execute the daily 10"): each person in the setting daily10_users
+         has their own list — yours opens first; the switch above the list shows someone else's */
+      let pick = DLT.ownerPick || ''; if (!pick) { try { pick = sessionStorage.getItem('vda_d10_owner') || ''; } catch (e) {} }
+      let o = await db.rpc('daily10_owner', pick ? { p_owner: pick } : {});
+      if (o.error && pick && /function|argument|schema cache|PGRST20/i.test(o.error.message || '')) o = await db.rpc('daily10_owner');   // before the database update
+      if (o.error) { DLT.err = dltErrText(o.error); return; }
       if (!o.data) { DLT.err = 'The Daily 10 is for admins.'; return; }
       DLT.owner = o.data; DLT.day = String(o.data.today || hldDay(Date.now())).slice(0, 10);
       const [h, p] = await Promise.all([
@@ -7707,14 +7716,17 @@ async function dltLoad() {
       // DL203 ("can we ensure all lists are accounted for … it should know that a visit has been made"): who's taken off, and
       // every way a doctor was reached in the last 30 days — any rep's Daily 10, Mr. Vitality's emails, email conversations
       const since = dltAddDays(DLT.day, -DLT_CONTACT_DAYS), sinceIso = new Date(since + 'T00:00:00').toISOString();
-      const [f, t, mv, th] = await Promise.all([
+      const [f, t, mv, th, mw, rp] = await Promise.all([
         db.from('daily10_off').select('dr_id,dr_name,practice,until,reason,created_at,created_by_name').limit(10000),
-        db.from('daily_touches').select('dr_id,day,status,done_at,done_by_name,owner_id').gte('day', since).in('status', ['called', 'emailed', 'visited', 'voicemail']).limit(20000),
+        db.from('daily_touches').select('dr_id,day,status,done_at,done_by_name,owner_id').gte('day', since).in('status', ['called', 'emailed', 'visited', 'voicemail', 'noanswer', 'todo']).limit(20000),
         db.from('mrv_drafts').select('dr_id,sent_at,sent_by_name').eq('status', 'sent').gte('sent_at', sinceIso).limit(10000),
-        db.from('outreach_threads').select('dr_id,last_at,created_at,owner_id').gte('last_at', sinceIso).limit(10000)]);
+        db.from('outreach_threads').select('dr_id,last_at,created_at,owner_id').gte('last_at', sinceIso).limit(10000),
+        db.from('mrv_drafts').select('dr_id').eq('status', 'draft').gte('created_at', new Date(dltAddDays(DLT.day, -DLT_NOANSWER_DAYS) + 'T00:00:00').toISOString()).limit(10000),   // DL218: an email waiting for approval (14 days)
+        db.from('reps').select('id,name').limit(500)]);
       DLT.offMissing = !!(f.error && /relation|does not exist|schema cache|PGRST205|42P01/i.test(f.error.message + (f.error.code || '')));
       DLT.off = new Map(((f.error ? [] : f.data) || []).map(r => [r.dr_id, r]));
       DLT.allT = t.error ? [] : (t.data || []); DLT.mrvSent = mv.error ? [] : (mv.data || []); DLT.mail = th.error ? [] : (th.data || []).filter(x => x.dr_id);
+      DLT.mrvWait = mw.error ? [] : (mw.data || []).filter(x => x.dr_id); DLT.repName = new Map(((rp && !rp.error && rp.data) || []).map(r => [r.id, r.name]));
       DLT.params = (p && p.data && p.data.params) || null; DLT.loaded = true; DLT.err = '';
     } catch (e) { DLT.err = dltErrText(e); }
   })();
@@ -7836,6 +7848,16 @@ function dltCandidates(P) {
 }
 // who's been reached (or skipped) in the last 14 days — left out of new picks
 const DLT_CONTACT_DAYS = 30;   // DL203: reached by anyone in 30 days (was 2 weeks)
+/* DL218: one list at a time — a doctor on another person's Daily 10 today (not reached yet), or with a Mr. Vitality email waiting
+   for approval, is left off everyone else's list, whatever "skip recently reached" says. The database holds the same line. */
+const DLT_NOANSWER_DAYS = 14;   // another person's "no answer" keeps a doctor off the other lists this long
+function dltTaken() {
+  const m = new Map(), mineId = DLT.owner && DLT.owner.id;
+  (DLT.allT || []).forEach(t => { if (t.day === DLT.day && t.owner_id !== mineId && (t.status === 'todo' || t.status === 'noanswer') && !m.has(t.dr_id))
+    m.set(t.dr_id, { dr_id: t.dr_id, day: t.day, status: 'taken', rep: (DLT.repName && DLT.repName.get(t.owner_id)) || '', src: 'Daily 10' }); });
+  (DLT.mrvWait || []).forEach(x => { if (!m.has(x.dr_id)) m.set(x.dr_id, { dr_id: x.dr_id, day: DLT.day, status: 'mrvwait', rep: 'Mr. Vitality', src: 'Mr. Vitality' }); });
+  return m;
+}
 // DL203: taken off the Daily 10 — for 30 days or for good — on every rep's list
 const dltOffNow = id => { const o = DLT.off && DLT.off.get(id); return !!o && (!o.until || o.until >= DLT.day) ? o : null; };
 function dltRecent() {
@@ -7848,7 +7870,11 @@ function dltRecent0() {
   DLT.hist.forEach(r => { if (r.day >= since && r.day < DLT.day && DLT_REACHED.has(r.status)) put(r.dr_id, r); });   // DL203: ⏭ Skipped asks how long instead
   // every rep's Daily 10 · Mr. Vitality's emails · email conversations · your open call-backs
   const dayOf = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
-  (DLT.allT || []).forEach(t => { const d = t.done_at ? dayOf(t.done_at) : t.day; if (d >= since && d <= DLT.day) put(t.dr_id, { dr_id: t.dr_id, day: d, status: t.status, rep: t.done_by_name || '', src: 'Daily 10' }); });
+  const mineId = DLT.owner && DLT.owner.id, since14 = dltAddDays(DLT.day, -DLT_NOANSWER_DAYS);
+  (DLT.allT || []).forEach(t => { const d = t.done_at ? dayOf(t.done_at) : t.day;
+    if (DLT_REACHED.has(t.status)) { if (d >= since && d <= DLT.day) put(t.dr_id, { dr_id: t.dr_id, day: d, status: t.status, rep: t.done_by_name || '', src: 'Daily 10' }); return; }
+    if (t.owner_id === mineId) return;   // your own no-answers come back on your list (carried over)
+    if (t.status === 'noanswer' && d >= since14 && d <= DLT.day) put(t.dr_id, { dr_id: t.dr_id, day: d, status: 'noanswer', rep: t.done_by_name || (DLT.repName && DLT.repName.get(t.owner_id)) || '', src: 'Daily 10' }); });   // DL218
   (DLT.mrvSent || []).forEach(x => { const d = dayOf(x.sent_at); if (d >= since) put(x.dr_id, { dr_id: x.dr_id, day: d, status: 'emailed', rep: 'Mr. Vitality', src: 'Mr. Vitality' }); });
   (DLT.mail || []).forEach(x => { const d = dayOf(x.last_at); if (d >= since) put(x.dr_id, { dr_id: x.dr_id, day: d, status: 'emailed', rep: '', src: 'Email' }); });
   if (typeof CBK !== 'undefined' && CBK.rows) CBK.rows.forEach(c => { if (c.status === 'open') put(c.dr_id, { dr_id: c.dr_id, day: String(c.due_at || '').slice(0, 10), status: 'callback', rep: '', src: 'Call-back' }); });
@@ -7860,6 +7886,8 @@ function dltRecent0() {
 }
 const dltRecentTxt = x => { if (!x) return ''; const day = x.day ? fmtDateShort(new Date(x.day + 'T12:00:00')) : '';
   if (x.status === 'callback') return `📅 A call-back is set${day ? ' for ' + day : ''}`;
+  if (x.status === 'taken') return `📋 On ${x.rep ? String(x.rep).split(/\s+/)[0] + '’s' : 'another'} Daily 10 today`;   // DL218
+  if (x.status === 'mrvwait') return '🤖 Mr. Vitality has an email waiting for approval';
   const verb = x.status === 'salesly' ? ({ visit: '🚗 Visited', call: '📞 Called', email: '✉ Emailed', text: '💬 Texted' }[x.kind] || '📝 Contacted') : (DLT_STATUS[x.status] ? DLT_STATUS[x.status][1] + ' ' + DLT_STATUS[x.status][0] : '✉ Emailed');
   return `${verb}${x.rep ? ' by ' + String(x.rep).split(/\s+/)[0] : ''} ${day}${x.src && x.src !== x.rep ? ' (' + x.src + ')' : ''}`.trim(); };
 // the last list before today: the ones not reached yet
@@ -7871,6 +7899,7 @@ function dltCarry() {
 function dltPick(P, opts) {
   const C = dltCandidates(P), recent = P.skip ? dltRecent() : new Map(), have = new Set((opts && opts.exclude) || []);
   if (DLT.off) DLT.off.forEach((o, id) => { if (dltOffNow(id)) recent.set(id, { dr_id: id, status: 'off' }); });   // DL203: taken off — always
+  dltTaken().forEach((x, id) => { if (!recent.has(id)) recent.set(id, x); });   // DL218: on someone else's list today — always
   const sel = DLT_TARGETS.filter(t => P.targets.has(t.k));
   const lists = sel.map(t => [...C.values()].filter(c => c.hit[t.k] && !recent.has(c.id)).sort((a, b) => b.hit[t.k][0] - a.hit[t.k][0]));
   const counts = Object.fromEntries(DLT_TARGETS.map(t => [t.k, [...C.values()].filter(c => c.hit[t.k] && !recent.has(c.id)).length]));
@@ -7968,13 +7997,17 @@ function renderDaily10() {
   }
   const items = DLT.items, n = items.length, mine = owner && owner.me === owner.id;
   const reached = items.filter(r => DLT_REACHED.has(r.status)).length, open = items.filter(r => r.status === 'todo').length;
-  const sub = `${esc(who)}’s accounts to reach today — the same list for everyone who opens it.${mine ? '' : ` You’re viewing ${esc(who)}’s list; what you mark is saved under your name.`}`;
+  const users = (owner && Array.isArray(owner.users)) ? owner.users : [];
+  const sub = users.length > 1
+    ? `${mine ? 'Your' : esc(who) + '’s'} accounts to reach today. Each person has their own list, and a doctor is on only one list at a time.${mine ? '' : ` You’re viewing ${esc(who)}’s list; what you mark is saved under your name.`}`
+    : `${esc(who)}’s accounts to reach today — the same list for everyone who opens it.${mine ? '' : ` You’re viewing ${esc(who)}’s list; what you mark is saved under your name.`}`;
+  const whoSw = users.length > 1 ? `<div class="d10-who" role="group" aria-label="Whose Daily 10">${users.map(u => `<button type="button" class="d10-whob${u.id === owner.id ? ' on' : ''}" data-d10-owner="${esc(u.id)}" aria-pressed="${u.id === owner.id}">${u.id === owner.me ? 'My list' : esc(String(u.name || '').split(' ')[0]) + '’s'}</button>`).join('')}</div>` : '';
   const hero = `<div class="card d10-hero"><div class="d10-hero-t"><div class="d10-day">${esc(dltDayTxt(DLT.day))}</div>
       <div class="d10-hsub">${n ? `${(DLT.params || {}).list === 'all' ? 'All accounts ($2K+ a year)' : esc(dltListWord((DLT.params || {}).list)) + ' List'} · ${esc((() => { const ts = ((DLT.params || {}).targets || []).map(dltTargetTxt); return ts.length > 4 ? ts.slice(0, 3).join(', ') + ' and ' + (ts.length - 3) + ' more targets' : ts.join(', ') || 'mixed'; })())}${(DLT.params || {}).state ? ' · ' + esc(DLT.params.state) : ''}${(DLT.params || {}).group ? ' · ' + esc(DLT.params.group) : ''}` : `Pick what to target and lock in today’s list — it stays put for the day.`}</div></div>
       ${n ? `<div><div class="d10-strip" style="--n:${n}" aria-hidden="true">${items.map(r => `<i class="s-${esc(r.status)}" title="${esc(r.dr_name || '')}: ${esc(r.status === 'todo' ? 'not yet' : DLT_STATUS[r.status][0])}"></i>`).join('')}</div>
         <div class="d10-count"><b>${reached}</b> of ${n} reached${items.filter(r => r.status === 'noanswer').length ? ' · ' + items.filter(r => r.status === 'noanswer').length + ' no answer' : ''}${items.filter(r => r.status === 'skipped').length ? ' · ' + items.filter(r => r.status === 'skipped').length + ' skipped' : ''} · ${open} to go</div></div>` : ''}</div>`;
   const showPicker = !n || DLT.editing;
-  el.innerHTML = head(sub) + hero + (n && !showPicker ? mrvD10HTML(items) : '') + cbkD10HTML() + (showPicker ? '<div class="card" id="d10Pick"></div>' : '') +
+  el.innerHTML = head(sub) + whoSw + hero + (n && !showPicker ? mrvD10HTML(items) : '') + cbkD10HTML() + (showPicker ? '<div class="card" id="d10Pick"></div>' : '') +
     (n ? `<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="chart-title" style="margin:0">Today’s list</div>
         <span class="text-mut" style="font-size:12px">Biggest stake first · reasons from the last 30 business days and 90 days</span>
         <span style="margin-left:auto;display:flex;gap:6px">${!showPicker && items.some(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email) ? `<button class="btn-primary d10-qbtn" id="d10EmailAll" title="Goes through each account not yet reached that has an email address: its email is written and ready — read it over, then Send & next">✉ Email them one by one (${items.filter(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email).length})</button>` : ''}${!showPicker ? `<button class="btn-text" id="d10Add" aria-expanded="${!!DLT.adding}">${DLT.adding ? 'Close' : '＋ Add someone'}</button>` : ''}${!showPicker && open ? `<button class="btn-text" id="d10Redo" title="Pick again — only the ones not marked yet are replaced">↺ Pick again</button>` : ''}</span></div>
@@ -7982,6 +8015,9 @@ function renderDaily10() {
       <ol class="d10-list">${items.map((r, i) => dltRowHTML(r, i)).join('')}</ol></div>` : '') +
     `<div class="card"><div class="chart-title">The last two weeks</div><div class="d10-hist">${dltHistHTML()}</div>${dltDayListHTML()}</div>` + dltOffHTML();
   bind();
+  el.querySelectorAll('[data-d10-owner]').forEach(b => b.onclick = () => { if (b.dataset.d10Owner === (DLT.owner && DLT.owner.id)) return;   // DL218
+    DLT.ownerPick = b.dataset.d10Owner; try { sessionStorage.setItem('vda_d10_owner', DLT.ownerPick); } catch (e) {}
+    DLT.loaded = false; DLT.err = ''; DLT.editing = false; DLT.adding = false; DLT.histDay = ''; DLT.items = []; DLT.hist = []; renderDaily10(); });
   el.querySelectorAll('[data-d10-day]').forEach(b => b.onclick = () => { DLT.histDay = DLT.histDay === b.dataset.d10Day ? '' : b.dataset.d10Day; renderDaily10(); const t = document.getElementById('d10DayList'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });   // DL203
   el.querySelectorAll('[data-d10-back]').forEach(b => b.onclick = async () => { b.disabled = true; DLT.offOpen = true; if (await dltOffSet(b.dataset.d10Back, 0)) { toast('Back on — they can come up on the Daily 10 again', 'ok'); renderDaily10(); } else b.disabled = false; });
   if (showPicker) dltPaintPicker();
@@ -8015,7 +8051,7 @@ function dltRowHTML(r, i) {
     <div class="d10-main">
       <div><button type="button" class="d10-name" data-dd="${esc(r.dr_id)}" title="Open Doctor Detail">${goldMark(r.dr_id)}${esc(d.name || r.dr_name || '')}<span class="d10-go-ic" aria-hidden="true"> ↗</span></button><span class="d10-prac">${esc([d.practice || r.practice, [d.city, d.state || r.state].filter(Boolean).join(', '), (d.group || r.dental_group) && (d.group || r.dental_group) !== 'Independent' ? (d.group || r.dental_group) : ''].filter(Boolean).join(' · '))}</span></div>
       <div class="d10-why">${whyHTML}</div>
-      ${r.status === 'todo' ? (() => { const x = dltRecent().get(r.dr_id); return x && x.status !== 'off' && (x.day || '') <= DLT.day ? `<div class="d10-already">Already reached: ${esc(dltRecentTxt(x))} — <button type="button" class="btn-text d10-sm" data-swap2="1">⇄ Swap for another</button></div>` : ''; })() : ''}
+      ${r.status === 'todo' ? (() => { const x = dltRecent().get(r.dr_id) || dltTaken().get(r.dr_id); return x && x.status !== 'off' && (x.day || '') <= DLT.day ? `<div class="d10-already">Already reached: ${esc(dltRecentTxt(x))} — <button type="button" class="btn-text d10-sm" data-swap2="1">⇄ Swap for another</button></div>` : ''; })() : ''}
       ${dltReadyHTML(r, email)}
       ${dltInsHTML(r.dr_id)}
       <div class="d10-notes">${dltNotesHTML(r.dr_id)}</div>
@@ -8237,6 +8273,13 @@ async function dltInsert(picks, rank0) {
   const { data, error } = await db.from('daily_touches').upsert(rows, { onConflict: 'owner_id,day,dr_id', ignoreDuplicates: true }).select('id,day,rank,dr_id,dr_name,practice,state,dental_group,targets,why,status,note,done_at,done_by_name');
   if (error) { toast(dltErrText(error).replace('could not be loaded', 'could not be saved'), 'err'); return false; }
   (data || []).forEach(x => { DLT.items.push(x); DLT.hist.push(x); });
+  const got = new Set((data || []).map(x => x.dr_id)), had = new Set(DLT.items.map(x => x.dr_id)), lost = rows.filter(r => !got.has(r.dr_id) && !had.has(r.dr_id));
+  DLT.lostNote = '';
+  if (lost.length) {   // DL218: the database left out a doctor someone else's list (or Mr. Vitality) took a moment ago
+    DLT.lostNote = `${lost.length === 1 ? (lost[0].dr_name || 'One doctor') + ' was' : lost.length + ' doctors were'} just taken by someone else’s list or Mr. Vitality — use ＋ Add one to fill the gap`;
+    toast(DLT.lostNote, 'err'); DLT.loaded = false;
+    setTimeout(() => { if (document.getElementById('panel-daily10').classList.contains('active')) renderDaily10(); }, 50);
+    if (!got.size) return false; }
   DLT.items.sort((a, b) => a.rank - b.rank);
   return true;
 }
@@ -8255,7 +8298,7 @@ async function dltLock(picks, P) {
     if (pd.error) { toast(dltErrText(pd.error).replace('could not be loaded', 'could not be saved'), 'err'); return; }
     DLT.params = params;
     const ok = await dltInsert(picks.filter(p => !kept.has(p.dr_id)), rank0);
-    if (ok) { DLT.editing = false; P.removed = new Set(); P.added = []; toast('Today’s list is locked in'); }
+    if (ok) { DLT.editing = false; P.removed = new Set(); P.added = []; toast(DLT.lostNote ? 'Locked in — ' + DLT.lostNote : 'Today’s list is locked in'); }
   } finally { DLT.busy = false; }
   renderDaily10();
 }
@@ -8281,7 +8324,7 @@ function dltPaintPicker() {
       <label>State ${sel('d10State', [['', 'All states']].concat(states.map(s => [s, s])), P.state)}</label>
       <label>Dental group ${sel('d10Group', [['', 'All groups']].concat(groups.map(g => [g, g])), P.group)}</label>
       <label>How many ${sel('d10N', [[5, '5'], [10, '10'], [15, '15'], [20, '20']], P.n)}</label>
-      <label title="Reached in the last 30 days by anyone: a call, email, visit or voicemail on any rep’s Daily 10, a visit, call or email logged in Salesly, an email from Mr. Vitality or from the dashboard — or a call-back you’ve set. Anyone taken off the Daily 10 stays off either way."><input type="checkbox" id="d10Skip" ${P.skip ? 'checked' : ''}> Leave out anyone reached in the last 30 days <small class="text-mut">(any rep’s Daily 10, Salesly, Mr. Vitality, emails, call-backs)</small></label>
+      <label title="Reached in the last 30 days by anyone: a call, email, visit or voicemail on any rep’s Daily 10, a visit, call or email logged in Salesly, an email from Mr. Vitality or from the dashboard — or a call-back you’ve set — and anyone another person got no answer from in the last 14 days. Anyone taken off the Daily 10, on someone else’s list today, or with a Mr. Vitality email waiting for approval stays off either way."><input type="checkbox" id="d10Skip" ${P.skip ? 'checked' : ''}> Leave out anyone reached in the last 30 days <small class="text-mut">(any rep’s Daily 10, Salesly, Mr. Vitality, emails, call-backs · another person’s no answer: 14 days)</small></label>
       ${carry.rows.length && !DLT.items.length ? `<label><input type="checkbox" id="d10Carry" ${P.carry ? 'checked' : ''}> Start with the ${carry.rows.length} not reached on ${esc(dltDayTxt(carry.day, { weekday: 'short', month: 'short', day: 'numeric' }))}</label>` : ''}
     </div>
     <div class="d10-prev">${picks.length ? `<div class="d10-topgo"><span><b>Today’s ${kept.length ? 'other ' : ''}${picks.length}</b>${kept.length ? ` (the ${kept.length} already marked stay)` : ''} — look them over, then lock them in to start your day.</span>
@@ -13388,7 +13431,7 @@ const repFuWhy = f => !f ? '' : f.kind === 'first' ? `🎉 New doctor — welcom
 // who not to pick today: reached by a rep in 14 days, on a rep's Daily 10 today, emailed by him in 14 days, on his list already
 function repExclude(day) {
   const ex = new Set(), since = repAddDay(day, -14);
-  REP.touches.forEach(t => { if (t.day === day || (t.status !== 'todo' && t.status !== 'noanswer' && t.status !== 'skipped' && t.day >= since)) ex.add(t.dr_id); });
+  REP.touches.forEach(t => { if (t.day === day || (t.status !== 'todo' && t.status !== 'skipped' && t.day >= since)) ex.add(t.dr_id); });   // DL218: a no answer counts too
   const L = lastContactMap(); if (L) L.forEach((c, id) => { if (c && c.date >= since) ex.add(id); });
   MRV.drafts.forEach(x => { if (x.status === 'draft' || (x.status === 'sent' && String(x.sent_at || x.updated_at || '').slice(0, 10) >= since) || (x.meta && x.meta.rep && x.meta.rep.day === day)) ex.add(x.dr_id); });
   // DL202: held back on purpose (no email from him for 60 days, so the test stays fair) · 🚫 Do not email
