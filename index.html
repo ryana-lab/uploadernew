@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.23-DL220">
+<meta name="dash-build" content="v2026.12.28-DL222">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -2172,6 +2172,25 @@ html.sec-viewonly #tabsBar .nav-sec[data-sec="marketing"] { display: none; }   /
 .rmt-privacy { margin-top: 12px; padding: 8px 11px; border-radius: 10px; background: rgba(36,191,205,.07); border: 1px solid rgba(36,191,205,.22); font-size: 12.5px; color: var(--dim); }
 .rmt-sec { margin-top: 6px; } .rmt-sec .iss-q { margin-top: 14px; }
 .top-signout { margin-left: 10px; white-space: nowrap; font-weight: 600; }   /* DL176 */
+/* DL221: VDA | ODL | Tenon, top right, admins only. It wears the Range buttons' look. It sits above the action buttons, in the
+   height the bar's two lines of filters already take; beside them on very wide screens and in small windows; in the menu on phones. */
+.ht-tog { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--mut); white-space: nowrap; } .ht-tog .pill { padding: 4px 10px; font-size: 11.5px; }   /* DL222: hold time left out | counted */
+.cb-chips .ht-tog { margin-left: auto; }
+.lab-sw { display: inline-flex; background: rgba(18,72,84,.06); border-radius: 10px; padding: 3px; white-space: nowrap; }
+.lab-sw > * { font-size: 11px; line-height: 13px; font-weight: 600; padding: 5px 12px; border-radius: 7px; color: var(--mut); text-decoration: none; transition: color .15s, background .15s; }
+.lab-sw > a:hover { color: var(--accent-ink); background: rgba(255,255,255,.65); }
+.lab-sw > [aria-current] { background: #fff; color: var(--accent-ink); box-shadow: 0 1px 2px rgba(14,70,82,.12), 0 0 0 1px rgba(18,72,84,.06); }
+#labSwM { display: none; }
+html.m #labSw { display: none; }
+html.m #labSwM { display: flex; margin-top: 12px; }
+html.m #labSwM > * { flex: 1; text-align: center; padding: 9px 0; font-size: 12.5px; line-height: 15px; }
+@media (min-width: 2110px) { html:not(.m) #labSw { margin-left: auto; } html:not(.m) #labSw + .topbar-actions { margin-left: 4px; } }
+@media (max-width: 1039px) { html:not(.m) #labSw { order: 5; margin-left: auto; } }
+@media (min-width: 1040px) and (max-width: 2109px) {
+  html:not(.m) .brand-row:has(> #labSw) { position: relative; }
+  html:not(.m) #labSw { position: absolute; right: 14px; top: calc(50% - 34px); }
+  html:not(.m) .brand-row:has(> #labSw) > .topbar-actions, html:not(.m) .brand-row:has(> #labSw) > .top-signout { margin-top: 35px; }
+}
 .rin-chip { display: inline-block; margin: 1px 4px 1px 0; padding: 1px 7px; border-radius: 999px; background: #fff4e0; color: #7a4b00; font-size: 11.5px; font-weight: 600; white-space: nowrap; }   /* DL177 */
 .rin-sec .ins-list { margin-top: 4px; } .rin-card .ins-foot { margin-top: 6px; }
 .rin-dr { padding: 0; border: 0; background: none; font: inherit; color: var(--accent-ink, #0d7480); font-weight: 600; cursor: pointer; text-decoration: underline; text-decoration-color: rgba(13,116,128,.35); text-underline-offset: 3px; }
@@ -4016,7 +4035,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL220 · 2026-12-23';
+const BUILD_ID = 'DL222 · 2026-12-28';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -6369,7 +6388,9 @@ async function checkCache() {
      older version left in this browser is deleted). */
   dbForget();
   try {
+    const labOut = labTake('lab_signout');   // DL221: Sign out was pressed on Ottawa's or Tenon's page
     if (pgClient() && await pgSession()) {
+      if (labOut) { await secSignOut(); return; }
       const viaGoogle = gsiTake();   // DL171: back from Google, signed in
       if (await dashNoAccess()) { /* signed out again — the sign-in box says why */ }
       else if (!(await secStepUp(PG))) {
@@ -6380,7 +6401,8 @@ async function checkCache() {
       else {
         if (!SEC.info) await secRefresh(PG);
         secApplyRole();
-        if (viaGoogle) secLog('sign_in', { method: 'google' });
+        const inLog = viaGoogle ? secLog('sign_in', { method: 'google' }) : null, labGo = labTake('lab_go');
+        if (labGo && SEC.role === 'admin' && /^(odl|tenon)(\/|$)/.test(labGo)) { try { await inLog; } catch (e) {} if (window.uiBootOk) uiBootOk(); location.replace('labs.html#' + labGo); return; }   // DL221: the sign-in was for Ottawa's or Tenon's page
         setTimeout(() => { try { storageNote(); } catch (e) {} }, 4000);   // DL176
         if (window.uiBootPrev > 0) secLog('page_restarted', uiDeviceInfo({ times: window.uiBootPrev }));   // DL101
       }
@@ -14271,7 +14293,7 @@ function awRemakes() {
   return out;
 }
 function awList() {
-  const cfg = repCfg(), W = cfg.watch, ck = AW.at + ':' + (LIVE.at || 0) + ':' + W.min + ':' + W.hold + ':' + (APP.raw || []).length + ':' + docDir().size;
+  const cfg = repCfg(), W = cfg.watch, ck = AW.at + ':' + (LIVE.at || 0) + ':' + W.min + ':' + W.hold + ':' + (APP.raw || []).length + ':' + docDir().size + ':' + HT.on;
   if (AW.memo && AW.memo.k === ck) return AW.memo.v;
   const v = awList0(W); AW.memo = { k: ck, v }; return v;
 }
@@ -14279,7 +14301,7 @@ function awList0(W) {
   const dir = docDir(), key = new Map(), by = new Map();
   LIVE.byDr.forEach((L, id) => (L.keys || []).forEach(k => key.set(k.d + '\u0001' + k.o, id)));
   const get = id => by.get(id) || by.set(id, { id, due: 0, over: 0, hold: 0, hd: 0, rmk: null }).get(id);
-  AW.rows.forEach(a => { const id = key.get(a[0] + '\u0001' + a[1]); if (!id) return; const x = get(id); x.due += +a[3] || 0; x.over += +a[4] || 0; x.hold += +a[5] || 0; x.hd = Math.max(x.hd, +a[6] || 0); });
+  AW.rows.forEach(a => { const id = key.get(a[0] + '\u0001' + a[1]); if (!id) return; const x = get(id); const h = HT.on && a.length > 8; x.due += +a[h ? 7 : 3] || 0; x.over += +a[h ? 8 : 4] || 0; x.hold += +a[5] || 0; x.hd = Math.max(x.hd, +a[6] || 0); });
   awRemakes().forEach((v, id) => { get(id).rmk = v; });
   return [...by.values()].map(x => Object.assign(x, { d: dir.get(x.id) })).filter(x => x.d && (x.d.rev12 || 0) >= W.min)
     .map(x => Object.assign(x, { longHold: x.hold > 0 && x.hd >= W.hold }))
@@ -14305,7 +14327,7 @@ function awHTML() {
       <div class="rpl-acts"><button type="button" class="btn-text rpl-b" data-cbk-new="${esc(x.id)}" data-cbk-src="doctor">📞 Call-back</button>${noMail(x.id) ? noMailChipHTML() : `<button type="button" class="btn-text rpl-b" data-aw-write="${esc(x.id)}" title="He drafts a short note — you read it over and send">✍ Email them</button>`}</div></li>`; };
   return `${AW.err ? `<div class="iss-warn">${esc(AW.err)}</div>` : ''}
     <div class="aw-bar"><div class="aw-fs" role="group" aria-label="Show">${chip('all', 'All')}${chip('over', '⚠ Past ship-by')}${chip('hold', '⏸ Long holds')}${chip('rmk', '📈 Remakes climbing')}${chip('due', '🚚 Shipping soon')}</div>
-      <span class="aw-set"><label>Accounts worth <select id="awMin">${[10000, 20000, 50000, 100000].map(v => `<option value="${v}"${W.min === v ? ' selected' : ''}>${finOk() ? '$' + (v / 1000) + 'K' : 'tier ' + (v / 10000)}+</option>`).join('')}</select> a year</label>
+      <span class="aw-set">${AW.rows.some(a => a.length > 8) ? htTog() : ''}<label>Accounts worth <select id="awMin">${[10000, 20000, 50000, 100000].map(v => `<option value="${v}"${W.min === v ? ' selected' : ''}>${finOk() ? '$' + (v / 1000) + 'K' : 'tier ' + (v / 10000)}+</option>`).join('')}</select> a year</label>
         <label>holds of <select id="awHold">${[2, 3, 5, 7].map(v => `<option value="${v}"${W.hold === v ? ' selected' : ''}>${v}+ days</option>`).join('')}</select></label>
         <button type="button" class="btn-text" data-aw-refresh title="Check again — after a Pilot pull">↻</button></span></div>
     ${show.length ? `<ul class="rpl-list">${show.slice(0, 80).map(row).join('')}</ul>` : `<p class="rpl-none">${L.length ? 'Nothing in this group.' : 'No big account has a late case, a long hold or climbing remakes right now.'}</p>`}`;
@@ -19560,7 +19582,7 @@ async function prodLoadAllInner() {
   const missingFn = e => /PGRST202|42883/.test(String(e && e.code)) || /could not find the function|does not exist/i.test(String(e && e.message));
   try {
     if (!(await pgSessionValid())) { PROD.error = PG_SESSION_MSG; pgSessionExpired(); return false; }
-    const rows = [];
+    const rows = [], holdQ = Promise.resolve(db.rpc('lab_task_holds')).catch(e => ({ error: e }));   // DL222: how long each task's case was on hold
     // DL189: the task log, packed and in parallel pages (falls back to the old one-page-at-a-time read if the database hasn't it yet)
     const packed = await prodLoadPacked(db, rows, missingFn);
     // Pull both shapes: the newer task/subtask export and anything loaded under
@@ -19600,6 +19622,7 @@ async function prodLoadAllInner() {
       }
     }
     PROD.rows = rows; PROD.loaded = true;
+    try { const h = await holdQ; PROD.holdMs = h && !h.error && h.data && Array.isArray(h.data.rows) ? new Map(h.data.rows.map(x => [x[0], +x[1] * 1000])) : null; } catch (e) { PROD.holdMs = null; }   // DL222
     return true;
   } catch (e) {
     if (pgIsAuthError(e && (e.pg || e)) || !(await pgSessionValid())) { PROD.error = PG_SESSION_MSG; pgSessionExpired(); }
@@ -23794,6 +23817,22 @@ async function xlDownload(wbPromise, fileName, btn) {
    time — a task scanned in Friday afternoon and out Monday morning includes the
    weekend — so the MEDIAN is the headline, with a same-day / next-day breakdown. */
 const ED_TZ = 'America/Chicago';
+/* ══ DL222 (Dec 28: "allow it to toggle, but lets default removing the hold time and have the ability to toggle with holds included"):
+   one switch for the three places that still counted it — Employee Detail's time in → out and backlog, Case Breakdown's past ship and
+   past due, and Accounts to watch. It starts at Left out on every load, so nobody is misled by a choice made another day.
+   Turnaround everywhere else has always left hold days out. ══ */
+const HT = { on: false };   // on = hold time counted
+const htTog = () => `<span class="ht-tog"><span>Hold time</span><span class="pill-group" role="group" aria-label="Hold time"><button type="button" class="pill${HT.on ? '' : ' active'}" data-ht="0" aria-pressed="${!HT.on}" title="Time a case spends on hold doesn’t count against it">Left out</button><button type="button" class="pill${HT.on ? ' active' : ''}" data-ht="1" aria-pressed="${HT.on}" title="Time on hold counts too">Counted</button></span></span>`;
+document.addEventListener('click', ev => {
+  const b = ev.target && ev.target.closest && ev.target.closest('[data-ht]'); if (!b || (b.dataset.ht === '1') === HT.on) return;
+  HT.on = b.dataset.ht === '1'; const box = b.closest('#edScanWrap, #edBacklogWrap, #dlrCB, .aw-bar'), at = box && (box.id ? '#' + box.id : '.aw-bar');
+  const y = window.scrollY, act = id => { const p = document.getElementById(id); return !!(p && p.classList.contains('active')); };
+  if (act('panel-empdetail') && PROD._edRedraw) PROD._edRedraw();
+  if (document.getElementById('dlrCB')) { if (/^past_/.test(CB.pick)) cbRows(CB.pick, true); else cbPaint(); }
+  AW.memo = null; if (act('panel-coach')) repRender();
+  window.scrollTo(0, y); const f = at && document.querySelector(`${at} [data-ht="${HT.on ? 1 : 0}"]`); if (f) f.focus({ preventScroll: true });
+});
+const edHold = r => (PROD.holdMs && PROD.holdMs.get(r.task_id)) || 0;   // time the task's case was on hold while the task was open
 /* DL98: the formatters are built once — building one per call (thousands per page) was slow */
 const ED_FMT_TIME = new Intl.DateTimeFormat('en-US', { timeZone: ED_TZ, hour: 'numeric', minute: '2-digit' });
 const ED_FMT_DAY = new Intl.DateTimeFormat('en-US', { timeZone: ED_TZ, weekday: 'short', month: 'short', day: 'numeric' });
@@ -23813,7 +23852,7 @@ function edDur(ms) {
 const edMedian = a => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
 const ED_BUCKETS = ['Under 15 min', '15–60 min', '1–4 hours', '4+ hours, same day', 'Next day', '2+ days later'];
 function edBucket(t) {
-  const days = Math.round((new Date(edYmd(t.out) + 'T12:00:00') - new Date(edYmd(t.in) + 'T12:00:00')) / 864e5);
+  const days = Math.round((new Date(edYmd(t.eff) + 'T12:00:00') - new Date(edYmd(t.in) + 'T12:00:00')) / 864e5);
   if (days >= 2) return 5; if (days === 1) return 4;
   const m = t.ms / 6e4; return m < 15 ? 0 : m < 60 ? 1 : m < 240 ? 2 : 3;
 }
@@ -23824,19 +23863,22 @@ function edScanData(mine) {
     if (!cur || (cur.subtask_id && !r.subtask_id)) byTask.set(id, r); });
   const tasks = [...byTask.values()].map(r => {
     const tin = edTs(r.started_at), tout = edTs(r.resolved_at), done = /true/i.test(String(r.is_completed || ''));
-    const ms = tin && tout && tout >= tin ? tout - tin : null;
-    return { r, in: tin, out: tout, ms, done, day: r.scan_in_date || '', product: (r.product_name || '').trim() || '(no product)',
+    /* DL222: with hold time left out, it comes off the task's time; a task whose case was on hold from scan-in to scan-out isn't timed at all —
+       Pilot closes whatever is still open when such a case is invoiced, so neither that moment nor "0 minutes" says how long the work took */
+    const raw = tin && tout && tout >= tin ? tout - tin : null, hold = Math.min(edHold(r), raw == null ? Infinity : raw), heldAll = !HT.on && raw > 0 && hold > 0 && hold >= raw - 6e4;
+    const cut = HT.on || raw == null ? 0 : hold, ms = raw == null || heldAll ? null : raw - cut, eff = cut ? new Date(+tout - cut) : tout;   // eff: when it was out, less the hold
+    return { r, in: tin, out: tout, ms, eff, hold, heldAll, done, day: r.scan_in_date || '', product: (r.product_name || '').trim() || '(no product)',
              task: r.step || r.task_name || '', units: prodNum(r.total_units != null ? r.total_units : r.units), case_number: r.case_number || '', who: String(r.employee || '').trim() };
   });
   const timed = tasks.filter(t => t.ms != null), durs = timed.map(t => t.ms);
-  const sameDay = timed.filter(t => edYmd(t.in) === edYmd(t.out)).length;
+  const sameDay = timed.filter(t => edYmd(t.in) === edYmd(t.eff)).length;
   const buckets = ED_BUCKETS.map(() => 0); timed.forEach(t => { buckets[edBucket(t)]++; });
   const hourIn = Array(24).fill(0), hourOut = Array(24).fill(0);
   tasks.forEach(t => { if (t.in) hourIn[edHourOf(t.in)]++; if (t.out) hourOut[edHourOf(t.out)]++; });
   const prod = new Map();
   tasks.forEach(t => { const p = prod.get(t.product) || prod.set(t.product, { units: 0, tasks: 0, durs: [], same: 0 }).get(t.product);
-    p.units += t.units; p.tasks++; if (t.ms != null) { p.durs.push(t.ms); if (edYmd(t.in) === edYmd(t.out)) p.same++; } });
-  return { tasks, timed: timed.length, scannedIn: tasks.filter(t => t.in).length, scannedOut: tasks.filter(t => t.out).length,
+    p.units += t.units; p.tasks++; if (t.ms != null) { p.durs.push(t.ms); if (edYmd(t.in) === edYmd(t.eff)) p.same++; } });
+  return { tasks, timed: timed.length, held: tasks.filter(t => t.heldAll).length, part: tasks.filter(t => t.ms != null && t.hold > 0).length, /* DL222 */ scannedIn: tasks.filter(t => t.in).length, scannedOut: tasks.filter(t => t.out).length,
            open: tasks.filter(t => t.in && !t.out && !t.done).length, median: edMedian(durs), mean: durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : null,
            sameDayPct: timed.length ? sameDay / timed.length : null, buckets, hourIn, hourOut,
            products: [...prod.entries()].map(([name, p]) => ({ name, units: p.units, tasks: p.tasks, timed: p.durs.length, median: edMedian(p.durs),
@@ -23852,24 +23894,26 @@ const ED_CARRY_COLS = [
   ['same', 'Done same day', 'Scanned in AND out that day'],
   ['notOut', 'In, not out that day', 'Scanned in that day but not scanned out that day'],
   ['later', '↳ finished later', 'Of those: scanned out on a later day (completed, not within the same day)'],
+  ['held', '↳ on hold', 'Of those: the case was on hold the whole time, so it doesn’t count as carried over'],   // DL222: only when hold time is left out and there are some
   ['open', '↳ still open', 'Of those: not scanned out yet'],
   ['outNotIn', 'Out, not in that day', 'Scanned out that day but scanned in on an earlier day'],
   ['out', 'Scanned out', 'Tasks scanned out that day']];
+const edCarryCols = C => ED_CARRY_COLS.filter(c => c[0] !== 'held' || C.tot.ids.held.length > 0);
 function edCarryData(tasks, lo, hi) {
   const days = new Map(), mk = d => ({ day: d, ids: Object.fromEntries(ED_CARRY_COLS.map(([k]) => [k, []])) });
   const get = d => days.get(d) || days.set(d, mk(d)).get(d), tot = mk('all');
   const put = (x, k, t) => { x.ids[k].push(t); tot.ids[k].push(t); };
-  const dIn = t => t._di !== undefined ? t._di : (t._di = t.in ? edYmd(t.in) : null), dOut = t => t._do !== undefined ? t._do : (t._do = t.out ? edYmd(t.out) : null);
+  const dIn = t => t._di !== undefined ? t._di : (t._di = t.in ? edYmd(t.in) : null), dOut = t => t._do !== undefined ? t._do : (t._do = t.out ? edYmd(t.out) : null), dEff = t => t._de !== undefined ? t._de : (t._de = t.eff && !t.heldAll ? edYmd(t.eff) : dOut(t));   // DL222
   tasks.forEach(t => {
     const di = dIn(t), dout = dOut(t);
     if (di && di >= lo && di <= hi) { const x = get(di); put(x, 'in', t);
-      if (dout === di) put(x, 'same', t);
-      else { put(x, 'notOut', t); put(x, t.out || t.done ? 'later' : 'open', t); } }
+      if (dEff(t) === di) put(x, 'same', t);
+      else { put(x, 'notOut', t); put(x, t.heldAll ? 'held' : t.out || t.done ? 'later' : 'open', t); } }
     if (dout && dout >= lo && dout <= hi) { const x = get(dout); put(x, 'out', t); if (di !== dout) put(x, 'outNotIn', t); }
   });
-  const done = tasks.filter(t => t.in && t.out && dOut(t) >= lo && dOut(t) <= hi);
-  const across = done.filter(t => dIn(t) !== dOut(t)).length;
-  return { lo, hi, days: [...days.values()].sort((a, b) => a.day < b.day ? 1 : -1), tot, completed: done.length, across };
+  const all = tasks.filter(t => t.in && t.out && dOut(t) >= lo && dOut(t) <= hi), done = all.filter(t => !t.heldAll || dIn(t) === dOut(t));   // DL222
+  const across = done.filter(t => dIn(t) !== dEff(t)).length, back = done.filter(t => dIn(t) !== dOut(t) && dIn(t) === dEff(t)).length;
+  return { lo, hi, days: [...days.values()].sort((a, b) => a.day < b.day ? 1 : -1), tot, completed: done.length, across, held: all.length - done.length, back };
 }
 function edCarryFor(T, mine, perDays) {
   const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -23885,17 +23929,17 @@ const edCarryDay = ymd => { const [y, m, d] = ymd.split('-').map(Number); return
 function edCarryHTML(C) {
   if (!C || !C.days.length) return '';
   const n = (x, k) => { const v = x.ids[k].length; return v ? `<button class="ed-cnum" data-cday="${esc(x.day)}" data-ck="${k}" title="Show these tasks in Every scan below">${v.toLocaleString()}</button>` : '<span class="text-mut">0</span>'; };
-  const cell = (x, k) => `<td style="padding:4px 6px;text-align:right${k === 'later' || k === 'open' ? ';background:rgba(229,154,26,.06)' : ''}">${n(x, k)}</td>`;
+  const cell = (x, k) => `<td style="padding:4px 6px;text-align:right${k === 'later' || k === 'open' || k === 'held' ? ';background:rgba(229,154,26,.06)' : ''}">${n(x, k)}</td>`;
   const pct = C.completed ? Math.round(C.across / C.completed * 100) : 0;
   return `<div class="card" style="padding:14px;border:1px solid var(--line,#e0e9ec);border-radius:12px;margin-bottom:16px">
       <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px">
         <div style="font-weight:700">Day by day — same day vs. carried over</div>
-        <div class="text-mut" style="font-size:12px">${C.completed ? `${C.completed.toLocaleString()} tasks completed · <b>${(C.completed - C.across).toLocaleString()}</b> within the same day · <b style="color:#9a5b00">${C.across.toLocaleString()} (${pct}%)</b> not within the same day` : 'no tasks completed in this period'} · click a number to see the tasks</div></div>
+        <div class="text-mut" style="font-size:12px">${C.completed ? `${C.completed.toLocaleString()} tasks completed · <b>${(C.completed - C.across).toLocaleString()}</b> within the same day · <b style="color:#9a5b00">${C.across.toLocaleString()} (${pct}%)</b> not within the same day${C.held ? ` · ${C.held.toLocaleString()} more were on hold the whole time` : ''}` : 'no tasks completed in this period'} · click a number to see the tasks</div></div>
       <div style="max-height:340px;overflow:auto"><table class="tbl" id="edCarryTbl" style="width:100%;font-size:12.5px;border-collapse:collapse">
-        <thead><tr style="text-align:right;color:var(--mut)"><th style="padding:4px 6px;text-align:left">Day</th>${ED_CARRY_COLS.map(([k, l, tip]) => `<th style="padding:4px 6px;white-space:nowrap" title="${esc(tip)}">${l}</th>`).join('')}</tr></thead>
-        <tbody><tr style="font-weight:700;border-bottom:2px solid var(--line,#e0e9ec)"><td style="padding:4px 6px">All days</td>${ED_CARRY_COLS.map(([k]) => cell(C.tot, k)).join('')}</tr>
-        ${C.days.map(x => `<tr style="border-top:1px solid var(--line,#e9f0f2)"><td style="padding:4px 6px;white-space:nowrap">${edCarryDay(x.day)}</td>${ED_CARRY_COLS.map(([k]) => cell(x, k)).join('')}</tr>`).join('')}</tbody></table></div>
-      <div class="text-mut" style="font-size:11.5px;margin-top:6px">“Out, not in that day” includes tasks scanned in before this period. A task completed without a scan-out time counts as finished later.</div>
+        <thead><tr style="text-align:right;color:var(--mut)"><th style="padding:4px 6px;text-align:left">Day</th>${edCarryCols(C).map(([k, l, tip]) => `<th style="padding:4px 6px;white-space:nowrap" title="${esc(tip)}">${l}</th>`).join('')}</tr></thead>
+        <tbody><tr style="font-weight:700;border-bottom:2px solid var(--line,#e0e9ec)"><td style="padding:4px 6px">All days</td>${edCarryCols(C).map(([k]) => cell(C.tot, k)).join('')}</tr>
+        ${C.days.map(x => `<tr style="border-top:1px solid var(--line,#e9f0f2)"><td style="padding:4px 6px;white-space:nowrap">${edCarryDay(x.day)}</td>${edCarryCols(C).map(([k]) => cell(x, k)).join('')}</tr>`).join('')}</tbody></table></div>
+      <div class="text-mut" style="font-size:11.5px;margin-top:6px">“Out, not in that day” includes tasks scanned in before this period. A task completed without a scan-out time counts as finished later.${C.back ? ` ${C.back.toLocaleString()} task${C.back === 1 ? '' : 's'} finished on a later day only because the case was on hold; ${C.back === 1 ? 'it counts' : 'they count'} as done the same day.` : ''}</div>
     </div>`;
 }
 function edScanHTML(D) {
@@ -23909,7 +23953,10 @@ function edScanHTML(D) {
     <div ${card} style="padding:14px;border:1px solid var(--line,#e0e9ec);border-radius:12px;margin-top:16px">
       <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px">
         <div style="font-weight:700;font-size:15px">Scan in → scan out</div>
-        <div class="text-mut" style="font-size:12px">each task’s scan-in and scan-out · Chicago time · elapsed time, so overnight and weekend time count — the median is the fairer guide</div></div>
+        <div class="text-mut" style="font-size:12px">each task’s scan-in and scan-out · Chicago time · elapsed time, so overnight and weekend time count — the median is the fairer guide</div>${noTimes ? '' : `<span style="margin-left:auto">${htTog()}</span>`}</div>
+      ${noTimes ? '' : !PROD.holdMs ? (HT.on ? '' : '<div class="text-mut" style="font-size:12px;margin:-4px 0 10px">Hold times didn’t load, so time on hold is still counted here. ↻ Reload on the Employee Grid tries again.</div>')
+        : HT.on ? '<div class="text-mut" style="font-size:12px;margin:-4px 0 10px">Time on hold is counted.</div>'
+        : D.held || D.part ? `<div class="text-mut" style="font-size:12px;margin:-4px 0 10px">Time on hold is left out: ${[D.part ? `it came off ${D.part.toLocaleString()} task${D.part === 1 ? '' : 's'}` : '', D.held ? `${D.held.toLocaleString()} ${D.held === 1 ? 'wasn’t' : 'weren’t'} timed because the case was on hold the whole time` : ''].filter(Boolean).join(', and ')}.</div>` : ''}
       ${noTimes ? `<div class="text-mut" style="font-size:12.5px;margin-bottom:10px">Scan times aren’t in this data yet — press ↻ Reload on the Employee Grid to fetch them.</div>` : `
       <div class="kpi-row" style="gap:10px;margin-bottom:14px">
         ${kpi('Median time in → out', edDur(D.median), D.timed.toLocaleString() + ' tasks timed')}
@@ -24005,7 +24052,7 @@ function edScanBind(D) {
         <td style="padding:4px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(t.task)}">${esc(t.task)}</td>
         <td style="padding:4px;white-space:nowrap">${t.in ? edFmtDay(t.in) + ' · ' + edFmtTime(t.in) : '—'}</td>
         <td style="padding:4px;white-space:nowrap">${t.out ? edFmtDay(t.out) + ' · ' + edFmtTime(t.out) : (t.done ? 'completed' : '<span class="text-mut">open</span>')}</td>
-        <td style="padding:4px;white-space:nowrap;font-weight:600">${edDur(t.ms)}</td></tr>`).join('')}</tbody>`;
+        <td style="padding:4px;white-space:nowrap;font-weight:600">${t.heldAll ? '<span class="text-mut" style="font-weight:400" title="The case was on hold from scan-in to scan-out">on hold throughout</span>' : edDur(t.ms) + (t.ms != null && t.hold >= 6e4 ? ` <span class="text-mut" style="font-weight:400">${HT.on ? 'incl. ' : '+ '}${edDur(t.hold)} on hold</span>` : '')}</td></tr>`).join('')}</tbody>`;
     const c = document.getElementById('edScanCount');
     if (c) c.innerHTML = (f ? `<span style="display:inline-block;background:#fdf6e6;border:1px solid #efcd88;border-radius:999px;padding:2px 10px;margin-right:8px;color:#7c4a06">Showing: <b>${esc(f.label)}</b> <button class="btn-text" id="edScanClear" style="font-size:11.5px;padding:0 4px">✕ show all</button></span>` : '')
       + `${shown.length.toLocaleString()} of ${rows.length.toLocaleString()} tasks · click a heading to sort`;
@@ -24029,12 +24076,12 @@ function edScanBind(D) {
 function xlEmployeeCarry(wb, e) {   // DL98
   const C = e && e.carry; if (!C || !C.days.length) return;
   const ws = wb.addWorksheet('Same day vs carried over');
-  ws.columns = [{ width: 14 }, ...ED_CARRY_COLS.map(() => ({ width: 17 }))];
+  const COLS = edCarryCols(C); ws.columns = [{ width: 14 }, ...COLS.map(() => ({ width: 17 }))];   // DL222
   let r = xlTitle(ws, (e.employee || '') + ' — same day vs. carried over',
     C.completed + ' tasks completed · ' + (C.completed - C.across) + ' within the same day · ' + C.across + ' not within the same day · Chicago calendar days', null);
-  xlHeader(ws, r, ['Day', ...ED_CARRY_COLS.map(c => c[1].replace('↳ ', '   '))]);
-  const line = (lbl, x, bold) => { r++; const row = ws.getRow(r); row.values = [lbl, ...ED_CARRY_COLS.map(([k]) => x.ids[k].length)];
-    if (bold) row.font = { bold: true }; for (let i = 2; i <= ED_CARRY_COLS.length + 1; i++) row.getCell(i).numFmt = '#,##0'; return row; };
+  xlHeader(ws, r, ['Day', ...COLS.map(c => c[1].replace('↳ ', '   '))]);
+  const line = (lbl, x, bold) => { r++; const row = ws.getRow(r); row.values = [lbl, ...COLS.map(([k]) => x.ids[k].length)];
+    if (bold) row.font = { bold: true }; for (let i = 2; i <= COLS.length + 1; i++) row.getCell(i).numFmt = '#,##0'; return row; };
   line('All days', C.tot, true);
   C.days.forEach(x => { const [y, m, d] = x.day.split('-').map(Number); const row = line(new Date(Date.UTC(y, m - 1, d)), x); row.getCell(1).numFmt = 'ddd m/d/yyyy'; });
   ws.views = [{ state: 'frozen', ySplit: r - C.days.length - 1 }];
@@ -24049,16 +24096,16 @@ function xlEmployeeScans(wb, e, D) {
     return new Date(Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute, +p.second)); };
   { const ws = wb.addWorksheet('Scans');
     const W = !!e.team;                       // DL89: a department says who scanned it
-    ws.columns = [{ width: 12 }, ...(W ? [{ width: 24 }] : []), { width: 44 }, { width: 30 }, { width: 18 }, { width: 18 }, { width: 12 }, { width: 10 }];
-    let r = xlTitle(ws, e.employee + ' — every scan', 'Scan-in and scan-out times (Chicago) · minutes are elapsed time, overnight included', null);
-    xlHeader(ws, r, ['Date', ...(W ? ['Employee'] : []), 'Product', 'Task', 'Scanned in', 'Scanned out', 'Minutes', 'Same day']);
+    ws.columns = [{ width: 12 }, ...(W ? [{ width: 24 }] : []), { width: 44 }, { width: 30 }, { width: 18 }, { width: 18 }, { width: 12 }, { width: 10 }, { width: 16 }];
+    let r = xlTitle(ws, e.employee + ' — every scan', 'Scan-in and scan-out times (Chicago) · minutes are elapsed time, overnight included · time on hold ' + (HT.on || !PROD.holdMs ? 'counted' : 'left out (blank = on hold the whole time)'), null);
+    xlHeader(ws, r, ['Date', ...(W ? ['Employee'] : []), 'Product', 'Task', 'Scanned in', 'Scanned out', 'Minutes', 'Same day', 'Minutes on hold']);
     D.tasks.slice().sort((a, b) => (+b.in || 0) - (+a.in || 0)).forEach(t => { r++; const row = ws.getRow(r);
-      row.values = [t.day, ...(W ? [t.who] : []), t.product, t.task, tz(t.in), tz(t.out), t.ms == null ? null : Math.round(t.ms / 6e4), t.ms == null ? null : (edYmd(t.in) === edYmd(t.out) ? 'Yes' : 'No')];
-      const o = W ? 1 : 0; row.getCell(4 + o).numFmt = 'm/d/yyyy h:mm AM/PM'; row.getCell(5 + o).numFmt = 'm/d/yyyy h:mm AM/PM'; row.getCell(6 + o).numFmt = '#,##0'; });
+      row.values = [t.day, ...(W ? [t.who] : []), t.product, t.task, tz(t.in), tz(t.out), t.ms == null ? null : Math.round(t.ms / 6e4), t.ms == null ? null : (edYmd(t.in) === edYmd(t.eff) ? 'Yes' : 'No'), t.out && t.hold ? Math.round(t.hold / 6e4) : null];
+      const o = W ? 1 : 0; row.getCell(4 + o).numFmt = 'm/d/yyyy h:mm AM/PM'; row.getCell(5 + o).numFmt = 'm/d/yyyy h:mm AM/PM'; row.getCell(6 + o).numFmt = '#,##0'; row.getCell(8 + o).numFmt = '#,##0'; });
     ws.views = [{ state: 'frozen', ySplit: 4 }]; }
   { const ws = wb.addWorksheet('Time by product');
     ws.columns = [{ width: 48 }, { width: 10 }, { width: 14 }, { width: 14 }, { width: 11 }, { width: 10 }];
-    let r = xlTitle(ws, e.employee + ' — time from scan-in to scan-out, by product', `Median ${edDur(D.median)} · average ${edDur(D.mean)} · ${D.timed.toLocaleString()} tasks timed`, null);
+    let r = xlTitle(ws, e.employee + ' — time from scan-in to scan-out, by product', `Median ${edDur(D.median)} · average ${edDur(D.mean)} · ${D.timed.toLocaleString()} tasks timed · time on hold ${HT.on || !PROD.holdMs ? 'counted' : 'left out'}`, null);
     xlHeader(ws, r, ['Product', 'Tasks timed', 'Median minutes', 'Average minutes', 'Same day', 'Units']);
     D.products.filter(p => p.timed).forEach(p => { r++; const row = ws.getRow(r);
       row.values = [p.name, p.timed, Math.round(p.median / 6e4), Math.round(p.mean / 6e4), p.samePct, p.units];
@@ -24127,7 +24174,8 @@ function edBacklogData(emp) {
     const dt = prodDate(r.scan_in_date); if (!dt) continue;
     const age = refDay - funDay(dt);
     if (age > ED_BL_WINDOW) { older++; const c = r.checked_at ? Date.parse(r.checked_at) : 0; if (c > olderChecked) olderChecked = c; continue; }
-    const t = { r, age, dt, product: (r.product_name || '').trim() || '(no product)', units: prodNum(r.total_units != null ? r.total_units : r.units),
+    const hd = Math.min(Math.max(age, 0), Math.floor(edHold(r) / 864e5));   // DL222: whole days on hold since the scan-in
+    const t = { r, age: HT.on ? age : age - hd, hd, dt, product: (r.product_name || '').trim() || '(no product)', units: prodNum(r.total_units != null ? r.total_units : r.units),
                 tin: r.started_at ? new Date(r.started_at) : null, checked: r.checked_at ? Date.parse(r.checked_at) : null };
     (edStale(r) ? stale : live).push(t);
   }
@@ -24144,7 +24192,7 @@ function edBacklogHTML(B) {
         <button class="btn-text" id="edBlStale" style="font-size:12px;border:1px solid #efcd88;border-radius:8px;padding:2px 10px;background:var(--card,#fff)">${PROD.blShowStale ? 'Hide them' : 'Include them'}</button></div>` : '')
     + (B.older ? `<div class="text-mut" style="font-size:11.5px;margin:0 0 10px">${B.older.toLocaleString()} task${B.older === 1 ? '' : 's'} scanned in over ${ED_BL_WINDOW} days ago also show as open; their status was last updated ${B.olderChecked ? edDayOnly(B.olderChecked) : 'long ago'}, so they’re left out.</div>` : '');
   const head = `<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div style="font-weight:700;font-size:15px">Backlog — scanned in, not yet scanned out</div>
-      <div class="text-mut" style="font-size:12px">right now, all dates${asOf}</div></div>`;
+      <div class="text-mut" style="font-size:12px">right now, all dates${asOf}</div>${PROD.holdMs ? `<span style="margin-left:auto">${htTog()}</span>` : ''}</div>`;
   if (!list.length) return `<div ${card}>${head}${notes}<div style="font-size:13px;color:#1f9a55;padding:4px 0">✓ Nothing open — every task scanned in has been scanned out or completed${B.stale.length && !PROD.blShowStale ? ' (apart from the unconfirmed ones above)' : ''}.</div></div>`;
   const units = list.reduce((t, x) => t + x.units, 0), oldest = list.reduce((a, b) => (b.age > a.age ? b : a));
   const kpi = (l, v, sub, warn) => `<div class="kpi-card" style="flex:1 1 130px;padding:10px 12px;border:1px solid ${warn ? '#efcd88' : 'var(--line,#e0e9ec)'};border-radius:10px;${warn ? 'background:#fdf9f0' : ''}">
@@ -24159,7 +24207,7 @@ function edBacklogHTML(B) {
       <tbody>${p.tasks.slice().sort((a, b) => b.age - a.age).slice(0, PROD.blAllTasks ? 1e9 : 50).map(t => `<tr style="border-top:1px solid var(--line,#e9f0f2)">
         ${PROD.edDept ? `<td style="padding:3px 4px;white-space:nowrap">${esc(String(t.r.employee || '').trim())}</td>` : ''}<td style="padding:3px 4px">${esc(t.r.task_name || t.r.step || '')}</td>
         <td style="padding:3px 4px;white-space:nowrap">${t.tin ? edFmtDay(t.tin) + ' · ' + edFmtTime(t.tin) : esc(t.r.scan_in_date)}</td>
-        <td style="padding:3px 4px;text-align:right;font-weight:600;${t.age > 7 ? 'color:#a92e28' : t.age > 3 ? 'color:#9a5b00' : ''}">${ageTxt(t.age)}</td>
+        <td style="padding:3px 4px;text-align:right;font-weight:600;${t.age > 7 ? 'color:#a92e28' : t.age > 3 ? 'color:#9a5b00' : ''}">${ageTxt(t.age)}${t.hd ? ` <span class="text-mut" style="font-weight:400">${HT.on ? 'incl. ' : '+ '}${t.hd} on hold</span>` : ''}</td>
         <td style="padding:3px 4px;white-space:nowrap;${edStale(t.r) ? 'color:#9a5b00' : 'color:var(--mut)'}">${t.checked ? edWhen(t.checked) : '—'}${edStale(t.r) ? ' ⚠' : ''}</td></tr>`).join('')}</tbody></table>
       ${p.tasks.length > 50 && !PROD.blAllTasks ? `<div style="padding:6px 4px"><button class="btn-text" id="edBlAll" style="font-size:12px;border:1px solid var(--line,#d2dde1);border-radius:8px;padding:3px 12px">Show all ${p.tasks.length} open cases</button> <span class="text-mut" style="font-size:11.5px">showing the 50 oldest</span></div>` : ''}</td></tr>`;
   return `<div ${card} id="edBacklog">${head}${notes}
@@ -24177,7 +24225,7 @@ function edBacklogHTML(B) {
         ${p.b.map((v, i) => `<td style="padding:5px 6px;text-align:right;${v && i === 3 ? 'color:#a92e28;font-weight:700' : v && i === 2 ? 'color:#9a5b00;font-weight:700' : v ? '' : 'color:#c5d3d8'}">${v || '–'}</td>`).join('')}
         <td style="padding:5px 6px;white-space:nowrap">${fmtDateShort(p.oldest.dt)} <span class="text-mut" style="font-size:11px">· ${ageTxt(p.oldest.age)}</span></td></tr>
         ${PROD.blOpenProd === n ? taskRows(p) : ''}`).join('')}</tbody></table></div>
-    <div class="text-mut" style="font-size:11px;margin-top:6px">Open = scanned in, with no scan-out and not marked complete · age counts from the scan-in date · click a product to see its open cases</div></div>`;
+    <div class="text-mut" style="font-size:11px;margin-top:6px">Open = scanned in, with no scan-out and not marked complete · age counts from the scan-in date${PROD.holdMs ? (HT.on ? ', days on hold included' : ', days on hold left out') : ''} · click a product to see its open cases</div></div>`;
 }
 function edBacklogBind() {
   const box = document.getElementById('edBacklog')?.parentElement || document;
@@ -24208,9 +24256,9 @@ function xlEmployeeBacklog(wb, e, mine) {
   { const W = !!e.team, B = edBacklogData(W ? e.team.want : e.employee), all = B.live.concat(B.stale);
     if (!all.length) return;
     const ws = wb.addWorksheet('Open tasks');
-    ws.columns = [...(W ? [{ width: 24 }] : []), { width: 52 }, { width: 30 }, { width: 12 }, { width: 10 }, { width: 22 }, { width: 14 }];
+    ws.columns = [...(W ? [{ width: 24 }] : []), { width: 52 }, { width: 30 }, { width: 12 }, { width: HT.on || !PROD.holdMs ? 10 : 24 }, { width: 22 }, { width: 14 }];
     let r = xlTitle(ws, e.employee + ' — open tasks (scanned in, not scanned out)', all.length + ' open · scanned in within the last ' + ED_BL_WINDOW + ' days' + (B.L ? ' · status as of ' + edWhen(B.L) : ''), null);
-    xlHeader(ws, r, [...(W ? ['Employee'] : []), 'Product', 'Task', 'Scanned in', 'Days open', 'Status last checked', 'Re-checked recently']);
+    xlHeader(ws, r, [...(W ? ['Employee'] : []), 'Product', 'Task', 'Scanned in', HT.on || !PROD.holdMs ? 'Days open' : 'Days open, holds left out', 'Status last checked', 'Re-checked recently']);
     all.sort((a, b) => b.age - a.age).forEach(t => { r++;
       ws.getRow(r).values = [...(W ? [String(t.r.employee || '').trim()] : []), t.product, t.r.task_name || '', t.dt, t.age, t.checked ? edWhen(t.checked) : '', edStale(t.r) ? 'No — may be done' : 'Yes'];
       ws.getRow(r).getCell(W ? 4 : 3).numFmt = 'm/d/yyyy'; });
@@ -24566,7 +24614,7 @@ async function renderEmployeeDetail() {
         </div>
       </div>
     </div>
-    ${edScanHTML(ED_SCAN)}
+    <div id="edScanWrap">${edScanHTML(ED_SCAN)}</div>
     <div id="edBacklogWrap">${edBacklogHTML(BL)}</div>
 
     <div class="card" style="padding:14px;border:1px solid var(--line,#e0e9ec);border-radius:12px;margin-top:16px">
@@ -24623,6 +24671,7 @@ async function renderEmployeeDetail() {
     if (t && l) t.addEventListener('click', () => { PROD.edMixOpen = !PROD.edMixOpen; l.classList.toggle('open', PROD.edMixOpen);
       t.textContent = PROD.edMixOpen ? 'Show top 10 ▴' : 'Show all ' + e.mix.length + ' ▾'; }); }
   edScanBind(ED_SCAN);
+  PROD._edRedraw = () => { const w = document.getElementById('edScanWrap'); if (!w) return; const S = edScanData(mineP); S.carry = e.carry = edCarryFor(T, mine, perDays); w.innerHTML = edScanHTML(S); edScanBind(S); edBacklogRepaint(); };   // DL222
   edBacklogBind();   // DL87
   document.querySelectorAll('.ed-dayrow').forEach(tr => tr.addEventListener('click', () => {
     const k = openKey(tr.dataset.day);
@@ -28381,8 +28430,29 @@ function secApplyRole() {
       so.onclick = () => { so.disabled = true; so.textContent = 'Signing out…'; secSignOut(); }; row.appendChild(so); }
     so.title = 'Sign out of the dashboard' + (pgUser.email ? ' (' + pgUser.email + ')' : '');
   } else if (so) so.remove();
+  labSwitch();   // DL221
   secPending.push(document.body); secHideExports(); secWatch();
 }
+/* DL221 (Dec 28: "have a toggle to ODL & a Toggle to Tenon at the top right"): this page stays Vitality's. ODL and Tenon open labs.html, a
+   separate page that uses this same sign-in. Admins only, the same as the data behind it. */
+function labSwitch() {
+  const on = !!(pgUser && SEC.role === 'admin'), row = document.querySelector('.topbar .brand-row'), side = document.querySelector('.sidebar-brand');
+  [['labSw', row, row && row.querySelector('.topbar-actions')], ['labSwM', side, null]].forEach(([id, host, before]) => {
+    let el = document.getElementById(id); if (!on) { if (el) el.remove(); return; } if (el || !host) return;
+    el = document.createElement('nav'); el.id = id; el.className = 'lab-sw'; el.setAttribute('aria-label', 'Lab');
+    el.innerHTML = '<span aria-current="page" title="Vitality Dental Arts">VDA</span><a href="labs.html#odl/overview" data-lab="odl" title="Ottawa Dental Laboratory">ODL</a><a href="labs.html#tenon/overlap" data-lab="tenon" title="Vitality and Ottawa together">Tenon</a>';
+    el.onclick = e => { const a = e.target.closest('a[data-lab]'); if (!a) return; let last = ''; try { last = sessionStorage.getItem('labs_last_' + a.dataset.lab) || ''; } catch (x) {} if (/^[a-z]+$/.test(last)) a.href = 'labs.html#' + a.dataset.lab + '/' + last; };
+    host.insertBefore(el, before);
+  });
+}
+/* a note left by labs.html for this page, used once: 'lab_signout' (sign out of all three) or 'lab_go' (where to return after signing in) */
+function labTake(k) { try { const v = sessionStorage.getItem(k); if (v != null) sessionStorage.removeItem(k); return v; } catch (e) { return null; } }
+/* the browser can bring this page back from its memory (Back, or VDA on the other page): if the sign-in ended meanwhile, nothing stays on screen */
+addEventListener('pageshow', e => {
+  if (!e.persisted) return; let has = true; try { has = Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch (x) {}
+  if (pgUser && !has) { document.documentElement.style.visibility = 'hidden'; if (window.uiBootOk) uiBootOk(); location.reload(); return; }
+  try { pgDashCheck(); } catch (x) {}
+});
 /* DL96: the case-number safety net runs for everyone, from page load */
 function secWatch() {
   if (secHideObs || !window.MutationObserver || !document.body) return;
@@ -32249,13 +32319,13 @@ function cbLoad(force) {
 function cbRows(kind, keep) {
   if (!keep && CB.pick === kind) { CB.pick = ''; CB.rows = null; cbPaint(); return; }
   CB.pick = kind; CB.rows = null; CB.rowsErr = ''; CB.rowsLoading = true; cbPaint();
-  pgClient().rpc('lab_case_breakdown', { p_kind: kind, p_ids: true }).then(({ data, error }) => { if (error) throw new Error(error.message);
-    if (CB.pick !== kind) return; CB.rows = (data && data.rows) || []; secLog('case_breakdown_view', { kind, rows: CB.rows.length }); })   // case numbers were shown
+  pgClient().rpc('lab_case_breakdown', Object.assign({ p_kind: kind, p_ids: true }, CB.data && CB.data.counts_hold && /^past_/.test(kind) ? { p_hold: HT.on } : {})).then(({ data, error }) => { if (error) throw new Error(error.message);
+    if (CB.pick !== kind || (data && data.hold != null && /^past_/.test(kind) && data.hold !== HT.on)) return; CB.rows = (data && data.rows) || []; secLog('case_breakdown_view', { kind, rows: CB.rows.length }); })   // case numbers were shown
     .catch(e => { if (CB.pick === kind) CB.rowsErr = String(e && e.message || e); })
     .finally(() => { if (CB.pick === kind) { CB.rowsLoading = false; cbPaint(); } });
 }
 function cbHTML() {
-  const D = CB.data, n = k => D && D.counts && D.counts[k] != null ? +D.counts[k] : 0, pulled = D && D.pulled_at ? new Date(D.pulled_at) : null;
+  const D = CB.data, n = k => { const C = D && (HT.on && D.counts_hold && /^past_/.test(k) ? D.counts_hold : D.counts); return C && C[k] != null ? +C[k] : 0; }, pulled = D && D.pulled_at ? new Date(D.pulled_at) : null;
   const asOf = pulled && !isNaN(pulled) ? pulled.toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
   const today = D && D.today ? dlrDay(dlrD(D.today)) : dlrDay(new Date());
   const head = `<div class="cb-head"><h3>Case Breakdown</h3><span class="cb-day">${esc(today)}</span><span class="cb-asof">${asOf ? 'right now in Pilot — as of ' + esc(asOf) : ''}</span>
@@ -32269,11 +32339,12 @@ function cbHTML() {
   if (CB.pick) {
     const R = CB.rows || [], t0 = dlrD(D.today) || new Date(), past = s => { const d = dlrD(s); if (!d || d >= t0) return ''; const k = bdBetween(d, t0); return `<span class="dlr-sub dlr-late">${k} business day${k === 1 ? '' : 's'} past</span>`; };
     const showPast = /past/.test(CB.pick), sbFirst = !/due/.test(CB.pick);
+    const gave = (x, d, p) => +x.hold_bd > 0 && p && p !== d ? `<span class="dlr-sub" title="${esc('Pilot’s date: ' + dlrFmt(p) + ' — moved back ' + x.hold_bd + ' business day' + (+x.hold_bd === 1 ? '' : 's') + ' for the days it was on hold')}">+${x.hold_bd} hold day${+x.hold_bd === 1 ? '' : 's'}</span>` : '';   // DL222
     const st = x => x.hold ? `<span class="ddl-st hold">On hold</span>${x.reason ? `<span class="dlr-sub">${esc(x.reason)}</span>` : ''}`
       : x.status === 'Entry' ? '<span class="ddl-st entry">In entry</span>' : x.status === 'Live' ? '<span class="ddl-st prod">In production</span>' : `<span class="ddl-st entry">${esc(x.status || '—')}</span>`;
     const rows = R.map(x => `<tr><td class="rn"></td><td>${x.case ? pilotLink(x, `<span class="dlr-case">${esc(x.case)}</span>`) : '<span class="dlr-mut">—</span>'}${x.remake ? ' <span class="dlr-tag lab">remake</span>' : ''}</td>
       <td><b>${esc(x.doctor || '—')}</b><span class="dlr-sub">${esc(x.office || '')}</span></td><td>${caseProdHTML(x)}</td><td class="num">${fmtN(+x.units || 0)}</td>
-      <td>${st(x)}</td><td>${dlrFmt(x.placed)}</td><td>${dlrFmt(x.ship_by)}${showPast && sbFirst ? past(x.ship_by) : ''}</td><td>${dlrFmt(x.due)}${showPast && !sbFirst ? past(x.due) : ''}</td>
+      <td>${st(x)}</td><td>${dlrFmt(x.placed)}</td><td>${dlrFmt(x.ship_by)}${gave(x, x.ship_by, x.sb_pilot)}${showPast && sbFirst ? past(x.ship_by) : ''}</td><td>${dlrFmt(x.due)}${gave(x, x.due, x.du_pilot)}${showPast && !sbFirst ? past(x.due) : ''}</td>
       ${CB.pick === 'shipped' || CB.pick === 'invoiced' ? `<td>${dlrFmt(x.shipped)}</td><td>${dlrFmt(x.invoiced)}</td>` : ''}</tr>`).join('');
     const extra = CB.pick === 'shipped' || CB.pick === 'invoiced' ? '<th>Shipped</th><th>Invoiced</th>' : '';
     list = `<div class="dlr-pick cb-list"><div class="dlr-pick-head"><div><b>${esc(cbName(CB.pick))}</b> <span class="dlr-mut">· ${CB.rowsLoading ? 'loading…' : fmtN(R.length) + ' case' + (R.length === 1 ? '' : 's')}${asOf ? ' · Pilot, as of ' + esc(asOf) : ''}</span></div>
@@ -32282,8 +32353,8 @@ function cbHTML() {
         : R.length ? `<div class="dlr-tbl-wrap"><table class="dlr-tbl"><thead><tr><th class="rn"></th><th>Pilot case #</th><th>Doctor</th><th>Product</th><th class="num">Units</th><th>Where it is</th><th>Placed</th><th>Ship-by</th><th>Due</th>${extra}</tr></thead><tbody>${rows}</tbody></table></div>`
         : '<div class="dlr-empty">None right now.</div>') + '</div>';
   }
-  return head + `<div class="cb-tiles">${CB_TILES.map(tile).join('')}</div><div class="cb-chips">${CB_CHIPS.map(chip).join('')}</div>` + list +
-    '<div class="cb-note">Past ship date and past due date leave out cases on hold — those are counted on their own, as Pilot does. Outsourced, archived and pending-in-IOS counts aren’t in what the dashboard reads from Pilot yet.</div>';
+  return head + `<div class="cb-tiles">${CB_TILES.map(tile).join('')}</div><div class="cb-chips">${CB_CHIPS.map(chip).join('')}${D.counts_hold ? htTog() : ''}</div>` + list +
+    '<div class="cb-note">Past ship date and past due date leave out cases on hold — those are counted on their own, as Pilot does.' + (D.counts_hold ? (HT.on ? ' Days a case spent on hold earlier count against it here, as in Pilot.' : ' Days a case spent on hold earlier are given back, as in the rest of this report.') : '') + ' Outsourced, archived and pending-in-IOS counts aren’t in what the dashboard reads from Pilot yet.</div>';
 }
 function cbPaint() { const h = document.getElementById('dlrCB'); if (h) { h.innerHTML = cbHTML(); cbBind(h); } }
 function cbBind(h) {
