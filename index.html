@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.28-DL223">
+<meta name="dash-build" content="v2026.12.28-DL224">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -4038,7 +4038,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL223 · 2026-12-28';
+const BUILD_ID = 'DL224 · 2026-12-28';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -19586,7 +19586,7 @@ async function prodLoadAllInner() {
   const missingFn = e => /PGRST202|42883/.test(String(e && e.code)) || /could not find the function|does not exist/i.test(String(e && e.message));
   try {
     if (!(await pgSessionValid())) { PROD.error = PG_SESSION_MSG; pgSessionExpired(); return false; }
-    const rows = [], holdQ = Promise.resolve(db.rpc('lab_task_holds')).catch(e => ({ error: e }));   // DL222: how long each task's case was on hold
+    const rows = [], holdQ = rpcRetry(db, 'lab_task_holds', undefined, 3).catch(e => ({ error: e }));   // DL222: how long each task's case was on hold · DL224: tried again when the database is busy, like the rest of this load
     // DL189: the task log, packed and in parallel pages (falls back to the old one-page-at-a-time read if the database hasn't it yet)
     const packed = await prodLoadPacked(db, rows, missingFn);
     // Pull both shapes: the newer task/subtask export and anything loaded under
