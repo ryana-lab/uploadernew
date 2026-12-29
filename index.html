@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.29-DL227">
+<meta name="dash-build" content="v2026.12.29-DL229">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -3050,6 +3050,20 @@ span.cbk-dr { cursor: default; } span.cbk-dr:hover { color: var(--ink); text-dec
 .d10-st { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 750; }
 .d10-st small { font-weight: 500; color: var(--mut); font-size: 11.5px; }
 .d10-stnote { font-size: 12.5px; color: var(--dim); white-space: pre-wrap; background: rgba(255,255,255,.7); border-radius: 8px; padding: 5px 8px; }
+/* DL228: what was sent and the newest note, in the same box */
+.d10-rev { display: flex; flex-direction: column; gap: 6px; } .d10-rev:empty { display: none; }
+.d10-mailx { font-size: 12.5px; color: var(--dim); background: rgba(255,255,255,.7); border-radius: 8px; padding: 5px 8px; }
+.d10-mailx summary { cursor: pointer; display: flex; gap: 8px; align-items: baseline; list-style: none; border-radius: 6px; } .d10-mailx summary::-webkit-details-marker { display: none; }
+.d10-mailx summary:focus-visible, .d10-lmore summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.d10-mail-s { flex: 1; min-width: 0; overflow-wrap: anywhere; } .d10-mail-r { flex: none; font-size: 11.5px; font-weight: 650; color: var(--accent-ink); }
+.d10-mailx summary:hover .d10-mail-r { text-decoration: underline; }
+.d10-mail-r::after { content: 'Read it ▾'; } .d10-mailx[open] .d10-mail-r::after { content: 'Close ▴'; }
+.d10-mailx .mb-body { font-size: 12.5px; line-height: 1.5; margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(18,72,84,.1); max-height: 420px; overflow: auto; }
+.d10-mail-f { margin-top: 6px; font-size: 11.5px; color: var(--mut); overflow-wrap: anywhere; }
+.d10-lnote { font-size: 12.5px; color: var(--dim); background: rgba(255,255,255,.7); border-radius: 8px; padding: 5px 8px; }
+.d10-lnote-h { font-size: 11.5px; color: var(--mut); } .d10-lnote-t { white-space: pre-wrap; overflow-wrap: anywhere; }
+.d10-lmore summary { cursor: pointer; list-style: none; } .d10-lmore summary::-webkit-details-marker { display: none; } .d10-lmore summary i { font-style: normal; font-weight: 650; color: var(--accent-ink); } .d10-lmore[open] summary i { display: none; }
+.d10-dnote .d10-mailx, .d10-dnote .d10-lnote { background: rgba(18,72,84,.04); margin-top: 4px; max-width: 620px; }
 .d10-q { font-size: 17px; font-weight: 800; margin-bottom: 10px; }
 .d10-seg { display: inline-flex; background: rgba(18,72,84,.06); border-radius: 10px; padding: 3px; margin-bottom: 12px; }
 .d10-seg button { border: 0; background: none; font: inherit; font-size: 12.5px; font-weight: 650; color: var(--mut); padding: 5px 12px; border-radius: 8px; cursor: pointer; }
@@ -4038,7 +4052,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL227 · 2026-12-29';
+const BUILD_ID = 'DL229 · 2026-12-29';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -5430,12 +5444,17 @@ const PILOT_OT = { map: null, loading: false, count: 0, tried: 0, p: null };
    with nothing invoiced yet is matched by name for Doctor Detail's list only. For a doctor found this way, the dates
    of their Pilot invoice lines give way to Pilot's placed days; Magic Touch history stays as it was. */
 const LIVE = { at: 0, p: null, tried: 0, err: '', pulled: null, asOf: null, byDr: new Map(), forRaw: null, sig: '' };
-const isPilotCaseNo = s => /^\d{10}$/.test(String(s || '').trim());
+/* DL229 (Dec 29): invoice lines reach the page with a masked case number (•1a2b3c…), so "is this a Pilot case?" can't be read off the
+   number, and the link between Pilot's cases and a doctor found nobody: "last case", the statuses, churn and quiet days were still
+   counted from the invoice date. A Pilot case is told by the day it was received: Pilot's start Jul 29, 2026, the old system's end
+   Jul 24 (true of all 206,755 lines on Dec 29). The database hands over its sample cases under the same mask. */
+const PILOT_FROM = +new Date(2026, 6, 27);
+const isPilotCase = r => { const c = String(r.caseNo || '').trim(); return /^\d{10}$/.test(c) || (c.charAt(0) === '•' && !!r.received && +r.received >= PILOT_FROM); };
 // DL125: a case's products by their Pilot names, one per line (no product name has a comma); the product type is the tooltip
 const caseProds = x => String((x && x.products) || '').split(', ').map(s => s.trim()).filter(s => s && s !== '?');
 const caseProdHTML = x => { const ps = caseProds(x); return ps.length ? `<span class="case-prods" title="${esc(x.types || '')}">${ps.map(p => `<span>${esc(p)}</span>`).join('')}</span>` : esc(x.types || '—'); };
 const caseProdMail = x => { const ps = caseProds(x); return ps.length ? ps.map(esc).join('<br>') : esc(x.types || '—'); };
-const liveSkips = r => LIVE.byDr.size > 0 && isPilotCaseNo(r.caseNo) && LIVE.byDr.has(r.drId) && LIVE.byDr.get(r.drId).exact;
+const liveSkips = r => LIVE.byDr.size > 0 && LIVE.byDr.has(r.drId) && isPilotCase(r) && LIVE.byDr.get(r.drId).exact;
 const livePracKey = s => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ').trim();
 const liveHasPrac = (drId, pk) => { const L = LIVE.byDr.get(drId); return !!(L && L.exact && L.pracDays.has(pk)); };
 // the day statuses are measured to: the newest of the invoice data and Pilot's last pull
@@ -5461,7 +5480,7 @@ function liveLoad(force) {
 }
 function liveBuild(data) {
   const C = (data && data.cols) || [], ix = Object.fromEntries(C.map((c, i) => [c, i])), base = dlrD(data && data.base) || new Date(2026, 0, 1);
-  const byCase = new Map(); for (const r of APP.raw) if (r.caseNo && r.drId && isPilotCaseNo(r.caseNo) && !byCase.has(r.caseNo)) byCase.set(String(r.caseNo).trim(), r);
+  const byCase = new Map(); for (const r of APP.raw) if (r.caseNo && r.drId && isPilotCase(r) && !byCase.has(r.caseNo)) byCase.set(String(r.caseNo).trim(), r);
   const names = hldDrMap(), byDr = new Map();
   ((data && data.rows) || []).forEach(a => {
     const found = (a[ix.cases] || []).map(cn => byCase.get(String(cn))).filter(Boolean), row = found[0] || null;
@@ -7241,7 +7260,7 @@ async function funLoadMeta(force) {
     if (!db || !(await pgSessionValid())) { FUN.meta.err = 'Sign in (🔗 Salesly Bridge) to see and add notes and tags.'; return; }
     const [t, n] = await Promise.all([
       db.from('client_tags').select('dr_id,tags'),
-      db.from('client_notes').select('id,dr_id,note,created_at,created_by_email').order('created_at', { ascending: false }).limit(10000)]);
+      db.from('client_notes').select('id,dr_id,note,created_at,created_by,created_by_email').order('created_at', { ascending: false }).limit(10000)]);
     if (t.error || n.error) { FUN.meta.err = 'Notes and tags could not be loaded: ' + (t.error || n.error).message; return; }
     FUN.meta.tags = new Map((t.data || []).map(r => [r.dr_id, r.tags || []]));
     const m = new Map(); (n.data || []).forEach(r => { (m.get(r.dr_id) || m.set(r.dr_id, []).get(r.dr_id)).push(r); });
@@ -7357,7 +7376,7 @@ function funOpenClient(id) {
   }
   async function addNote() {
     const txt = (m.querySelector('#funNoteTxt').value || '').trim(); if (!txt) return;
-    const { data, error } = await db().from('client_notes').insert({ dr_id: d.id, dr_name: d.name, practice: d.practice, note: txt }).select('id,dr_id,note,created_at,created_by_email').single();
+    const { data, error } = await db().from('client_notes').insert({ dr_id: d.id, dr_name: d.name, practice: d.practice, note: txt }).select('id,dr_id,note,created_at,created_by,created_by_email').single();
     if (error) return paint({ err: 1, text: (pgIsAuthError(error) ? PG_SESSION_MSG : 'Could not save the note: ' + error.message) });
     FUN.meta.notes.set(d.id, [data].concat(funNotesOf(d.id))); paint({ text: 'Note added.' });
   }
@@ -7581,7 +7600,7 @@ function issOpen(id) {
     ISS.map.set(id, data);
     if (note) {
       const txt = (issues.length ? 'Reasons: ' + issues.join(', ') + (products.length ? ' (' + products.join(', ') + ')' : '') + '\n' : '') + note;
-      const n = await db.from('client_notes').insert({ dr_id: id, dr_name: D.name, practice: D.practice || '', note: txt }).select('id,dr_id,note,created_at,created_by_email').single();
+      const n = await db.from('client_notes').insert({ dr_id: id, dr_name: D.name, practice: D.practice || '', note: txt }).select('id,dr_id,note,created_at,created_by,created_by_email').single();
       if (!n.error && typeof FUN !== 'undefined' && FUN.meta && FUN.meta.loaded) FUN.meta.notes.set(id, [n.data].concat(funNotesOf(id)));
     }
     busy = false; close(); toast(issues.length ? 'Reasons saved' : 'Reasons cleared'); issRerender(id);
@@ -7782,7 +7801,7 @@ async function dltLoad() {
       DLT.off = new Map(((f.error ? [] : f.data) || []).map(r => [r.dr_id, r]));
       DLT.allT = t.error ? [] : (t.data || []); DLT.mrvSent = mv.error ? [] : (mv.data || []); DLT.mail = th.error ? [] : (th.data || []).filter(x => x.dr_id);
       DLT.mrvWait = mw.error ? [] : (mw.data || []).filter(x => x.dr_id); DLT.repName = new Map(((rp && !rp.error && rp.data) || []).map(r => [r.id, r.name]));
-      DLT.params = (p && p.data && p.data.params) || null; DLT.loaded = true; DLT.err = '';
+      DLT.params = (p && p.data && p.data.params) || null; DLT.sent = new Map(); DLT.loaded = true; DLT.err = '';
     } catch (e) { DLT.err = dltErrText(e); }
   })();
   try { await DLT.loading; } finally { DLT.loading = null; }
@@ -8065,7 +8084,7 @@ function renderDaily10() {
   el.innerHTML = head(sub) + whoSw + hero + (n && !showPicker ? mrvD10HTML(items) : '') + cbkD10HTML() + (showPicker ? '<div class="card" id="d10Pick"></div>' : '') +
     (n ? `<div class="card"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><div class="chart-title" style="margin:0">Today’s list</div>
         <span class="text-mut" style="font-size:12px">Biggest stake first · reasons from the last 30 business days and 90 days</span>
-        <span style="margin-left:auto;display:flex;gap:6px">${!showPicker && items.some(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email) ? `<button class="btn-primary d10-qbtn" id="d10EmailAll" title="Goes through each account not yet reached that has an email address: its email is written and ready — read it over, then Send & next">✉ Email them one by one (${items.filter(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email).length})</button>` : ''}${!showPicker ? `<button class="btn-text" id="d10Add" aria-expanded="${!!DLT.adding}">${DLT.adding ? 'Close' : '＋ Add someone'}</button>` : ''}${!showPicker && open ? `<button class="btn-text" id="d10Redo" title="Pick again — only the ones not marked yet are replaced">↺ Pick again</button>` : ''}</span></div>
+        <span style="margin-left:auto;display:flex;gap:6px">${!showPicker && items.some(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email) ? `<button class="btn-primary d10-qbtn" id="d10EmailAll" title="Goes through each account not yet reached that has an email address: its email is written and ready — read it over, then Send & next">✉ Email them one by one (${items.filter(r => r.status === 'todo' && (docDir().get(r.dr_id) || {}).email).length})</button>` : ''}${!showPicker ? `<button class="btn-text" id="d10Add" aria-expanded="${!!DLT.adding}">${DLT.adding ? 'Close' : '＋ Add someone'}</button>` : ''}${!showPicker && open ? `<button class="btn-text" id="d10Redo" title="Pick again — only the ones not marked yet are replaced">↺ Pick again</button>` : ''}<span data-d10-raw="${DLT.day}">${dltReadAllHTML(DLT.day)}</span></span></div>
       ${!showPicker && DLT.adding ? `<div id="d10AddWrap">${dltAddBoxHTML(dltSuggest(dltParams(), items.map(x => x.dr_id)), dltParams())}</div>` : ''}
       <ol class="d10-list">${items.map((r, i) => dltRowHTML(r, i)).join('')}</ol></div>` : '') +
     `<div class="card"><div class="chart-title">The last two weeks</div><div class="d10-hist">${dltHistHTML()}</div>${dltDayListHTML()}</div>` + dltOffHTML();
@@ -8081,6 +8100,7 @@ function renderDaily10() {
   const redo = document.getElementById('d10Redo'); if (redo) redo.onclick = () => { DLT.editing = true; renderDaily10(); };
   const ea = document.getElementById('d10EmailAll'); if (ea) ea.onclick = dltEmailQueue;   // DL146
   el.querySelectorAll('.d10-item').forEach(li => dltBindRow(li));
+  [DLT.day, DLT.histDay].forEach(d => { if (d) dltSentLoad(d); });   // DL228
   const cbc = el.querySelector('.cbk-d10'); if (cbc) cbkBindList(cbc);   // DL180
   if (!CBK.loaded && !CBK.loading && !CBK.err) cbkLoad().then(() => { if (CBK.loaded && cbkD10HTML() && document.getElementById('panel-daily10').classList.contains('active')) renderDaily10(); });
 }
@@ -8095,10 +8115,11 @@ function dltRowHTML(r, i) {
   const subj = encodeURIComponent('Checking in from Vitality Dental Arts');
   const act = r.status === 'todo'
     ? `<div class="d10-outs">${Object.entries(DLT_STATUS).map(([k, s]) => `<button type="button" class="d10-out${s[2] === 'done' ? ' reach' : ''}" data-st="${k}" title="Mark: ${esc(s[0])}">${s[1]} ${esc(s[0] === 'Left voicemail' ? 'Voicemail' : s[0])}</button>`).join('')}</div>
+       <div class="d10-rev" data-rev="${r.id}">${dltRevHTML(r)}</div>
        <div class="d10-noterow"><input class="d10-noteln" maxlength="2000" placeholder="Note — what they said (optional)" aria-label="Note for ${esc(r.dr_name || 'this doctor')}"><button type="button" class="d10-sm d10-savenote" data-note="1" title="Save it on their notes now, without marking the call">📝 Save note</button></div>
        <div class="d10-row2"><button type="button" class="d10-sm" data-cbk-new="${esc(r.dr_id)}" data-cbk-src="daily10" title="They asked you to call back? Pick the day and time — it’s pinned on your Daily 10 that day">📅 Call back…</button><button type="button" class="d10-sm" data-swap="1" title="Take this one off and pick the next account">⇄ Swap for another</button><button type="button" class="d10-sm" data-rmv="1" title="Take this one off today’s list">✕ Remove</button></div>`
     : `<div class="d10-st">${st[1]} ${esc(st[0])} <small>${r.done_at ? esc(new Date(r.done_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) : ''}${r.done_by_name ? ' · ' + esc(r.done_by_name) : ''}</small></div>
-       ${r.note ? `<div class="d10-stnote">${esc(r.note)}</div>` : ''}
+       <div class="d10-rev" data-rev="${r.id}">${dltRevHTML(r)}</div>
        <div class="d10-noterow"><input class="d10-noteln" maxlength="2000" placeholder="Add a note…" aria-label="Another note for ${esc(r.dr_name || 'this doctor')}"><button type="button" class="d10-sm d10-savenote" data-note="1" title="Save it on their notes">📝 Save note</button></div>
        <div class="d10-row2"><button type="button" class="d10-sm" data-cbk-new="${esc(r.dr_id)}" data-cbk-src="daily10" title="Pick the day and time — it’s pinned on your Daily 10 that day">📅 Call back…</button><button type="button" class="d10-sm" data-undo="1">Undo</button></div>`;
   return `<li class="d10-item ${cls}" data-id="${r.id}" data-dr="${esc(r.dr_id)}">
@@ -8109,7 +8130,7 @@ function dltRowHTML(r, i) {
       ${r.status === 'todo' ? (() => { const x = dltRecent().get(r.dr_id) || dltTaken().get(r.dr_id); return x && x.status !== 'off' && (x.day || '') <= DLT.day ? `<div class="d10-already">Already reached: ${esc(dltRecentTxt(x))} — <button type="button" class="btn-text d10-sm" data-swap2="1">⇄ Swap for another</button></div>` : ''; })() : ''}
       ${dltReadyHTML(r, email)}
       ${dltInsHTML(r.dr_id)}
-      <div class="d10-notes">${dltNotesHTML(r.dr_id)}</div>
+      <div class="d10-notes">${dltNotesHTML(r.dr_id, dltRevIds(r))}</div>
       <div class="d10-meta">
         <a href="#" class="d10-ddl" data-dd2="${esc(r.dr_id)}">Doctor Detail ↗</a>
         ${q ? `<span>Last case ${esc(fmtDateShort(q.last))}</span>` : ''}${d.rev12 ? `<span>${fmtUSD(d.rev12)} in 12 months</span>` : ''}
@@ -8223,7 +8244,7 @@ async function dltMark(r, status, note) {
     if (error) { toast(dltErrText(error).replace('could not be loaded', 'could not be saved'), 'err'); return; }
     Object.assign(r, data); const h = DLT.hist.find(x => x.id === r.id); if (h) Object.assign(h, data);
     if (status !== 'todo' && txt) {   // the note goes on the doctor's notes too
-      const n = await db.from('client_notes').insert({ dr_id: r.dr_id, dr_name: r.dr_name, practice: r.practice || '', note: 'Daily 10 · ' + DLT_STATUS[status][0] + ' — ' + txt }).select('id,dr_id,note,created_at,created_by_email').single();
+      const n = await db.from('client_notes').insert({ dr_id: r.dr_id, dr_name: r.dr_name, practice: r.practice || '', note: 'Daily 10 · ' + DLT_STATUS[status][0] + ' — ' + txt }).select('id,dr_id,note,created_at,created_by,created_by_email').single();
       if (!n.error && typeof FUN !== 'undefined' && FUN.meta && FUN.meta.loaded) FUN.meta.notes.set(r.dr_id, [n.data].concat(funNotesOf(r.dr_id)));
     }
   } finally { DLT.busy = false; }
@@ -8295,6 +8316,7 @@ function dltEmailedLocally(drId, subject) {
   DLT.hist.forEach(r => { if (r.dr_id === drId && r.day === DLT.day && DLT_OPEN.has(r.status)) { hit = true;
     Object.assign(r, { status: 'emailed', note: r.note || ('Email: ' + (subject || '')).slice(0, 300), done_at: new Date().toISOString(), done_by_name: MAIL.myName || r.done_by_name || '' }); } });
   if (hit) dltRepaintIfOpen();
+  if (DLT.items.some(r => r.dr_id === drId)) { DLT.sentBump = (DLT.sentBump || 0) + 1; dltSentLoad(DLT.day); }   // DL228
 }
 // take one off (not marked yet) and put the next account in its place
 async function dltSwap(r) {
@@ -8418,11 +8440,119 @@ function dltDayListHTML() {
   const day = DLT.histDay; if (!day) return '';
   const rs = DLT.hist.filter(r => r.day === day).sort((a, b) => a.rank - b.rank); if (!rs.length) return '';
   const st = r => r.status === 'todo' ? '<span class="text-mut">Not reached</span>' : `${DLT_STATUS[r.status][1]} ${esc(DLT_STATUS[r.status][0])}`;
-  return `<div class="d10-dayl" id="d10DayList"><div class="d10-dayh"><b>${esc(dltDayTxt(day))}</b> — ${fmtN(rs.filter(r => DLT_REACHED.has(r.status)).length)} of ${fmtN(rs.length)} reached <button type="button" class="btn-text" data-d10-day="${day}">Close</button></div>
-    <table class="aud-tbl rep-tbl"><thead><tr><th>#</th><th>Doctor</th><th>What happened</th><th>By</th><th>Note</th></tr></thead><tbody>${rs.map(r => `<tr><td>${r.rank}</td>
+  return `<div class="d10-dayl" id="d10DayList"><div class="d10-dayh"><b>${esc(dltDayTxt(day))}</b> — ${fmtN(rs.filter(r => DLT_REACHED.has(r.status)).length)} of ${fmtN(rs.length)} reached <button type="button" class="btn-text" data-d10-day="${day}">Close</button><span data-d10-raw="${day}">${dltReadAllHTML(day)}</span></div>
+    <table class="aud-tbl rep-tbl"><thead><tr><th>#</th><th>Doctor</th><th>What happened</th><th>By</th><th>Emails and notes</th></tr></thead><tbody>${rs.map(r => `<tr><td>${r.rank}</td>
       <td><button type="button" class="rin-dr" data-mrv-dr="${esc(r.dr_id)}">${esc(r.dr_name || (docDir().get(r.dr_id) || {}).name || '')}</button><small class="text-mut"> ${esc(r.practice || '')}</small>${dltOffNow(r.dr_id) ? ' <small class="nomail-chip">🚫 off the Daily 10</small>' : ''}</td>
-      <td>${st(r)}${r.done_at ? ` <small class="text-mut">${esc(new Date(r.done_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }))}</small>` : ''}</td><td>${esc(r.done_by_name || '')}</td><td class="d10-dnote">${esc(r.note || '')}</td></tr>`).join('')}</tbody></table></div>`;
+      <td>${st(r)}${r.done_at ? ` <small class="text-mut">${esc(new Date(r.done_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }))}</small>` : ''}</td><td>${esc(r.done_by_name || '')}</td><td class="d10-dnote" data-rev="${r.id}" data-rev-day="1">${dltRevHTML(r, true)}</td></tr>`).join('')}</tbody></table></div>`;
 }
+/* ══ DL228 (Dec 29: "can we also see the most recent note made here? so that when … is reviewing his day he can see what
+   notes/emails he sent") ═════════════════════════════════════════════════════════════════════════════════════════════
+   The right-hand box of each account shows every email sent to them that day (its text one click away) and the notes made
+   that day — or, when there are none, the newest note there is. A note counts wherever it was made: here, on Doctor Detail,
+   or with a call or visit logged in Salesly. A day opened under "The last two weeks" shows the same for that day. */
+const dltHM = ms => new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const dltFlat = s => String(s || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();   // to tell whether two texts say the same
+// the emails sent that day to the doctors on that day's list: DLT.sent = day → { by: Map(drId → [email]), sig }
+const dltSentSig = day => DLT.hist.filter(r => r.day === day && r.status !== 'todo').map(r => r.id + r.status + (r.done_at || '')).join('|') + '#' + (DLT.sentBump || 0);
+async function dltSentLoad(day) {
+  if (!DLT.sent) DLT.sent = new Map();
+  const S = DLT.sent, c = S.get(day) || { by: new Map(), sig: null, busy: false }, sig = dltSentSig(day); S.set(day, c);
+  if (c.busy || c.sig === sig) return;
+  c.busy = true;
+  try {
+    const ids = [...new Set(DLT.hist.filter(r => r.day === day && r.status !== 'todo').map(r => r.dr_id))], by = new Map(), db = pgClient();
+    if (ids.length && db) {
+      const from = day + 'T00:00:00Z', to = dltAddDays(day, 2) + 'T00:00:00Z';   // a day either side of UTC; the lab's own day is checked below
+      const T = await db.from('outreach_threads').select('id,dr_id,to_email,owner_id').in('dr_id', ids).gte('last_at', from).limit(1000); if (T.error) throw T.error;
+      const th = new Map((T.data || []).map(t => [t.id, t]));
+      if (th.size) {
+        const M = await db.from('outreach_messages').select('id,thread_id,from_name,to_email,sent_at,subject,body_text').in('thread_id', [...th.keys()]).eq('direction', 'out').gte('sent_at', from).lt('sent_at', to).order('sent_at').limit(1000);
+        if (M.error) throw M.error;
+        (M.data || []).forEach(m => { const at = Date.parse(m.sent_at), t = th.get(m.thread_id); if (!t || isNaN(at) || hldDay(at) !== day) return;
+          (by.get(t.dr_id) || by.set(t.dr_id, []).get(t.dr_id)).push({ id: m.id, at, subject: m.subject || '', to: m.to_email || t.to_email || '', body: m.body_text || '', who: (DLT.repName && DLT.repName.get(t.owner_id)) || m.from_name || '' }); });
+      }
+    }
+    c.by = by;
+  } catch (e) { console.warn('[d10] emails', e && e.message); }   // the line saying "Email: …" stays as it was
+  c.sig = sig; c.busy = false;
+  if (DLT.sent !== S) return;   // another person's list, or a reload, since
+  dltRevPaint();
+  if (dltSentSig(day) !== sig) dltSentLoad(day);
+}
+const dltSentOf = r => { const c = DLT.sent && DLT.sent.get(r.day); return (c && c.by.get(r.dr_id)) || []; };
+// Salesly keeps one entry per rep per day; several contacts that day sit in it together: "📞 Call — … · ✉️ Email — …". The line a
+// dashboard email leaves there ("Email: its subject") isn't a note
+const SL_KINDS = '(?:📞 Call|✉️ Email|💬 Text|🚗 Visit)';
+const slParts = note => String(note || '').split(new RegExp(' · (?=' + SL_KINDS + '(?: — | · |$))')).map(p => {
+  const m = new RegExp('^' + SL_KINDS + '(?: — ([\\s\\S]*))?$').exec(p.trim());
+  return { kind: crmKind(p.trim()), text: (m ? m[1] || '' : p).trim() };
+}).filter(x => x.text && !/^Email: /.test(x.text));
+// Salesly's notes for the doctors on these lists — an office is a doctor's by the same rule as "Last contact"
+function dltSlNotes() {
+  if (!LC.loaded || !DLT.hist.length) return new Map();
+  const docs = aggByDoctor(), k = DLT.slN; if (k && k.o === LC.offices && k.d === docs && k.n === DLT.hist.length) return k.m;
+  const want = new Set(DLT.hist.map(r => r.dr_id)), byName = new Map(), byPrac = new Map(), m = new Map();
+  const add = (M, key, id) => { if (key) (M.get(key) || M.set(key, []).get(key)).push(id); };
+  docs.forEach(d => { if (!want.has(d.drId)) return; add(byName, lcNameKey(d.name), d.drId); add(byPrac, String(d.practice || '').trim().toLowerCase(), d.drId); });
+  LC.offices.forEach(o => {
+    const ids = new Set(); svLabFigures(o.notes).forEach(e => (byName.get(lcNameKey(e.dr)) || []).forEach(id => ids.add(id)));
+    (byPrac.get(String(o.name || '').trim().toLowerCase()) || []).forEach(id => ids.add(id)); if (!ids.size) return;
+    const ns = svParseVisits(o.visits).flatMap(v => slParts(v.note).map(p => ({ day: v.date, at: 0, kind: p.kind, text: p.text, by: v.rep || '', src: 'Salesly ' + p.kind, office: o.name || '' })));
+    if (ns.length) ids.forEach(id => m.set(id, (m.get(id) || []).concat(ns)));
+  });
+  DLT.slN = { o: LC.offices, d: docs, n: DLT.hist.length, m }; return m;
+}
+const dltNoteBy = n => (DLT.repName && DLT.repName.get(n.created_by)) || String(n.created_by_email || '').split('@')[0];
+// every note on a doctor, newest first (the Salesly ones carry a day, not a time: after the dashboard's own of the same day)
+function dltAllNotes(id) {
+  const own = typeof FUN !== 'undefined' && FUN.meta && FUN.meta.loaded ? funNotesOf(id) : [];
+  return own.map(n => { const at = Date.parse(n.created_at), m = /^Daily 10(?: · [^—]{2,24})? — /.exec(n.note || '');
+    return { id: n.id, day: isNaN(at) ? '' : hldDay(at), at: at || 0, text: String(n.note || '').slice(m ? m[0].length : 0).trim(), by: dltNoteBy(n), src: '' }; })
+    .concat(dltSlNotes().get(id) || []).filter(n => n.text)
+    .sort((a, b) => a.day === b.day ? b.at - a.at : (a.day < b.day ? 1 : -1));
+}
+// what the row's own line says already isn't said twice: the call's note, or the Salesly entry that marked it
+function dltRevNotes(r, dayOnly) {
+  const said = dltFlat(r.note), L = dltAllNotes(r.dr_id).filter(n => { const t = dltFlat(n.text).slice(0, 110).trim(); return !(t && said.includes(t)); });
+  const that = L.filter(n => dayOnly ? n.day === r.day : n.day >= r.day);   // today's list left open past midnight: a note saved then still shows
+  return that.length ? that.slice(0, dayOnly ? 6 : 3) : dayOnly ? [] : L.slice(0, 1);
+}
+const dltRevIds = r => new Set(dltRevNotes(r).map(n => n.id).filter(Boolean));
+function dltNoteHTML(n, day) {
+  const same = n.day === day, d = n.day ? fmtDateShort(new Date(n.day + 'T12:00:00')) : '', when = same ? (n.at ? dltHM(n.at) : d) : d;
+  const t = n.text, cut = t.length > 340 ? t.lastIndexOf(' ', 280) : -1, txt = cut > 120
+    ? `<details class="d10-lmore"><summary>${esc(t.slice(0, cut))} <i>… more</i></summary>${esc(t.slice(cut + 1))}</details>` : esc(t);
+  return `<div class="d10-lnote"${n.office ? ` title="${esc(n.office)}"` : ''}><div class="d10-lnote-h">📝 ${same ? '' : 'Latest note · '}${esc([when, n.by, n.src].filter(Boolean).join(' · '))}</div><div class="d10-lnote-t">${txt}</div></div>`;
+}
+function dltMailHTML(m, many) {
+  return `<details class="d10-mailx" data-d10-m="${m.id}"${DLT.mailOpen && DLT.mailOpen.has(m.id) ? ' open' : ''}><summary><span class="d10-mail-s">✉ ${many ? esc(dltHM(m.at)) + ' · ' : ''}${esc(m.subject || '(no subject)')}</span><span class="d10-mail-r" aria-hidden="true"></span></summary>
+    ${mailBodyHTML(m.body)}<div class="d10-mail-f">${esc(['To ' + m.to, dltHM(m.at), m.who].filter(Boolean).join(' · '))}</div></details>`;
+}
+function dltRevHTML(r, dayOnly) {
+  const ms = dltSentOf(r), subj = /^Email: ([\s\S]*)$/.exec(String(r.note || '').trim());
+  const line = r.note && r.status !== 'todo' && !(subj && ms.some(m => dltFlat(m.subject).startsWith(dltFlat(subj[1])))) ? r.note : '';   // "Email: subject" gives way to the email itself
+  return (line ? (dayOnly ? `<div>${esc(line)}</div>` : `<div class="d10-stnote">${esc(line)}</div>`) : '')
+    + ms.map(m => dltMailHTML(m, ms.length > 1)).join('') + dltRevNotes(r, dayOnly).map(n => dltNoteHTML(n, r.day)).join('');
+}
+function dltReadAllHTML(day) {
+  const c = DLT.sent && DLT.sent.get(day), L = c ? [...c.by.values()].flat() : []; if (L.length < 2) return '';
+  const on = L.every(m => DLT.mailOpen && DLT.mailOpen.has(m.id));
+  return `<button type="button" class="btn-text" data-d10-ra="${day}" aria-pressed="${on}">${on ? 'Close the emails' : `✉ Read all ${fmtN(L.length)} emails`}</button>`;
+}
+// only these boxes are redrawn — a note being typed on another account stays put
+function dltRevPaint() {
+  const p = document.getElementById('panel-daily10'); if (!p || !p.classList.contains('active')) return;
+  p.querySelectorAll('[data-rev]').forEach(b => { const r = DLT.hist.find(x => x.id === +b.dataset.rev); if (!r) return;
+    b.innerHTML = dltRevHTML(r, b.hasAttribute('data-rev-day')); const li = b.closest('.d10-item'), nb = li && li.querySelector('.d10-notes'); if (nb) nb.innerHTML = dltNotesHTML(r.dr_id, dltRevIds(r)); });
+  p.querySelectorAll('[data-d10-raw]').forEach(b => { b.innerHTML = dltReadAllHTML(b.dataset.d10Raw); });
+}
+document.addEventListener('toggle', ev => { const d = ev.target; if (!d || !d.matches || !d.matches('details[data-d10-m]')) return;   // an email left open stays open when the page refreshes
+  const S = DLT.mailOpen || (DLT.mailOpen = new Set()), id = +d.dataset.d10M; if (d.open) S.add(id); else S.delete(id);
+  document.querySelectorAll('[data-d10-raw]').forEach(b => { b.innerHTML = dltReadAllHTML(b.dataset.d10Raw); }); }, true);
+document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('[data-d10-ra]'); if (!b) return;
+  const day = b.dataset.d10Ra, c = DLT.sent && DLT.sent.get(day), S = DLT.mailOpen || (DLT.mailOpen = new Set()), on = b.getAttribute('aria-pressed') !== 'true';
+  if (c) [...c.by.values()].flat().forEach(m => { if (on) S.add(m.id); else S.delete(m.id); });
+  dltRevPaint(); const again = document.querySelector(`[data-d10-ra="${day}"]`); if (again) again.focus({ preventScroll: true }); });
 function dltExport() {
   if (!DLT.loaded) { toast('The list is still loading'); return; }
   const rows = DLT.hist.slice().sort((a, b) => b.day.localeCompare(a.day) || a.rank - b.rank).map(r => ({
@@ -8471,6 +8601,8 @@ async function mailLoad(force) {
   try { await MAIL.loading; } finally { MAIL.loading = null; }
 }
 const mailConnected = () => !!(MAIL.me && MAIL.me.status === 'ok');
+// DL228: a conversation saved without the doctor's name (Dec 16-29, see send()) takes it from the doctor it belongs to
+function mailNames() { const dir = docDir(); MAIL.threads.forEach(t => { if (t.dr_name || !t.dr_id) return; const d = dir.get(t.dr_id); if (d) { t.dr_name = d.name; t.practice = t.practice || d.practice || ''; } }); }
 /* DL131 (Dec 11, "can we just have emails send out from here vs connecting google?"): no Gmail needed. Without it an
    email goes out through the lab's email service (Resend, like the daily reports) from the lab's address with your
    name on it; replies go to your own email and you get a copy. Connecting Gmail is optional: then it sends from your
@@ -10271,9 +10403,9 @@ function dltInsHTML(id) {
   return `<div class="d10-ins">${insListHTML(id, list.slice(0, 3), 'data-d10-ins')}${list.length > 3 ? `<details><summary>${fmtN(list.length - 3)} more</summary>${insListHTML(id, list.slice(3), 'data-d10-ins')}</details>` : ''}</div>`;
 }
 // …and the doctor's latest notes
-function dltNotesHTML(id) {
+function dltNotesHTML(id, skip) {
   if (typeof FUN === 'undefined' || !FUN.meta || !FUN.meta.loaded) return '';
-  const ns = funNotesOf(id); if (!ns.length) return '';
+  const ns = funNotesOf(id).filter(n => !(skip && skip.has(n.id))); if (!ns.length) return '';   // DL228: skip = shown in the right-hand box
   const when = n => new Date(n.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   return ns.slice(0, 2).map(n => `<div title="${esc(n.note)}">📝 <small>${esc(when(n))}</small> ${esc(String(n.note).length > 180 ? String(n.note).slice(0, 177) + '…' : n.note)}</div>`).join('')
     + (ns.length > 2 ? `<small>${fmtN(ns.length - 2)} older note${ns.length - 2 === 1 ? '' : 's'} on their notes</small>` : '');
@@ -10281,11 +10413,11 @@ function dltNotesHTML(id) {
 async function dltSaveNote(r, li) {
   const inp = li.querySelector('.d10-noteln'), txt = String((inp && inp.value) || '').trim(); if (!txt) { if (inp) inp.focus(); return; }
   const b = li.querySelector('[data-note]'); if (b) b.disabled = true;
-  const { data, error } = await pgClient().from('client_notes').insert({ dr_id: r.dr_id, dr_name: r.dr_name, practice: r.practice || '', note: 'Daily 10 — ' + txt }).select('id,dr_id,note,created_at,created_by_email').single();
+  const { data, error } = await pgClient().from('client_notes').insert({ dr_id: r.dr_id, dr_name: r.dr_name, practice: r.practice || '', note: 'Daily 10 — ' + txt }).select('id,dr_id,note,created_at,created_by,created_by_email').single();
   if (b) b.disabled = false;
   if (error) return toast('Couldn’t save the note: ' + (pgIsAuthError(error) ? PG_SESSION_MSG : error.message), 'err');
   if (typeof FUN !== 'undefined' && FUN.meta && FUN.meta.loaded) FUN.meta.notes.set(r.dr_id, [data].concat(funNotesOf(r.dr_id)));
-  inp.value = ''; const nb = li.querySelector('.d10-notes'); if (nb) nb.innerHTML = dltNotesHTML(r.dr_id);
+  inp.value = ''; dltRevPaint();
   toast('Note saved for ' + (r.dr_name || 'them'));
 }
 
@@ -10576,7 +10708,8 @@ async function mailCompose(o) {
     if (hl0 && st.att.some(a => a.pl && a.pl !== 'heartland')) return say(`${D ? 'Dr. ' + D.name + ' is' : 'This doctor is'} on Heartland’s contracted pricing — take the other price list off (the Heartland one is fine).`, 1);
     busy = true; say('Sending…'); const btn = ov.querySelector('#mailSend'); if (btn) btn.disabled = true;
     const viaGmail = reply ? !mailLabThread(reply) : mailConnected();   // DL131: else the lab's email
-    const r = await mailInvoke(viaGmail ? 'gmail-send' : 'outreach-send', { to: st.to, subject: st.subject, text: mailOutText(st.body, viaGmail), dr_id: D ? D.id : null,   // DL167 dr_name: D ? D.name : null, practice: D ? D.practice : null, thread_id: reply ? reply.id : null,
+    const r = await mailInvoke(viaGmail ? 'gmail-send' : 'outreach-send', { to: st.to, subject: st.subject, text: mailOutText(st.body, viaGmail), dr_id: D ? D.id : null,   // DL167
+      dr_name: D ? D.name : null, practice: D ? D.practice : null, thread_id: reply ? reply.id : null,   // DL228: these three were cut off by the comment above them since DL167
       pricelists: st.att.filter(a => a.pl).map(a => a.pl), marketing: st.att.filter(a => a.mkt).map(a => a.mkt),   // DL138: marketing material
       files: st.att.filter(a => a.file).map(a => ({ name: a.name, type: a.type, b64: a.b64 })) });   // DL135: attachments
     busy = false;
@@ -15068,6 +15201,7 @@ function renderInbox() {
     if (!MAIL.err && !MAIL.loading) mailLoad().then(() => { if (document.getElementById('panel-inbox').classList.contains('active')) renderInbox(); });
     return;
   }
+  mailNames();   // DL228
   const uid = pgUser && pgUser.id, me = MAIL.me, can = mailConnected();
   const pool = MAIL.threads.filter(t => MAIL.who === 'all' || t.owner_id === uid);
   const qq = MAIL.q.trim().toLowerCase();
