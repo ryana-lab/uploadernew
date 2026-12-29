@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.29-DL226">
+<meta name="dash-build" content="v2026.12.29-DL227">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -4038,7 +4038,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL226 · 2026-12-29';
+const BUILD_ID = 'DL227 · 2026-12-29';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -4668,6 +4668,10 @@ let FIN_DROPPED = { lines: 0, amount: 0 }, OB_DROPPED = { lines: 0, amount: 0 };
    Only a lab's own name counts. A client's office that just has ODL somewhere in its name stays a client. */
 const isOdlLab = p => /^(ottawa dental lab|popp dental|oratech|ric'?s dental lab|south bend dental lab|odl\b)/i.test(String(p || '').trim());
 let LAB_DROPPED = { lines: 0, amount: 0 };
+/* TEST ACCOUNTS (DL227, Dec 29). Offices with the word "test" in their name are the lab's own try-outs: nobody ordered those cases and nobody
+   paid for them, so they're left out the same way. */
+const isTestAcct = p => /\btest\b/i.test(String(p || ''));
+let TEST_DROPPED = { lines: 0, amount: 0 };
 /* ══ SHARED SETTINGS (DL66) ═══════════════════════════════════════════════════
    Kept in Supabase's app_settings (admins only — the 11 am job signs in as one),
    so every admin, every computer and the emailed reports use the same choices.
@@ -5019,7 +5023,7 @@ function normalizeRecords(rows) {
     if (!c || !String(fv(r, F0.productName) || '').trim()) continue;
     caseProdVal.set(c, (caseProdVal.get(c) || 0) + (parseFloat(fv(r, F0.netCost)) || 0));
   }
-  FIN_DROPPED = { lines: 0, amount: 0 }; OB_DROPPED = { lines: 0, amount: 0 }; LAB_DROPPED = { lines: 0, amount: 0 };
+  FIN_DROPPED = { lines: 0, amount: 0 }; OB_DROPPED = { lines: 0, amount: 0 }; LAB_DROPPED = { lines: 0, amount: 0 }; TEST_DROPPED = { lines: 0, amount: 0 };
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
     if (!r || typeof r !== 'object') continue;
@@ -5034,7 +5038,8 @@ function normalizeRecords(rows) {
       const cval = caseProdVal.get(String(caseNumRaw).trim()) || 0;
       if (isFinanceCharge(productRaw, amt, cval)) { FIN_DROPPED.lines++; FIN_DROPPED.amount += amt; continue; }
       if (isOpeningBalance(productRaw, amt, cval)) { OB_DROPPED.lines++; OB_DROPPED.amount += amt; continue; }
-      if (isOdlLab(fv(r, F.practice))) { LAB_DROPPED.lines++; LAB_DROPPED.amount += amt; continue; } }   // DL226
+      if (isOdlLab(fv(r, F.practice))) { LAB_DROPPED.lines++; LAB_DROPPED.amount += amt; continue; }   // DL226
+      if (isTestAcct(fv(r, F.practice))) { TEST_DROPPED.lines++; TEST_DROPPED.amount += amt; continue; } }   // DL227
 
     const invDate = parseDateShared(fv(r, F.invoiceDate));   // DL101: one Date per distinct day
     const recDate = parseDateShared(fv(r, F.receivedDate));
