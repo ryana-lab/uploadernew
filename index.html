@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.28-DL224">
+<meta name="dash-build" content="v2026.12.29-DL226">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -4038,7 +4038,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL224 · 2026-12-28';
+const BUILD_ID = 'DL226 · 2026-12-29';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -4662,6 +4662,12 @@ function isOpeningBalance(product, amount, caseValue) {
   return !String(product || '').trim() && amount >= 100 && !(caseValue > 0);
 }
 let FIN_DROPPED = { lines: 0, amount: 0 }, OB_DROPPED = { lines: 0, amount: 0 };
+/* WORK BETWEEN THE LABS (DL226, Dec 29: "anything that is considered in that first column is ODL's actual labs they own - it is not a client").
+   What Vitality makes for one of Ottawa's own labs isn't a client's case, doctor or product, so it's left out as the data loads, the same way.
+   Tenon shows it, under "Between the labs". The Daily Report, holds and production come from Pilot and still have it: that work has to go out.
+   Only a lab's own name counts. A client's office that just has ODL somewhere in its name stays a client. */
+const isOdlLab = p => /^(ottawa dental lab|popp dental|oratech|ric'?s dental lab|south bend dental lab|odl\b)/i.test(String(p || '').trim());
+let LAB_DROPPED = { lines: 0, amount: 0 };
 /* ══ SHARED SETTINGS (DL66) ═══════════════════════════════════════════════════
    Kept in Supabase's app_settings (admins only — the 11 am job signs in as one),
    so every admin, every computer and the emailed reports use the same choices.
@@ -5013,7 +5019,7 @@ function normalizeRecords(rows) {
     if (!c || !String(fv(r, F0.productName) || '').trim()) continue;
     caseProdVal.set(c, (caseProdVal.get(c) || 0) + (parseFloat(fv(r, F0.netCost)) || 0));
   }
-  FIN_DROPPED = { lines: 0, amount: 0 }; OB_DROPPED = { lines: 0, amount: 0 };
+  FIN_DROPPED = { lines: 0, amount: 0 }; OB_DROPPED = { lines: 0, amount: 0 }; LAB_DROPPED = { lines: 0, amount: 0 };
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i];
     if (!r || typeof r !== 'object') continue;
@@ -5027,7 +5033,8 @@ function normalizeRecords(rows) {
     { const amt = parseFloat(fv(r, F.netCost)) || 0;   // finance charges aren't sales
       const cval = caseProdVal.get(String(caseNumRaw).trim()) || 0;
       if (isFinanceCharge(productRaw, amt, cval)) { FIN_DROPPED.lines++; FIN_DROPPED.amount += amt; continue; }
-      if (isOpeningBalance(productRaw, amt, cval)) { OB_DROPPED.lines++; OB_DROPPED.amount += amt; continue; } }
+      if (isOpeningBalance(productRaw, amt, cval)) { OB_DROPPED.lines++; OB_DROPPED.amount += amt; continue; }
+      if (isOdlLab(fv(r, F.practice))) { LAB_DROPPED.lines++; LAB_DROPPED.amount += amt; continue; } }   // DL226
 
     const invDate = parseDateShared(fv(r, F.invoiceDate));   // DL101: one Date per distinct day
     const recDate = parseDateShared(fv(r, F.receivedDate));
