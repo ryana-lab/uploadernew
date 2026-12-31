@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.29-DL229">
+<meta name="dash-build" content="v2026.12.31-DL230">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -2386,6 +2386,24 @@ html.m .dock-b { display: none; }
 .inx-row1 { margin: 0 0 var(--inx-gap); }
 #panel-insights.inx-busy .inx-grid, #panel-insights.inx-busy .inx-sec { opacity: .55; transition: opacity .15s; pointer-events: none; }
 #panel-insights.inx-busy .inx-kpis { opacity: .55; transition: opacity .15s; }
+/* DL230: Insights → Before & after */
+.ba-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 0 0 var(--inx-gap); }
+.ba-bar label { display: flex; align-items: center; gap: 10px; } .ba-what { font-size: 13px; color: var(--ink, #12303a); font-weight: 600; }
+.ba-cap { margin: -4px 0 var(--inx-gap); font-size: 12.5px; color: var(--dim); line-height: 1.5; }
+.ba-st { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; margin: 12px 0 20px; font-size: 13px; }
+.ba-st > span { font-weight: 600; } .ba-b { display: flex; gap: 2px; height: 38px; }
+.ba-b i { display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 12px; color: #fff; min-width: 0; overflow: hidden; white-space: nowrap; } .ba-b i:first-child { border-radius: 6px 0 0 6px; } .ba-b i:last-child { border-radius: 0 6px 6px 0; }
+.ba-th { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; } .ba-tr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.ba-tbl th button { border: 0; background: none; padding: 2px 0; font: inherit; color: inherit; cursor: pointer; white-space: nowrap; } .ba-tbl th button:hover { color: var(--accent-ink); } .ba-tbl th button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+.ba-tbl th[aria-sort="ascending"] button::after { content: ' ▲'; font-size: 9px; } .ba-tbl th[aria-sort="descending"] button::after { content: ' ▼'; font-size: 9px; }
+.ba-tbl td.nm { max-width: 340px; } .ba-tbl tr.few td { color: var(--dim); } .ba-tbl tr.few td.nm { font-weight: 600; }
+.ba-d { display: inline-block; white-space: nowrap; min-width: 58px; padding: 2px 8px; border-radius: 8px; font-weight: 700; text-align: right; }
+.ba-d.g2 { background: rgba(31,154,85,.24); color: #14633a; } .ba-d.g1 { background: rgba(31,154,85,.11); color: #1f7a4d; } .ba-d.r1 { background: rgba(214,69,65,.1); color: #b3261e; } .ba-d.r2 { background: rgba(214,69,65,.22); color: #8f1d18; } .ba-d.n { color: var(--dim); font-weight: 600; }
+.ba-more { margin-top: 8px; } .ba-tbl td:last-child, .ba-tbl th:last-child { padding-left: 18px; }
+.ba-more2 { margin-top: 4px; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.ba-gv { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding-top: 12px; border-top: 1px solid rgba(18,72,84,.1); font-size: 12.5px; color: var(--dim); } .ba-gv span:first-child { flex: 1 1 170px; color: var(--ink, #12303a); font-weight: 600; } .ba-gv b { font-size: 17px; color: var(--ink, #12303a); font-variant-numeric: tabular-nums; }
+.ba-g { margin: 0 0 var(--inx-gap); } .ba-gt .ba-h1 th { text-align: center; border-bottom: 0; padding: 4px 4px 0 18px; color: var(--ink, #12303a); } .ba-gt .ba-h1 th span { display: block; padding-bottom: 5px; border-bottom: 2px solid rgba(18,72,84,.14); }
+.ba-u { font-size: 14px; font-weight: 700; letter-spacing: 0; color: var(--dim); }
 /* DL190: Mr. Vitality */
 .mrv-card { padding: 16px 18px; }
 .mrv-h { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -3792,7 +3810,7 @@ function monthKey(d) {
 
 function daysBetween(a, b) {
   if (!a || !b) return null;
-  return Math.floor((b - a) / 86400000);
+  return Math.round((b - a) / 86400000);   // DL230: rounded, not cut off: the day the clocks go forward has 23 hours, and a case in the lab that night counted a day short
 }
 
 // Title case for cleaning city/state strings
@@ -4052,7 +4070,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL229 · 2026-12-29';
+const BUILD_ID = 'DL230 · 2026-12-31';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -8798,7 +8816,7 @@ function cbkD10HTML() {
    back as a remake (doctor-side reasons shown apart). Dollar amounts follow the login (production sees $•••). */
 const INX = { range: '90', view: 'all', metric: 'rev', emp: null, empKey: '', empLoading: false, empErr: '' };
 const INX_RANGES = [['30', 'Last 30 days'], ['90', 'Last 90 days'], ['mtd', 'Month to date'], ['qtd', 'Quarter to date'], ['ytd', 'Year to date'], ['custom', 'Top bar dates']];
-const INX_VIEWS = [['all', 'Everything'], ['doctors', 'Doctors'], ['segments', 'Price lists, groups & states'], ['products', 'Products'], ['employees', 'Employees']];
+const INX_VIEWS = [['all', 'Everything'], ['doctors', 'Doctors'], ['segments', 'Price lists, groups & states'], ['products', 'Products'], ['employees', 'Employees'], ['change', 'Before & after']];   // DL230
 const INX_DAY = 864e5;
 const inxD0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const inxD1 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, 59, 999);
@@ -9241,7 +9259,11 @@ function renderInsights() {
   if (UI.quiet && INX._drawnD === APP.derived && INX._drawnSig === inxSig() && el.querySelector('.inx-toolbar')) return;
   const seg = (L, cur, attr) => `<div class="inx-seg" role="group">${L.map(([k, l]) => `<button type="button" class="${cur === k ? 'on' : ''}" aria-pressed="${cur === k}" ${attr}="${k}">${l}</button>`).join('')}</div>`;
   const head = sub => `<div class="section-header"><div><div class="section-title">Insights</div><div class="section-sub">${sub}</div></div></div>
-    <div class="inx-toolbar"><div class="inx-tg"><span class="inx-tl">Period</span>${seg(INX_RANGES, INX.range, 'data-inx-r')}</div><div class="inx-tg"><span class="inx-tl">Show</span>${seg(INX_VIEWS, INX.view, 'data-inx-v')}</div></div>`;
+    <div class="inx-toolbar">${INX.view === 'change' ? '' : `<div class="inx-tg"><span class="inx-tl">Period</span>${seg(INX_RANGES, INX.range, 'data-inx-r')}</div>`}<div class="inx-tg"><span class="inx-tl">Show</span>${seg(INX_VIEWS, INX.view, 'data-inx-v')}</div></div>`;
+  if (INX.view === 'change') {   // DL230: Before & after has its own dates instead of a period
+    el.innerHTML = head('Turnaround and shipping before a change in how the lab works, and since.') + `<div id="inxBaWrap">${baHTML()}</div>`;
+    inxBind(el); baDraw(); INX._drawnSig = inxSig(); INX._drawnD = APP.derived; return;
+  }
   const S = inxSales();
   if (!S) { el.innerHTML = head('The good and the bad from your doctors, products and production.') + '<div class="empty-state">Load data first.</div>'; inxBind(el); return; }
   const P = S.P, L = S.lab;
@@ -9575,13 +9597,221 @@ document.addEventListener('change', ev => { const t = ev.target; if (t && t.id =
    section redraws on its own; anything that comes in later redraws quietly (no charts growing), and a background redraw with
    nothing new is skipped. */
 const inxSec = (title, sub, body) => `<section class="inx-sec"><div class="inx-sh"><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div>${body}</section>`;
-const inxSig = () => { const f = APP.filters || {}; return JSON.stringify([INX.range, INX.view, INX.metric, INX.seg || '', INX.segProd || '', f.state || '', f.group || '', f.pl || '', +f.fromDate || 0, +f.toDate || 0,
+const inxSig = () => { const f = APP.filters || {}; return JSON.stringify([INX.range, INX.view, INX.metric, Object.values(BA).join('|'), INX.seg || '', INX.segProd || '', f.state || '', f.group || '', f.pl || '', +f.fromDate || 0, +f.toDate || 0,
   !!PROD.loaded, !!PROD.error, INX.empKey || '', !!INX.emp, INX.empLoading || '', INX.empErr || '', !!PPL.loaded, PPL.at || '', PPL.error || '', finOk(), xplOn(), (APP.raw || []).length]); };
 const inxRedraw = () => { const p = document.getElementById('panel-insights'); if (p && p.classList.contains('active')) uiQuiet(renderInsights); };
 function inxSegRefresh() {
   const p = document.getElementById('panel-insights'), w = document.getElementById('inxSegWrap'); if (!p || !w || !p.classList.contains('active')) return;
   w.innerHTML = inxSegHTML(inxSec); INX._drawnSig = inxSig();
 }
+/* ══ DL230 (Dec 31: "for insights - can we have kpis before & after a specific date? we changed how our lab chooses dates to follow -
+   prior to Dec 11 we had gone by due date, now we go by ship date - can we show tat per product prior to 12/11 and then after 12/11
+   as we want to track our progress with the change"): ⇄ Before & after ══════════════════════════════════════════════
+   The N business days before the change (Mon–Fri, as the grids' "30 business days") against every day since, by the day a case was
+   finished (invoiced), each case once — and once per product in the table. Turnaround is the dashboard's own (received → invoiced,
+   hold days out), in calendar days or in working days: Monday to Friday without the days the lab was closed (weekdays on which it
+   finished nothing at all — Thanksgiving, Christmas — which otherwise make the weeks after them look slow). "On time" is Pilot's
+   ship-by date, as everywhere; since the lab also moved the ship dates themselves, the page shows how long cases were given. */
+const INX_SWAP = { date: '2026-12-11', what: 'Following ship dates instead of due dates' };
+const BA = { date: INX_SWAP.date, n: 30, who: 'all', days: 'work', m: 'tat', set: 'main', sort: 'n0', dir: -1, all: false };
+const BA_FEW = 5, BA_WHO = [['all', 'Everyone'], ['hl', 'Heartland'], ['ot', 'Everyone else']];
+const baDay = iso => { const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? null : d; };
+const baMain = p => isMainProduct(p) && !/\bmonthly\b/i.test(p);   // a scanner's monthly fee isn't a product
+const baWaiting = D => !BAW.err && (!BAW.map || BAW.from > isoDate(D.B));   // ship dates still on their way for these dates
+const baIsWd = d => d.getDay() !== 0 && d.getDay() !== 6;
+// weekdays between the first and the last finished case on which the whole lab finished nothing (whatever the filters say)
+function baClosedDays() {
+  if (APP.derived && APP.derived._baClosed) return APP.derived._baClosed;
+  const on = new Set(); for (const r of (APP.raw || [])) if (r.invoiced && r.caseKey && r.anchorIso) on.add(r.anchorIso);
+  const L = [...on].sort(), out = []; if (L.length) for (let d = baDay(L[0]), e = baDay(L[L.length - 1]); d <= e; d.setDate(d.getDate() + 1)) if (baIsWd(d) && !on.has(isoDate(d))) out.push(+d);
+  if (APP.derived) APP.derived._baClosed = out; return out;
+}
+// days as numbers (since 1970), and the working days after day a, up to and on day b
+const baDn = d => Math.round((+d - d.getTimezoneOffset() * 6e4) / INX_DAY), baW = n => Math.floor((n + 3) / 7) * 5 + Math.min((n + 3) % 7 + 1, 5);
+const baWork = (a, b, C) => { let n = baW(b) - baW(a); for (let i = C.length - 1; i >= 0 && C[i] > a; i--) if (C[i] <= b) n--; return Math.max(0, n); };
+// a case's turnaround here: the dashboard's own, or the working days it was in the lab (C = the closed days; a held case in proportion)
+function baTat(r, C) {
+  const t = r.tat; if (t == null || t < 0 || t > 200) return null; if (!C || !t || !r.received) return t;
+  return baWork(baDn(r.received), baDn(r.invoiced || r.anchorDate), C) * Math.min(1, t / (r.tatGross > 0 ? r.tatGross : t));
+}
+// each case's ship date (lab_ship_by_days), asked for when this page is opened: how many working days it was given
+const BAW = { map: null, from: '', p: null, err: false, v: 0 };
+function baShipLoad(from) {
+  if (BAW.err || BAW.p || (BAW.map && from >= BAW.from) || typeof pgClient !== 'function' || !pgClient()) return;
+  BAW.p = pgClient().rpc('lab_ship_by_days', { p_from: from }).then(({ data, error }) => { if (error || !data || !Array.isArray(data.rows)) throw error || new Error('no rows');
+    const b = baDn(baDay(data.base)), m = new Map(); data.rows.forEach(x => { if (x && x[0]) m.set(String(x[0]).toLowerCase(), b + (+x[1] || 0)); }); BAW.map = m; BAW.from = from; BAW.v++; })
+    .catch(() => { BAW.err = true; }).then(() => { BAW.p = null; if (INX.view === 'change') uiQuiet(() => baRefresh()); });
+}
+const baAcc = () => ({ n: 0, s: 0, v: [], e: 0, o: 0, l: 0, g: 0, gn: 0, seen: new Set() });
+function baAdd(x, r, t, g) {
+  if (x.seen.has(r.caseKey)) return; x.seen.add(r.caseKey);
+  if (t != null) { x.n++; x.s += t; x.v.push(t); }
+  if (PILOT_OT.map && r.caseOnTime) { if (r.caseOnTime === 'early') x.e++; else if (r.caseOnTime === 'ontime') x.o++; else x.l++; }
+  if (g != null) { x.g += g; x.gn++; }
+}
+const baAvg = x => x && x.n ? x.s / x.n : null, baJ = x => x ? x.e + x.o + x.l : 0, baOt = x => baJ(x) ? (x.e + x.o) / baJ(x) : null, baGiven = x => x && x.gn ? x.g / x.gn : null;
+function baData() {
+  const md = getMaxDate(), C = baDay(BA.date); if (!md || !C) return null;
+  const f = APP.filters || {}, pm = f.pl ? plMap() : null, want = pm ? (f.pl === PL_NONE ? '' : f.pl) : null;
+  const k = ['_ba', BA.date, BA.n, BA.who, BA.days, BAW.v, (APP.raw || []).length, f.state || '', f.group || '', want == null ? '' : 'pl:' + want, RMK_CHG.mode].join('|');
+  if (APP.derived && APP.derived[k]) return APP.derived[k];
+  const st = f.state ? String(f.state).trim() : '', stU = st.toUpperCase();
+  const keep = r => (!st || r.state === st || r.stateAbbr === stU) && (!f.group || r.group === f.group) && (want == null || (pm.get(r.drId) || '') === want);
+  const B = new Date(C); for (let c = 0; c < BA.n;) { B.setDate(B.getDate() - 1); if (baIsWd(B)) c++; }
+  const b0 = +B, c0 = +C, end = +inxD1(md), closed = baClosedDays(), CN = closed.map(d => baDn(new Date(d))), CL = BA.days === 'work' ? CN : null, today = isoDate(new Date());
+  const wk = new Map(), prod = new Map(), G = { all: [baAcc(), baAcc()], hl: [baAcc(), baAcc()], ot: [baAcc(), baAcc()] }, rm = [{ u: 0, r: 0 }, { u: 0, r: 0 }], days = [new Set(), new Set()], old = new Set(), oth = [baAcc(), baAcc()], CO = BA.days === 'work' ? null : CN;
+  const inWho = g => BA.who === 'all' || BA.who === g;
+  for (const r of (APP.raw || [])) {
+    if (!r || !r.anchorDate) continue; const t = +r.anchorDate; if (t < b0 || t > end || !keep(r)) continue;
+    const w = t < c0 ? 0 : 1, g = r.group === 'Heartland' ? 'hl' : 'ot';
+    if (inWho(g)) { rm[w].u += r.rmQty || 0; if (r.remake) rm[w].r += r.rmRem || 0; }
+    if (!r.caseKey || !r.invoiced) continue;
+    const v = baTat(r, CL), sb = BAW.map && r.received && r.caseOnTime ? BAW.map.get(r.caseKey) : null, gv = sb == null ? null : baWork(baDn(r.received), sb, CN); baAdd(G.all[w], r, v, gv); baAdd(G[g][w], r, v, gv);
+    if (!inWho(g)) continue;
+    if (!oth[w].seen.has(r.caseKey)) baAdd(oth[w], r, baTat(r, CO));
+    if (r.anchorIso !== today) days[w].add(r.caseKey);
+    if (w && r.received && +r.received < c0) old.add(r.caseKey);
+    const i = Math.floor(Math.round((t - c0) / INX_DAY) / 7); baAdd(wk.get(i) || wk.set(i, baAcc()).get(i), r, v);
+    const p = String(r.product || '').trim(); if (p) baAdd((prod.get(p) || prod.set(p, [baAcc(), baAcc()]).get(p))[w], r, v, gv);
+  }
+  try { if (typeof rmxAll === 'function') for (const r of rmxAll()) { if (!r || !r.anchorDate) continue; const t = +r.anchorDate; if (t < b0 || t > end || !keep(r) || !inWho(r.group === 'Heartland' ? 'hl' : 'ot')) continue;   // Pilot's remakes, by the day entered
+    const w = t < c0 ? 0 : 1; rm[w].u += r.rmQty || 0; if (r.remake) rm[w].r += r.rmRem || 0; } } catch (e) {}
+  // working days on each side: weekdays the lab was open; a day still under way doesn't count
+  const wd = [0, 0]; for (const d = new Date(B); +d <= end; d.setDate(d.getDate() + 1)) if (baIsWd(d) && !closed.includes(+d) && isoDate(d) !== today) wd[+d < c0 ? 0 : 1]++;
+  const T = G[BA.who], shut = closed.filter(d => d >= b0 && d <= end), other = oth.map(x => x.n ? x.s / x.n : null);
+  const out = { B, C, md, T, G, wk, prod: [...prod.entries()].map(([name, x]) => ({ name, main: baMain(name), b: x[0], a: x[1] })), rm, perDay: [0, 1].map(w => wd[w] ? days[w].size / wd[w] : null), wd, shut, other, old: old.size, nw: T[1].seen.size };
+  if (APP.derived) APP.derived[k] = out; return out;
+}
+const baF = d => fmtDateShort(new Date(d)), baD1 = v => v == null ? '—' : v.toFixed(1), baP0 = v => v == null ? '—' : Math.round(v * 100) + '%';
+// Nov 26, Nov 27, Dec 24, Dec 25 → "Nov 26–27, Dec 24–25"
+function baDaysTxt(L) {
+  const R = []; L.forEach(t => { const x = R[R.length - 1]; if (x && Math.round((t - x[1]) / INX_DAY) === 1) x[1] = t; else R.push([t, t]); });
+  return R.map(([a, b]) => a === b ? baF(a) : new Date(a).getMonth() === new Date(b).getMonth() ? `${baF(a)}–${new Date(b).getDate()}` : `${baF(a)} – ${baF(b)}`).join(', ');
+}
+// a figure since the change, how far it moved, and what it was: unit 'd' days, 'p' points, '%' percent
+function baKpi(label, cur, prev, fmt, unit, better, more) {
+  const d = cur == null || prev == null ? null : unit === '%' ? (prev ? (cur - prev) / prev : null) : unit === 'p' ? (cur - prev) * 100 : cur - prev;
+  const flat = d == null || Math.abs(d) < (unit === '%' ? 0.005 : unit === 'p' ? 0.05 : 0.05), sz = d == null ? '' : unit === '%' ? Math.round(Math.abs(d) * 100) + '%' : unit === 'p' ? (Math.abs(d) >= 1 ? Math.round(Math.abs(d)) : Math.abs(d).toFixed(1)) + ' pts' : Math.abs(d).toFixed(1) + (Math.abs(d).toFixed(1) === '1.0' ? ' day' : ' days');
+  const tone = flat || !better ? 'n' : (better === 'low' ? d < 0 : d > 0) ? 'good' : 'bad';
+  return `<div class="inx-kpi"><div class="inx-kl">${label}</div><div class="inx-kv">${cur == null ? '—' : fmt(cur)}</div>
+    <div class="inx-ks">${d == null ? '' : `<span class="inx-chg c-${tone}">${flat ? 'no change' : (d > 0 ? '▲ ' : '▼ ') + sz}</span>`}<span>${prev == null ? 'nothing before to compare' : String(fmt(prev)).replace(/<[^>]*>[^<]*<\/span>/, '') + ' before'}</span></div>${more ? `<div class="ba-more2">${more}</div>` : ''}</div>`;
+}
+const baPill = (d, m, few) => { if (d == null) return '—'; const x = m === 'tat' ? d : -d * 10, a = Math.round(Math.abs(x) * 10) / 10, c = few || a < 0.5 ? 'n' : (x < 0 ? 'g' : 'r') + (a >= 1.5 ? 2 : 1);   // on time: 5 points weigh as half a day
+  const z = m === 'tat' ? Math.abs(d).toFixed(1) : Math.round(Math.abs(d) * 100) + ' pts'; return `<span class="ba-d ${c}">${/^0(\.0)?( pts)?$/.test(z) ? '0' : (d > 0 ? '▲ ' : '▼ ') + z}</span>`; };
+const baVal = x => BA.m === 'tat' ? baAvg(x) : baOt(x), baCnt = x => BA.m === 'tat' ? x.n : baJ(x);
+function baRows(D, set) {
+  return D.prod.filter(p => set == null || p.main === (set === 'main')).map(p => { const b = baVal(p.b), a = baVal(p.a), n0 = baCnt(p.b), n1 = baCnt(p.a);
+    return { name: p.name, main: p.main, b, a, n0, n1, d: b != null && a != null ? a - b : null, gb: baGiven(p.b), ga: baGiven(p.a), few: n0 < BA_FEW || n1 < BA_FEW, note: !n1 ? 'No cases since' : !n0 ? 'No cases before' : n0 < BA_FEW || n1 < BA_FEW ? 'Few cases' : '', p: p }; }).filter(x => x.n0 || x.n1);
+}
+function baSorted(L) {
+  const k = BA.sort, v = x => k === 'name' ? x.name.toLowerCase() : k === 'pct' ? (x.d == null || !x.b ? null : x.d / x.b) : x[k];
+  return L.slice().sort((x, y) => { const a = v(x), b = v(y); if (a == null || b == null) return (a == null) - (b == null) || y.n0 - x.n0; return (a < b ? -1 : a > b ? 1 : 0) * BA.dir || y.n0 - x.n0 || (x.name < y.name ? -1 : 1); });
+}
+const baSeg = (L, cur, attr, lab) => `<div class="inx-seg" role="group"${lab ? ` aria-label="${lab}"` : ''}>${L.map(([k, l]) => `<button type="button" class="${String(cur) === String(k) ? 'on' : ''}" aria-pressed="${String(cur) === String(k)}" ${attr}="${k}">${l}</button>`).join('')}</div>`;
+function baTableHTML(D) {
+  const tat = BA.m === 'tat', giv = !tat && !BAW.err, gw = baWaiting(D), gf = v => gw ? '…' : baD1(v), pc = x => x.d == null || !x.b ? '—' : (z => (z > 0 ? '+' : z < 0 ? '−' : '') + Math.abs(z) + '%')(Math.round(x.d / x.b * 100)), L = baSorted(baRows(D, BA.set)), show = BA.all ? L : L.slice(0, 25), fm = tat ? baD1 : baP0, T = D.T;
+  const th = (k, l, num) => `<th${num ? ' class="num"' : ''}${BA.sort === k ? ` aria-sort="${BA.dir > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" data-ba-s="${k}">${l}</button></th>`;
+  const row = (x, cls) => `<tr class="${cls || (x.few ? 'few' : '')}"><td class="nm" title="${esc(x.name)}">${esc(x.name)}</td><td class="num">${fm(x.b)}</td><td class="num">${fm(x.a)}</td><td class="num">${baPill(x.d, BA.m, x.few && !cls)}</td>
+    ${tat ? `<td class="num">${pc(x)}</td>` : giv ? `<td class="num">${gf(x.gb)}</td><td class="num">${gf(x.ga)}</td>` : ''}<td class="num">${fmtN(x.n0)}</td><td class="num">${fmtN(x.n1)}</td><td>${esc(x.note || '')}</td></tr>`;
+  const b = baVal(T[0]), a = baVal(T[1]), all = { name: 'All cases, each once', b, a, n0: baCnt(T[0]), n1: baCnt(T[1]), d: a != null && b != null ? a - b : null, gb: baGiven(T[0]), ga: baGiven(T[1]) };
+  const E = L.filter(x => !x.few && x.d != null), lim = tat ? 0.25 : 0.025, up = E.filter(x => x.d > lim).length, dn = E.filter(x => x.d < -lim).length;
+  const sum = !E.length ? '' : `Of the ${fmtN(E.length)} with ${BA_FEW} or more cases on each side: ${tat ? `${fmtN(dn)} faster, ${fmtN(up)} slower` : `${fmtN(up)} on time more often, ${fmtN(dn)} less often`}, ${fmtN(E.length - up - dn)} about the same.`;
+  return `<section class="inx-card"><header class="inx-chd ba-th"><div><h4>${tat ? 'Turnaround by product' : 'On time by product'}</h4><p>${tat ? `average ${BA.days === 'work' ? 'working' : 'calendar'} days, hold days left out` : `shipped by Pilot’s ship date, or early${giv ? ' · days given: working days from arrival to ship date' : ''}`}</p></div>
+      <div class="ba-tr">${baSeg([['main', 'Products'], ['fees', 'Fees, models and add-ons']], BA.set, 'data-ba-set', 'Which products')}${secViewOnly() ? '' : '<button type="button" class="btn-text" data-ba-csv="1">⬇ Export</button>'}</div></header>
+    ${L.length ? `<div class="inx-sgt"><table class="inx-tbl ba-tbl"><thead><tr>${th('name', 'Product')}${th('b', 'Before', 1)}${th('a', 'Since', 1)}${th('d', tat ? 'Change (days)' : 'Change', 1)}${tat ? th('pct', 'Change %', 1) : giv ? th('gb', 'Days given before', 1) + th('ga', 'Days given since', 1) : ''}${th('n0', 'Cases before', 1)}${th('n1', 'Cases since', 1)}<th>Note</th></tr></thead>
+      <tbody>${row(all, 'lab')}${show.map(x => row(x)).join('')}</tbody></table></div>
+      ${L.length > show.length || BA.all && L.length > 25 ? `<button type="button" class="btn-text ba-more" data-ba-all="1">${BA.all ? 'Show the first 25' : `Show all ${fmtN(L.length)}`}</button>` : ''}
+      ${sum ? `<p class="inx-cap">${sum}</p>` : ''}` : '<div class="inx-none">Nothing here for these dates.</div>'}</section>`;
+}
+function baHTML() {
+  const md = getMaxDate(), swap = BA.date === INX_SWAP.date;
+  const bar = `<div class="ba-bar"><label><span class="inx-tl">Change date</span><input type="date" class="gf-input" id="baDate" value="${esc(BA.date)}"${md ? ` max="${isoDate(md)}"` : ''}></label>
+    ${swap ? `<span class="ba-what">${esc(INX_SWAP.what)}</span>` : `<button type="button" class="btn-text" data-ba-back="1">Back to ${esc(baF(baDay(INX_SWAP.date)))}</button>`}
+    <div class="inx-tg"><span class="inx-tl">Compare with</span>${baSeg([[30, '30'], [60, '60'], [90, '90']], BA.n, 'data-ba-n', 'Business days before the change')}<span class="inx-tl">business days before</span></div>
+    <div class="inx-tg"><span class="inx-tl">Accounts</span>${baSeg(BA_WHO, BA.who, 'data-ba-who', 'Accounts')}</div>
+    <div class="inx-tg"><span class="inx-tl">Count</span>${baSeg([['work', 'Working days'], ['cal', 'Calendar days']], BA.days, 'data-ba-dd', 'How days are counted')}</div></div>`;
+  const D = baData(); if (!D) return bar + '<div class="empty-state">Pick a date.</div>';
+  baShipLoad(isoDate(D.B));
+  const [b, a] = D.T, work = BA.days === 'work', cd = baF(D.C), sinceTxt = `${cd} – ${baF(D.md)}`, preTxt = `${baF(D.B)} – ${baF(+D.C - INX_DAY / 2)}`, sec = (h, p, body) => inxSec(h, p, body);
+  if (!a.n) return bar + `<div class="empty-state">Nothing has been finished since ${esc(cd)} for this choice.</div>`;
+  const pct = x => { const j = baJ(x); return j ? [x.e / j, x.o / j, x.l / j] : null; }, pb = pct(b), pa = pct(a), pend = !PILOT_OT.map;
+  const bars = (l, p) => { if (!p) return `<span>${l}</span><div class="text-mut">${pend ? 'Loading ship dates…' : 'No ship dates for these cases'}</div>`; const nm = ['Early', 'On the ship date', 'Late'], col = [BRAND.good, BRAND.tealData, BRAND.crit];
+    return `<span>${l}</span><div class="ba-b" role="img" aria-label="${l}: ${p.map((v, i) => `${nm[i]} ${baP0(v)}`).join(', ')}">${p.map((v, i) => v > 0 ? `<i style="flex:${(v * 100).toFixed(2)};background:${col[i]}" title="${nm[i]}: ${(v * 100).toFixed(1)}%">${v >= 0.07 ? baP0(v) : ''}</i>` : '').join('')}</div>`; };
+  const wait = baWaiting(D), gv = x => wait ? '…' : baD1(baGiven(x));
+  const grp = BA_WHO.map(([k, l]) => { const [x, y] = D.G[k], u = baAvg(x), v = baAvg(y), p = baOt(x), q = baOt(y); return !x.n && !y.n ? '' : `<tr${k === 'all' ? ' class="lab"' : ''}><td class="nm">${l}</td><td class="num">${baD1(u)}</td><td class="num">${baD1(v)}</td><td class="num">${baPill(u != null && v != null ? v - u : null, 'tat')}</td>
+    <td class="num">${baP0(p)}</td><td class="num">${baP0(q)}</td><td class="num">${baPill(p != null && q != null ? q - p : null, 'ot')}</td>${BAW.err ? '' : `<td class="num">${gv(x)}</td><td class="num">${gv(y)}</td>`}<td class="num">${fmtN(x.n)}</td><td class="num">${fmtN(y.n)}</td></tr>`; }).join('');
+  // when the ship dates themselves moved, on time isn't measured against the same day as before: say so, and for whom
+  const mv = ([x, y]) => { const u = baGiven(x), v = baGiven(y); return wait || u == null || v == null ? null : +v.toFixed(1) - +u.toFixed(1); }, gT = mv(D.T);
+  const few = d => `${Math.abs(d).toFixed(1)} ${d < 0 ? 'fewer' : 'more'} working days`, movers = BA_WHO.slice(1).map(([k, l]) => [l, mv(D.G[k])]).filter(x => x[1] != null && Math.abs(x[1]) >= 0.5);
+  const given = BAW.err ? '' : `<div class="ba-gv"><span>Working days given to ship</span><b>${gv(b)}</b><span>before</span><b>${gv(a)}</b><span>since</span></div>`
+    + (gT != null && Math.abs(gT) >= 0.3 ? `<p class="inx-cap">Ship dates now leave ${few(gT)} than before, so on time is judged against ${gT < 0 ? 'a tighter' : 'a looser'} date.</p>` : '');
+  const rr = x => x.u ? x.r / x.u : null, shutTxt = D.shut.length ? baDaysTxt(D.shut) : '';
+  const unit = v => `${v}<span class="ba-u"> ${work ? 'working days' : 'days'}</span>`, u1 = v => unit(v.toFixed(1)), u0 = v => unit(v), metric = baSeg([['tat', 'Turnaround'], ['ot', 'On time']], BA.m, 'data-ba-m', 'Measure'), p90 = x => { const v = tatP90(x.v); return v == null ? null : Math.round(v); };
+  return bar + `<div class="inx-sh"><h3>Before and after ${esc(cd)}</h3><p>${esc(preTxt)} (${fmtN(b.seen.size)} cases) against ${esc(sinceTxt)} (${fmtN(a.seen.size)} cases)</p></div>
+    <div class="inx-kpis">
+      ${baKpi('Average turnaround', baAvg(a), baAvg(b), u1, 'd', 'low', (() => { const o = D.other; return o[1] == null ? '' : `${work ? 'Calendar' : 'Working'} days: ${o[1].toFixed(1)}${o[0] == null ? '' : `, ${o[0].toFixed(1)} before`}`; })())}
+      ${baKpi('Shipped on time', baOt(a), baOt(b), baP0, 'p', 'high')}
+      ${baKpi('9 in 10 cases done within', p90(a), p90(b), u0, 'd', 'low')}
+      ${baKpi('Cases finished a working day', D.perDay[1], D.perDay[0], v => fmtN(Math.round(v)), '%')}
+      ${baKpi('Remake rate', rr(D.rm[1]), rr(D.rm[0]), inxPts, 'p', 'low')}
+    </div>
+    <p class="ba-cap">${work ? `Working days are Monday to Friday, without hold days${shutTxt ? ` or the days the lab was closed (${esc(shutTxt)})` : ''}.` : `Calendar days, as on the rest of the dashboard: hold days are left out, weekends${shutTxt ? ` and the days the lab was closed (${esc(shutTxt)})` : ''} count.`} On time means shipped by Pilot’s ship date, or early.${D.old && D.nw && D.old / D.nw >= 0.05 ? ` ${Math.round(D.old / D.nw * 100)}% of the cases finished since ${esc(cd)} were already in the lab that day, so the change isn’t showing in full yet.` : ''}</p>
+    <div class="inx-row2 r-wide">
+      <section class="inx-card inx-chart"><header class="inx-chd inx-chd2"><div><h4>Week by week</h4><p>${BA.m === 'tat' ? `average turnaround in ${work ? 'working' : 'calendar'} days` : 'share of cases shipped on time'} · weeks counted from ${esc(cd)}</p></div>${metric}</header>
+        <div class="inx-legend">${inxSw(BRAND.neutral, 'Before')}${inxSw(BRAND.tealData, 'Since')}${inxSw(BRAND.ink, 'Average', true)}</div>
+        <div class="inx-cv" style="height:270px"><canvas id="inxBaWeek" role="img" aria-label="${BA.m === 'tat' ? 'Average turnaround' : 'Shipped on time'}, week by week"></canvas></div></section>
+      <section class="inx-card"><header class="inx-chd"><h4>Against the ship date</h4><p>when cases left, by Pilot’s ship date</p></header>
+        <div class="inx-legend">${inxSw(BRAND.good, 'Early')}${inxSw(BRAND.tealData, 'On the ship date')}${inxSw(BRAND.crit, 'Late')}</div>
+        <div class="ba-st">${bars('Before', pb)}${bars('Since', pa)}</div>
+        ${given}</section>
+    </div>
+    <section class="inx-card ba-g"><header class="inx-chd"><h4>Heartland and everyone else</h4></header>
+      <div class="inx-sgt"><table class="inx-tbl ba-gt"><thead><tr class="ba-h1"><th></th><th colspan="3"><span>Turnaround, ${work ? 'working' : 'calendar'} days</span></th><th colspan="3"><span>On time</span></th>${BAW.err ? '' : '<th colspan="2"><span>Working days given to ship</span></th>'}<th colspan="2"><span>Cases</span></th></tr>
+        <tr><th>Accounts</th><th class="num">Before</th><th class="num">Since</th><th class="num">Change</th><th class="num">Before</th><th class="num">Since</th><th class="num">Change</th>${BAW.err ? '' : '<th class="num">Before</th><th class="num">Since</th>'}<th class="num">Before</th><th class="num">Since</th></tr></thead><tbody>${grp}</tbody></table></div>
+      ${movers.length ? `<p class="inx-cap">${movers.map(([l, d]) => `${esc(l)}: ship dates now leave ${few(d)} than before, so the on-time change isn’t like for like.`).join(' ')}</p>` : ''}</section>
+    ${baTableHTML(D)}`;
+}
+function baDraw() {
+  const cv = document.getElementById('inxBaWeek'), D = cv && baData(); if (!D || typeof Chart === 'undefined') return;
+  const tat = BA.m === 'tat', K = [...D.wk.keys()].sort((x, y) => x - y), W = K.map(i => { const x = D.wk.get(i), a = new Date(+D.C + i * 7 * INX_DAY + INX_DAY / 2), z = new Date(+a + 6 * INX_DAY); return { i, a, z: z > D.md ? D.md : z, n: tat ? x.n : baJ(x), v: tat ? baAvg(x) : baOt(x) }; });
+  const val = W.map(w => w.n >= 10 && w.v != null ? +(tat ? w.v : w.v * 100).toFixed(2) : null), cut = W.findIndex(w => w.i >= 0), base = commonChartOpts(), cc = chartColors(), ok = val.filter(v => v != null); if (!ok.length) return;
+  const avg = D.T.map(x => { const v = tat ? baAvg(x) : baOt(x); return v == null ? null : tat ? v : v * 100; }), fmt = v => tat ? v.toFixed(1) + (BA.days === 'work' ? ' working days' : ' days') : Math.round(v) + '%';
+  const lo = Math.min(...ok, ...avg.filter(v => v != null)), hi = Math.max(...ok, ...avg.filter(v => v != null)), font = "'Segoe UI', -apple-system, system-ui, BlinkMacSystemFont, sans-serif", tick = { color: cc.muted, font: { family: font, size: 11 } };
+  const marks = { id: 'baMarks', afterDatasetsDraw(ch) { const x = ch.scales.x, y = ch.scales.y, A = ch.chartArea, c = ch.ctx; if (!x || !y) return; c.save(); c.font = '600 11.5px ' + font; c.textBaseline = 'bottom';
+    const px = i => x.getPixelForValue(i), half = W.length > 1 ? (px(1) - px(0)) / 2 : 0, mid = cut > 0 ? px(cut) - half : cut === 0 ? A.left : null;
+    c.setLineDash([5, 4]); c.lineWidth = 1.5; c.strokeStyle = BRAND.ink; c.fillStyle = BRAND.ink;
+    [[avg[0], A.left, mid == null ? A.right : mid], [avg[1], mid == null ? A.right : mid, A.right]].forEach(([v, a, b]) => { if (v == null || b - a < 4) return; const yy = y.getPixelForValue(v); c.globalAlpha = 0.6; c.beginPath(); c.moveTo(a, yy); c.lineTo(b, yy); c.stroke(); });
+    if (mid != null && cut > 0) { c.setLineDash([]); c.globalAlpha = 0.35; c.beginPath(); c.moveTo(mid, A.top - 4); c.lineTo(mid, A.bottom); c.stroke(); c.globalAlpha = 1; c.textAlign = 'right'; c.fillText(`Before: ${avg[0] == null ? '—' : fmt(avg[0])}`, mid - 8, A.top - 2); c.textAlign = 'left'; c.fillText(`Since: ${avg[1] == null ? '—' : fmt(avg[1])}`, mid + 8, A.top - 2); }
+    c.restore(); } };
+  const col = W.map(w => w.i < 0 ? BRAND.neutral : BRAND.tealData), pad = tat ? 0.4 : 5;
+  makeChart('inxBaWeek', { type: 'line', plugins: [marks], data: { labels: W.map(w => baF(w.a)), datasets: [{ label: tat ? 'Average turnaround' : 'Shipped on time', data: val, borderWidth: 2, borderColor: BRAND.tealData, segment: { borderColor: c => col[c.p1DataIndex] === col[c.p0DataIndex] ? col[c.p1DataIndex] : BRAND.other }, pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: col, pointBorderColor: '#fff', pointBorderWidth: 1.5, tension: 0, spanGaps: true }] },
+    options: Object.assign({}, base, { layout: { padding: { top: 22, right: 8 } }, interaction: { mode: 'index', intersect: false },
+      scales: { x: { offset: true, ticks: Object.assign({}, tick, { maxRotation: 0, autoSkip: true, maxTicksLimit: 10 }), grid: { display: false } }, y: { beginAtZero: false, min: tat ? Math.max(0, Math.floor(lo - pad)) : Math.max(0, Math.floor((lo - pad) / 10) * 10), max: tat ? Math.ceil(hi + pad) : Math.min(100, Math.ceil((hi + pad) / 10) * 10), ticks: Object.assign({}, tick, { maxTicksLimit: 6, callback: v => tat ? v : v + '%' }), grid: { color: BRAND.grid, drawBorder: false } } },
+      plugins: Object.assign({}, base.plugins, { legend: { display: false }, tooltip: Object.assign({}, base.plugins.tooltip, { callbacks: { title: it => { const w = W[it[0].dataIndex]; return `${baF(w.a)} – ${baF(w.z)}`; }, label: c => ` ${fmt(c.parsed.y)} · ${fmtN(W[c.dataIndex].n)} cases` } }) }) }) });
+}
+function baRefresh(focus) {
+  const p = document.getElementById('panel-insights'), w = document.getElementById('inxBaWrap'); if (!p || !w || !p.classList.contains('active')) return;
+  destroyChart('inxBaWeek'); w.innerHTML = baHTML(); baDraw(); INX._drawnSig = inxSig(); INX._drawnD = APP.derived;
+  const again = focus && w.querySelector(focus); if (again) again.focus({ preventScroll: true });
+}
+function baExport() {
+  const D = baData(); if (!D) return; const was = BA.m, dd = BA.days === 'work' ? 'working days' : 'calendar days', who = (BA_WHO.find(x => x[0] === BA.who) || ['', ''])[1], r1 = v => v == null ? '' : +v.toFixed(2), pc = v => v == null ? '' : +(v * 100).toFixed(1);
+  const line = (name, type, b, a) => { const u = baAvg(b), v = baAvg(a); return { Product: name, Type: type, Accounts: who, [`Before (${dd})`]: r1(u), [`Since (${dd})`]: r1(v), [`Change (${dd})`]: u != null && v != null ? r1(v - u) : '', 'Change %': u && v != null ? pc((v - u) / u) : '', 'Cases before': b.n, 'Cases since': a.n,
+    'On time before %': pc(baOt(b)), 'On time since %': pc(baOt(a)), 'Working days given to ship, before': r1(baGiven(b)), 'Working days given to ship, since': r1(baGiven(a)), Note: !a.n ? 'No cases since' : !b.n ? 'No cases before' : b.n < BA_FEW || a.n < BA_FEW ? 'Few cases' : '' }; };
+  let rows; try { BA.m = 'tat'; rows = [line('All cases, each once', '', D.T[0], D.T[1])].concat(baRows(D, null).sort((x, y) => (y.main - x.main) || y.n0 - x.n0).map(x => line(x.name, x.main ? 'Product' : 'Fee, model or add-on', x.p.b, x.p.a))); } finally { BA.m = was; }
+  downloadCSV(`turnaround-before-after-${BA.date}${BA.who === 'all' ? '' : BA.who === 'hl' ? '-heartland' : '-everyone-else'}.csv`, rows);
+}
+document.addEventListener('click', ev => { const b = ev.target && ev.target.closest && ev.target.closest('#inxBaWrap button'); if (!b) return; const d = b.dataset, at = (n, v) => `[data-ba-${n}="${v}"]`;
+  if (d.baN) { BA.n = +d.baN; return baRefresh(at('n', d.baN)); }
+  if (d.baWho) { BA.who = d.baWho; return baRefresh(at('who', d.baWho)); }
+  if (d.baDd) { BA.days = d.baDd; return baRefresh(at('dd', d.baDd)); }
+  if (d.baM) { BA.m = d.baM; if (['pct', 'gb', 'ga'].includes(BA.sort)) BA.sort = 'd'; return baRefresh(at('m', d.baM)); }
+  if (d.baSet) { BA.set = d.baSet; BA.all = false; return baRefresh(at('set', d.baSet)); }
+  if (d.baS) { if (BA.sort === d.baS) BA.dir = -BA.dir; else { BA.sort = d.baS; BA.dir = ['name', 'd', 'pct'].includes(d.baS) ? 1 : -1; } return baRefresh(at('s', d.baS)); }
+  if (d.baAll) { BA.all = !BA.all; return baRefresh('[data-ba-all]'); }
+  if (d.baBack) { BA.date = INX_SWAP.date; return baRefresh('#baDate'); }
+  if (d.baCsv) baExport(); });
+document.addEventListener('change', ev => { const t = ev.target; if (t && t.id === 'baDate' && baDay(t.value)) { BA.date = t.value; baRefresh('#baDate'); } });
 function inxReadyWait() {   // what this view uses, already on its way or quick to start — up to 3 s
   const v = INX.view, w = [];
   if ((v === 'all' || v === 'employees') && pgUser && !PROD.error) w.push(prodLoadAll().then(ok => { const X = ok && PROD.loaded ? inxProd() : null; return X && !inxEmpReady(X.P) ? inxEmpLoad(X.P) : null; }).catch(() => {}));
@@ -12599,7 +12829,7 @@ function mrvBind(el, list, R, sel) {
 const MRV_GUIDE = {
   overview: { s: 'Sales', about: 'The home page: revenue, cases, active doctors, remake rate, on-hold rate and turnaround for whatever the filters at the top select, with trends.', how: 'Use the bar at the top — Range (30D, 90D, 6M, 1Y, All) or From/To dates, a State and a dental Group — to change what every page counts. Production logins see dollar amounts as $•••.', kw: 'home dashboard summary kpi totals revenue cases trend filters dates' },
   sales: { s: 'Sales', about: 'Sales Hub tells the churn story: doctors who were new and lost, won back and lost again, or established and lost — with the revenue at stake.', how: 'Pick how many days of silence count as churn; click any group to see its doctors.', kw: 'slipping lost churn risk revenue at stake who is slipping' },
-  insights: { s: 'Sales', about: 'Insights: the good and the bad from doctors, products and production for a period — KPIs, stars, rising, slipping, remakes, what to focus on, charts (product trends, revenue by product, units a day, cases that came back, what each person works on). Price lists, groups & states: each price list, dental group, state, or in vs out of Illinois side by side — revenue, revenue a doctor, doctors kept from the period before, Falloff or Inactive now, new doctors, remakes — and, over 12 months, the price a unit each pays for a product against how many of its doctors send it; 👥 Audience makes a campaign audience from one.', how: 'Pick a Period (last 30/90 days, month/quarter/year to date) and Show (Everything, Doctors, Price lists, groups & states, Products, Employees); under Price lists, groups & states pick Compare by and a Product. Click a doctor, product or person to open their page. “Cases that came back” counts production staff only, lab-side remakes, looking 30 days behind.', kw: 'stars rising slipping trends kpis focus best worst performance employees products doctors charts' },
+  insights: { s: 'Sales', about: 'Insights: the good and the bad from doctors, products and production for a period — KPIs, stars, rising, slipping, remakes, what to focus on, charts (product trends, revenue by product, units a day, cases that came back, what each person works on). Price lists, groups & states: each price list, dental group, state, or in vs out of Illinois side by side — revenue, revenue a doctor, doctors kept from the period before, Falloff or Inactive now, new doctors, remakes — and, over 12 months, the price a unit each pays for a product against how many of its doctors send it; 👥 Audience makes a campaign audience from one. Before & after: turnaround, shipping by the ship date, cases a day and remakes before a change and since, week by week and product by product — it opens on Dec 11, 2026, the day the lab started following ship dates instead of due dates.', how: 'Pick a Period (last 30/90 days, month/quarter/year to date) and Show (Everything, Doctors, Price lists, groups & states, Products, Employees, Before & after — there, pick the change date, how many business days before to compare, and the accounts); under Price lists, groups & states pick Compare by and a Product. Click a doctor, product or person to open their page. “Cases that came back” counts production staff only, lab-side remakes, looking 30 days behind.', kw: 'stars rising slipping trends kpis focus best worst performance employees products doctors charts' },
   daily10: { s: 'Sales', admin: true, about: 'Daily 10: each rep’s call list for the day — who to reach and why (trending down, winback, going quiet, late cases, remakes, stopped a product…).', how: 'Choose the list (Golden, Silver, both, all $2K+), tick what to target, set state/group/how many, then 🔒 Lock in today’s 10. Work each account: 📞 Called, ✉ Emailed, 🚗 Visited, voicemail, no answer or skipped, with a note. ✉ Review & send drafts an email; 📅 Call back… schedules a call-back; ＋ Why they sent less tags reasons. Mr. Vitality can write all of today’s emails in one go.', kw: 'call list today targets who to call reps calls daily list lock' },
   callbacks: { s: 'Sales', admin: true, about: 'Call-backs: the calls you promised — overdue, today, the week ahead, on a month calendar. Only you see yours.', how: 'Mark one Done with a note, Move it, or cancel it. Add one with 📅 Call back… on a Daily 10 card, Doctor Detail or Sales Visit Detail. With Gmail connected and the calendar allowed, each call-back is on your Google Calendar.', kw: 'call back callback reminder calendar follow up schedule' },
   inbox: { s: 'Sales', admin: true, about: 'Inbox: every email sent from the dashboard and every reply from doctors.', how: 'Filter Needs a reply, Waiting on them or Done; just yours or everyone’s; search by doctor or practice. Click a conversation to read and reply in the same thread. ✉ New email opens the email window (templates, saved addresses, price lists, flyers, the 🔬 Scanner Program — our current scanner offer: flyer, program overview and membership agreement in one click — the 🔩 Scanbody and 📦 Starter kit links, attachments). With Gmail connected, emails go from your mailbox and replies show here in about 5 minutes.', kw: 'email emails replies messages gmail send write template conversation scanner program trios scanbody scan bodies starter kit link' },
