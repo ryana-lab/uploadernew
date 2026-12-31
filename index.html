@@ -5,7 +5,7 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta charset="UTF-8">
-<meta name="dash-build" content="v2026.12.31-DL231">
+<meta name="dash-build" content="v2026.12.31-DL232">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
 /* DL100: phone-friendly rendering, decided before anything is drawn.
@@ -4134,7 +4134,7 @@ const APP = {
 
 /* Bump when normalization logic changes, so it's possible to tell at a glance
    (bottom of the Avg Turnaround card) which build a browser is running. */
-const BUILD_ID = 'DL231 · 2026-12-31';
+const BUILD_ID = 'DL232 · 2026-12-31';
 
 const DB_NAME = 'LabOpsCache';
 const DB_STORE = 'datasets';
@@ -5416,7 +5416,9 @@ const PRODUCT_BASELINE_MIN_CASES = 5;
 let PRODUCT_BASELINES = { byProduct: {}, overall: null, builtFrom: 0 };
 
 /* DL126: DAYS ON HOLD NEVER COUNT TOWARD TURNAROUND — anywhere, for anyone. A case's turnaround is
-   received → invoiced in WORKING DAYS (DL231: the days cases were invoiced — wdBetween) MINUS the working days it spent on hold.
+   received → invoiced in WORKING DAYS (DL231: the days cases were invoiced) MINUS the working days it spent on hold.
+   DL232 (Dec 31: "the day it is entered is the first day of a cases turnaround do not remove it"): the day it's entered is DAY 1, so in on
+   Monday and invoiced Tuesday is 2, and in and out the same day is 1, never 0. One entered on a day the lab is closed starts on the next working day.
    Its hold is the longer of
      · the invoice's Days On Hold (the longest on any of its lines — the only record for older cases), and
      · Pilot's hold history (every hold, put on → taken off, overlaps merged, nothing after shipping),
@@ -5429,7 +5431,7 @@ const otNeedsLoad = () => !PILOT_OT.map || (!TAT_HOLDS.map && Date.now() - TAT_H
 function tatExclHolds() { return true; }   // always — kept so older callers read the same
 function applyTatMode(rows) {
   wdBuild(rows);   // the working days, from these same lines
-  const hold = new Map(), hist = TAT_HOLDS.map, memo = new Map(), cum = d => { const k = +d; let c = memo.get(k); if (c === undefined) memo.set(k, c = wdCum(wdN(d))); return c; };
+  const hold = new Map(), hist = TAT_HOLDS.map, memo = new Map(), at = d => { const k = +d; let c = memo.get(k); if (c === undefined) { const n = wdN(d); memo.set(k, c = [wdCum(n), wdOpen(n) ? 1 : 0]); } return c; };
   for (const r of rows) {
     if (!r) continue;
     if (r.tatCal === undefined) { r.tatCal = r.tat; r.tatBilledCal = r.tatBilled; }
@@ -5439,14 +5441,15 @@ function applyTatMode(rows) {
     if (!r) continue;
     const g = r.tatCal, end = r.invoiced || r.shipped, inv = r.caseKey ? hold.get(r.caseKey) || 0 : 0, p = hist && r.caseKey ? hist.get(String(r.caseKey).toLowerCase()) : null, pilot = p ? p[0] : 0;
     // a figure that was never a turnaround (negative, or over 200 calendar days of bookkeeping) stays out as before
-    const real = g != null && g >= 0 && g <= 200 && r.received && end, w = real ? Math.max(0, cum(end) - cum(r.received)) : null, share = h => Math.round(real && g > 0 ? h * w / g : h * 5 / 7);
+    const real = g != null && g >= 0 && g <= 200 && r.received && end, after = real ? Math.max(0, at(end)[0] - at(r.received)[0]) : null, w = real ? Math.max(1, after + at(r.received)[1]) : null,   // the working days after the day it came in; and with that day as day 1
+      share = h => Math.round(real && g > 0 ? h * after / g : h * 5 / 7);
     const h = !Math.max(inv, pilot) ? 0 : pilot >= inv && p[1] != null ? p[1] : share(Math.max(inv, pilot));
     r.caseHoldDays = h;
     r.tatGross = real ? w : g;
-    r.tatNet = real ? Math.max(0, w - h) : g;
+    r.tatNet = real ? Math.max(1, w - h) : g;
     r.tat = r.tatNet;
     r.tatCalNet = real ? Math.max(0, g - Math.max(inv, pilot)) : g;
-    r.tatBilled = r.tatBilledCal == null ? null : r.invoiced && r.received ? Math.max(0, cum(r.invoiced) - cum(r.received) - h) : r.tatBilledCal;
+    r.tatBilled = r.tatBilledCal == null ? null : r.invoiced && r.received ? Math.max(1, at(r.invoiced)[0] - at(r.received)[0] + at(r.received)[1] - h) : r.tatBilledCal;
   }
   applyProductBaselines(rows);
 }
@@ -9679,7 +9682,7 @@ function inxSegRefresh() {
    as we want to track our progress with the change"): ⇄ Before & after ══════════════════════════════════════════════
    The N working days before the change against every day since, by the day a case was
    finished (invoiced), each case once — and once per product in the table. Turnaround is the dashboard's own (received → invoiced in
-   working days, hold days out — DL231); "Calendar days" is there to compare with a spreadsheet. The days the lab was closed (weekdays on
+   working days with the day it came in as day 1, hold days out — DL231, DL232); "Calendar days" is there to compare with a spreadsheet. The days the lab was closed (weekdays on
    which nothing was invoiced — Thanksgiving, Christmas) are named under the figures. "On time" is Pilot's
    ship-by date, as everywhere; since the lab also moved the ship dates themselves, the page shows how long cases were given. */
 const INX_SWAP = { date: '2026-12-11', what: 'Following ship dates instead of due dates' };
@@ -9731,7 +9734,8 @@ function baData() {
     const w = t < c0 ? 0 : 1, g = r.group === 'Heartland' ? 'hl' : 'ot';
     if (inWho(g)) { rm[w].u += r.rmQty || 0; if (r.remake) rm[w].r += r.rmRem || 0; }
     if (!r.caseKey || !r.invoiced) continue;
-    const v = baTat(r, work), sb = BAW.map && r.received && r.caseOnTime ? BAW.map.get(r.caseKey) : null, gv = sb == null ? null : wdSpan(baDn(r.received), sb); baAdd(G.all[w], r, v, gv); baAdd(G[g][w], r, v, gv);
+    const v = baTat(r, work), sb = BAW.map && r.received && r.caseOnTime ? BAW.map.get(r.caseKey) : null, rn = sb == null ? 0 : baDn(r.received), gv = sb == null ? null : Math.max(1, wdSpan(rn, sb) + (wdOpen(rn) ? 1 : 0));   // DL232: the day it came in is day 1
+     baAdd(G.all[w], r, v, gv); baAdd(G[g][w], r, v, gv);
     if (!inWho(g)) continue;
     if (!oth[w].seen.has(r.caseKey)) baAdd(oth[w], r, baTat(r, !work));
     if (r.anchorIso !== today) days[w].add(r.caseKey);
@@ -9781,7 +9785,7 @@ function baTableHTML(D) {
   const b = baVal(T[0]), a = baVal(T[1]), all = { name: 'All cases, each once', b, a, n0: baCnt(T[0]), n1: baCnt(T[1]), d: a != null && b != null ? a - b : null, gb: baGiven(T[0]), ga: baGiven(T[1]) };
   const E = L.filter(x => !x.few && x.d != null), lim = tat ? 0.25 : 0.025, up = E.filter(x => x.d > lim).length, dn = E.filter(x => x.d < -lim).length;
   const sum = !E.length ? '' : `Of the ${fmtN(E.length)} with ${BA_FEW} or more cases on each side: ${tat ? `${fmtN(dn)} faster, ${fmtN(up)} slower` : `${fmtN(up)} on time more often, ${fmtN(dn)} less often`}, ${fmtN(E.length - up - dn)} about the same.`;
-  return `<section class="inx-card"><header class="inx-chd ba-th"><div><h4>${tat ? 'Turnaround by product' : 'On time by product'}</h4><p>${tat ? `average ${BA.days === 'work' ? 'working' : 'calendar'} days, hold days left out` : `shipped by Pilot’s ship date, or early${giv ? ' · days given: working days from arrival to ship date' : ''}`}</p></div>
+  return `<section class="inx-card"><header class="inx-chd ba-th"><div><h4>${tat ? 'Turnaround by product' : 'On time by product'}</h4><p>${tat ? BA.days === 'work' ? 'average working days, the day it comes in is day 1, hold days left out' : 'average calendar days, hold days left out' : `shipped by Pilot’s ship date, or early${giv ? ' · days given: working days to the ship date, the day it comes in is day 1' : ''}`}</p></div>
       <div class="ba-tr">${baSeg([['main', 'Products'], ['fees', 'Fees, models and add-ons']], BA.set, 'data-ba-set', 'Which products')}${secViewOnly() ? '' : '<button type="button" class="btn-text" data-ba-csv="1">⬇ Export</button>'}</div></header>
     ${L.length ? `<div class="inx-sgt"><table class="inx-tbl ba-tbl"><thead><tr>${th('name', 'Product')}${th('b', 'Before', 1)}${th('a', 'Since', 1)}${th('d', tat ? 'Change (days)' : 'Change', 1)}${tat ? th('pct', 'Change %', 1) : giv ? th('gb', 'Days given before', 1) + th('ga', 'Days given since', 1) : ''}${th('n0', 'Cases before', 1)}${th('n1', 'Cases since', 1)}<th>Note</th></tr></thead>
       <tbody>${row(all, 'lab')}${show.map(x => row(x)).join('')}</tbody></table></div>
@@ -9820,7 +9824,7 @@ function baHTML() {
       ${baKpi('Cases finished a working day', D.perDay[1], D.perDay[0], v => fmtN(Math.round(v)), '%')}
       ${baKpi('Remake rate', rr(D.rm[1]), rr(D.rm[0]), inxPts, 'p', 'low')}
     </div>
-    <p class="ba-cap">${work ? `Working days are the days cases were invoiced${shutTxt ? ` (not ${esc(shutTxt)})` : ''}, with hold days left out.` : `Calendar days, for comparing with a spreadsheet: hold days are left out, weekends${shutTxt ? ` and the days nothing was invoiced (${esc(shutTxt)})` : ''} count.`} On time means shipped by Pilot’s ship date, or early.${D.old && D.nw && D.old / D.nw >= 0.05 ? ` ${Math.round(D.old / D.nw * 100)}% of the cases finished since ${esc(cd)} were already in the lab that day, so the change isn’t showing in full yet.` : ''}</p>
+    <p class="ba-cap">${work ? `Working days are the days cases were invoiced${shutTxt ? ` (not ${esc(shutTxt)})` : ''}. The day a case comes in is day 1, and hold days are left out.` : `Calendar days, for comparing with a spreadsheet: the day a case comes in and its hold days are left out, weekends${shutTxt ? ` and the days nothing was invoiced (${esc(shutTxt)})` : ''} count.`} On time means shipped by Pilot’s ship date, or early.${D.old && D.nw && D.old / D.nw >= 0.05 ? ` ${Math.round(D.old / D.nw * 100)}% of the cases finished since ${esc(cd)} were already in the lab that day, so the change isn’t showing in full yet.` : ''}</p>
     <div class="inx-row2 r-wide">
       <section class="inx-card inx-chart"><header class="inx-chd inx-chd2"><div><h4>Week by week</h4><p>${BA.m === 'tat' ? `average turnaround in ${work ? 'working' : 'calendar'} days` : 'share of cases shipped on time'} · weeks counted from ${esc(cd)}</p></div>${metric}</header>
         <div class="inx-legend">${inxSw(BRAND.neutral, 'Before')}${inxSw(BRAND.tealData, 'Since')}${inxSw(BRAND.ink, 'Average', true)}</div>
@@ -13051,7 +13055,7 @@ const MRV_KB = [
   { k: 'price lists pricelist retail corporate volume groups', t: 'Price lists by group are attached from the email window (＋ Price list…) or 📣 Marketing material → a group. Heartland doctors only get the Heartland list.' },
   { k: 'golden silver list key accounts', t: 'Golden List: the top accounts to protect. Silver List: the next tier to grow. Both live under Doctors, and Audiences can target either.' },
   { k: 'remake lab side doctor side adjustment reason', t: 'Remakes are counted by unit. Each remake reason is set as Lab, Doctor or Adjustment (Admin → remake reason types); the lab rate counts Lab-side ones only.' },
-  { k: 'working day days business calendar weekend holiday turnaround tat count counted', t: 'Every count of days on the dashboard is a count of working days: days the lab invoiced cases. Weekends, holidays and closed days don’t count. Turnaround is received → invoiced in working days, with the days on hold left out. Date ranges such as “last 30 days” are calendar dates.' },
+  { k: 'working day days business calendar weekend holiday turnaround tat count counted', t: 'Every count of days on the dashboard is a count of working days: days the lab invoiced cases. Weekends, holidays and closed days don’t count. Turnaround counts the working days from the day a case comes in, which is day 1, to the day it is invoiced, with the days on hold left out. Date ranges such as “last 30 days” are calendar dates.' },
   { k: 'on time ship by late hold', t: 'On time means shipped by the ship-by day (early or on the day); 1 day late and 2+ days late are counted separately; days on hold push the ship-by day back by the working days held.' },
   { k: 'mr vitality limits confirm send', t: 'Mr. Vitality never sends, saves or changes anything by himself: every email, call-back, audience, campaign or tag is shown as a card that a person confirms.' },
 ];
@@ -16360,7 +16364,7 @@ function renderOverview() {
       <div class="kpi"><div class="kpi-label">Active Doctors</div><div class="kpi-value">${fmtN(k.doctors)}</div><div class="kpi-sub">${fmtN(k.products)} unique products</div></div>
       <div class="kpi"><div class="kpi-label">Remake Rate</div><div class="kpi-value">${fmtPct(k.remakeRate)}</div><div class="kpi-sub">${fmtN(k.remakeUnits)} of ${fmtN(k.rmUnitsAll)} units reworked${RMX.rows ? '<span class="xpl"> (from Pilot since Aug 2026, by the day entered)</span>' : ''} · <b>by case ${fmtPct(k.remakeCaseRate)}</b> (${fmtN(k.remakeCount)} of ${fmtN(k.rmCaseBase)})</div></div>
       <div class="kpi"><div class="kpi-label">On-Hold Rate</div><div class="kpi-value">${fmtPct(k.onHoldRate)}</div><div class="kpi-sub">${fmtN(k.onHoldCount)} held cases</div></div>
-      <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${k.avgTAT == null ? '—' : k.avgTAT.toFixed(1) + '<span class="sup">working days</span>'}</div><div class="kpi-sub"><span class="xpl">entry → invoiced, days on hold left out · </span>90% within ${fmtTat(k.p90TAT)} working days<span class="xpl"><br><span class="xpl-skip" title="Build identifier — use this to confirm you are running the latest file.">${BUILD_ID}</span></span></div></div>
+      <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${k.avgTAT == null ? '—' : k.avgTAT.toFixed(1) + '<span class="sup">working days</span>'}</div><div class="kpi-sub"><span class="xpl">the day a case comes in is day 1, days on hold left out · </span>90% within ${fmtTat(k.p90TAT)} working days<span class="xpl"><br><span class="xpl-skip" title="Build identifier — use this to confirm you are running the latest file.">${BUILD_ID}</span></span></div></div>
     </div>
 
     ${ovCreditPillHTML(APP.filtered)}
@@ -18370,7 +18374,7 @@ function drawDGrid() {
           <div><label>Revenue</label><div class="val">${fmtUSD(d.revenue)}</div></div>
           <div><label>Cases</label><div class="val">${fmtN(d.cases)}</div></div>
           <div><label>Avg Case</label><div class="val">${fmtUSDFull(d.avgCase)}</div></div>
-          <div title="Working days: the days cases were invoiced, days on hold left out"><label>Avg Turnaround</label><div class="val">${d.avgTat == null ? '—' : d.avgTat.toFixed(1) + '<span style="font-size:11px;font-weight:600;color:var(--mut)"> days</span>'}</div></div>
+          <div title="Working days: the day a case comes in is day 1, days on hold left out"><label>Avg Turnaround</label><div class="val">${d.avgTat == null ? '—' : d.avgTat.toFixed(1) + '<span style="font-size:11px;font-weight:600;color:var(--mut)"> days</span>'}</div></div>
         </div>
         <div class="dr-trend">${sparkSVG(trendOf(d.drId).m)}<div class="dr-trend-r">${chgBadge(trendOf(d.drId))}<small>last 30 working days</small></div></div>
         ${trend2HTML(trendOf(d.drId))}
@@ -18661,7 +18665,7 @@ function renderDoctorDetail() {
       <div class="kpi"><div class="kpi-label">Cases</div><div class="kpi-value">${fmtN(caseCount)}</div><div class="kpi-sub">${fmtN(totalUnits)} units</div></div>
       <div class="kpi"><div class="kpi-label">Avg Case</div><div class="kpi-value">${fmtUSDFull(caseCount ? totalRev/caseCount : 0)}</div></div>
       <div class="kpi"><div class="kpi-label">Remake Rate</div><div class="kpi-value">${fmtPct(allUnitsK ? remakeUnitsK/allUnitsK : 0)}</div><div class="kpi-sub">${fmtN(remakeUnitsK)} of ${fmtN(allUnitsK)} units · <b>by case ${fmtPct(caseBaseK ? remakes / caseBaseK : 0)}</b> (${fmtN(remakes)} of ${fmtN(caseBaseK)})</div></div>
-      <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${ddTat == null ? '—' : ddTat.toFixed(1) + '<span class="sup">working days</span>'}</div><div class="kpi-sub"><span class="xpl">entry → invoiced, days on hold left out · </span>90% within ${fmtTat(tatP90(tatValues(cases)))} working days</div></div>
+      <div class="kpi"><div class="kpi-label">Avg Turnaround</div><div class="kpi-value">${ddTat == null ? '—' : ddTat.toFixed(1) + '<span class="sup">working days</span>'}</div><div class="kpi-sub"><span class="xpl">the day a case comes in is day 1, days on hold left out · </span>90% within ${fmtTat(tatP90(tatValues(cases)))} working days</div></div>
       ${onTimeKpiHTML(ddOnTime)}
       <div class="kpi"><div class="kpi-label">On Hold</div><div class="kpi-value">${onHold}</div><div class="kpi-sub">cases delayed</div></div>
       <div class="kpi"><div class="kpi-label">First → Last</div><div class="kpi-value" style="font-size:15px">${fmtDateShort(first)} – ${fmtDateShort(last)}</div></div>
@@ -21360,8 +21364,8 @@ const CX_M = {   // the measures
   holdRate:    { label: 'On-hold rate', fmt: 'pct', rate: true, def: 'Held cases ÷ cases' },
   holdCases:   { label: 'Held cases', fmt: 'int', add: true, def: 'Distinct cases that went on hold' },
   holdDays:    { label: 'Avg days on hold', fmt: 'd1', def: 'Average working days on hold, per held case' },
-  tatMedian:   { label: 'Median turnaround', fmt: 'days', def: 'Middle turnaround, one per case, received → invoiced in working days, days on hold left out' },
-  tatAvg:      { label: 'Avg turnaround', fmt: 'days', def: 'Mean turnaround, one per case, received → invoiced in working days, days on hold left out (the Overview\'s headline)' },
+  tatMedian:   { label: 'Median turnaround', fmt: 'days', def: 'Middle turnaround, one per case, in working days: the day it comes in is day 1, days on hold left out' },
+  tatAvg:      { label: 'Avg turnaround', fmt: 'days', def: 'Mean turnaround, one per case, in working days: the day it comes in is day 1, days on hold left out (the Overview\'s headline)' },
   tatP90:      { label: 'Slowest 10% at', fmt: 'days', def: '90% of cases were invoiced within this many working days, not counting days on hold' },
   onTimePct:   { label: 'Early or on time', fmt: 'pct', rate: true, def: 'Cases shipped on or before Pilot\'s ship-by date (before Pilot\'s verdicts load: their product\'s normal turnaround)' },
   latePct:     { label: 'Late', fmt: 'pct', rate: true, def: 'Cases shipped after Pilot\'s ship-by date, or not shipped once it has passed' }
@@ -26915,7 +26919,7 @@ function drawPGrid(all) {
           <div><label>Cases</label><div class="val">${fmtN(p.cases)}</div></div>
           <div><label>Units</label><div class="val">${fmtN(p.units)}</div></div>
           <div><label>Avg Unit $</label><div class="val">${fmtUSDFull(p.avgPrice)}</div></div>
-          <div title="Working days: the days cases were invoiced, days on hold left out"><label>Avg Turnaround</label><div class="val">${p.avgTat == null ? '—' : p.avgTat.toFixed(1) + '<span style="font-size:11px;font-weight:600;color:var(--mut)"> days</span>'}</div></div>
+          <div title="Working days: the day a case comes in is day 1, days on hold left out"><label>Avg Turnaround</label><div class="val">${p.avgTat == null ? '—' : p.avgTat.toFixed(1) + '<span style="font-size:11px;font-weight:600;color:var(--mut)"> days</span>'}</div></div>
           <div><label>Doctors</label><div class="val">${fmtN(p.doctors)}</div></div>
         </div>
         <div class="dr-trend">${sparkSVG(prodTrendOf(p.name).m)}<div class="dr-trend-r">${chgBadge(prodTrendOf(p.name))}<small>last 30 working days</small></div></div>
